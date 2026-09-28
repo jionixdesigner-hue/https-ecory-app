@@ -331,14 +331,14 @@ function HomeScreen(props: {
             প্রথম কেনাকাটায় বিশেষ ছাড়!
           </h2>
           <button
-            onClick={() => onOpen(products[0] ?? PRODUCTS[0])}
+            onClick={() => onOpen(FEATURED_PRODUCT)}
             className="mt-4 inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-sm font-semibold text-background transition hover:opacity-90"
           >
             কিনুন <ArrowUpRight className="h-4 w-4" />
           </button>
         </div>
         <img
-          src={PRODUCTS[0].image}
+          src={FEATURED_PRODUCT.image}
           alt="Ecory Honey Combo"
           loading="lazy"
           width={300}
