@@ -116,6 +116,17 @@ const PRODUCTS: Product[] = [
   },
 ];
 
+const FEATURED_PRODUCT: Product =
+  PRODUCTS[0] ??
+  ({
+    id: 0,
+    name: "Ecory",
+    category: "Honey",
+    price: 0,
+    image: "",
+    description: "",
+  } as Product);
+
 const CATEGORIES = ["Honey", "Tea", "Oil", "Powder", "Drink"];
 
 // Health Tips — এখন ডেমো টিপস, ইউজার পরে নিজের টিপস দিলে বদলে যাবে
