@@ -240,8 +240,8 @@ function EcoryApp() {
           <div className="absolute inset-0 z-40 flex items-end bg-ink/40 backdrop-blur-[2px]">
             <div className="max-h-[70%] w-full overflow-y-auto rounded-t-4xl bg-card p-6 pb-8">
               <div className="mb-4 flex items-center justify-between">
-                <h2 className="text-xl font-bold text-card-foreground">
-                  💚 হেলথ টিপস
+                <h2 className="flex items-center gap-2 text-xl font-bold text-card-foreground">
+                  <Heart className="h-5 w-5 fill-primary text-primary" /> হেলথ টিপস
                 </h2>
                 <button
                   onClick={() => setTipsOpen(false)}
@@ -387,8 +387,8 @@ function HomeScreen(props: {
         className="mt-5 flex w-full items-center justify-between rounded-3xl bg-card p-4 text-left shadow-pill transition hover:bg-muted"
       >
         <span className="flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary text-xl">
-            💚
+          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary">
+            <Heart className="h-5 w-5 fill-primary-foreground text-primary-foreground" />
           </span>
           <span>
             <span className="block font-bold text-foreground">হেলথ টিপস</span>
