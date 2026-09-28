@@ -174,6 +174,7 @@ export type Database = {
         Row: {
           active: boolean
           category: string
+          category_key: string | null
           created_at: string
           desc_bn: string
           desc_en: string
@@ -188,6 +189,7 @@ export type Database = {
         Insert: {
           active?: boolean
           category?: string
+          category_key?: string | null
           created_at?: string
           desc_bn?: string
           desc_en?: string
@@ -202,6 +204,7 @@ export type Database = {
         Update: {
           active?: boolean
           category?: string
+          category_key?: string | null
           created_at?: string
           desc_bn?: string
           desc_en?: string
