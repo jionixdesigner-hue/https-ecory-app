@@ -14,16 +14,331 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      certifications: {
+        Row: {
+          cert_no: string
+          created_at: string
+          id: string
+          image: string
+          issuer: string
+          title: string
+        }
+        Insert: {
+          cert_no?: string
+          created_at?: string
+          id?: string
+          image?: string
+          issuer?: string
+          title: string
+        }
+        Update: {
+          cert_no?: string
+          created_at?: string
+          id?: string
+          image?: string
+          issuer?: string
+          title?: string
+        }
+        Relationships: []
+      }
+      doctors: {
+        Row: {
+          created_at: string
+          degree: string
+          experience: string
+          id: string
+          name: string
+          phone: string
+          photo: string
+          schedule: string
+          specialty_bn: string
+          specialty_en: string
+          whatsapp: string
+        }
+        Insert: {
+          created_at?: string
+          degree?: string
+          experience?: string
+          id?: string
+          name: string
+          phone?: string
+          photo?: string
+          schedule?: string
+          specialty_bn?: string
+          specialty_en?: string
+          whatsapp?: string
+        }
+        Update: {
+          created_at?: string
+          degree?: string
+          experience?: string
+          id?: string
+          name?: string
+          phone?: string
+          photo?: string
+          schedule?: string
+          specialty_bn?: string
+          specialty_en?: string
+          whatsapp?: string
+        }
+        Relationships: []
+      }
+      orders: {
+        Row: {
+          address: string
+          area: string
+          code: string
+          created_at: string
+          customer_name: string
+          delivery_fee: number
+          id: string
+          items: Json
+          note: string | null
+          payment_method: string
+          phone: string
+          status: string
+          subtotal: number
+          total: number
+          trx_id: string | null
+        }
+        Insert: {
+          address: string
+          area: string
+          code: string
+          created_at?: string
+          customer_name: string
+          delivery_fee: number
+          id?: string
+          items: Json
+          note?: string | null
+          payment_method: string
+          phone: string
+          status?: string
+          subtotal: number
+          total: number
+          trx_id?: string | null
+        }
+        Update: {
+          address?: string
+          area?: string
+          code?: string
+          created_at?: string
+          customer_name?: string
+          delivery_fee?: number
+          id?: string
+          items?: Json
+          note?: string | null
+          payment_method?: string
+          phone?: string
+          status?: string
+          subtotal?: number
+          total?: number
+          trx_id?: string | null
+        }
+        Relationships: []
+      }
+      posts: {
+        Row: {
+          body_bn: string
+          body_en: string
+          created_at: string
+          id: string
+          image: string
+          kind: string
+          title_bn: string
+          title_en: string
+        }
+        Insert: {
+          body_bn?: string
+          body_en?: string
+          created_at?: string
+          id?: string
+          image?: string
+          kind?: string
+          title_bn: string
+          title_en?: string
+        }
+        Update: {
+          body_bn?: string
+          body_en?: string
+          created_at?: string
+          id?: string
+          image?: string
+          kind?: string
+          title_bn?: string
+          title_en?: string
+        }
+        Relationships: []
+      }
+      products: {
+        Row: {
+          active: boolean
+          category: string
+          created_at: string
+          desc_bn: string
+          desc_en: string
+          id: string
+          image: string
+          name_bn: string
+          name_en: string
+          old_price: number | null
+          price: number
+          sort: number
+        }
+        Insert: {
+          active?: boolean
+          category?: string
+          created_at?: string
+          desc_bn?: string
+          desc_en?: string
+          id?: string
+          image?: string
+          name_bn: string
+          name_en?: string
+          old_price?: number | null
+          price: number
+          sort?: number
+        }
+        Update: {
+          active?: boolean
+          category?: string
+          created_at?: string
+          desc_bn?: string
+          desc_en?: string
+          id?: string
+          image?: string
+          name_bn?: string
+          name_en?: string
+          old_price?: number | null
+          price?: number
+          sort?: number
+        }
+        Relationships: []
+      }
+      reviews: {
+        Row: {
+          created_at: string
+          id: string
+          media_type: string
+          media_url: string
+          name: string
+          text_bn: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          media_type?: string
+          media_url: string
+          name?: string
+          text_bn?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          media_type?: string
+          media_url?: string
+          name?: string
+          text_bn?: string
+        }
+        Relationships: []
+      }
+      site_settings: {
+        Row: {
+          banner_image: string
+          banner_sub_bn: string
+          banner_sub_en: string
+          banner_title_bn: string
+          banner_title_en: string
+          bkash: string
+          id: number
+          nagad: string
+          support_phone: string
+          whatsapp: string
+        }
+        Insert: {
+          banner_image?: string
+          banner_sub_bn?: string
+          banner_sub_en?: string
+          banner_title_bn?: string
+          banner_title_en?: string
+          bkash?: string
+          id?: number
+          nagad?: string
+          support_phone?: string
+          whatsapp?: string
+        }
+        Update: {
+          banner_image?: string
+          banner_sub_bn?: string
+          banner_sub_en?: string
+          banner_title_bn?: string
+          banner_title_en?: string
+          bkash?: string
+          id?: number
+          nagad?: string
+          support_phone?: string
+          whatsapp?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      place_order: {
+        Args: {
+          _address: string
+          _area: string
+          _items: Json
+          _name: string
+          _note: string
+          _payment: string
+          _phone: string
+          _trx: string
+        }
+        Returns: string
+      }
+      track_order: {
+        Args: { _code: string; _phone: string }
+        Returns: {
+          code: string
+          created_at: string
+          delivery_fee: number
+          items: Json
+          payment_method: string
+          status: string
+          total: number
+        }[]
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +465,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "user"],
+    },
   },
 } as const
