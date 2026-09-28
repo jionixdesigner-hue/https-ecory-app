@@ -1,0 +1,53 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { Phone, MessageCircle, Stethoscope } from "lucide-react";
+import { Shell } from "@/components/Shell";
+import { pick, useStore, useTable } from "@/lib/store";
+
+export const Route = createFileRoute("/doctor")({
+  head: () => ({
+    meta: [
+      { title: "ডাক্তারের সাথে কথা বলুন — ইকোরি" },
+      { name: "description", content: "আমাদের ডাক্তারের সাথে সরাসরি কল বা WhatsApp-এ কথা বলে প্রাকৃতিক সমাধান নিন।" },
+      { property: "og:title", content: "ডাক্তারের সাথে কথা বলুন — ইকোরি" },
+      { property: "og:description", content: "আমাদের ডাক্তারের সাথে সরাসরি কল বা WhatsApp-এ কথা বলে প্রাকৃতিক সমাধান নিন।" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: Doctor,
+});
+
+function Doctor() {
+  const { t, lang } = useStore();
+  const { data = [] } = useTable("doctors");
+  return (
+    <Shell title={t("doctor")}>
+      <div className="space-y-4">
+        {data.map((d) => (
+          <div key={d.id} className="rounded-4xl bg-card p-5 shadow-soft">
+            <div className="flex items-center gap-4">
+              {d.photo ? (
+                <img src={d.photo} alt={d.name} className="h-20 w-20 shrink-0 rounded-3xl object-cover" />
+              ) : (
+                <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-3xl bg-primary-soft"><Stethoscope className="h-9 w-9 text-accent-foreground" /></span>
+              )}
+              <div className="min-w-0">
+                <h2 className="text-lg font-extrabold">{d.name}</h2>
+                <p className="text-sm text-primary">{d.degree}</p>
+                <p className="text-sm text-muted-foreground">{pick(d, "specialty", lang)}</p>
+              </div>
+            </div>
+            <div className="mt-4 grid grid-cols-2 gap-2 text-sm">
+              <div className="rounded-2xl bg-muted p-3"><p className="text-xs text-muted-foreground">{t("experience")}</p><p className="font-semibold">{d.experience}</p></div>
+              <div className="rounded-2xl bg-muted p-3"><p className="text-xs text-muted-foreground">{t("schedule")}</p><p className="font-semibold">{d.schedule}</p></div>
+            </div>
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              {d.phone && <a href={`tel:${d.phone}`} className="flex items-center justify-center gap-2 rounded-full bg-ink py-3 font-semibold text-background"><Phone className="h-4 w-4" />{t("call")}</a>}
+              {d.whatsapp && <a href={`https://wa.me/${d.whatsapp}`} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2 rounded-full bg-primary py-3 font-semibold text-primary-foreground"><MessageCircle className="h-4 w-4" />WhatsApp</a>}
+            </div>
+          </div>
+        ))}
+      </div>
+    </Shell>
+  );
+}
