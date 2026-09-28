@@ -178,7 +178,7 @@ function EcoryApp() {
 
   return (
     <div className="flex min-h-screen justify-center bg-background">
-      <div className="relative flex min-h-screen w-full max-w-md flex-col overflow-hidden bg-background md:my-6 md:min-h-[calc(100vh-3rem)] md:rounded-4xl md:shadow-soft">
+      <div className="relative flex h-[100dvh] w-full max-w-md flex-col overflow-hidden bg-background md:my-6 md:h-[calc(100dvh-3rem)] md:rounded-4xl md:shadow-soft">
         {view.name === "home" ? (
           <HomeScreen
             products={filtered}
