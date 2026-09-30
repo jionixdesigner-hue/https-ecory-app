@@ -382,8 +382,8 @@ function ProductEditor({ initial, all, onDone }: { initial: Row; all: Row[]; onD
           <p className="text-sm font-extrabold">ব্যাজ ও সার্টিফিকেট</p>
           <p className="text-xs text-muted-foreground">প্রমাণ থাকলেই কেবল চালু করুন।</p>
           <div className="flex flex-wrap gap-3">
-            {[["bsti", "BSTI"], ...certs.map((c) => [`cert:${c.id}`, c.title])].map(([k, l]) => (
-              <label key={k} className="flex items-center gap-1 text-sm"><input type="checkbox" checked={badges.includes(k)} onChange={(e) => set("badges", e.target.checked ? [...badges, k] : badges.filter((b) => b !== k))} />{l}</label>
+            {[["bsti", "BSTI"], ...certs.map((c) => [`cert:${c.id}`, c.title])].map(([k, l]: string[]) => (
+              <label key={k!} className="flex items-center gap-1 text-sm"><input type="checkbox" checked={badges.includes(k!)} onChange={(e) => set("badges", e.target.checked ? [...badges, k!] : badges.filter((b) => b !== k))} />{l}</label>
             ))}
           </div>
         </div>
