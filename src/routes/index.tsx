@@ -103,7 +103,7 @@ function Home() {
               transition: drag.current.active ? "none" : "transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)",
             }}
           >
-            {SLIDES.map((s, i) => (
+            {BANNERS.map((s, i) => (
               <Link key={i} to="/product/$id" params={{ id: METHI_ID }} className="block h-full w-full shrink-0" draggable={false}>
                 {s.kind === "image" ? (s.link ? <a href={s.link} onClick={(e) => { if (drag.current.moved) e.preventDefault(); }} className="block h-full w-full"><img src={s.src} alt={s.alt ?? ""} draggable={false} className="h-full w-full object-cover" /></a> : <img src={s.src} alt={s.alt ?? ""} draggable={false} className="h-full w-full object-cover" />) : <MethiSlide variant={s.kind} />}
               </Link>
@@ -111,7 +111,7 @@ function Home() {
           </div>
         </div>
         <div className="pointer-events-none absolute bottom-0 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1">
-          {SLIDES.map((_, i) => (
+          {BANNERS.map((_, i) => (
             <button
               key={i}
               aria-label={`Slide ${i + 1}`}

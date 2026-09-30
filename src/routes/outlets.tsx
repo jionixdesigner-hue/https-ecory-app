@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { MapPin, Phone, Navigation } from "lucide-react";
 import { Shell } from "@/components/Shell";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 import { useStore } from "@/lib/store";
 import photo from "@/assets/outlet-jashore.png.asset.json";
 
@@ -19,24 +21,35 @@ export const Route = createFileRoute("/outlets")({
 });
 
 const ADDRESS = "10/A, Sector-7, Below Hotel Al-Safa, New Market Bus Stand, Jessore";
-import { OUTLET } from "@/lib/contacts";
 
 function Outlets() {
   const { lang } = useStore();
   const bn = lang === "bn";
+  const { data: outlets = [] } = useQuery({
+    queryKey: ["outlets"],
+    queryFn: async () => (await supabase.from("outlets").select("*").eq("visible", true).order("sort")).data ?? [],
+  });
   return (
     <Shell title={bn ? "আমাদের আউটলেট" : "Our outlets"}>
-      <article className="overflow-hidden rounded-[1.6rem] bg-card shadow-pill motion-card">
-        <img src={photo.url} alt={bn ? "ইকোরি আউটলেট, যশোর" : "Ecory outlet, Jashore"} className="aspect-square w-full object-cover" />
-        <div className="space-y-3 p-4">
-          <h2 className="text-lg font-extrabold">{bn ? "ইকোরি — যশোর আউটলেট" : "Ecory — Jashore outlet"}</h2>
-          <p className="flex gap-2 text-sm text-muted-foreground"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />{bn ? "১০/এ, সেক্টর-৭, হোটেল আল-সাফার নিচে, নিউ মার্কেট বাসস্ট্যান্ড, যশোর" : ADDRESS}</p>
-          <div className="grid grid-cols-2 gap-2">
-            <a href={OUTLET.callHref} aria-label={OUTLET.callDisplay} className="flex items-center justify-center gap-2 rounded-full bg-secondary py-3 text-sm font-bold"><Phone className="h-4 w-4" />{bn ? "আউটলেটে কল করুন" : "Call outlet"}</a>
-            <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Ecory " + ADDRESS)}`} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2 rounded-full bg-primary py-3 text-sm font-bold text-primary-foreground"><Navigation className="h-4 w-4" />{bn ? "ম্যাপে দেখুন" : "Directions"}</a>
-          </div>
-        </div>
-      </article>
+      <div className="space-y-4">
+        {outlets.map((o) => {
+          const tel = o.phone.replace(/[^\d+]/g, "");
+          const map = o.map_url || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Ecory " + (o.address || ADDRESS))}`;
+          return (
+            <article key={o.id} className="overflow-hidden rounded-[1.6rem] bg-card shadow-pill motion-card">
+              <img src={o.photo || photo.url} alt={o.name} className="aspect-square w-full object-cover" />
+              <div className="space-y-3 p-4">
+                <h2 className="text-lg font-extrabold">{o.name}</h2>
+                {o.address && <p className="flex gap-2 text-sm text-muted-foreground"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />{o.address}</p>}
+                <div className="grid grid-cols-2 gap-2">
+                  {tel && <a href={`tel:${tel}`} aria-label={o.phone} className="flex items-center justify-center gap-2 rounded-full bg-secondary py-3 text-sm font-bold"><Phone className="h-4 w-4" />{bn ? "আউটলেটে কল করুন" : "Call outlet"}</a>}
+                  <a href={map} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2 rounded-full bg-primary py-3 text-sm font-bold text-primary-foreground"><Navigation className="h-4 w-4" />{bn ? "ম্যাপে দেখুন" : "Directions"}</a>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
     </Shell>
   );
 }
