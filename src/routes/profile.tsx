@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Shell } from "@/components/Shell";
 import { ProductCard } from "@/components/ProductCard";
 import { OrderBar } from "@/components/OrderBar";
-import { BDT, productVariants, useProducts, useSettings, useStore } from "@/lib/store";
+import { BDT, productVariants, useProducts, useStore } from "@/lib/store";
 import { useSession } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { SUPPORT } from "@/lib/contacts";
