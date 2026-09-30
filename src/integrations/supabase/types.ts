@@ -173,8 +173,12 @@ export type Database = {
       products: {
         Row: {
           active: boolean
+          benefits_bn: string
+          benefits_en: string
           category: string
           category_key: string | null
+          caution_bn: string
+          caution_en: string
           created_at: string
           desc_bn: string
           desc_en: string
@@ -185,11 +189,19 @@ export type Database = {
           old_price: number | null
           price: number
           sort: number
+          source_url: string
+          usage_bn: string
+          usage_en: string
+          variants: Json
         }
         Insert: {
           active?: boolean
+          benefits_bn?: string
+          benefits_en?: string
           category?: string
           category_key?: string | null
+          caution_bn?: string
+          caution_en?: string
           created_at?: string
           desc_bn?: string
           desc_en?: string
@@ -200,11 +212,19 @@ export type Database = {
           old_price?: number | null
           price: number
           sort?: number
+          source_url?: string
+          usage_bn?: string
+          usage_en?: string
+          variants?: Json
         }
         Update: {
           active?: boolean
+          benefits_bn?: string
+          benefits_en?: string
           category?: string
           category_key?: string | null
+          caution_bn?: string
+          caution_en?: string
           created_at?: string
           desc_bn?: string
           desc_en?: string
@@ -215,6 +235,10 @@ export type Database = {
           old_price?: number | null
           price?: number
           sort?: number
+          source_url?: string
+          usage_bn?: string
+          usage_en?: string
+          variants?: Json
         }
         Relationships: []
       }
