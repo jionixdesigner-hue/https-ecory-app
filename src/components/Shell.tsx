@@ -105,13 +105,11 @@ export function Shell({ children, title, bottomBar }: { children: ReactNode; tit
                   key={n.to}
                   to={n.to}
                   activeOptions={{ exact: n.to === "/" }}
-                  className="flex h-16 min-w-11 flex-1 flex-col items-center justify-center gap-1 rounded-2xl transition-colors duration-200"
+                  className={`flex h-16 min-w-11 flex-1 flex-col items-center justify-center gap-1 rounded-2xl transition-colors duration-200 ${active ? "bg-primary text-primary-foreground" : ""}`}
                   aria-current={active ? "page" : undefined}
                 >
-                  <span className={`flex h-7 w-9 items-center justify-center rounded-lg transition-colors duration-200 ${active ? "bg-primary-soft" : "bg-transparent"}`}>
-                    <n.icon className={`h-5 w-5 transition-colors duration-200 ${active ? "text-primary" : "text-muted-foreground"}`} />
-                  </span>
-                  <span className={`max-w-full truncate text-center text-[10.5px] leading-none transition-colors duration-200 ${active ? "font-semibold text-primary" : "font-medium text-muted-foreground"}`}>
+                  <n.icon className={`h-5 w-5 transition-colors duration-200 ${active ? "text-primary-foreground" : "text-muted-foreground"}`} />
+                  <span className={`max-w-full truncate px-0.5 text-center text-[10.5px] leading-none transition-colors duration-200 ${active ? "font-semibold text-primary-foreground" : "font-medium text-muted-foreground"}`}>
                     {n.label}
                   </span>
                 </Link>
