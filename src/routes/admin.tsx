@@ -159,7 +159,7 @@ function Dashboard({ go }: { go: (t: Tab) => void }) {
 function Field({ label, children, wide }: { label: string; children: ReactNode; wide?: boolean }) {
   return <label className={`block text-xs font-semibold ${wide ? "sm:col-span-2" : ""}`}>{label}<div className="mt-1">{children}</div></label>;
 }
-function Text({ v, on, area, type = "text", ph }: { v: unknown; on: (s: string) => void; area?: boolean; type?: string; ph?: string }) {
+function Text({ v, on, area, type = "text", ph }: { v: unknown; on: (s: string) => void; area?: boolean; type?: string; ph?: string | undefined }) {
   return area
     ? <textarea rows={4} className={input} value={str(v)} placeholder={ph} onChange={(e) => on(e.target.value)} />
     : <input type={type} className={input} value={str(v)} placeholder={ph} onChange={(e) => on(e.target.value)} />;
@@ -203,7 +203,7 @@ function Actions({ onSave, onCancel, saving, extra }: { onSave: () => void; onCa
   );
 }
 
-function move<T>(arr: T[], i: number, d: number) { const j = i + d; if (j < 0 || j >= arr.length) return arr; const a = [...arr]; [a[i], a[j]] = [a[j], a[i]]; return a; }
+function move<T>(arr: T[], i: number, d: number) { const j = i + d; if (j < 0 || j >= arr.length) return arr; const a = [...arr]; const t = a[i]!; a[i] = a[j]!; a[j] = t; return a; }
 
 /** Drag-and-drop list with up/down buttons as an accessible alternative. Calls onReorder with the new order. */
 function SortList<T extends { id: string }>({ items, render, onReorder }: { items: T[]; render: (t: T) => ReactNode; onReorder: (items: T[]) => void }) {
@@ -212,7 +212,7 @@ function SortList<T extends { id: string }>({ items, render, onReorder }: { item
     <div className="space-y-2">
       {items.map((it, i) => (
         <div key={it.id} draggable onDragStart={() => setDragI(i)} onDragOver={(e) => e.preventDefault()}
-          onDrop={() => { if (dragI === null || dragI === i) return; const a = [...items]; const [m] = a.splice(dragI, 1); a.splice(i, 0, m); setDragI(null); onReorder(a); }}
+          onDrop={() => { if (dragI === null || dragI === i) return; const a = [...items]; const [m] = a.splice(dragI, 1); a.splice(i, 0, m!); setDragI(null); onReorder(a); }}
           className="flex items-center gap-2 rounded-2xl bg-card p-2 shadow-pill">
           <GripVertical className="h-4 w-4 shrink-0 cursor-grab text-muted-foreground" aria-hidden />
           <div className="min-w-0 flex-1">{render(it)}</div>
@@ -305,14 +305,14 @@ function ProductEditor({ initial, all, onDone }: { initial: Row; all: Row[]; onD
     return null;
   };
   const save = async () => {
-    const err = validate(); if (err) return toast.error(err);
+    const err = validate(); if (err) return void toast.error(err);
     setSaving(true);
     const { id, created_at, ...rest } = v; void created_at;
     rest["active"] = rest["status"] !== "archived";
     rest["category_key"] = rest["category"];
     const r = id ? await supabase.from("products").update(rest as never).eq("id", id as string) : await supabase.from("products").insert(rest as never);
     setSaving(false);
-    if (r.error) return toast.error(r.error.message);
+    if (r.error) return void toast.error(r.error.message);
     toast.success("সেভ হয়েছে"); onDone();
   };
 
@@ -423,9 +423,9 @@ function Categories() {
   const [draft, setDraft] = useState<Row | null>(null);
   const inv = useInvalidate();
   const save = async () => {
-    if (!str(draft!["key"]).trim() || !str(draft!["name_bn"]).trim()) return toast.error("কী ও বাংলা নাম দিন");
+    if (!str(draft!["key"]).trim() || !str(draft!["name_bn"]).trim()) return void toast.error("কী ও বাংলা নাম দিন");
     const { error } = await supabase.from("categories").upsert(draft as never);
-    if (error) return toast.error(error.message);
+    if (error) return void toast.error(error.message);
     toast.success("সেভ হয়েছে"); setDraft(null); refetch(); inv("categories");
   };
   return (
@@ -458,10 +458,10 @@ function Banners() {
   const [draft, setDraft] = useState<Row | null>(null);
   const inv = useInvalidate();
   const save = async () => {
-    if (!str(draft!["image"])) return toast.error("ছবি দিন");
+    if (!str(draft!["image"])) return void toast.error("ছবি দিন");
     const { id, created_at, ...rest } = draft!; void created_at;
     const r = id ? await supabase.from("banners").update(rest as never).eq("id", id as string) : await supabase.from("banners").insert(rest as never);
-    if (r.error) return toast.error(r.error.message);
+    if (r.error) return void toast.error(r.error.message);
     toast.success("সেভ হয়েছে"); setDraft(null); refetch(); inv("banners");
   };
   const del = async (id: string) => { if (!confirm("মুছবেন?")) return; await supabase.from("banners").delete().eq("id", id); refetch(); inv("banners"); };
@@ -544,10 +544,10 @@ function Settings() {
   const set = (k: string, val: unknown) => setV({ ...v, [k]: val });
   const pay = (v["payments"] ?? { cod: true, bkash: true, nagad: true, online: false }) as Record<string, boolean>;
   const save = async () => {
-    for (const k of ["facebook", "instagram", "tiktok", "youtube", "imo"]) if (str(v[k]) && !/^https?:\/\//.test(str(v[k]))) return toast.error(`${k} লিংক https:// দিয়ে শুরু করুন`);
-    if (!(Number(v["fee_dhaka"]) >= 0) || !(Number(v["fee_outside"]) >= 0)) return toast.error("ডেলিভারি চার্জ ঠিক করুন");
+    for (const k of ["facebook", "instagram", "tiktok", "youtube", "imo"]) if (str(v[k]) && !/^https?:\/\//.test(str(v[k]))) return void toast.error(`${k} লিংক https:// দিয়ে শুরু করুন`);
+    if (!(Number(v["fee_dhaka"]) >= 0) || !(Number(v["fee_outside"]) >= 0)) return void toast.error("ডেলিভারি চার্জ ঠিক করুন");
     const { error } = await supabase.from("site_settings").upsert({ ...v, id: 1 } as never);
-    if (error) return toast.error(error.message);
+    if (error) return void toast.error(error.message);
     toast.success("সেভ হয়েছে"); setInit(v); inv("settings");
   };
   const t = (k: string, l: string, ph?: string) => <Field key={k} label={l}><Text v={v[k]} ph={ph} on={(s) => set(k, s)} /></Field>;
@@ -667,10 +667,10 @@ function Crud({ table }: { table: CT }) {
   const refresh = () => { refetch(); inv(PUBLIC_KEY[table]); };
   const save = async () => {
     const { id, created_at, ...rest } = edit!.v; void created_at;
-    if (table === "reviews" && rest["rating"] != null && (Number(rest["rating"]) < 1 || Number(rest["rating"]) > 5)) return toast.error("রেটিং ১-৫");
-    if (table === "reviews" && !str(rest["media_url"])) return toast.error("ছবি/ভিডিও লিংক দিন");
+    if (table === "reviews" && rest["rating"] != null && (Number(rest["rating"]) < 1 || Number(rest["rating"]) > 5)) return void toast.error("রেটিং ১-৫");
+    if (table === "reviews" && !str(rest["media_url"])) return void toast.error("ছবি/ভিডিও লিংক দিন");
     const r = id ? await supabase.from(table).update(rest as never).eq("id", id as string) : await supabase.from(table).insert(rest as never);
-    if (r.error) return toast.error(r.error.message);
+    if (r.error) return void toast.error(r.error.message);
     toast.success("সেভ হয়েছে"); setEdit(null); refresh();
   };
   const del = async (id: string) => {

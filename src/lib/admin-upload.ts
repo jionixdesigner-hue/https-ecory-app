@@ -14,7 +14,7 @@ function dims(file: File): Promise<{ w: number; h: number } | null> {
 }
 
 /** Uploads an admin file (JPG/PNG/PDF) as-is — no recompression — and returns a long-lived URL. */
-export async function uploadMedia(file: File, folder: string): Promise<{ url: string; warning?: string }> {
+export async function uploadMedia(file: File, folder: string): Promise<{ url: string; warning?: string | undefined }> {
   if (!OK.includes(file.type)) throw new Error("শুধু JPG, JPEG, PNG বা PDF ফাইল দিন");
   if (file.size > 10 * 1024 * 1024) throw new Error("ফাইল ১০MB এর বেশি");
   const d = await dims(file);
