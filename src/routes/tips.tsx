@@ -7,7 +7,7 @@ import { POST_CATEGORIES, catLabel, readMinutes, useBookmarks } from "@/lib/book
 
 type Kind = "tip" | "article" | "saved";
 export const Route = createFileRoute("/tips")({
-  validateSearch: (s: Record<string, unknown>): { kind?: Kind } => ({ kind: s["kind"] === "article" || s["kind"] === "saved" ? (s["kind"] as Kind) : undefined }),
+  validateSearch: (s: Record<string, unknown>): { kind?: Kind | undefined } => ({ kind: s["kind"] === "article" || s["kind"] === "saved" ? (s["kind"] as Kind) : undefined }),
   head: () => ({
     meta: [
       { title: "হেলথ টিপস ও আর্টিকেল — ইকোরি" },
