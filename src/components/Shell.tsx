@@ -1,8 +1,9 @@
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { Home, ShoppingBag, ShoppingCart, PackageSearch, Stethoscope, ChevronLeft, Phone, MessageCircle, Menu, BadgeCheck, HeartPulse, UserRound, Camera, BookOpen, MapPin, ShieldCheck } from "lucide-react";
-import { useSettings, useStore } from "@/lib/store";
+import { useStore } from "@/lib/store";
 import logo from "@/assets/ecory-logo.png.asset.json";
+import { SUPPORT } from "@/lib/contacts";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
@@ -10,7 +11,6 @@ export function Shell({ children, title, bottomBar }: { children: ReactNode; tit
   const { t, lang, setLang, cart } = useStore();
   const router = useRouter();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const { data: s } = useSettings();
   const count = cart.reduce((a, c) => a + c.qty, 0);
   const nav = [
     { to: "/", icon: Home, label: t("home") },
@@ -81,23 +81,19 @@ export function Shell({ children, title, bottomBar }: { children: ReactNode; tit
 
         {bottomBar && <div className="relative z-30 px-4 pt-2">{bottomBar}</div>}
 
-        {s && (s.support_phone || s.whatsapp) && (
-          <div className={`absolute right-4 z-20 flex flex-col gap-2 ${bottomBar ? "bottom-44" : "bottom-24"}`}>
-            {s.whatsapp && (
-              <a href={`https://wa.me/${s.whatsapp}`} target="_blank" rel="noreferrer" aria-label="WhatsApp" className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-soft">
-                <MessageCircle className="h-5 w-5" />
-              </a>
-            )}
-            {s.support_phone && (
-              <a href={`tel:${s.support_phone}`} aria-label={t("call")} className="flex h-12 w-12 items-center justify-center rounded-full bg-ink text-background shadow-soft">
-                <Phone className="h-5 w-5" />
-              </a>
-            )}
+        {!bottomBar && (
+          <div className="absolute bottom-28 right-4 z-20 flex flex-col gap-2">
+            <a href={SUPPORT.whatsappHref} target="_blank" rel="noreferrer" aria-label={`WhatsApp ${SUPPORT.whatsappDisplay}`} className="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-soft">
+              <MessageCircle className="h-5 w-5" />
+            </a>
+            <a href={SUPPORT.callHref} aria-label={`${t("call")} ${SUPPORT.callDisplay}`} className="flex h-11 w-11 items-center justify-center rounded-full bg-ink text-background shadow-soft">
+              <Phone className="h-5 w-5" />
+            </a>
           </div>
         )}
 
         <nav className="bg-background px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
-          <div className="flex items-stretch justify-between gap-1 rounded-[1.75rem] border border-border/60 bg-card p-1.5 shadow-soft">
+          <div className="flex items-stretch justify-between gap-1 rounded-full border border-border/60 bg-card px-4 py-1.5 shadow-soft">
             {nav.map((n) => {
               const active = pathname === n.to;
               return (
@@ -105,11 +101,13 @@ export function Shell({ children, title, bottomBar }: { children: ReactNode; tit
                   key={n.to}
                   to={n.to}
                   activeOptions={{ exact: n.to === "/" }}
-                  className={`flex h-16 min-w-11 flex-1 flex-col items-center justify-center gap-1 rounded-2xl transition-colors duration-200 ${active ? "bg-primary text-primary-foreground" : ""}`}
+                  className="flex h-14 min-w-11 flex-1 flex-col items-center justify-center gap-0.5"
                   aria-current={active ? "page" : undefined}
                 >
-                  <n.icon className={`h-5 w-5 transition-colors duration-200 ${active ? "text-primary-foreground" : "text-muted-foreground"}`} />
-                  <span className={`max-w-full truncate px-0.5 text-center text-[10.5px] leading-none transition-colors duration-200 ${active ? "font-semibold text-primary-foreground" : "font-medium text-muted-foreground"}`}>
+                  <span className={`flex h-7 w-10 items-center justify-center rounded-full transition-colors duration-200 ${active ? "bg-primary-soft" : ""}`}>
+                    <n.icon className={`h-5 w-5 transition-colors duration-200 ${active ? "text-accent-foreground" : "text-muted-foreground"}`} />
+                  </span>
+                  <span className={`max-w-full truncate px-0.5 text-center text-[10.5px] leading-none transition-colors duration-200 ${active ? "font-semibold text-accent-foreground" : "font-medium text-muted-foreground"}`}>
                     {n.label}
                   </span>
                 </Link>

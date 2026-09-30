@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
-import { Search, Camera, Stethoscope, BadgeCheck } from "lucide-react";
+import { Search, Camera, Stethoscope, BadgeCheck, Phone, MessageCircle } from "lucide-react";
+import { SUPPORT } from "@/lib/contacts";
 import { Shell } from "@/components/Shell";
 import { CategoryRail } from "@/components/CategoryRail";
 import { ProductCard } from "@/components/ProductCard";
@@ -123,7 +124,11 @@ function Home() {
         {shortcuts.map((x) => <Link key={x.to} to={x.to} className="flex min-w-0 flex-col items-center gap-1.5 rounded-2xl bg-card px-1 py-3 text-center shadow-pill"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-soft"><x.icon className="h-4.5 w-4.5 text-accent-foreground" /></span><span className="line-clamp-1 text-[11px] font-bold">{x.label}</span></Link>)}
       </div>
 
-      <div className="mt-6 flex items-center justify-between"><h3 className="font-extrabold">{t("categories")}</h3><button onClick={() => setCat(null)} className="text-xs font-bold text-primary">{t("seeAll")}</button></div>
+      <div className="mt-4 grid grid-cols-2 gap-2">
+        <a href={SUPPORT.callHref} className="flex items-center justify-center gap-2 rounded-full bg-card py-2.5 text-xs font-bold shadow-pill"><Phone className="h-4 w-4 text-primary" />{lang === "bn" ? "কল করুন" : "Call"} · {SUPPORT.callDisplay}</a>
+        <a href={SUPPORT.whatsappHref} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2 rounded-full bg-card py-2.5 text-xs font-bold shadow-pill"><MessageCircle className="h-4 w-4 text-primary" />WhatsApp</a>
+      </div>
+      <div className="mt-6 flex items-center justify-between"><h3 className="font-extrabold">{t("categories")}</h3><Link to="/products" search={{ category: undefined }} className="text-xs font-bold text-primary">{lang === "bn" ? "সব ক্যাটাগরি" : "All categories"}</Link></div>
       <div className="mt-3"><CategoryRail lang={lang} active={cat} onSelect={(key) => setCat(cat === key ? null : key)} /></div>
 
       <div className="mt-5 flex items-center justify-between"><h3 className="font-extrabold">{cat ? t("products") : t("allProducts")}</h3><Link to="/products" search={{ category: undefined }} className="text-xs font-bold text-primary">{t("seeAll")}</Link></div>

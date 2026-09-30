@@ -6,9 +6,11 @@ import { toast } from "sonner";
 import { Shell } from "@/components/Shell";
 import { ProductCard } from "@/components/ProductCard";
 import { OrderBar } from "@/components/OrderBar";
-import { BDT, productVariants, useProducts, useSettings, useStore } from "@/lib/store";
+import { BDT, productVariants, useProducts, useStore } from "@/lib/store";
 import { useSession } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
+import { SUPPORT } from "@/lib/contacts";
+import { SocialLinks } from "@/components/SocialLinks";
 
 export const Route = createFileRoute("/profile")({
   head: () => ({
@@ -95,8 +97,9 @@ function Profile() {
         {row(<MapPin className="h-4 w-4" />, bn ? "আমাদের আউটলেট" : "Our outlets", undefined, "/outlets")}
         {row(<BadgeCheck className="h-4 w-4" />, bn ? "আমাদের সম্পর্কে ও সার্টিফিকেট" : "About & certificates", undefined, "/certifications")}
         {row(<ShieldCheck className="h-4 w-4" />, bn ? "গোপনীয়তা নীতি ও শর্তাবলি" : "Privacy & terms", undefined, "/privacy")}
-        {user && row(<LogOut className="h-4 w-4" />, bn ? "লগআউট" : "Log out", logout)}
       </section>
+      <SocialLinks bn={bn} />
+      {user && <section className="mt-4 overflow-hidden rounded-3xl bg-card shadow-pill">{row(<LogOut className="h-4 w-4" />, bn ? "লগআউট" : "Log out", logout)}</section>}
     </>;
   }
   return <Shell title={bn ? "প্রোফাইল" : "Profile"} bottomBar={bar}>{body}</Shell>;
@@ -258,12 +261,10 @@ function Favourites() {
 function Support() {
   const { lang } = useStore();
   const bn = lang === "bn";
-  const { data: s, isLoading } = useSettings();
-  if (isLoading) return <Loader2 className="mx-auto h-6 w-6 animate-spin text-primary" />;
   const items = [
-    s?.support_phone && { href: `tel:${s.support_phone}`, icon: Phone, label: bn ? "কল করুন" : "Call us", sub: s.support_phone },
-    s?.whatsapp && { href: `https://wa.me/${s.whatsapp.replace(/\D/g, "")}`, icon: MessageCircle, label: "WhatsApp", sub: s.whatsapp },
-  ].filter(Boolean) as { href: string; icon: typeof Phone; label: string; sub: string }[];
+    { href: SUPPORT.callHref, icon: Phone, label: bn ? "কল করুন" : "Call us", sub: SUPPORT.callDisplay },
+    { href: SUPPORT.whatsappHref, icon: MessageCircle, label: "WhatsApp", sub: SUPPORT.whatsappDisplay },
+  ];
   return <div className="space-y-3">
     {items.map((i) => <a key={i.href} href={i.href} target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-3xl bg-card p-4 shadow-pill"><span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary text-primary-foreground"><i.icon className="h-5 w-5" /></span><div><p className="font-extrabold">{i.label}</p><p className="text-sm text-muted-foreground">{i.sub}</p></div></a>)}
     <p className="rounded-2xl bg-primary-soft p-3 text-xs text-accent-foreground">{bn ? "ইমেইল সহায়তার ঠিকানা এখনো যোগ করা হয়নি।" : "Support email has not been configured yet."}</p>
