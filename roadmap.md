@@ -57,3 +57,9 @@
 - [x] Inactive stacked labels and active expanded lime icon+label capsule
 - [x] Guest mobile save/unsave, count, reload, empty/saved page and navigation verified
 - [ ] Signed-in merge verification (blocked: no account exists yet)
+
+## Admin panel (in progress)
+- [ ] Full admin panel per approved plan (products, variants, images, categories, banners, certificates, content, contacts, delivery, orders, history)
+
+## Articles & tips (queued)
+- [ ] 24 Bangla articles + 40 health tips per uploaded brief
