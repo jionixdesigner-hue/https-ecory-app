@@ -8,7 +8,33 @@ import { useProducts, useStore } from "@/lib/store";
 import bannerMethimix from "@/assets/banner-methimix.png.asset.json";
 import bannerHoney from "@/assets/banner-honey.png.asset.json";
 
-const BANNERS = [bannerHoney.url, bannerMethimix.url];
+import prodMM from "@/assets/prod-mm.png.asset.json";
+import ecoryLogo from "@/assets/ecory-logo.png.asset.json";
+
+const METHI_ID = "f33eca21-6626-4a0f-9379-5a5a91525bed";
+type Slide = { kind: "image"; src: string } | { kind: "clean" } | { kind: "nature" };
+const SLIDES: Slide[] = [{ kind: "clean" }, { kind: "nature" }, { kind: "image", src: bannerHoney.url }, { kind: "image", src: bannerMethimix.url }];
+const BANNERS = SLIDES;
+
+function MethiSlide({ variant }: { variant: "clean" | "nature" }) {
+  const dark = variant === "nature";
+  return (
+    <div className={`relative flex h-full w-full items-center overflow-hidden px-[5%] pb-3 font-['Hind_Siliguri'] ${dark ? "bg-[radial-gradient(circle_at_75%_50%,oklch(0.48_0.09_150)_0%,oklch(0.27_0.05_155)_55%)]" : "bg-[linear-gradient(120deg,oklch(0.98_0.012_90)_0%,oklch(0.93_0.03_140)_100%)]"}`}>
+      {dark && <><span className="absolute -left-4 -top-4 h-16 w-16 rotate-45 rounded-[60%_0] bg-primary/25" /><span className="absolute -bottom-5 right-2 h-14 w-14 -rotate-12 rounded-[60%_0] bg-primary/20" /></>}
+      <div className="relative z-10 flex w-[56%] flex-col items-start gap-1">
+        <img src={ecoryLogo.url} alt="Ecory" draggable={false} className="h-6 w-6 rounded-md object-contain" />
+        <span className={`text-[10px] font-semibold ${dark ? "text-primary" : "text-[oklch(0.4_0.08_150)]"}`}>ইকোরি মেথিমিক্স</span>
+        <h2 className={`text-[clamp(15px,4.6vw,22px)] font-bold leading-[1.15] ${dark ? "text-[oklch(0.98_0.01_110)]" : "text-[oklch(0.25_0.05_155)]"}`}>
+          {dark ? <>প্রকৃতির যত্নে,<br />প্রতিদিনের স্বস্তি</> : <>পেট ভালো থাকলে,<br />জীবন ভালো</>}
+        </h2>
+        <span className={`mt-1 rounded-full px-3 py-1 text-[10px] font-bold ${dark ? "bg-primary text-[oklch(0.2_0.04_155)]" : "bg-[oklch(0.3_0.06_155)] text-[oklch(0.98_0.01_110)]"}`}>
+          {dark ? "বিস্তারিত দেখুন ↗" : "এখনই কিনুন ↗"}
+        </span>
+      </div>
+      <img src={prodMM.url} alt="ইকোরি মেথিমিক্স" draggable={false} className="relative z-10 ml-auto h-[82%] w-[40%] object-contain drop-shadow-[0_8px_12px_rgba(0,0,0,0.25)]" />
+    </div>
+  );
+}
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [{ title: "ইকোরি — ন্যাচারাল সাপ্লিমেন্ট স্টোর" }, { name: "description", content: "খাঁটি ও প্রাকৃতিক সাপ্লিমেন্ট, মধু ও হারবাল পণ্য।" }] }),
@@ -59,7 +85,7 @@ function Home() {
 
       <section className="relative mt-5 select-none">
         <div
-          className="relative aspect-[2.15/1] touch-pan-y overflow-hidden rounded-[1.75rem] shadow-soft"
+          className="banner-mask relative aspect-[2.15/1] touch-pan-y overflow-hidden rounded-[1.75rem]"
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
@@ -73,24 +99,20 @@ function Home() {
               transition: drag.current.active ? "none" : "transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)",
             }}
           >
-            {BANNERS.map((src) => (
-              <Link key={src} to="/products" search={{ category: undefined }} className="block h-full w-full shrink-0" draggable={false}>
-                <img src={src} alt="" draggable={false} className="h-full w-full object-cover" />
+            {SLIDES.map((s, i) => (
+              <Link key={i} to="/product/$id" params={{ id: METHI_ID }} className="block h-full w-full shrink-0" draggable={false}>
+                {s.kind === "image" ? <img src={s.src} alt="" draggable={false} className="h-full w-full object-cover" /> : <MethiSlide variant={s.kind} />}
               </Link>
             ))}
           </div>
-          {/* curved bottom cutout: page background rises into the banner */}
-    <svg viewBox="0 0 100 14" preserveAspectRatio="none" className="pointer-events-none absolute -bottom-px left-0 z-10 h-3.5 w-full" aria-hidden>
-      <path d="M0,14 L0,10 L39,10 C43,10 44,3 50,3 C56,3 57,10 61,10 L100,10 L100,14 Z" fill="var(--background)" />
-    </svg>
         </div>
-        <div className="pointer-events-none absolute -bottom-0.5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5">
-          {BANNERS.map((_, i) => (
+        <div className="pointer-events-none absolute bottom-0 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1">
+          {SLIDES.map((_, i) => (
             <button
               key={i}
               aria-label={`Slide ${i + 1}`}
               onClick={() => setSlide(i)}
-              className={`pointer-events-auto h-1.5 rounded-full transition-all duration-300 ${i === slide ? "w-5 bg-primary" : "w-1.5 bg-muted-foreground/30"}`}
+              className={`pointer-events-auto h-1.5 rounded-full transition-all duration-300 ${i === slide ? "w-4 bg-primary" : "w-1.5 bg-muted-foreground/30"}`}
             />
           ))}
         </div>
