@@ -28,6 +28,7 @@
 
 ## Brief v2 (uploaded spec)
 - [x] Real product packaging images uploaded and mapped
+- [ ] Hazam & Stevia products (images ready; blocked: price/details needed)
 - [x] Wide pill category bar (light ash, name + icon)
 - [x] Light product cards per reference
 - [ ] Bottom nav Home → Category → Health Tips → Profile
