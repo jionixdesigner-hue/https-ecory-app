@@ -8,7 +8,7 @@ import { BDT, pick, productVariants, useProducts, useSettings, useStore } from "
 import { useSession } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 
-type Search = { buy?: string; variant?: string; qty?: number };
+type Search = { buy?: string | undefined; variant?: string | undefined; qty?: number | undefined };
 
 export const Route = createFileRoute("/checkout")({
   validateSearch: (s: Record<string, unknown>): Search => ({

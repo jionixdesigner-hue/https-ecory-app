@@ -14,5 +14,5 @@ export function useSession() {
 }
 
 const BN = "০১২৩৪৫৬৭৮৯";
-export const bnDigits = (s: string) => s.replace(/\d/g, (d) => BN[Number(d)]);
+export const bnDigits = (s: string) => s.replace(/\d/g, (d) => BN.charAt(Number(d)));
 export const takaBn = (n: number, lang: "bn" | "en") => (lang === "bn" ? `৳${bnDigits(n.toLocaleString("en-IN"))}` : `৳${n.toLocaleString("en-IN")}`);

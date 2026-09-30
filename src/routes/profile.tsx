@@ -110,18 +110,18 @@ function AuthForm({ onDone }: { onDone: () => void }) {
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const submit = async () => {
-    if (!/^\S+@\S+\.\S+$/.test(f.email) || f.pw.length < 6) return toast.error(bn ? "সঠিক ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন" : "Valid email and 6+ char password required");
-    if (mode === "up" && (!f.name.trim() || !/^01\d{9}$/.test(f.phone))) return toast.error(bn ? "নাম ও সঠিক মোবাইল নম্বর দিন" : "Enter name and valid mobile");
+    if (!/^\S+@\S+\.\S+$/.test(f.email) || f.pw.length < 6) { toast.error(bn ? "সঠিক ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন" : "Valid email and 6+ char password required"); return; }
+    if (mode === "up" && (!f.name.trim() || !/^01\d{9}$/.test(f.phone))) { toast.error(bn ? "নাম ও সঠিক মোবাইল নম্বর দিন" : "Enter name and valid mobile"); return; }
     setBusy(true);
     if (mode === "in") {
       const { error } = await supabase.auth.signInWithPassword({ email: f.email.trim(), password: f.pw });
       setBusy(false);
-      if (error) return toast.error(bn ? "ইমেইল বা পাসওয়ার্ড ভুল, অথবা ইমেইল নিশ্চিত করা হয়নি" : error.message);
+      if (error) { toast.error(bn ? "ইমেইল বা পাসওয়ার্ড ভুল, অথবা ইমেইল নিশ্চিত করা হয়নি" : error.message); return; }
       toast.success(bn ? "লগইন সফল" : "Logged in"); onDone();
     } else {
       const { error } = await supabase.auth.signUp({ email: f.email.trim(), password: f.pw, options: { emailRedirectTo: `${window.location.origin}/profile`, data: { full_name: f.name.trim(), phone: f.phone } } });
       setBusy(false);
-      if (error) return toast.error(error.message);
+      if (error) { toast.error(error.message); return; }
       localStorage.setItem("ecory-pending-profile", JSON.stringify({ full_name: f.name.trim(), phone: f.phone }));
       setSent(true);
     }
@@ -149,11 +149,11 @@ function EditProfile({ userId, email, initial, onDone }: { userId: string; email
     img.src = URL.createObjectURL(file);
   };
   const save = async () => {
-    if (!f.full_name.trim() || (f.phone && !/^01\d{9}$/.test(f.phone))) return toast.error(bn ? "নাম ও সঠিক মোবাইল নম্বর দিন" : "Enter name and valid mobile");
+    if (!f.full_name.trim() || (f.phone && !/^01\d{9}$/.test(f.phone))) { toast.error(bn ? "নাম ও সঠিক মোবাইল নম্বর দিন" : "Enter name and valid mobile"); return; }
     setBusy(true);
     const { error } = await supabase.from("profiles").upsert({ id: userId, full_name: f.full_name.trim().slice(0, 100), phone: f.phone, email: f.email.trim().slice(0, 255), avatar: f.avatar, updated_at: new Date().toISOString() });
     setBusy(false);
-    if (error) return toast.error(bn ? "সেভ হয়নি" : error.message);
+    if (error) { toast.error(bn ? "সেভ হয়নি" : error.message); return; }
     toast.success(bn ? "প্রোফাইল সেভ হয়েছে" : "Profile saved"); onDone();
   };
   return <div className="space-y-3">
@@ -220,11 +220,11 @@ function Addresses({ userId }: { userId: string }) {
   };
   const save = async () => {
     if (!edit) return;
-    if (!edit.name.trim() || !/^01\d{9}$/.test(edit.phone) || edit.address.trim().length < 5) return toast.error(bn ? "নাম, মোবাইল ও ঠিকানা দিন" : "Name, mobile and address required");
+    if (!edit.name.trim() || !/^01\d{9}$/.test(edit.phone) || edit.address.trim().length < 5) { toast.error(bn ? "নাম, মোবাইল ও ঠিকানা দিন" : "Name, mobile and address required"); return; }
     const row = { label: edit.label.slice(0, 40), name: edit.name.trim().slice(0, 100), phone: edit.phone, address: edit.address.trim().slice(0, 500), area: edit.area, user_id: userId, is_default: edit.is_default || !q.data?.length };
     if (row.is_default) await supabase.from("addresses").update({ is_default: false }).eq("user_id", userId);
     const { error } = edit.id ? await supabase.from("addresses").update(row).eq("id", edit.id) : await supabase.from("addresses").insert(row);
-    if (error) return toast.error(bn ? "সেভ হয়নি" : error.message);
+    if (error) { toast.error(bn ? "সেভ হয়নি" : error.message); return; }
     setEdit(null); refresh(); toast.success(bn ? "ঠিকানা সেভ হয়েছে" : "Address saved");
   };
   const del = async (id: string) => { await supabase.from("addresses").delete().eq("id", id); refresh(); };
