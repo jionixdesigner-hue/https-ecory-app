@@ -97,18 +97,25 @@ export function Shell({ children, title, bottomBar }: { children: ReactNode; tit
         )}
 
         <nav className="bg-background px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2">
-          <div className="flex items-center justify-between gap-1 rounded-full bg-card p-1.5 shadow-pill">
-            {nav.map((n) => (
-              <Link
-                key={n.to}
-                to={n.to}
-                activeOptions={{ exact: n.to === "/" }}
-                className={`relative flex h-12 min-w-11 items-center justify-center gap-1.5 rounded-full px-2 text-[10px] font-semibold text-muted-foreground transition-all ${pathname === n.to ? "flex-[1.8] bg-primary text-primary-foreground" : "flex-1"}`}
-              >
-                <n.icon className="h-5 w-5" />
-                {pathname === n.to && <span className="max-w-20 truncate">{n.label}</span>}
-              </Link>
-            ))}
+          <div className="flex items-stretch justify-between gap-1 rounded-full bg-card p-1.5 shadow-pill">
+            {nav.map((n) => {
+              const active = pathname === n.to;
+              return (
+                <Link
+                  key={n.to}
+                  to={n.to}
+                  activeOptions={{ exact: n.to === "/" }}
+                  className={`relative flex min-w-11 items-center justify-center rounded-full transition-all ${active ? "h-14 flex-[1.8] flex-row gap-1.5 bg-primary px-2 text-[10px] font-semibold text-primary-foreground" : "h-16 flex-1 flex-col gap-0.5 bg-transparent px-1 text-[10px] font-medium leading-none text-muted-foreground"}`}
+                >
+                  <n.icon className={active ? "h-5 w-5" : "h-[18px] w-[18px]"} />
+                  {active ? (
+                    <span className="max-w-20 truncate">{n.label}</span>
+                  ) : (
+                    <span className="max-w-full truncate text-center text-[10.5px]">{n.label}</span>
+                  )}
+                </Link>
+              );
+            })}
           </div>
         </nav>
       </div>
