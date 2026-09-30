@@ -81,7 +81,7 @@ function CartPage() {
           <div className="space-y-2.5">
             {lines.map((l) => (
               <div key={`${l.id}-${l.variantId ?? "base"}`} className="flex items-center gap-3 rounded-3xl bg-card p-2.5 shadow-pill">
-                <img src={l.variant?.image || l.p!.image} alt="" className="h-16 w-16 rounded-2xl object-cover" />
+                <img src={l.variant?.image || l.p!.image} alt="" className="h-16 w-16 rounded-2xl bg-[oklch(0.95_0.004_110)] object-contain p-1.5" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold">{pick(l.p!, "name", lang)}</p>
                   {l.variant && <p className="text-[10px] text-muted-foreground">{lang === "bn" ? l.variant.label_bn : l.variant.label_en}</p>}
