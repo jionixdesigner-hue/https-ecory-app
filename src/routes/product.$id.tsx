@@ -38,7 +38,7 @@ function ProductPage() {
   return <Shell title={p ? pick(p, "name", lang) : ""}>
     {isLoading ? null : !p ? <p className="py-10 text-center text-muted-foreground">—</p> : <div className="pb-24">
       <div className="relative overflow-hidden rounded-[2rem] bg-card p-2 shadow-soft">
-        <img src={image} alt={p.name_bn} className="aspect-square w-full rounded-[1.6rem] object-cover" />
+        <img src={image} alt={p.name_bn} className="aspect-square w-full rounded-[1.6rem] bg-secondary object-contain p-6" />
         <button onClick={() => toggleFavourite(p.id)} className="absolute right-5 top-5 flex h-10 w-10 items-center justify-center rounded-full bg-card/90 shadow-pill backdrop-blur" aria-label="Favourite"><Heart className={`h-5 w-5 ${favourites.includes(p.id) ? "fill-primary text-primary" : ""}`} /></button>
       </div>
       <h2 className="mt-5 text-xl font-extrabold leading-snug">{pick(p, "name", lang)}</h2>
