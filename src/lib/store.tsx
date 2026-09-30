@@ -106,7 +106,7 @@ type Ctx = {
   toggleFavourite: (id: string) => void;
 };
 // Keep one context instance across hot reloads so provider and consumers always match.
-const g = globalThis as unknown as { __ecoryStoreCtx?: React.Context<Ctx | null> };
+const g = globalThis as unknown as { __ecoryStoreCtx?: import("react").Context<Ctx | null> };
 const StoreCtx = g.__ecoryStoreCtx ?? (g.__ecoryStoreCtx = createContext<Ctx | null>(null));
 
 export function StoreProvider({ children }: { children: ReactNode }) {
