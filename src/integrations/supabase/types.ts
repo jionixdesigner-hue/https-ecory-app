@@ -50,30 +50,129 @@ export type Database = {
         }
         Relationships: []
       }
+      audit_log: {
+        Row: {
+          action: string
+          actor: string | null
+          changes: Json
+          created_at: string
+          id: string
+          row_id: string
+          table_name: string
+        }
+        Insert: {
+          action: string
+          actor?: string | null
+          changes?: Json
+          created_at?: string
+          id?: string
+          row_id: string
+          table_name: string
+        }
+        Update: {
+          action?: string
+          actor?: string | null
+          changes?: Json
+          created_at?: string
+          id?: string
+          row_id?: string
+          table_name?: string
+        }
+        Relationships: []
+      }
+      banners: {
+        Row: {
+          alt_bn: string
+          created_at: string
+          id: string
+          image: string
+          link: string
+          sort: number
+          visible: boolean
+        }
+        Insert: {
+          alt_bn?: string
+          created_at?: string
+          id?: string
+          image: string
+          link?: string
+          sort?: number
+          visible?: boolean
+        }
+        Update: {
+          alt_bn?: string
+          created_at?: string
+          id?: string
+          image?: string
+          link?: string
+          sort?: number
+          visible?: boolean
+        }
+        Relationships: []
+      }
+      categories: {
+        Row: {
+          icon: string
+          key: string
+          name_bn: string
+          name_en: string
+          sort: number
+          visible: boolean
+        }
+        Insert: {
+          icon?: string
+          key: string
+          name_bn: string
+          name_en?: string
+          sort?: number
+          visible?: boolean
+        }
+        Update: {
+          icon?: string
+          key?: string
+          name_bn?: string
+          name_en?: string
+          sort?: number
+          visible?: boolean
+        }
+        Relationships: []
+      }
       certifications: {
         Row: {
           cert_no: string
           created_at: string
+          doc_url: string
           id: string
           image: string
           issuer: string
+          scope: string
+          sort: number
           title: string
+          valid_until: string
         }
         Insert: {
           cert_no?: string
           created_at?: string
+          doc_url?: string
           id?: string
           image?: string
           issuer?: string
+          scope?: string
+          sort?: number
           title: string
+          valid_until?: string
         }
         Update: {
           cert_no?: string
           created_at?: string
+          doc_url?: string
           id?: string
           image?: string
           issuer?: string
+          scope?: string
+          sort?: number
           title?: string
+          valid_until?: string
         }
         Relationships: []
       }
@@ -167,6 +266,7 @@ export type Database = {
           status: string
           subtotal: number
           total: number
+          tracking: string
           trx_id: string | null
           user_id: string | null
         }
@@ -185,6 +285,7 @@ export type Database = {
           status?: string
           subtotal: number
           total: number
+          tracking?: string
           trx_id?: string | null
           user_id?: string | null
         }
@@ -203,8 +304,42 @@ export type Database = {
           status?: string
           subtotal?: number
           total?: number
+          tracking?: string
           trx_id?: string | null
           user_id?: string | null
+        }
+        Relationships: []
+      }
+      outlets: {
+        Row: {
+          address: string
+          id: string
+          map_url: string
+          name: string
+          phone: string
+          photo: string
+          sort: number
+          visible: boolean
+        }
+        Insert: {
+          address?: string
+          id?: string
+          map_url?: string
+          name: string
+          phone?: string
+          photo?: string
+          sort?: number
+          visible?: boolean
+        }
+        Update: {
+          address?: string
+          id?: string
+          map_url?: string
+          name?: string
+          phone?: string
+          photo?: string
+          sort?: number
+          visible?: boolean
         }
         Relationships: []
       }
@@ -212,30 +347,42 @@ export type Database = {
         Row: {
           body_bn: string
           body_en: string
+          category: string
           created_at: string
           id: string
           image: string
           kind: string
+          reviewed_at: string | null
+          sources: string
+          status: string
           title_bn: string
           title_en: string
         }
         Insert: {
           body_bn?: string
           body_en?: string
+          category?: string
           created_at?: string
           id?: string
           image?: string
           kind?: string
+          reviewed_at?: string | null
+          sources?: string
+          status?: string
           title_bn: string
           title_en?: string
         }
         Update: {
           body_bn?: string
           body_en?: string
+          category?: string
           created_at?: string
           id?: string
           image?: string
           kind?: string
+          reviewed_at?: string | null
+          sources?: string
+          status?: string
           title_bn?: string
           title_en?: string
         }
@@ -244,6 +391,7 @@ export type Database = {
       products: {
         Row: {
           active: boolean
+          badges: Json
           benefits_bn: string
           benefits_en: string
           category: string
@@ -253,20 +401,33 @@ export type Database = {
           created_at: string
           desc_bn: string
           desc_en: string
+          featured: boolean
+          gallery: Json
           id: string
           image: string
+          in_stock: boolean
+          ingredients_bn: string
+          ingredients_en: string
+          manual_locked: boolean
           name_bn: string
           name_en: string
+          offer_text_bn: string
           old_price: number | null
           price: number
+          related: Json
+          short_bn: string
+          short_en: string
+          sku: string
           sort: number
           source_url: string
+          status: string
           usage_bn: string
           usage_en: string
           variants: Json
         }
         Insert: {
           active?: boolean
+          badges?: Json
           benefits_bn?: string
           benefits_en?: string
           category?: string
@@ -276,20 +437,33 @@ export type Database = {
           created_at?: string
           desc_bn?: string
           desc_en?: string
+          featured?: boolean
+          gallery?: Json
           id?: string
           image?: string
+          in_stock?: boolean
+          ingredients_bn?: string
+          ingredients_en?: string
+          manual_locked?: boolean
           name_bn: string
           name_en?: string
+          offer_text_bn?: string
           old_price?: number | null
           price: number
+          related?: Json
+          short_bn?: string
+          short_en?: string
+          sku?: string
           sort?: number
           source_url?: string
+          status?: string
           usage_bn?: string
           usage_en?: string
           variants?: Json
         }
         Update: {
           active?: boolean
+          badges?: Json
           benefits_bn?: string
           benefits_en?: string
           category?: string
@@ -299,14 +473,26 @@ export type Database = {
           created_at?: string
           desc_bn?: string
           desc_en?: string
+          featured?: boolean
+          gallery?: Json
           id?: string
           image?: string
+          in_stock?: boolean
+          ingredients_bn?: string
+          ingredients_en?: string
+          manual_locked?: boolean
           name_bn?: string
           name_en?: string
+          offer_text_bn?: string
           old_price?: number | null
           price?: number
+          related?: Json
+          short_bn?: string
+          short_en?: string
+          sku?: string
           sort?: number
           source_url?: string
+          status?: string
           usage_bn?: string
           usage_en?: string
           variants?: Json
@@ -350,6 +536,7 @@ export type Database = {
           media_url: string
           name: string
           product_id: string | null
+          rating: number | null
           sort: number
           source_url: string
           text_bn: string
@@ -363,6 +550,7 @@ export type Database = {
           media_url: string
           name?: string
           product_id?: string | null
+          rating?: number | null
           sort?: number
           source_url?: string
           text_bn?: string
@@ -376,6 +564,7 @@ export type Database = {
           media_url?: string
           name?: string
           product_id?: string | null
+          rating?: number | null
           sort?: number
           source_url?: string
           text_bn?: string
@@ -398,10 +587,21 @@ export type Database = {
           banner_title_bn: string
           banner_title_en: string
           bkash: string
+          email: string
+          facebook: string
+          fee_dhaka: number
+          fee_outside: number
+          free_delivery_min: number | null
+          home_sections: Json
           id: number
+          imo: string
+          instagram: string
           nagad: string
+          payments: Json
           support_phone: string
+          tiktok: string
           whatsapp: string
+          youtube: string
         }
         Insert: {
           banner_image?: string
@@ -410,10 +610,21 @@ export type Database = {
           banner_title_bn?: string
           banner_title_en?: string
           bkash?: string
+          email?: string
+          facebook?: string
+          fee_dhaka?: number
+          fee_outside?: number
+          free_delivery_min?: number | null
+          home_sections?: Json
           id?: number
+          imo?: string
+          instagram?: string
           nagad?: string
+          payments?: Json
           support_phone?: string
+          tiktok?: string
           whatsapp?: string
+          youtube?: string
         }
         Update: {
           banner_image?: string
@@ -422,10 +633,21 @@ export type Database = {
           banner_title_bn?: string
           banner_title_en?: string
           bkash?: string
+          email?: string
+          facebook?: string
+          fee_dhaka?: number
+          fee_outside?: number
+          free_delivery_min?: number | null
+          home_sections?: Json
           id?: number
+          imo?: string
+          instagram?: string
           nagad?: string
+          payments?: Json
           support_phone?: string
+          tiktok?: string
           whatsapp?: string
+          youtube?: string
         }
         Relationships: []
       }
@@ -482,6 +704,7 @@ export type Database = {
           payment_method: string
           status: string
           total: number
+          tracking: string
         }[]
       }
     }

@@ -92,7 +92,7 @@ export const CATEGORIES = [
   { key: "nutrition", bn: "দৈনন্দিন পুষ্টি", en: "Daily Nutrition" },
 ] as const;
 
-export type ProductVariant = { id: string; label_bn: string; label_en: string; price: number; image?: string };
+export type ProductVariant = { id: string; label_bn: string; label_en: string; price: number; old_price?: number | null; sku?: string; in_stock?: boolean; disabled?: boolean; image?: string };
 type CartItem = { id: string; qty: number; variantId?: string };
 type Ctx = {
   lang: Lang;
@@ -217,7 +217,7 @@ export function productVariants(product: Product): ProductVariant[] {
   return product.variants.filter((v): v is ProductVariant => {
     if (!v || typeof v !== "object" || Array.isArray(v)) return false;
     const row = v as Record<string, unknown>;
-    return typeof row["id"] === "string" && typeof row["label_bn"] === "string" && typeof row["label_en"] === "string" && typeof row["price"] === "number";
+    return row["disabled"] !== true && typeof row["id"] === "string" && typeof row["label_bn"] === "string" && typeof row["label_en"] === "string" && typeof row["price"] === "number";
   });
 }
 
@@ -225,7 +225,7 @@ export function useProducts() {
   return useQuery({
     queryKey: ["products"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("products").select("*").eq("active", true).order("sort");
+      const { data, error } = await supabase.from("products").select("*").eq("active", true).eq("status", "published").order("sort");
       if (error) throw error;
       return data;
     },
@@ -240,6 +240,31 @@ export function useSettings() {
       return data;
     },
   });
+}
+export function useCategories() {
+  return useQuery({
+    queryKey: ["categories"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("categories").select("*").eq("visible", true).order("sort");
+      if (error) throw error;
+      return data.map((c) => ({ key: c.key, bn: c.name_bn, en: c.name_en || c.name_bn, icon: c.icon }));
+    },
+    placeholderData: CATEGORIES.map((c) => ({ ...c, icon: "" })),
+  });
+}
+export function useBanners() {
+  return useQuery({
+    queryKey: ["banners"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("banners").select("*").eq("visible", true).order("sort");
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+export function deliveryFee(s: { fee_dhaka?: number; fee_outside?: number; free_delivery_min?: number | null } | null | undefined, area: string, subtotal: number) {
+  if (s?.free_delivery_min != null && subtotal >= s.free_delivery_min) return 0;
+  return area === "dhaka" ? (s?.fee_dhaka ?? 80) : (s?.fee_outside ?? 120);
 }
 export function useTable<T extends "posts" | "reviews" | "doctors" | "certifications">(table: T) {
   return useQuery({

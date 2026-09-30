@@ -3,11 +3,12 @@ import type { ReactNode } from "react";
 import { Home, ShoppingBag, ShoppingCart, PackageSearch, Stethoscope, ChevronLeft, Phone, MessageCircle, Menu, BadgeCheck, HeartPulse, UserRound, Camera, BookOpen, MapPin, ShieldCheck, Heart } from "lucide-react";
 import { useStore } from "@/lib/store";
 import logo from "@/assets/ecory-logo.png.asset.json";
-import { SUPPORT } from "@/lib/contacts";
+import { useContacts } from "@/lib/contacts";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
 export function Shell({ children, title, bottomBar, commerceActions = false }: { children: ReactNode; title?: string; bottomBar?: ReactNode; commerceActions?: boolean }) {
+  const SUPPORT = useContacts().support;
   const { t, lang, setLang, cart, favourites } = useStore();
   const router = useRouter();
   const pathname = useRouterState({ select: (state) => state.location.pathname });

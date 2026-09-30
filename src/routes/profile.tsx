@@ -8,7 +8,7 @@ import { OrderBar } from "@/components/OrderBar";
 import { BDT, productVariants, useProducts, useStore } from "@/lib/store";
 import { useSession } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
-import { SUPPORT } from "@/lib/contacts";
+import { useContacts } from "@/lib/contacts";
 import { SocialLinks } from "@/components/SocialLinks";
 
 export const Route = createFileRoute("/profile")({
@@ -249,6 +249,7 @@ function Addresses({ userId }: { userId: string }) {
 }
 
 function Support() {
+  const SUPPORT = useContacts().support;
   const { lang } = useStore();
   const bn = lang === "bn";
   const items = [

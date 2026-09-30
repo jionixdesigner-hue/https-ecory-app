@@ -29,3 +29,26 @@ export const BSTI_PRODUCT_IDS = new Set([
   "4158f24b-50e5-49b1-9220-7362e80f3568", // Chia Seed
   "0dcb9999-ee68-46e8-b5dc-074a2d38f4e9", // Honey
 ]);
+
+// Live contacts from admin settings, falling back to the verified defaults above.
+import { useSettings } from "@/lib/store";
+const digits = (s: string) => s.replace(/[^\d]/g, "");
+export function useContacts() {
+  const { data: s } = useSettings();
+  const call = s?.support_phone || SUPPORT.callDisplay;
+  const wa = digits(s?.whatsapp || SUPPORT.whatsappNumber);
+  const callDigits = digits(call);
+  const support = {
+    callDisplay: call,
+    callHref: `tel:${callDigits.startsWith("0") ? "+88" + callDigits : "+" + callDigits}`,
+    whatsappDisplay: s?.whatsapp ? `+${wa}` : SUPPORT.whatsappDisplay,
+    whatsappNumber: wa,
+    whatsappHref: `https://wa.me/${wa}`,
+  };
+  const socials = s
+    ? ([["facebook", "Facebook", s.facebook], ["instagram", "Instagram", s.instagram], ["tiktok", "TikTok", s.tiktok], ["youtube", "YouTube", s.youtube], ["imo", "imo", s.imo]] as const)
+        .filter(([, , h]) => /^https?:\/\//.test(h || ""))
+        .map(([key, name, href]) => ({ key, name, href: href as string }))
+    : SOCIALS.map((x) => ({ ...x }));
+  return { support, socials, email: s?.email || "" };
+}
