@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { BadgeCheck, Heart, Minus, Plus, ShieldCheck, Sparkles } from "lucide-react";
-import { toast } from "sonner";
+import { OrderBar } from "@/components/OrderBar";
 import { Shell } from "@/components/Shell";
 import { ReviewGallery, useReviews } from "@/components/ReviewGallery";
 import { ProductCard } from "@/components/ProductCard";
@@ -31,13 +31,11 @@ function ProductPage() {
 
   const order = () => {
     if (!p) return;
-    add(p.id, qty, variantId);
-    toast.success(t("added"));
-    nav({ to: "/cart" });
+    nav({ to: "/checkout", search: { buy: p.id, variant: variantId, qty } });
   };
 
-  return <Shell title={p ? pick(p, "name", lang) : ""}>
-    {isLoading ? null : !p ? <p className="py-10 text-center text-muted-foreground">—</p> : <div className="pb-24">
+  return <Shell title={p ? pick(p, "name", lang) : ""} bottomBar={p ? <OrderBar total={price * qty} onOrder={order} /> : undefined}>
+    {isLoading ? null : !p ? <p className="py-10 text-center text-muted-foreground">—</p> : <div className="pb-6">
       <div className="relative overflow-hidden rounded-[2rem] bg-card p-2 shadow-soft">
         <img src={image} alt={p.name_bn} className="aspect-square w-full rounded-[1.6rem] bg-secondary object-contain p-6" />
         <button onClick={() => toggleFavourite(p.id)} className="absolute right-5 top-5 flex h-10 w-10 items-center justify-center rounded-full bg-card/90 shadow-pill backdrop-blur" aria-label="Favourite"><Heart className={`h-5 w-5 ${favourites.includes(p.id) ? "fill-primary text-primary" : ""}`} /></button>
@@ -45,6 +43,7 @@ function ProductPage() {
       <h2 className="mt-5 text-xl font-extrabold leading-snug">{pick(p, "name", lang)}</h2>
       <div className="mt-2 flex items-baseline gap-2"><span className="text-2xl font-extrabold text-primary">{BDT(price)}</span>{p.old_price && !variant && <span className="text-sm text-muted-foreground line-through">{BDT(p.old_price)}</span>}</div>
 
+      <section className="mt-5 flex items-center justify-between"><h3 className="text-sm font-bold">{lang === "bn" ? "পরিমাণ" : "Quantity"}</h3><div className="flex items-center rounded-full bg-card p-1 shadow-pill"><button onClick={() => setQty(Math.max(1, qty - 1))} className="p-2" aria-label="-"><Minus className="h-4 w-4" /></button><span className="w-6 text-center text-sm font-bold">{qty}</span><button onClick={() => setQty(Math.min(99, qty + 1))} className="p-2" aria-label="+"><Plus className="h-4 w-4" /></button></div></section>
       {variants.length > 0 && <section className="mt-5"><h3 className="text-sm font-bold">{t("selectPack")}</h3><div className="mt-2 flex flex-wrap gap-2">{variants.map((v) => <button key={v.id} onClick={() => setVariantId(v.id)} className={`rounded-2xl border px-3 py-2.5 text-left text-xs font-bold transition ${variantId === v.id ? "border-primary bg-primary text-primary-foreground" : "border-transparent bg-card shadow-pill"}`}><span className="block">{lang === "bn" ? v.label_bn : v.label_en}</span><span className="mt-0.5 block opacity-75">{BDT(v.price)}</span></button>)}</div></section>}
 
       <section className="mt-5 rounded-3xl bg-primary-soft p-4"><div className="flex gap-3"><ShieldCheck className="mt-0.5 h-6 w-6 shrink-0 text-accent-foreground" /><div><h3 className="font-extrabold text-accent-foreground">{t("authenticity")}</h3><p className="mt-1 text-xs leading-relaxed text-accent-foreground/80">{lang === "bn" ? "অরিজিনাল পণ্য নিশ্চিত করতে সিল, লেবেল ও মেয়াদ যাচাই করুন। প্রকাশিত সনদ দেখতে সার্টিফিকেট বিভাগ দেখুন।" : "Check the seal, label and expiry to confirm an original product. See published documents in Certificates."}</p></div></div></section>
@@ -55,10 +54,6 @@ function ProductPage() {
       {p && <ProductReviews id={p.id} />}
       {related.length > 0 && <><h3 className="mt-7 font-extrabold">{t("related")}</h3><div className="mt-3 grid grid-cols-2 gap-3">{related.map((x) => <ProductCard key={x.id} product={x} lang={lang} favourite={favourites.includes(x.id)} onFavourite={() => toggleFavourite(x.id)} onAdd={() => add(x.id, 1)} />)}</div></>}
 
-      <div className="fixed bottom-[5.7rem] left-1/2 z-40 flex w-[min(calc(100%-2rem),448px)] -translate-x-1/2 items-center gap-2 rounded-full bg-card p-2 shadow-[0_12px_35px_rgba(0,0,0,.2)]">
-        <div className="flex items-center rounded-full bg-muted p-1"><button onClick={() => setQty(Math.max(1, qty - 1))} className="p-2"><Minus className="h-4 w-4" /></button><span className="w-6 text-center text-sm font-bold">{qty}</span><button onClick={() => setQty(qty + 1)} className="p-2"><Plus className="h-4 w-4" /></button></div>
-        <button onClick={order} className="flex flex-1 items-center justify-between rounded-full bg-ink px-5 py-3 text-sm font-bold text-background"><span>{t("orderNow")}</span><span>{BDT(price * qty)}</span></button>
-      </div>
     </div>}
   </Shell>;
 }
