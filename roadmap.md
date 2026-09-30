@@ -45,4 +45,5 @@
 - [x] Transparent trimmed product cutouts for cards/detail/variants
 - [x] Cart & checkout: variant image + price carried from details
 - [x] Customer reviews from ecorybd.com/YouTube: home section w/ filters, reviews page, product-scoped, admin reorder/hide
-- [ ] Apply 1/2/3-file pack image rule to all products; missing PNG report
+- [x] Apply 1/2/3-file pack image rule to all products; missing PNG report
+- [x] Card image area #ECEDE9, 128/17 radius ratio
