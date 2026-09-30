@@ -8,7 +8,7 @@ export function ProductCard({ product, lang, favourite, onFavourite, onAdd }: { 
   const from = variants.length > 1;
   return (
     <article className="group relative">
-      <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-[1.35rem] bg-[oklch(0.95_0.005_110)] p-4">
+      <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-[13.3%] bg-[#ECEDE9] p-[12%]">
         <Button variant="secondary" size="icon" onClick={onFavourite} aria-label={favourite ? "Remove favourite" : "Add favourite"} className="absolute right-2.5 top-2.5 z-10 h-8 w-8 rounded-full bg-card shadow-none">
           <Heart className={`h-4 w-4 ${favourite ? "fill-primary text-primary" : "text-foreground"}`} />
         </Button>
