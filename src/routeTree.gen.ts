@@ -15,6 +15,7 @@ import { Route as CartRouteImport } from './routes/cart'
 import { Route as CertificationsRouteImport } from './routes/certifications'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as DoctorRouteImport } from './routes/doctor'
+import { Route as FavouritesRouteImport } from './routes/favourites'
 import { Route as OutletsRouteImport } from './routes/outlets'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProductsRouteImport } from './routes/products'
@@ -52,6 +53,11 @@ const CheckoutRoute = CheckoutRouteImport.update({
 const DoctorRoute = DoctorRouteImport.update({
   id: '/doctor',
   path: '/doctor',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FavouritesRoute = FavouritesRouteImport.update({
+  id: '/favourites',
+  path: '/favourites',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OutletsRoute = OutletsRouteImport.update({
@@ -102,6 +108,7 @@ export interface FileRoutesByFullPath {
   '/certifications': typeof CertificationsRoute
   '/checkout': typeof CheckoutRoute
   '/doctor': typeof DoctorRoute
+  '/favourites': typeof FavouritesRoute
   '/outlets': typeof OutletsRoute
   '/privacy': typeof PrivacyRoute
   '/products': typeof ProductsRoute
@@ -118,6 +125,7 @@ export interface FileRoutesByTo {
   '/certifications': typeof CertificationsRoute
   '/checkout': typeof CheckoutRoute
   '/doctor': typeof DoctorRoute
+  '/favourites': typeof FavouritesRoute
   '/outlets': typeof OutletsRoute
   '/privacy': typeof PrivacyRoute
   '/products': typeof ProductsRoute
@@ -135,6 +143,7 @@ export interface FileRoutesById {
   '/certifications': typeof CertificationsRoute
   '/checkout': typeof CheckoutRoute
   '/doctor': typeof DoctorRoute
+  '/favourites': typeof FavouritesRoute
   '/outlets': typeof OutletsRoute
   '/privacy': typeof PrivacyRoute
   '/products': typeof ProductsRoute
@@ -153,6 +162,7 @@ export interface FileRouteTypes {
     | '/certifications'
     | '/checkout'
     | '/doctor'
+    | '/favourites'
     | '/outlets'
     | '/privacy'
     | '/products'
@@ -169,6 +179,7 @@ export interface FileRouteTypes {
     | '/certifications'
     | '/checkout'
     | '/doctor'
+    | '/favourites'
     | '/outlets'
     | '/privacy'
     | '/products'
@@ -185,6 +196,7 @@ export interface FileRouteTypes {
     | '/certifications'
     | '/checkout'
     | '/doctor'
+    | '/favourites'
     | '/outlets'
     | '/privacy'
     | '/products'
@@ -202,6 +214,7 @@ export interface RootRouteChildren {
   CertificationsRoute: typeof CertificationsRoute
   CheckoutRoute: typeof CheckoutRoute
   DoctorRoute: typeof DoctorRoute
+  FavouritesRoute: typeof FavouritesRoute
   OutletsRoute: typeof OutletsRoute
   PrivacyRoute: typeof PrivacyRoute
   ProductsRoute: typeof ProductsRoute
@@ -254,6 +267,13 @@ declare module '@tanstack/react-router' {
       path: '/doctor'
       fullPath: '/doctor'
       preLoaderRoute: typeof DoctorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/favourites': {
+      id: '/favourites'
+      path: '/favourites'
+      fullPath: '/favourites'
+      preLoaderRoute: typeof FavouritesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/outlets': {
@@ -322,6 +342,7 @@ const rootRouteChildren: RootRouteChildren = {
   CertificationsRoute: CertificationsRoute,
   CheckoutRoute: CheckoutRoute,
   DoctorRoute: DoctorRoute,
+  FavouritesRoute: FavouritesRoute,
   OutletsRoute: OutletsRoute,
   PrivacyRoute: PrivacyRoute,
   ProductsRoute: ProductsRoute,
