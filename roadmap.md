@@ -59,7 +59,7 @@
 - [ ] Signed-in merge verification (blocked: no account exists yet)
 
 ## Admin panel (in progress)
-- [ ] Full admin panel per approved plan (products, variants, images, categories, banners, certificates, content, contacts, delivery, orders, history)
+- [x] Full admin panel per approved plan (first admin needs account sign-up)
 
 ## Articles & tips (queued)
 - [ ] 24 Bangla articles + 40 health tips per uploaded brief
