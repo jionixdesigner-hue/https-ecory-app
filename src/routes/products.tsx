@@ -7,7 +7,7 @@ import { ProductCard } from "@/components/ProductCard";
 import { useProducts, useStore } from "@/lib/store";
 
 export const Route = createFileRoute("/products")({
-  validateSearch: (s: Record<string, unknown>) => ({ category: typeof s.category === "string" ? s.category : undefined }),
+  validateSearch: (s: Record<string, unknown>) => ({ category: typeof s["category"] === "string" ? s["category"] : undefined }),
   component: Products,
 });
 

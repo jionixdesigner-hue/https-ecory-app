@@ -49,7 +49,7 @@ export function Shell({ children, title }: { children: ReactNode; title?: string
                 <nav className="mt-7 grid gap-2">
                   {menu.map((item, i) => (
                     <SheetClose asChild key={`${item.to}-${i}`}>
-                      <Link to={item.to} search={item.to === "/tips" && item.label === t("articles") ? { kind: "article" } : undefined} className="flex items-center gap-3 rounded-2xl px-3 py-3 text-sm font-semibold hover:bg-primary-soft">
+                      <Link to={item.to} search={item.to === "/tips" && item.label === t("articles") ? { kind: "article" } : true} className="flex items-center gap-3 rounded-2xl px-3 py-3 text-sm font-semibold hover:bg-primary-soft">
                         <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-soft"><item.icon className="h-4 w-4 text-accent-foreground" /></span>{item.label}
                       </Link>
                     </SheetClose>

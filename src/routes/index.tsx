@@ -44,7 +44,7 @@ function Home() {
         <div className="relative z-10 flex h-full max-w-[68%] flex-col justify-center p-5 text-white">
           <span className="inline-flex w-fit items-center gap-1 rounded-full bg-primary px-3 py-1.5 text-[10px] font-bold"><Sparkles className="h-3 w-3" /> {s ? pick(s, "banner_sub", lang) : "Natural wellness"}</span>
           <h2 className="mt-3 text-xl font-extrabold leading-snug">{s ? pick(s, "banner_title", lang) : ""}</h2>
-          <Link to="/products" search={{}} className="mt-3 inline-flex w-fit items-center gap-1.5 rounded-full bg-card px-4 py-2 text-xs font-bold text-foreground">{t("buy")} <ArrowUpRight className="h-3.5 w-3.5" /></Link>
+          <Link to="/products" search={{ category: undefined }} className="mt-3 inline-flex w-fit items-center gap-1.5 rounded-full bg-card px-4 py-2 text-xs font-bold text-foreground">{t("buy")} <ArrowUpRight className="h-3.5 w-3.5" /></Link>
         </div>
         <div className="absolute bottom-2.5 left-1/2 z-20 flex -translate-x-1/2 gap-1.5 rounded-full bg-black/20 px-2 py-1.5 backdrop-blur">
           {banners.map((_, i) => <button key={i} aria-label={`Slide ${i + 1}`} onClick={() => setSlide(i)} className={`h-1.5 rounded-full transition-all ${i === slide ? "w-5 bg-primary" : "w-1.5 bg-white/70"}`} />)}
@@ -58,7 +58,7 @@ function Home() {
       <div className="mt-6 flex items-center justify-between"><h3 className="font-extrabold">{t("categories")}</h3><button onClick={() => setCat(null)} className="text-xs font-bold text-primary">{t("seeAll")}</button></div>
       <div className="mt-3"><CategoryRail lang={lang} active={cat} onSelect={(key) => setCat(cat === key ? null : key)} /></div>
 
-      <div className="mt-5 flex items-center justify-between"><h3 className="font-extrabold">{cat ? t("products") : t("allProducts")}</h3><Link to="/products" search={{}} className="text-xs font-bold text-primary">{t("seeAll")}</Link></div>
+      <div className="mt-5 flex items-center justify-between"><h3 className="font-extrabold">{cat ? t("products") : t("allProducts")}</h3><Link to="/products" search={{ category: undefined }} className="text-xs font-bold text-primary">{t("seeAll")}</Link></div>
       <div className="mt-3 grid grid-cols-2 gap-3.5">
         {list.slice(0, 12).map((p) => <ProductCard key={p.id} product={p} lang={lang} favourite={favourites.includes(p.id)} onFavourite={() => toggleFavourite(p.id)} onAdd={() => add(p.id, 1)} />)}
       </div>

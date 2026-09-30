@@ -133,7 +133,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     cart,
     add: (id, qty = 1, variantId) => {
       const ex = cart.find((c) => c.id === id && c.variantId === variantId);
-      save(ex ? cart.map((c) => (c.id === id && c.variantId === variantId ? { ...c, qty: c.qty + qty } : c)) : [...cart, { id, qty, variantId }]);
+      const item: CartItem = variantId ? { id, qty, variantId } : { id, qty };
+      save(ex ? cart.map((c) => (c.id === id && c.variantId === variantId ? { ...c, qty: c.qty + qty } : c)) : [...cart, item]);
     },
     setQty: (id, qty, variantId) => save(qty <= 0 ? cart.filter((c) => !(c.id === id && c.variantId === variantId)) : cart.map((c) => (c.id === id && c.variantId === variantId ? { ...c, qty } : c))),
     clear: () => save([]),
@@ -165,7 +166,7 @@ export function productVariants(product: Product): ProductVariant[] {
   return product.variants.filter((v): v is ProductVariant => {
     if (!v || typeof v !== "object" || Array.isArray(v)) return false;
     const row = v as Record<string, unknown>;
-    return typeof row.id === "string" && typeof row.label_bn === "string" && typeof row.label_en === "string" && typeof row.price === "number";
+    return typeof row["id"] === "string" && typeof row["label_bn"] === "string" && typeof row["label_en"] === "string" && typeof row["price"] === "number";
   });
 }
 
