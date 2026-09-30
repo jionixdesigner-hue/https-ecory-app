@@ -73,7 +73,7 @@ function CartPage() {
   const chip = (on: boolean) => `rounded-2xl px-3 py-3 text-sm font-semibold shadow-pill ${on ? "bg-primary text-primary-foreground" : "bg-card"}`;
 
   return (
-    <Shell title={t("cart")}>
+    <Shell title={t("cart")} bottomBar={lines.length ? <OrderBar total={subtotal} onOrder={() => nav({ to: "/checkout", search: {} })} /> : undefined}>
       {lines.length === 0 ? (
         <p className="py-16 text-center text-muted-foreground">{t("emptyCart")}</p>
       ) : (
@@ -96,47 +96,10 @@ function CartPage() {
             ))}
           </div>
 
-          <div className="space-y-2.5">
-            <input className={input} placeholder={t("name")} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
-            <input className={input} placeholder={t("phone")} inputMode="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
-            <textarea className={input} rows={2} placeholder={t("address")} value={f.address} onChange={(e) => setF({ ...f, address: e.target.value })} />
-            <input className={input} placeholder={t("note")} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} />
-          </div>
-
-          <div>
-            <p className="mb-2 text-sm font-bold">{t("area")}</p>
-            <div className="grid grid-cols-2 gap-2">
-              <button className={chip(area === "dhaka")} onClick={() => setArea("dhaka")}>{t("dhaka")}</button>
-              <button className={chip(area === "outside")} onClick={() => setArea("outside")}>{t("outside")}</button>
-            </div>
-          </div>
-
-          <div>
-            <p className="mb-2 text-sm font-bold">{t("payment")}</p>
-            <div className="grid grid-cols-2 gap-2">
-              {(["cod", "bkash", "nagad", "online"] as Pay[]).map((m) => (
-                <button key={m} className={chip(pay === m)} onClick={() => setPay(m)}>{t(m)}</button>
-              ))}
-            </div>
-            {pay !== "cod" && (
-              <div className="mt-3 rounded-3xl bg-primary-soft p-4">
-                <p className="text-xs text-accent-foreground">{t("sendMoney")}</p>
-                <p className="mt-1 text-lg font-extrabold text-accent-foreground">{payNumber}</p>
-                <p className="text-xs text-accent-foreground">{t("total")}: {BDT(subtotal + fee)}</p>
-                <input className={`${input} mt-3`} placeholder={t("trx")} value={f.trx} onChange={(e) => setF({ ...f, trx: e.target.value })} />
-              </div>
-            )}
-          </div>
-
           <div className="space-y-1.5 rounded-3xl bg-card p-4 text-sm shadow-pill">
             <div className="flex justify-between"><span>{t("subtotal")}</span><span>{BDT(subtotal)}</span></div>
-            <div className="flex justify-between"><span>{t("delivery")}</span><span>{BDT(fee)}</span></div>
-            <div className="flex justify-between border-t pt-2 text-base font-extrabold"><span>{t("total")}</span><span>{BDT(subtotal + fee)}</span></div>
+            <p className="text-xs text-muted-foreground">{lang === "bn" ? "ডেলিভারি চার্জ চেকআউটে যোগ হবে (ঢাকা ৳৮০, বাইরে ৳১২০)" : "Delivery added at checkout (Dhaka ৳80, outside ৳120)"}</p>
           </div>
-
-          <button disabled={busy} onClick={submit} className="w-full rounded-full bg-ink py-4 font-semibold text-background disabled:opacity-60">
-            {t("checkout")} — {BDT(subtotal + fee)}
-          </button>
         </div>
       )}
     </Shell>
