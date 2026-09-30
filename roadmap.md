@@ -40,3 +40,4 @@
 - [ ] Category bar: ash/grey color, use uploaded icons, softer shadows app-wide
 - [ ] All product images uniform size (no big/small mismatch)
 - [ ] Finish 2/3-pack images for all jar products, wire into variants
+- [ ] Home banner: 2 uploaded artwork slides, manual swipe only, curved bottom with pill/dot pagination
