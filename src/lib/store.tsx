@@ -105,7 +105,9 @@ type Ctx = {
   favourites: string[];
   toggleFavourite: (id: string) => void;
 };
-const StoreCtx = createContext<Ctx | null>(null);
+// Keep one context instance across hot reloads so provider and consumers always match.
+const g = globalThis as unknown as { __ecoryStoreCtx?: React.Context<Ctx | null> };
+const StoreCtx = g.__ecoryStoreCtx ?? (g.__ecoryStoreCtx = createContext<Ctx | null>(null));
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>("bn");
