@@ -49,11 +49,14 @@ const CONFIG: Record<TableName, { label: string; title: string; fields: Field[] 
     ],
   },
   reviews: {
-    label: "রিভিউ", title: "name",
+    label: "রিভিউ", title: "text_bn",
     fields: [
       { key: "media_type", label: "ধরন", type: "select", options: ["image", "video"] },
       { key: "media_url", label: "ছবি/ভিডিও লিংক (YouTube/Facebook চলবে)" },
       { key: "name", label: "গ্রাহকের নাম" }, { key: "text_bn", label: "মন্তব্য", type: "textarea" },
+      { key: "product_id", label: "প্রোডাক্ট ID (ঐচ্ছিক)" }, { key: "source_url", label: "সোর্স লিংক" },
+      { key: "aspect", label: "ভিডিও অনুপাত (16/9, 9/16, 4/3)" },
+      { key: "sort", label: "ক্রম", type: "number" }, { key: "hidden", label: "লুকানো", type: "bool" },
     ],
   },
   doctors: {
