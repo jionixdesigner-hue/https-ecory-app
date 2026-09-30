@@ -686,7 +686,7 @@ function Crud({ table }: { table: CT }) {
           const wide = f.type === "area" || f.type === "image" || f.type === "file";
           let el: ReactNode;
           if (f.type === "area") el = <Text area v={v[f.key]} on={(s) => set(f.key, s)} />;
-          else if (f.type === "select") el = <select className={input} value={str(v[f.key] ?? f.options![0][0])} onChange={(e) => set(f.key, e.target.value)}>{f.options!.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>;
+          else if (f.type === "select") el = <select className={input} value={str(v[f.key] ?? f.options![0]![0])} onChange={(e) => set(f.key, e.target.value)}>{f.options!.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>;
           else if (f.type === "bool") el = <input type="checkbox" checked={!!v[f.key]} onChange={(e) => set(f.key, e.target.checked)} />;
           else if (f.type === "number") el = <Text type="number" v={v[f.key]} on={(s) => set(f.key, num(s))} />;
           else if (f.type === "date") el = <Text type="date" v={v[f.key]} on={(s) => set(f.key, s || null)} />;
