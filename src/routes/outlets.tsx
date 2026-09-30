@@ -19,7 +19,7 @@ export const Route = createFileRoute("/outlets")({
 });
 
 const ADDRESS = "10/A, Sector-7, Below Hotel Al-Safa, New Market Bus Stand, Jessore";
-const PHONE = "01901851796";
+import { OUTLET } from "@/lib/contacts";
 
 function Outlets() {
   const { lang } = useStore();
@@ -32,7 +32,7 @@ function Outlets() {
           <h2 className="text-lg font-extrabold">{bn ? "ইকোরি — যশোর আউটলেট" : "Ecory — Jashore outlet"}</h2>
           <p className="flex gap-2 text-sm text-muted-foreground"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />{bn ? "১০/এ, সেক্টর-৭, হোটেল আল-সাফার নিচে, নিউ মার্কেট বাসস্ট্যান্ড, যশোর" : ADDRESS}</p>
           <div className="grid grid-cols-2 gap-2">
-            <a href={`tel:${PHONE}`} className="flex items-center justify-center gap-2 rounded-full bg-secondary py-3 text-sm font-bold"><Phone className="h-4 w-4" />01901-851796</a>
+            <a href={OUTLET.callHref} aria-label={OUTLET.callDisplay} className="flex items-center justify-center gap-2 rounded-full bg-secondary py-3 text-sm font-bold"><Phone className="h-4 w-4" />{bn ? "আউটলেটে কল করুন" : "Call outlet"}</a>
             <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Ecory " + ADDRESS)}`} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2 rounded-full bg-primary py-3 text-sm font-bold text-primary-foreground"><Navigation className="h-4 w-4" />{bn ? "ম্যাপে দেখুন" : "Directions"}</a>
           </div>
         </div>
