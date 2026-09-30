@@ -6,7 +6,7 @@ import { Shell } from "@/components/Shell";
 import { CategoryRail } from "@/components/CategoryRail";
 import { ProductCard } from "@/components/ProductCard";
 import { ReviewGallery } from "@/components/ReviewGallery";
-import { useProducts, useStore } from "@/lib/store";
+import { useBanners, useProducts, useStore } from "@/lib/store";
 import bannerMethimix from "@/assets/banner-methimix.png.asset.json";
 import bannerHoney from "@/assets/banner-honey.png.asset.json";
 
@@ -14,9 +14,8 @@ import prodMM from "@/assets/prod-mm.png.asset.json";
 import ecoryLogo from "@/assets/ecory-logo.png.asset.json";
 
 const METHI_ID = "f33eca21-6626-4a0f-9379-5a94ceb6df49";
-type Slide = { kind: "image"; src: string } | { kind: "clean" } | { kind: "nature" };
+type Slide = { kind: "image"; src: string; alt?: string; link?: string } | { kind: "clean" } | { kind: "nature" };
 const SLIDES: Slide[] = [{ kind: "clean" }, { kind: "nature" }, { kind: "image", src: bannerHoney.url }, { kind: "image", src: bannerMethimix.url }];
-const BANNERS = SLIDES;
 
 function MethiSlide({ variant }: { variant: "clean" | "nature" }) {
   const dark = variant === "nature";
@@ -45,6 +44,8 @@ export const Route = createFileRoute("/")({
 
 function Home() {
   const SUPPORT = useContacts().support;
+  const { data: dbBanners = [] } = useBanners();
+  const BANNERS: Slide[] = dbBanners.length ? dbBanners.map((b) => ({ kind: "image" as const, src: b.image, alt: b.alt_bn, link: b.link })) : SLIDES;
   const { t, lang, add, favourites, toggleFavourite } = useStore();
   const { data: products = [] } = useProducts();
   const [cat, setCat] = useState<string | null>(null);
@@ -104,7 +105,7 @@ function Home() {
           >
             {SLIDES.map((s, i) => (
               <Link key={i} to="/product/$id" params={{ id: METHI_ID }} className="block h-full w-full shrink-0" draggable={false}>
-                {s.kind === "image" ? <img src={s.src} alt="" draggable={false} className="h-full w-full object-cover" /> : <MethiSlide variant={s.kind} />}
+                {s.kind === "image" ? (s.link ? <a href={s.link} onClick={(e) => { if (drag.current.moved) e.preventDefault(); }} className="block h-full w-full"><img src={s.src} alt={s.alt ?? ""} draggable={false} className="h-full w-full object-cover" /></a> : <img src={s.src} alt={s.alt ?? ""} draggable={false} className="h-full w-full object-cover" />) : <MethiSlide variant={s.kind} />}
               </Link>
             ))}
           </div>
