@@ -80,9 +80,9 @@ function Home() {
             ))}
           </div>
           {/* curved bottom cutout: page background rises into the banner */}
-          <svg viewBox="0 0 100 14" preserveAspectRatio="none" className="pointer-events-none absolute -bottom-px left-0 z-10 h-7 w-full" aria-hidden>
-            <path d="M0,14 L0,10 C18,10 30,0 50,0 C70,0 82,10 100,10 L100,14 Z" fill="var(--background)" />
-          </svg>
+    <svg viewBox="0 0 100 14" preserveAspectRatio="none" className="pointer-events-none absolute -bottom-px left-0 z-10 h-3.5 w-full" aria-hidden>
+      <path d="M0,14 L0,10 L39,10 C43,10 44,3 50,3 C56,3 57,10 61,10 L100,10 L100,14 Z" fill="var(--background)" />
+    </svg>
         </div>
         <div className="pointer-events-none absolute -bottom-0.5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5">
           {BANNERS.map((_, i) => (
