@@ -20,7 +20,7 @@ export function ProductCard({ product, lang, favourite, onFavourite, onAdd }: { 
           <div className="mt-2 flex items-end justify-between gap-2">
             <div>
               {from && <span className="block text-[10px] text-muted-foreground">{lang === "bn" ? "শুরু" : "From"}</span>}
-              <span className="text-base font-extrabold text-primary">{BDT(product.price)}</span>
+              <span className="text-base font-extrabold text-primary">{BDT(variants[0]?.price ?? product.price)}</span>
             </div>
             {product.old_price && <span className="text-[11px] text-muted-foreground line-through">{BDT(product.old_price)}</span>}
           </div>
