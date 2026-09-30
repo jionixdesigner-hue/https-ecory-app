@@ -4,7 +4,7 @@ import { CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import { Shell } from "@/components/Shell";
 import { OrderBar } from "@/components/OrderBar";
-import { BDT, pick, productVariants, useProducts, useSettings, useStore } from "@/lib/store";
+import { BDT, deliveryFee, pick, productVariants, useProducts, useSettings, useStore } from "@/lib/store";
 import { useSession } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 
