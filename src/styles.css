@@ -115,11 +115,11 @@
 }
 
 @utility shadow-soft {
-  box-shadow: 0 10px 30px -12px oklch(0.3 0.04 130 / 18%);
+  box-shadow: 0 8px 24px -14px oklch(0.3 0.04 130 / 10%);
 }
 
 @utility shadow-pill {
-  box-shadow: 0 6px 18px -8px oklch(0.3 0.04 130 / 22%);
+  box-shadow: 0 4px 14px -8px oklch(0.3 0.04 130 / 12%);
 }
 
 @utility no-scrollbar {

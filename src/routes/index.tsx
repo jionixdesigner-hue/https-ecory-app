@@ -1,10 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
-import { Search, ArrowUpRight, Sparkles, Camera, Stethoscope, BadgeCheck } from "lucide-react";
+import { useRef, useState } from "react";
+import { Search, Camera, Stethoscope, BadgeCheck } from "lucide-react";
 import { Shell } from "@/components/Shell";
 import { CategoryRail } from "@/components/CategoryRail";
 import { ProductCard } from "@/components/ProductCard";
-import { pick, useProducts, useSettings, useStore } from "@/lib/store";
+import { useProducts, useStore } from "@/lib/store";
+import bannerMethimix from "@/assets/banner-methimix.png.asset.json";
+import bannerHoney from "@/assets/banner-honey.png.asset.json";
+
+const BANNERS = [bannerHoney.url, bannerMethimix.url];
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [{ title: "ইকোরি — ন্যাচারাল সাপ্লিমেন্ট স্টোর" }, { name: "description", content: "খাঁটি ও প্রাকৃতিক সাপ্লিমেন্ট, মধু ও হারবাল পণ্য।" }] }),
@@ -14,16 +18,31 @@ export const Route = createFileRoute("/")({
 function Home() {
   const { t, lang, add, favourites, toggleFavourite } = useStore();
   const { data: products = [] } = useProducts();
-  const { data: s } = useSettings();
   const [cat, setCat] = useState<string | null>(null);
   const [q, setQ] = useState("");
   const [slide, setSlide] = useState(0);
-  const banners = useMemo(() => [s?.banner_image, ...products.slice(0, 3).map((p) => p.image)].filter((x): x is string => Boolean(x)).filter((x, i, a) => a.indexOf(x) === i), [s?.banner_image, products]);
-  useEffect(() => {
-    if (banners.length < 2) return;
-    const timer = window.setInterval(() => setSlide((v) => (v + 1) % banners.length), 4200);
-    return () => window.clearInterval(timer);
-  }, [banners.length]);
+  const [dragX, setDragX] = useState(0);
+  const drag = useRef<{ startX: number; startY: number; active: boolean; moved: boolean }>({ startX: 0, startY: 0, active: false, moved: false });
+
+  const onPointerDown = (e: React.PointerEvent) => {
+    drag.current = { startX: e.clientX, startY: e.clientY, active: true, moved: false };
+    (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
+  };
+  const onPointerMove = (e: React.PointerEvent) => {
+    if (!drag.current.active) return;
+    const dx = e.clientX - drag.current.startX;
+    const dy = e.clientY - drag.current.startY;
+    if (!drag.current.moved && Math.abs(dy) > Math.abs(dx)) { drag.current.active = false; setDragX(0); return; }
+    if (Math.abs(dx) > 6) drag.current.moved = true;
+    setDragX(dx);
+  };
+  const onPointerUp = () => {
+    if (!drag.current.active) return;
+    drag.current.active = false;
+    if (dragX < -60) setSlide((v) => Math.min(v + 1, BANNERS.length - 1));
+    else if (dragX > 60) setSlide((v) => Math.max(v - 1, 0));
+    setDragX(0);
+  };
   const list = products.filter((p) => (!cat || p.category === cat) && (!q || `${p.name_bn} ${p.name_en}`.toLowerCase().includes(q.toLowerCase())));
   const shortcuts = [
     { to: "/doctor", icon: Stethoscope, label: t("doctor") },
@@ -38,16 +57,42 @@ function Home() {
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search")} className="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground" />
       </div>
 
-      <section className="relative mt-5 h-48 overflow-hidden rounded-[1.75rem] bg-banner shadow-soft">
-        {banners.map((src, i) => <img key={src} src={src} alt="" className={`absolute inset-0 h-full w-full object-cover transition duration-700 ${i === slide ? "scale-100 opacity-100" : "scale-105 opacity-0"}`} />)}
-        <div className="absolute inset-0 bg-gradient-to-r from-black/65 via-black/25 to-transparent" />
-        <div className="relative z-10 flex h-full max-w-[68%] flex-col justify-center p-5 text-white">
-          <span className="inline-flex w-fit items-center gap-1 rounded-full bg-primary px-3 py-1.5 text-[10px] font-bold"><Sparkles className="h-3 w-3" /> {s ? pick(s, "banner_sub", lang) : "Natural wellness"}</span>
-          <h2 className="mt-3 text-xl font-extrabold leading-snug">{s ? pick(s, "banner_title", lang) : ""}</h2>
-          <Link to="/products" search={{ category: undefined }} className="mt-3 inline-flex w-fit items-center gap-1.5 rounded-full bg-card px-4 py-2 text-xs font-bold text-foreground">{t("buy")} <ArrowUpRight className="h-3.5 w-3.5" /></Link>
+      <section className="relative mt-5 select-none">
+        <div
+          className="relative aspect-[2.15/1] touch-pan-y overflow-hidden rounded-[1.75rem] shadow-soft"
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
+          onClickCapture={(e) => { if (drag.current.moved) { e.preventDefault(); e.stopPropagation(); drag.current.moved = false; } }}
+        >
+          <div
+            className="flex h-full"
+            style={{
+              transform: `translateX(calc(${-slide * 100}% + ${dragX}px))`,
+              transition: drag.current.active ? "none" : "transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)",
+            }}
+          >
+            {BANNERS.map((src) => (
+              <Link key={src} to="/products" search={{ category: undefined }} className="block h-full w-full shrink-0" draggable={false}>
+                <img src={src} alt="" draggable={false} className="h-full w-full object-cover" />
+              </Link>
+            ))}
+          </div>
+          {/* curved bottom cutout: page background rises into the banner */}
+          <svg viewBox="0 0 100 14" preserveAspectRatio="none" className="pointer-events-none absolute -bottom-px left-0 z-10 h-7 w-full" aria-hidden>
+            <path d="M0,14 L0,10 C18,10 30,0 50,0 C70,0 82,10 100,10 L100,14 Z" fill="var(--background)" />
+          </svg>
         </div>
-        <div className="absolute bottom-2.5 left-1/2 z-20 flex -translate-x-1/2 gap-1.5 rounded-full bg-black/20 px-2 py-1.5 backdrop-blur">
-          {banners.map((_, i) => <button key={i} aria-label={`Slide ${i + 1}`} onClick={() => setSlide(i)} className={`h-1.5 rounded-full transition-all ${i === slide ? "w-5 bg-primary" : "w-1.5 bg-white/70"}`} />)}
+        <div className="pointer-events-none absolute -bottom-0.5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5">
+          {BANNERS.map((_, i) => (
+            <button
+              key={i}
+              aria-label={`Slide ${i + 1}`}
+              onClick={() => setSlide(i)}
+              className={`pointer-events-auto h-1.5 rounded-full transition-all duration-300 ${i === slide ? "w-5 bg-primary" : "w-1.5 bg-muted-foreground/30"}`}
+            />
+          ))}
         </div>
       </section>
 
