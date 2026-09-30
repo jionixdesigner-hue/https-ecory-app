@@ -605,7 +605,7 @@ const CFG: Record<CT, { title: string; sortable?: boolean; fields: F[]; note?: s
       { key: "status", label: "অবস্থা", type: "select", options: [["draft", "ড্রাফট"], ["published", "প্রকাশিত"], ["archived", "আর্কাইভ"]] },
       { key: "kind", label: "ধরন", type: "select", options: [["article", "আর্টিকেল"], ["tip", "টিপস"]] },
       { key: "category", label: "ক্যাটাগরি", type: "select", options: [["", "—"], ["digestion", "পেট ও হজম"], ["herbs", "পাতা ও ভেষজ"], ["seeds", "বীজ ও পুষ্টি"], ["foods", "প্রাকৃতিক খাবার"], ["daily", "দৈনন্দিন যত্ন"]] },
-      { key: "reviewed_at", label: "রিভিউর তারিখ", type: "date" },
+      { key: "reviewed_at", label: "রিভিউর তারিখ", type: "date" }, { key: "excerpt_bn", label: "সংক্ষিপ্ত সারাংশ (কার্ডে দেখাবে)", type: "area" },
       { key: "title_bn", label: "শিরোনাম (বাংলা)" }, { key: "title_en", label: "Title (English)" },
       { key: "body_bn", label: "লেখা (বাংলা)", type: "area" }, { key: "body_en", label: "Body (English)", type: "area" },
       { key: "sources", label: "তথ্যসূত্র লিংক (প্রতি লাইনে একটি)", type: "area" }, { key: "image", label: "ছবি", type: "image" },
