@@ -1,10 +1,8 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
-import { Minus, Plus, CheckCircle2 } from "lucide-react";
-import { toast } from "sonner";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Minus, Plus } from "lucide-react";
+import { OrderBar } from "@/components/OrderBar";
 import { Shell } from "@/components/Shell";
-import { BDT, pick, productVariants, useProducts, useSettings, useStore } from "@/lib/store";
-import { supabase } from "@/integrations/supabase/client";
+import { BDT, pick, productVariants, useProducts, useStore } from "@/lib/store";
 
 export const Route = createFileRoute("/cart")({
   head: () => ({
@@ -20,58 +18,12 @@ export const Route = createFileRoute("/cart")({
   component: CartPage,
 });
 
-type Pay = "cod" | "bkash" | "nagad" | "online";
-
 function CartPage() {
-  const { t, lang, cart, setQty, clear } = useStore();
+  const { t, lang, cart, setQty } = useStore();
   const { data: products = [] } = useProducts();
-  const { data: s } = useSettings();
-  const [f, setF] = useState({ name: "", phone: "", address: "", note: "", trx: "" });
-  const [area, setArea] = useState<"dhaka" | "outside">("dhaka");
-  const [pay, setPay] = useState<Pay>("cod");
-  const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState<string | null>(null);
-
+  const nav = useNavigate();
   const lines = cart.map((c) => { const p = products.find((p) => p.id === c.id); const variant = p ? productVariants(p).find((v) => v.id === c.variantId) : undefined; return { ...c, p, variant, price: variant?.price ?? p?.price ?? 0 }; }).filter((l) => l.p);
   const subtotal = lines.reduce((a, l) => a + l.price * l.qty, 0);
-  const fee = area === "dhaka" ? 80 : 120;
-  const payNumber = pay === "bkash" ? s?.bkash : pay === "nagad" ? s?.nagad : pay === "online" ? s?.bkash : "";
-
-  const submit = async () => {
-    if (!f.name.trim() || !f.phone.trim() || !f.address.trim() || (pay !== "cod" && !f.trx.trim())) {
-      toast.error(t("required"));
-      return;
-    }
-    setBusy(true);
-    const { data, error } = await supabase.rpc("place_order", {
-      _name: f.name, _phone: f.phone, _address: f.address, _area: area, _payment: pay, _trx: f.trx, _note: f.note,
-       _items: lines.map((l) => ({ id: l.id, qty: l.qty, variantId: l.variantId })),
-    });
-    setBusy(false);
-    if (error) {
-      toast.error(error.message);
-      return;
-    }
-    clear();
-    setDone(data as string);
-  };
-
-  if (done)
-    return (
-      <Shell title={t("cart")}>
-        <div className="mt-10 flex flex-col items-center rounded-4xl bg-card p-8 text-center shadow-soft">
-          <CheckCircle2 className="h-16 w-16 text-primary" />
-          <h2 className="mt-4 text-xl font-extrabold">{t("orderDone")}</h2>
-          <p className="mt-2 text-sm text-muted-foreground">{t("orderCode")}</p>
-          <p className="mt-1 text-2xl font-extrabold tracking-wider">{done}</p>
-          <Link to="/track" search={{ code: done }} className="mt-6 rounded-full bg-ink px-6 py-3 font-semibold text-background">{t("track")}</Link>
-        </div>
-      </Shell>
-    );
-
-  const input = "w-full rounded-2xl bg-card px-4 py-3 text-sm shadow-pill outline-none focus:ring-2 focus:ring-ring";
-  const chip = (on: boolean) => `rounded-2xl px-3 py-3 text-sm font-semibold shadow-pill ${on ? "bg-primary text-primary-foreground" : "bg-card"}`;
-
   return (
     <Shell title={t("cart")} bottomBar={lines.length ? <OrderBar total={subtotal} onOrder={() => nav({ to: "/checkout", search: {} })} /> : undefined}>
       {lines.length === 0 ? (
