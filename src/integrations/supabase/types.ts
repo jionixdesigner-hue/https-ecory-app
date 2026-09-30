@@ -14,6 +14,42 @@ export type Database = {
   }
   public: {
     Tables: {
+      addresses: {
+        Row: {
+          address: string
+          area: string
+          created_at: string
+          id: string
+          is_default: boolean
+          label: string
+          name: string
+          phone: string
+          user_id: string
+        }
+        Insert: {
+          address: string
+          area?: string
+          created_at?: string
+          id?: string
+          is_default?: boolean
+          label?: string
+          name: string
+          phone: string
+          user_id: string
+        }
+        Update: {
+          address?: string
+          area?: string
+          created_at?: string
+          id?: string
+          is_default?: boolean
+          label?: string
+          name?: string
+          phone?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       certifications: {
         Row: {
           cert_no: string
@@ -100,6 +136,7 @@ export type Database = {
           subtotal: number
           total: number
           trx_id: string | null
+          user_id: string | null
         }
         Insert: {
           address: string
@@ -117,6 +154,7 @@ export type Database = {
           subtotal: number
           total: number
           trx_id?: string | null
+          user_id?: string | null
         }
         Update: {
           address?: string
@@ -134,6 +172,7 @@ export type Database = {
           subtotal?: number
           total?: number
           trx_id?: string | null
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -239,6 +278,33 @@ export type Database = {
           usage_bn?: string
           usage_en?: string
           variants?: Json
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar: string
+          email: string
+          full_name: string
+          id: string
+          phone: string
+          updated_at: string
+        }
+        Insert: {
+          avatar?: string
+          email?: string
+          full_name?: string
+          id: string
+          phone?: string
+          updated_at?: string
+        }
+        Update: {
+          avatar?: string
+          email?: string
+          full_name?: string
+          id?: string
+          phone?: string
+          updated_at?: string
         }
         Relationships: []
       }
