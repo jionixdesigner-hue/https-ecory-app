@@ -82,7 +82,7 @@ export function Shell({ children, title, bottomBar }: { children: ReactNode; tit
         {bottomBar && <div className="relative z-30 px-4 pt-2">{bottomBar}</div>}
 
         {s && (s.support_phone || s.whatsapp) && (
-          <div className="absolute bottom-24 right-4 z-20 flex flex-col gap-2">
+          <div className={`absolute right-4 z-20 flex flex-col gap-2 ${bottomBar ? "bottom-44" : "bottom-24"}`}>
             {s.whatsapp && (
               <a href={`https://wa.me/${s.whatsapp}`} target="_blank" rel="noreferrer" aria-label="WhatsApp" className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-soft">
                 <MessageCircle className="h-5 w-5" />
@@ -96,7 +96,7 @@ export function Shell({ children, title, bottomBar }: { children: ReactNode; tit
           </div>
         )}
 
-        <nav className="bg-background px-4 pb-4 pt-2">
+        <nav className="bg-background px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2">
           <div className="flex items-center justify-between gap-1 rounded-full bg-card p-1.5 shadow-pill">
             {nav.map((n) => (
               <Link
