@@ -1,10 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import type { Session } from "@supabase/supabase-js";
+import { ArrowDown, ArrowUp, GripVertical, ImagePlus, Loader2, Plus, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { BDT, CATEGORIES } from "@/lib/store";
+import { BDT } from "@/lib/store";
+import { uploadMedia } from "@/lib/admin-upload";
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
@@ -22,231 +24,653 @@ export const Route = createFileRoute("/admin")({
   component: Admin,
 });
 
-type Field = { key: string; label: string; type?: "text" | "textarea" | "number" | "select" | "bool"; options?: string[] };
-type TableName = "products" | "posts" | "reviews" | "doctors" | "certifications";
-const CONFIG: Record<TableName, { label: string; title: string; fields: Field[] }> = {
-  products: {
-    label: "প্রোডাক্ট", title: "name_bn",
-    fields: [
-      { key: "name_bn", label: "নাম (বাংলা)" }, { key: "name_en", label: "নাম (English)" },
-      { key: "price", label: "দাম", type: "number" }, { key: "old_price", label: "আগের দাম", type: "number" },
-      { key: "image", label: "ছবির লিংক" }, { key: "category", label: "ক্যাটাগরি", type: "select", options: CATEGORIES.map((c) => c.key) },
-      { key: "desc_bn", label: "বিবরণ (বাংলা)", type: "textarea" }, { key: "desc_en", label: "বিবরণ (English)", type: "textarea" },
-      { key: "benefits_bn", label: "উপকারিতা (বাংলা)", type: "textarea" }, { key: "benefits_en", label: "Benefits (English)", type: "textarea" },
-      { key: "usage_bn", label: "খাওয়ার/ব্যবহারের নিয়ম (বাংলা)", type: "textarea" }, { key: "usage_en", label: "Usage (English)", type: "textarea" },
-      { key: "caution_bn", label: "সতর্কতা (বাংলা)", type: "textarea" }, { key: "caution_en", label: "Caution (English)", type: "textarea" },
-      { key: "source_url", label: "তথ্যসূত্র লিংক" },
-      { key: "sort", label: "ক্রম", type: "number" }, { key: "active", label: "সক্রিয়", type: "bool" },
-    ],
-  },
-  posts: {
-    label: "টিপস/আর্টিকেল", title: "title_bn",
-    fields: [
-      { key: "kind", label: "ধরন", type: "select", options: ["tip", "article"] },
-      { key: "title_bn", label: "শিরোনাম (বাংলা)" }, { key: "title_en", label: "শিরোনাম (English)" },
-      { key: "body_bn", label: "লেখা (বাংলা)", type: "textarea" }, { key: "body_en", label: "লেখা (English)", type: "textarea" },
-      { key: "image", label: "ছবির লিংক" },
-    ],
-  },
-  reviews: {
-    label: "রিভিউ", title: "text_bn",
-    fields: [
-      { key: "media_type", label: "ধরন", type: "select", options: ["image", "video"] },
-      { key: "media_url", label: "ছবি/ভিডিও লিংক (YouTube/Facebook চলবে)" },
-      { key: "name", label: "গ্রাহকের নাম" }, { key: "text_bn", label: "মন্তব্য", type: "textarea" },
-      { key: "product_id", label: "প্রোডাক্ট ID (ঐচ্ছিক)" }, { key: "source_url", label: "সোর্স লিংক" },
-      { key: "aspect", label: "ভিডিও অনুপাত (16/9, 9/16, 4/3)" },
-      { key: "sort", label: "ক্রম", type: "number" }, { key: "hidden", label: "লুকানো", type: "bool" },
-    ],
-  },
-  doctors: {
-    label: "ডাক্তার", title: "name",
-    fields: [
-      { key: "name", label: "নাম" }, { key: "degree", label: "ডিগ্রি" },
-      { key: "specialty_bn", label: "বিশেষজ্ঞতা (বাংলা)" }, { key: "specialty_en", label: "বিশেষজ্ঞতা (English)" },
-      { key: "experience", label: "অভিজ্ঞতা" }, { key: "schedule", label: "সময়" },
-      { key: "phone", label: "ফোন" }, { key: "whatsapp", label: "WhatsApp (8801...)" }, { key: "photo", label: "ছবির লিংক" },
-    ],
-  },
-  certifications: {
-    label: "সার্টিফিকেট", title: "title",
-    fields: [{ key: "title", label: "নাম" }, { key: "issuer", label: "প্রদানকারী" }, { key: "cert_no", label: "নম্বর" }, { key: "image", label: "ছবির লিংক" }],
-  },
-};
-
+type Row = Record<string, unknown>;
 const input = "w-full rounded-xl border bg-card px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring";
+const btn = "rounded-full px-5 py-2 text-sm font-semibold";
+const str = (v: unknown) => (v == null ? "" : String(v));
 
+/* ---------------- unsaved-change guard ---------------- */
+function useDirtyGuard(dirty: boolean) {
+  useEffect(() => {
+    if (!dirty) return;
+    const h = (e: BeforeUnloadEvent) => { e.preventDefault(); };
+    window.addEventListener("beforeunload", h);
+    return () => window.removeEventListener("beforeunload", h);
+  }, [dirty]);
+}
+const confirmDiscard = (dirty: boolean) => !dirty || confirm("সেভ না করা পরিবর্তন বাতিল হবে। নিশ্চিত?");
+
+/* ---------------- access ---------------- */
 function Admin() {
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
-  const [isAdmin, setIsAdmin] = useState(false);
-
+  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => { setSession(data.session); setReady(true); });
     const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
     return () => data.subscription.unsubscribe();
   }, []);
   useEffect(() => {
-    if (!session) return setIsAdmin(false);
-    supabase.from("user_roles").select("role").eq("user_id", session.user.id).eq("role", "admin").then(({ data }) => setIsAdmin(!!data?.length));
+    if (!session) return setIsAdmin(null);
+    supabase.rpc("has_role", { _user_id: session.user.id, _role: "admin" }).then(({ data }) => setIsAdmin(!!data));
   }, [session]);
-
   if (!ready) return null;
   if (!session) return <Login />;
+  if (isAdmin === null) return <div className="p-8 text-center"><Loader2 className="mx-auto animate-spin" /></div>;
   if (!isAdmin)
     return (
-      <div className="p-8 text-center">
-        <p>এই অ্যাকাউন্টের অ্যাডমিন অনুমতি নেই।</p>
+      <div className="mx-auto max-w-md p-8 text-center">
+        <p className="font-semibold">এই অ্যাকাউন্টের ({session.user.email}) অ্যাডমিন অনুমতি নেই।</p>
+        <p className="mt-2 text-sm text-muted-foreground">বিদ্যমান অ্যাডমিন বা ডেভেলপারকে এই ইমেইলটি অ্যাডমিন করতে বলুন।</p>
         <button className="mt-4 underline" onClick={() => supabase.auth.signOut()}>লগআউট</button>
       </div>
     );
-  return <Panel />;
+  return <Panel email={session.user.email ?? ""} />;
 }
 
 function Login() {
-  const [mode, setMode] = useState<"in" | "up">("in");
   const [email, setEmail] = useState("");
   const [pw, setPw] = useState("");
+  const [busy, setBusy] = useState(false);
   const go = async () => {
-    const r = mode === "in"
-      ? await supabase.auth.signInWithPassword({ email, password: pw })
-      : await supabase.auth.signUp({ email, password: pw, options: { emailRedirectTo: `${window.location.origin}/admin` } });
+    setBusy(true);
+    const r = await supabase.auth.signInWithPassword({ email, password: pw });
+    setBusy(false);
     if (r.error) toast.error(r.error.message);
-    else if (mode === "up") toast.success("ইমেইলে পাঠানো লিংকে ক্লিক করে কনফার্ম করুন");
   };
   return (
     <div className="mx-auto mt-16 max-w-sm space-y-3 rounded-3xl bg-card p-6 shadow-soft">
-      <h1 className="text-xl font-extrabold">অ্যাডমিন {mode === "in" ? "লগইন" : "সাইন আপ"}</h1>
+      <h1 className="text-xl font-extrabold">অ্যাডমিন লগইন</h1>
       <input className={input} placeholder="ইমেইল" value={email} onChange={(e) => setEmail(e.target.value)} />
       <input className={input} type="password" placeholder="পাসওয়ার্ড" value={pw} onChange={(e) => setPw(e.target.value)} />
-      <button onClick={go} className="w-full rounded-full bg-primary py-3 font-semibold text-primary-foreground">{mode === "in" ? "লগইন" : "সাইন আপ"}</button>
-      <button onClick={() => setMode(mode === "in" ? "up" : "in")} className="w-full text-sm text-muted-foreground">
-        {mode === "in" ? "নতুন অ্যাকাউন্ট খুলুন" : "লগইন করুন"}
-      </button>
+      <button disabled={busy} onClick={go} className="w-full rounded-full bg-primary py-3 font-semibold text-primary-foreground">{busy ? "..." : "লগইন"}</button>
+      <p className="text-center text-xs text-muted-foreground">অ্যাকাউন্ট না থাকলে প্রোফাইল পেজ থেকে খুলুন।</p>
     </div>
   );
 }
 
-type Tab = "orders" | "settings" | TableName;
-function Panel() {
-  const [tab, setTab] = useState<Tab>("orders");
-  const tabs: [Tab, string][] = [["orders", "অর্ডার"], ["settings", "ব্যানার ও নম্বর"], ...(Object.keys(CONFIG) as TableName[]).map((k) => [k, CONFIG[k].label] as [Tab, string])];
+/* ---------------- shell ---------------- */
+type Tab = "dash" | "products" | "categories" | "banners" | "orders" | "posts" | "reviews" | "certifications" | "doctors" | "outlets" | "settings" | "history";
+const TABS: [Tab, string][] = [
+  ["dash", "ড্যাশবোর্ড"], ["products", "প্রোডাক্ট"], ["categories", "ক্যাটাগরি"], ["banners", "ব্যানার ও হোম"], ["orders", "অর্ডার"],
+  ["posts", "আর্টিকেল/টিপস"], ["reviews", "রিভিউ"], ["certifications", "সার্টিফিকেট"], ["doctors", "ডাক্তার"], ["outlets", "আউটলেট"],
+  ["settings", "যোগাযোগ, ডেলিভারি, পেমেন্ট"], ["history", "পরিবর্তনের ইতিহাস"],
+];
+function Panel({ email }: { email: string }) {
+  const [tab, setTab] = useState<Tab>("dash");
   return (
-    <div className="mx-auto max-w-5xl p-4">
-      <div className="flex items-center justify-between">
+    <div className="mx-auto max-w-6xl p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-extrabold">ইকোরি অ্যাডমিন</h1>
-        <div className="flex gap-3 text-sm">
+        <div className="flex items-center gap-3 text-sm">
+          <span className="text-muted-foreground">{email}</span>
           <Link to="/" className="underline">অ্যাপ দেখুন</Link>
           <button onClick={() => supabase.auth.signOut()} className="underline">লগআউট</button>
         </div>
       </div>
-      <div className="no-scrollbar mt-4 flex gap-2 overflow-x-auto">
-        {tabs.map(([k, l]) => (
+      <div className="no-scrollbar mt-4 flex gap-2 overflow-x-auto pb-1">
+        {TABS.map(([k, l]) => (
           <button key={k} onClick={() => setTab(k)} className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold ${tab === k ? "bg-primary text-primary-foreground" : "bg-card shadow-pill"}`}>{l}</button>
         ))}
       </div>
       <div className="mt-5">
-        {tab === "orders" ? <Orders /> : tab === "settings" ? <Settings /> : <Crud key={tab} table={tab} />}
+        {tab === "dash" && <Dashboard go={setTab} />}
+        {tab === "products" && <Products />}
+        {tab === "categories" && <Categories />}
+        {tab === "banners" && <Banners />}
+        {tab === "orders" && <Orders />}
+        {tab === "settings" && <Settings />}
+        {tab === "history" && <History />}
+        {(["posts", "reviews", "certifications", "doctors", "outlets"] as const).map((t) => tab === t && <Crud key={t} table={t} />)}
       </div>
     </div>
   );
 }
 
-const STATUSES = ["pending", "confirmed", "shipped", "delivered", "cancelled"];
-const PAY: Record<string, string> = { cod: "COD", bkash: "বিকাশ", nagad: "নগদ", online: "অনলাইন" };
-function Orders() {
-  const qc = useQueryClient();
-  const { data = [] } = useQuery({
-    queryKey: ["admin-orders"],
-    queryFn: async () => (await supabase.from("orders").select("*").order("created_at", { ascending: false })).data ?? [],
+function Dashboard({ go }: { go: (t: Tab) => void }) {
+  const { data } = useQuery({
+    queryKey: ["admin-dash"],
+    queryFn: async () => {
+      const [p, o, pending] = await Promise.all([
+        supabase.from("products").select("id", { count: "exact", head: true }),
+        supabase.from("orders").select("id", { count: "exact", head: true }),
+        supabase.from("orders").select("id", { count: "exact", head: true }).eq("status", "pending"),
+      ]);
+      return { products: p.count ?? 0, orders: o.count ?? 0, pending: pending.count ?? 0 };
+    },
   });
-  const setStatus = async (id: string, status: string) => {
-    const { error } = await supabase.from("orders").update({ status }).eq("id", id);
-    if (error) toast.error(error.message); else qc.invalidateQueries({ queryKey: ["admin-orders"] });
-  };
-  if (!data.length) return <p className="text-muted-foreground">এখনো কোনো অর্ডার নেই।</p>;
+  const cards: [Tab, string, string][] = [
+    ["products", "প্রোডাক্ট", `${data?.products ?? "…"} টি`], ["orders", "অর্ডার", `${data?.orders ?? "…"} টি · অপেক্ষমাণ ${data?.pending ?? "…"}`],
+    ["categories", "ক্যাটাগরি", "নাম, আইকন, ক্রম"], ["banners", "ব্যানার ও হোম", "স্লাইড ও সেকশন"],
+    ["posts", "কনটেন্ট", "আর্টিকেল ও টিপস"], ["settings", "সেটিংস", "যোগাযোগ, ডেলিভারি, পেমেন্ট"],
+  ];
   return (
-    <div className="space-y-3">
-      {data.map((o) => (
-        <div key={o.id} className="rounded-2xl bg-card p-4 shadow-pill text-sm">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="font-bold">{o.code} · {new Date(o.created_at).toLocaleString("bn-BD")}</p>
-            <select className={`${input} w-auto`} value={o.status} onChange={(e) => setStatus(o.id, e.target.value)}>
-              {STATUSES.map((s) => <option key={s}>{s}</option>)}
-            </select>
-          </div>
-          <p className="mt-1">{o.customer_name} · <a className="underline" href={`tel:${o.phone}`}>{o.phone}</a></p>
-          <p className="text-muted-foreground">{o.address} ({o.area === "dhaka" ? "ঢাকা" : "ঢাকার বাইরে"})</p>
-          <p className="mt-1">{(o.items as { name: string; qty: number }[]).map((i) => `${i.name} × ${i.qty}`).join(", ")}</p>
-          <p className="mt-1 font-semibold">{PAY[o.payment_method]}{o.trx_id ? ` · TrxID: ${o.trx_id}` : ""} · মোট {BDT(o.total)}</p>
-          {o.note && <p className="text-muted-foreground">নোট: {o.note}</p>}
+    <div className="grid gap-3 sm:grid-cols-3">
+      {cards.map(([t, l, s]) => (
+        <button key={t} onClick={() => go(t)} className="rounded-3xl bg-card p-5 text-left shadow-pill transition hover:-translate-y-0.5">
+          <p className="text-lg font-extrabold">{l}</p><p className="mt-1 text-sm text-muted-foreground">{s}</p>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/* ---------------- shared inputs ---------------- */
+function Field({ label, children, wide }: { label: string; children: ReactNode; wide?: boolean }) {
+  return <label className={`block text-xs font-semibold ${wide ? "sm:col-span-2" : ""}`}>{label}<div className="mt-1">{children}</div></label>;
+}
+function Text({ v, on, area, type = "text", ph }: { v: unknown; on: (s: string) => void; area?: boolean; type?: string; ph?: string }) {
+  return area
+    ? <textarea rows={4} className={input} value={str(v)} placeholder={ph} onChange={(e) => on(e.target.value)} />
+    : <input type={type} className={input} value={str(v)} placeholder={ph} onChange={(e) => on(e.target.value)} />;
+}
+const num = (s: string) => (s.trim() === "" ? null : Math.round(Number(s)));
+
+function Upload({ value, onChange, folder, accept = "image/jpeg,image/png", label = "ছবি" }: { value: string; onChange: (url: string) => void; folder: string; accept?: string; label?: string }) {
+  const [busy, setBusy] = useState(false);
+  const [warn, setWarn] = useState<string>();
+  const pick = async (f?: File) => {
+    if (!f) return;
+    setBusy(true); setWarn(undefined);
+    try { const r = await uploadMedia(f, folder); onChange(r.url); setWarn(r.warning); toast.success("আপলোড হয়েছে — সেভ করতে ভুলবেন না"); }
+    catch (e) { toast.error((e as Error).message); }
+    finally { setBusy(false); }
+  };
+  return (
+    <div className="flex items-start gap-3">
+      <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-[#ECEDE9]">
+        {value ? (value.includes(".pdf") ? <span className="text-xs font-bold">PDF</span> : <img src={value} alt="" className="h-full w-full object-contain" />) : <ImagePlus className="h-6 w-6 text-muted-foreground" />}
+      </div>
+      <div className="min-w-0 flex-1 space-y-1">
+        <label className={`${btn} inline-flex cursor-pointer items-center gap-2 bg-muted`}>
+          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImagePlus className="h-4 w-4" />}{value ? `${label} বদলান` : `${label} আপলোড`}
+          <input type="file" accept={accept} className="hidden" onChange={(e) => pick(e.target.files?.[0])} />
+        </label>
+        <input className={`${input} text-xs`} placeholder="অথবা লিংক পেস্ট করুন" value={value} onChange={(e) => onChange(e.target.value)} />
+        {warn && <p className="text-xs font-semibold text-destructive">{warn}</p>}
+      </div>
+    </div>
+  );
+}
+
+function Actions({ onSave, onCancel, saving, extra }: { onSave: () => void; onCancel?: () => void; saving?: boolean; extra?: ReactNode }) {
+  return (
+    <div className="sticky bottom-0 z-10 flex flex-wrap gap-2 border-t bg-background/95 py-3 sm:col-span-2">
+      <button disabled={saving} onClick={onSave} className={`${btn} bg-primary text-primary-foreground`}>{saving ? "সেভ হচ্ছে…" : "সেভ"}</button>
+      {onCancel && <button onClick={onCancel} className={`${btn} bg-muted`}>বাতিল</button>}
+      {extra}
+    </div>
+  );
+}
+
+function move<T>(arr: T[], i: number, d: number) { const j = i + d; if (j < 0 || j >= arr.length) return arr; const a = [...arr]; [a[i], a[j]] = [a[j], a[i]]; return a; }
+
+/** Drag-and-drop list with up/down buttons as an accessible alternative. Calls onReorder with the new order. */
+function SortList<T extends { id: string }>({ items, render, onReorder }: { items: T[]; render: (t: T) => ReactNode; onReorder: (items: T[]) => void }) {
+  const [dragI, setDragI] = useState<number | null>(null);
+  return (
+    <div className="space-y-2">
+      {items.map((it, i) => (
+        <div key={it.id} draggable onDragStart={() => setDragI(i)} onDragOver={(e) => e.preventDefault()}
+          onDrop={() => { if (dragI === null || dragI === i) return; const a = [...items]; const [m] = a.splice(dragI, 1); a.splice(i, 0, m); setDragI(null); onReorder(a); }}
+          className="flex items-center gap-2 rounded-2xl bg-card p-2 shadow-pill">
+          <GripVertical className="h-4 w-4 shrink-0 cursor-grab text-muted-foreground" aria-hidden />
+          <div className="min-w-0 flex-1">{render(it)}</div>
+          <button aria-label="উপরে" disabled={i === 0} onClick={() => onReorder(move(items, i, -1))} className="rounded-full p-1.5 hover:bg-muted disabled:opacity-30"><ArrowUp className="h-4 w-4" /></button>
+          <button aria-label="নিচে" disabled={i === items.length - 1} onClick={() => onReorder(move(items, i, 1))} className="rounded-full p-1.5 hover:bg-muted disabled:opacity-30"><ArrowDown className="h-4 w-4" /></button>
         </div>
       ))}
     </div>
   );
 }
 
-const SETTINGS_FIELDS: Field[] = [
-  { key: "banner_title_bn", label: "ব্যানার শিরোনাম (বাংলা)" }, { key: "banner_title_en", label: "ব্যানার শিরোনাম (English)" },
-  { key: "banner_sub_bn", label: "ব্যানার ট্যাগ (বাংলা)" }, { key: "banner_sub_en", label: "ব্যানার ট্যাগ (English)" },
-  { key: "banner_image", label: "ব্যানার ছবির লিংক" }, { key: "support_phone", label: "সাপোর্ট কল নম্বর" },
-  { key: "whatsapp", label: "WhatsApp নম্বর (8801...)" }, { key: "bkash", label: "বিকাশ নম্বর" }, { key: "nagad", label: "নগদ নম্বর" },
-];
-function Settings() {
-  const qc = useQueryClient();
-  const [v, setV] = useState<Record<string, unknown> | null>(null);
-  useEffect(() => { supabase.from("site_settings").select("*").eq("id", 1).maybeSingle().then(({ data }) => setV(data ?? { id: 1 })); }, []);
-  if (!v) return null;
-  const save = async () => {
-    const { error } = await supabase.from("site_settings").upsert({ ...(v as object), id: 1 } as never);
-    if (error) toast.error(error.message); else { toast.success("সেভ হয়েছে"); qc.invalidateQueries({ queryKey: ["settings"] }); }
-  };
-  return <Form fields={SETTINGS_FIELDS} value={v} onChange={setV} onSave={save} />;
+async function saveOrder(table: "products" | "categories" | "banners" | "reviews" | "outlets" | "certifications", rows: { id: string }[], key = "id") {
+  const results = await Promise.all(rows.map((r, i) => supabase.from(table).update({ sort: i + 1 } as never).eq(key, r.id)));
+  const err = results.find((r) => r.error)?.error;
+  if (err) toast.error(err.message); else toast.success("ক্রম সেভ হয়েছে");
 }
 
-function Form({ fields, value, onChange, onSave, onCancel }: { fields: Field[]; value: Record<string, unknown>; onChange: (v: Record<string, unknown>) => void; onSave: () => void; onCancel?: () => void }) {
+function useInvalidate() {
+  const qc = useQueryClient();
+  return (...keys: string[]) => keys.forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
+}
+
+/* ---------------- products ---------------- */
+type Variant = { id: string; kind: "pack" | "gram" | "ml" | "other"; label_bn: string; label_en: string; sku: string; price: number; old_price: number | null; in_stock: boolean; disabled: boolean; image: string };
+const STATUS_LABEL: Record<string, string> = { draft: "ড্রাফট", published: "প্রকাশিত", hidden: "লুকানো", archived: "আর্কাইভ" };
+
+function useAdminProducts() {
+  return useQuery({ queryKey: ["admin-products"], queryFn: async () => ((await supabase.from("products").select("*").order("sort")).data ?? []) });
+}
+function useAdminCategories() {
+  return useQuery({ queryKey: ["admin-categories"], queryFn: async () => ((await supabase.from("categories").select("*").order("sort")).data ?? []) });
+}
+
+function Products() {
+  const { data = [], refetch } = useAdminProducts();
+  const [edit, setEdit] = useState<Row | null>(null);
+  const [filter, setFilter] = useState("all");
+  const [q, setQ] = useState("");
+  const inv = useInvalidate();
+  if (edit) return <ProductEditor initial={edit} all={data as Row[]} onDone={() => { setEdit(null); refetch(); inv("products"); }} />;
+  const list = data.filter((p) => (filter === "all" ? p.status !== "archived" : p.status === filter) && (!q || `${p.name_bn} ${p.name_en} ${p.sku}`.toLowerCase().includes(q.toLowerCase())));
   return (
-    <div className="grid gap-3 rounded-2xl bg-card p-4 shadow-pill sm:grid-cols-2">
-      {fields.map((f) => (
-        <label key={f.key} className={`text-xs font-semibold ${f.type === "textarea" ? "sm:col-span-2" : ""}`}>
-          {f.label}
-          {f.type === "textarea" ? (
-            <textarea rows={4} className={`${input} mt-1`} value={(value[f.key] as string) ?? ""} onChange={(e) => onChange({ ...value, [f.key]: e.target.value })} />
-          ) : f.type === "select" ? (
-            <select className={`${input} mt-1`} value={(value[f.key] as string) ?? f.options![0]} onChange={(e) => onChange({ ...value, [f.key]: e.target.value })}>
-              {f.options!.map((o) => <option key={o}>{o}</option>)}
-            </select>
-          ) : f.type === "bool" ? (
-            <input type="checkbox" className="ml-2" checked={value[f.key] !== false} onChange={(e) => onChange({ ...value, [f.key]: e.target.checked })} />
-          ) : (
-            <input type={f.type === "number" ? "number" : "text"} className={`${input} mt-1`} value={(value[f.key] as string | number) ?? ""}
-              onChange={(e) => onChange({ ...value, [f.key]: f.type === "number" ? (e.target.value === "" ? null : Number(e.target.value)) : e.target.value })} />
-          )}
-        </label>
-      ))}
-      <div className="flex gap-2 sm:col-span-2">
-        <button onClick={onSave} className="rounded-full bg-primary px-5 py-2 font-semibold text-primary-foreground">সেভ</button>
-        {onCancel && <button onClick={onCancel} className="rounded-full bg-muted px-5 py-2">বাতিল</button>}
+    <div className="space-y-3">
+      <div className="flex flex-wrap gap-2">
+        <button onClick={() => setEdit({ status: "draft", active: true, variants: [], gallery: [], related: [], badges: [], in_stock: true, price: 0, sort: data.length + 1 })} className={`${btn} bg-ink text-background inline-flex items-center gap-1`}><Plus className="h-4 w-4" />নতুন প্রোডাক্ট</button>
+        <input className={`${input} max-w-xs`} placeholder="খুঁজুন…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <select className={`${input} w-auto`} value={filter} onChange={(e) => setFilter(e.target.value)}>
+          <option value="all">সব (আর্কাইভ ছাড়া)</option>{Object.entries(STATUS_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+        </select>
       </div>
+      <p className="text-xs text-muted-foreground">টেনে বা তীর চিহ্ন দিয়ে সাজান — এই ক্রমেই হোম, সব প্রোডাক্ট ও ক্যাটাগরি পেজে দেখাবে।</p>
+      <SortList items={list} onReorder={async (a) => { await saveOrder("products", a); refetch(); inv("products"); }} render={(p) => (
+        <div className="flex items-center gap-3">
+          <img src={p.image} alt="" className="h-12 w-12 rounded-xl bg-[#ECEDE9] object-contain" />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-bold">{p.name_bn}</p>
+            <p className="text-xs text-muted-foreground">{BDT(p.price)} · {STATUS_LABEL[p.status] ?? p.status}{p.featured ? " · ফিচার্ড" : ""}{!p.in_stock ? " · স্টক নেই" : ""}</p>
+          </div>
+          <button onClick={() => setEdit(p as Row)} className="text-sm font-semibold underline">এডিট</button>
+        </div>
+      )} />
     </div>
   );
 }
 
-function Crud({ table }: { table: TableName }) {
-  const cfg = CONFIG[table];
-  const qc = useQueryClient();
-  const [edit, setEdit] = useState<Record<string, unknown> | null>(null);
-  const { data = [] } = useQuery({
-    queryKey: ["admin", table],
-    queryFn: async () => ((await supabase.from(table).select("*").order("created_at", { ascending: false })).data ?? []) as Record<string, unknown>[],
-  });
-  const refresh = () => { qc.invalidateQueries({ queryKey: ["admin", table] }); qc.invalidateQueries({ queryKey: [table] }); };
+function ProductEditor({ initial, all, onDone }: { initial: Row; all: Row[]; onDone: () => void }) {
+  const [v, setV] = useState<Row>(initial);
+  const [saving, setSaving] = useState(false);
+  const { data: cats = [] } = useAdminCategories();
+  const { data: certs = [] } = useQuery({ queryKey: ["admin-certs"], queryFn: async () => (await supabase.from("certifications").select("id,title").order("sort")).data ?? [] });
+  const dirty = JSON.stringify(v) !== JSON.stringify(initial);
+  useDirtyGuard(dirty);
+  const set = (k: string, val: unknown) => setV((o) => ({ ...o, [k]: val }));
+  const variants = (Array.isArray(v["variants"]) ? v["variants"] : []) as Variant[];
+  const gallery = (Array.isArray(v["gallery"]) ? v["gallery"] : []) as string[];
+  const related = (Array.isArray(v["related"]) ? v["related"] : []) as string[];
+  const badges = (Array.isArray(v["badges"]) ? v["badges"] : []) as string[];
+  const setVariants = (a: Variant[]) => set("variants", a);
+  const price = Number(v["price"] ?? 0), old = v["old_price"] == null ? null : Number(v["old_price"]);
+
+  const validate = () => {
+    if (!str(v["name_bn"]).trim()) return "বাংলা নাম দিন";
+    if (!Number.isInteger(price) || price <= 0) return "সঠিক দাম দিন (৳, পূর্ণ সংখ্যা)";
+    if (old != null && old <= price) return "আগের/নিয়মিত দাম বিক্রয়মূল্যের চেয়ে বেশি হতে হবে";
+    for (const x of variants) {
+      if (!x.label_bn.trim()) return "প্রতিটি ভ্যারিয়েন্টের বাংলা নাম দিন";
+      if (!Number.isInteger(x.price) || x.price <= 0) return `"${x.label_bn}" এর দাম ঠিক করুন`;
+      if (x.old_price != null && x.old_price <= x.price) return `"${x.label_bn}" এর নিয়মিত দাম বিক্রয়মূল্যের চেয়ে বেশি হতে হবে`;
+    }
+    return null;
+  };
   const save = async () => {
-    const { id, created_at, ...rest } = edit!;
-    void created_at;
-    const q = id ? supabase.from(table).update(rest as never).eq("id", id as string) : supabase.from(table).insert(rest as never);
-    const { error } = await q;
-    if (error) { toast.error(error.message); return; }
+    const err = validate(); if (err) return toast.error(err);
+    setSaving(true);
+    const { id, created_at, ...rest } = v; void created_at;
+    rest["active"] = rest["status"] !== "archived";
+    rest["category_key"] = rest["category"];
+    const r = id ? await supabase.from("products").update(rest as never).eq("id", id as string) : await supabase.from("products").insert(rest as never);
+    setSaving(false);
+    if (r.error) return toast.error(r.error.message);
+    toast.success("সেভ হয়েছে"); onDone();
+  };
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-[1fr_300px]">
+      <div className="grid gap-3 rounded-2xl bg-card p-4 shadow-pill sm:grid-cols-2">
+        <Field label="অবস্থা"><select className={input} value={str(v["status"])} onChange={(e) => set("status", e.target.value)}>{Object.entries(STATUS_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
+        <Field label="ক্যাটাগরি"><select className={input} value={str(v["category"])} onChange={(e) => set("category", e.target.value)}><option value="">—</option>{cats.map((c) => <option key={c.key} value={c.key}>{c.name_bn}</option>)}</select></Field>
+        <Field label="নাম (বাংলা) *"><Text v={v["name_bn"]} on={(s) => set("name_bn", s)} /></Field>
+        <Field label="Name (English)"><Text v={v["name_en"]} on={(s) => set("name_en", s)} /></Field>
+        <Field label="বিক্রয়মূল্য ৳ *"><Text type="number" v={v["price"]} on={(s) => set("price", num(s) ?? 0)} /></Field>
+        <Field label="নিয়মিত দাম ৳ (ছাড় দেখাতে)"><Text type="number" v={v["old_price"]} on={(s) => set("old_price", num(s))} /></Field>
+        {old != null && old > price && <p className="text-xs font-semibold text-primary sm:col-span-2">সাশ্রয়: {BDT(old - price)} ({Math.round(((old - price) / old) * 100)}%)</p>}
+        <Field label="অফার লেখা"><Text v={v["offer_text_bn"]} on={(s) => set("offer_text_bn", s)} ph="যেমন: ৩টি নিলে ফ্রি ডেলিভারি" /></Field>
+        <Field label="SKU"><Text v={v["sku"]} on={(s) => set("sku", s)} /></Field>
+        <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={v["in_stock"] !== false} onChange={(e) => set("in_stock", e.target.checked)} />স্টকে আছে</label>
+        <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={!!v["featured"]} onChange={(e) => set("featured", e.target.checked)} />ফিচার্ড</label>
+        <Field label="সংক্ষিপ্ত বিবরণ (বাংলা)" wide><Text area v={v["short_bn"]} on={(s) => set("short_bn", s)} /></Field>
+        {([["desc", "পূর্ণ বিবরণ"], ["benefits", "উপকারিতা"], ["ingredients", "উপাদান"], ["usage", "খাওয়ার/ব্যবহারের নিয়ম"], ["caution", "সতর্কতা"]] as const).flatMap(([k, l]) => [
+          <Field key={`${k}_bn`} label={`${l} (বাংলা)`}><Text area v={v[`${k}_bn`]} on={(s) => set(`${k}_bn`, s)} /></Field>,
+          <Field key={`${k}_en`} label={`${l} (English)`}><Text area v={v[`${k}_en`]} on={(s) => set(`${k}_en`, s)} /></Field>,
+        ])}
+
+        <div className="space-y-2 sm:col-span-2">
+          <p className="text-sm font-extrabold">প্রধান ছবি</p>
+          <Upload folder="products" value={str(v["image"])} onChange={(u) => set("image", u)} />
+          <p className="text-xs text-muted-foreground">স্বচ্ছ ব্যাকগ্রাউন্ডের PNG দিন। অটো ব্যাকগ্রাউন্ড রিমুভ এখানে নেই — প্রসেস করা PNG আপলোড করুন। অ্যাপের ধূসর বক্স ও কোণা আলাদাভাবে যোগ হয়।</p>
+        </div>
+        <div className="space-y-2 sm:col-span-2">
+          <p className="text-sm font-extrabold">গ্যালারি</p>
+          <SortList items={gallery.map((g, i) => ({ id: `${i}-${g}`, g }))} onReorder={(a) => set("gallery", a.map((x) => x.g))} render={(x) => (
+            <div className="flex items-center gap-2">
+              <img src={x.g} alt="" className="h-12 w-12 rounded-lg bg-[#ECEDE9] object-contain" />
+              <span className="min-w-0 flex-1 truncate text-xs">{x.g}</span>
+              <button className="text-xs underline" onClick={() => set("image", x.g)}>প্রধান করুন</button>
+              <button aria-label="মুছুন" onClick={() => set("gallery", gallery.filter((g) => g !== x.g))}><Trash2 className="h-4 w-4 text-destructive" /></button>
+            </div>
+          )} />
+          <Upload folder="products" value="" label="গ্যালারি ছবি" onChange={(u) => u && set("gallery", [...gallery, u])} />
+        </div>
+
+        <div className="space-y-2 sm:col-span-2">
+          <div className="flex items-center justify-between"><p className="text-sm font-extrabold">ভ্যারিয়েন্ট (প্যাক / গ্রাম / ml)</p>
+            <button className={`${btn} bg-muted`} onClick={() => setVariants([...variants, { id: crypto.randomUUID().slice(0, 8), kind: "pack", label_bn: "", label_en: "", sku: "", price: 0, old_price: null, in_stock: true, disabled: false, image: "" }])}>+ ভ্যারিয়েন্ট</button></div>
+          <p className="text-xs text-muted-foreground">প্যাক সংখ্যা এখানে; কার্টের পরিমাণ গ্রাহক আলাদাভাবে বাছাই করবে। আগের অর্ডারের দাম বদলাবে না।</p>
+          <SortList items={variants} onReorder={setVariants} render={(x) => {
+            const up = (patch: Partial<Variant>) => setVariants(variants.map((y) => (y.id === x.id ? { ...y, ...patch } : y)));
+            return (
+              <div className={`grid gap-2 sm:grid-cols-4 ${x.disabled ? "opacity-60" : ""}`}>
+                <select className={input} value={x.kind ?? "pack"} onChange={(e) => up({ kind: e.target.value as Variant["kind"] })}><option value="pack">প্যাক/পিস</option><option value="gram">গ্রাম</option><option value="ml">ml</option><option value="other">অন্যান্য</option></select>
+                <input className={input} placeholder="নাম (বাংলা)" value={x.label_bn} onChange={(e) => up({ label_bn: e.target.value })} />
+                <input className={input} placeholder="Label (EN)" value={x.label_en} onChange={(e) => up({ label_en: e.target.value })} />
+                <input className={input} placeholder="SKU" value={x.sku ?? ""} onChange={(e) => up({ sku: e.target.value })} />
+                <input className={input} type="number" placeholder="বিক্রয়মূল্য ৳" value={x.price || ""} onChange={(e) => up({ price: num(e.target.value) ?? 0 })} />
+                <input className={input} type="number" placeholder="নিয়মিত দাম ৳" value={x.old_price ?? ""} onChange={(e) => up({ old_price: num(e.target.value) })} />
+                <label className="flex items-center gap-1 text-xs"><input type="checkbox" checked={x.in_stock !== false} onChange={(e) => up({ in_stock: e.target.checked })} />স্টকে</label>
+                <label className="flex items-center gap-1 text-xs"><input type="checkbox" checked={!!x.disabled} onChange={(e) => up({ disabled: e.target.checked })} />বন্ধ
+                  <button aria-label="মুছুন" className="ml-auto" onClick={() => setVariants(variants.filter((y) => y.id !== x.id))}><Trash2 className="h-4 w-4 text-destructive" /></button></label>
+                {x.old_price != null && x.old_price > x.price && <p className="text-xs text-primary sm:col-span-4">সাশ্রয় {BDT(x.old_price - x.price)}</p>}
+                <div className="sm:col-span-4"><Upload folder="variants" value={x.image ?? ""} label="ভ্যারিয়েন্ট ছবি" onChange={(u) => up({ image: u })} /></div>
+              </div>
+            );
+          }} />
+        </div>
+
+        <div className="space-y-2 sm:col-span-2">
+          <p className="text-sm font-extrabold">ব্যাজ ও সার্টিফিকেট</p>
+          <p className="text-xs text-muted-foreground">প্রমাণ থাকলেই কেবল চালু করুন।</p>
+          <div className="flex flex-wrap gap-3">
+            {[["bsti", "BSTI"], ...certs.map((c) => [`cert:${c.id}`, c.title])].map(([k, l]) => (
+              <label key={k} className="flex items-center gap-1 text-sm"><input type="checkbox" checked={badges.includes(k)} onChange={(e) => set("badges", e.target.checked ? [...badges, k] : badges.filter((b) => b !== k))} />{l}</label>
+            ))}
+          </div>
+        </div>
+        <div className="space-y-2 sm:col-span-2">
+          <p className="text-sm font-extrabold">সম্পর্কিত প্রোডাক্ট</p>
+          <div className="flex max-h-40 flex-wrap gap-2 overflow-y-auto">
+            {all.filter((p) => p["id"] !== v["id"] && p["status"] !== "archived").map((p) => {
+              const id = p["id"] as string; const on = related.includes(id);
+              return <button key={id} onClick={() => set("related", on ? related.filter((r) => r !== id) : [...related, id])} className={`rounded-full px-3 py-1 text-xs ${on ? "bg-primary text-primary-foreground" : "bg-muted"}`}>{str(p["name_bn"])}</button>;
+            })}
+          </div>
+        </div>
+        <label className="flex items-center gap-2 text-xs sm:col-span-2"><input type="checkbox" checked={v["manual_locked"] !== false} onChange={(e) => set("manual_locked", e.target.checked)} />ওয়েবসাইট ইমপোর্ট যেন এই প্রোডাক্ট না বদলায় (ম্যানুয়াল লক)</label>
+
+        <Actions saving={saving} onSave={save} onCancel={() => confirmDiscard(dirty) && onDone()}
+          extra={v["id"] ? <button className={`${btn} bg-muted`} onClick={() => set("status", v["status"] === "archived" ? "hidden" : "archived")}>{v["status"] === "archived" ? "আর্কাইভ থেকে ফেরান" : "আর্কাইভ করুন"}</button> : null} />
+      </div>
+
+      <aside className="h-fit space-y-2 rounded-2xl bg-card p-4 shadow-pill lg:sticky lg:top-4">
+        <p className="text-xs font-bold text-muted-foreground">মোবাইল প্রিভিউ</p>
+        <div className="mx-auto w-48 rounded-[1.1rem] bg-background p-2">
+          <div className="aspect-square overflow-hidden rounded-[17px] bg-[#ECEDE9]">{str(v["image"]) && <img src={str(v["image"])} alt="" className="h-full w-full object-contain p-2" />}</div>
+          <p className="mt-2 line-clamp-2 text-sm font-bold">{str(v["name_bn"]) || "নাম"}</p>
+          <p className="text-sm font-extrabold">{BDT(price)} {old != null && old > price && <span className="text-xs font-normal text-muted-foreground line-through">{BDT(old)}</span>}</p>
+          {str(v["offer_text_bn"]) && <p className="text-[11px] text-primary">{str(v["offer_text_bn"])}</p>}
+        </div>
+        {!!v["id"] && v["status"] === "published" && <a href={`/product/${v["id"]}`} target="_blank" rel="noreferrer" className="block text-center text-sm underline">লাইভ পেজ দেখুন</a>}
+        {dirty && <p className="text-center text-xs font-semibold text-destructive">সেভ না করা পরিবর্তন আছে</p>}
+      </aside>
+    </div>
+  );
+}
+
+/* ---------------- categories ---------------- */
+function Categories() {
+  const { data = [], refetch } = useAdminCategories();
+  const [draft, setDraft] = useState<Row | null>(null);
+  const inv = useInvalidate();
+  const save = async () => {
+    if (!str(draft!["key"]).trim() || !str(draft!["name_bn"]).trim()) return toast.error("কী ও বাংলা নাম দিন");
+    const { error } = await supabase.from("categories").upsert(draft as never);
+    if (error) return toast.error(error.message);
+    toast.success("সেভ হয়েছে"); setDraft(null); refetch(); inv("categories");
+  };
+  return (
+    <div className="space-y-3">
+      <button onClick={() => setDraft({ key: "", name_bn: "", name_en: "", icon: "", visible: true, sort: data.length + 1 })} className={`${btn} bg-ink text-background`}>+ নতুন ক্যাটাগরি</button>
+      {draft && (
+        <div className="grid gap-3 rounded-2xl bg-card p-4 shadow-pill sm:grid-cols-2">
+          <Field label="কী (ইংরেজি, স্থায়ী)"><Text v={draft["key"]} on={(s) => setDraft({ ...draft, key: s.toLowerCase().replace(/[^a-z0-9-]/g, "") })} /></Field>
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft["visible"] !== false} onChange={(e) => setDraft({ ...draft, visible: e.target.checked })} />দেখাবে</label>
+          <Field label="নাম (বাংলা)"><Text v={draft["name_bn"]} on={(s) => setDraft({ ...draft, name_bn: s })} /></Field>
+          <Field label="Name (English)"><Text v={draft["name_en"]} on={(s) => setDraft({ ...draft, name_en: s })} /></Field>
+          <div className="sm:col-span-2"><Upload folder="icons" label="আইকন" value={str(draft["icon"])} onChange={(u) => setDraft({ ...draft, icon: u })} /></div>
+          <Actions onSave={save} onCancel={() => setDraft(null)} />
+        </div>
+      )}
+      <SortList items={data.map((c) => ({ ...c, id: c.key }))} onReorder={async (a) => { await saveOrder("categories", a, "key"); refetch(); inv("categories"); }} render={(c) => (
+        <div className="flex items-center justify-between gap-2 text-sm">
+          <span className="font-bold">{c.name_bn} <span className="font-normal text-muted-foreground">({c.key}){!c.visible && " · লুকানো"}</span></span>
+          <button className="underline" onClick={() => setDraft(c as Row)}>এডিট</button>
+        </div>
+      )} />
+      <p className="text-xs text-muted-foreground">প্রোডাক্টের ক্যাটাগরি প্রোডাক্ট এডিটর থেকে বদলান।</p>
+    </div>
+  );
+}
+
+/* ---------------- banners & home ---------------- */
+function Banners() {
+  const { data = [], refetch } = useQuery({ queryKey: ["admin-banners"], queryFn: async () => (await supabase.from("banners").select("*").order("sort")).data ?? [] });
+  const [draft, setDraft] = useState<Row | null>(null);
+  const inv = useInvalidate();
+  const save = async () => {
+    if (!str(draft!["image"])) return toast.error("ছবি দিন");
+    const { id, created_at, ...rest } = draft!; void created_at;
+    const r = id ? await supabase.from("banners").update(rest as never).eq("id", id as string) : await supabase.from("banners").insert(rest as never);
+    if (r.error) return toast.error(r.error.message);
+    toast.success("সেভ হয়েছে"); setDraft(null); refetch(); inv("banners");
+  };
+  const del = async (id: string) => { if (!confirm("মুছবেন?")) return; await supabase.from("banners").delete().eq("id", id); refetch(); inv("banners"); };
+  return (
+    <div className="space-y-3">
+      <p className="text-xs text-muted-foreground">কোনো ব্যানার না থাকলে অ্যাপের বর্তমান ডিফল্ট স্লাইডগুলো দেখাবে। স্লাইড হাতে সোয়াইপ হয় ও নিচের বাঁকা ডিজাইন অ্যাপ নিজে যোগ করে। অনুপাত প্রায় ২.১৫:১ রাখুন।</p>
+      <button onClick={() => setDraft({ image: "", link: "", alt_bn: "", visible: true, sort: data.length + 1 })} className={`${btn} bg-ink text-background`}>+ নতুন ব্যানার</button>
+      {draft && (
+        <div className="grid gap-3 rounded-2xl bg-card p-4 shadow-pill sm:grid-cols-2">
+          <div className="sm:col-span-2"><Upload folder="banners" value={str(draft["image"])} onChange={(u) => setDraft({ ...draft, image: u })} /></div>
+          <Field label="লিংক (যেমন /product/…)"><Text v={draft["link"]} on={(s) => setDraft({ ...draft, link: s })} /></Field>
+          <Field label="ছবির বিবরণ (অ্যাক্সেসিবিলিটি)"><Text v={draft["alt_bn"]} on={(s) => setDraft({ ...draft, alt_bn: s })} /></Field>
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft["visible"] !== false} onChange={(e) => setDraft({ ...draft, visible: e.target.checked })} />দেখাবে</label>
+          {str(draft["image"]) && <div className="sm:col-span-2"><p className="text-xs font-bold text-muted-foreground">মোবাইল প্রিভিউ</p><div className="mt-1 w-80 max-w-full overflow-hidden rounded-[1.75rem]" style={{ aspectRatio: "2.15/1" }}><img src={str(draft["image"])} alt="" className="h-full w-full object-cover" /></div></div>}
+          <Actions onSave={save} onCancel={() => setDraft(null)} />
+        </div>
+      )}
+      <SortList items={data} onReorder={async (a) => { await saveOrder("banners", a); refetch(); inv("banners"); }} render={(b) => (
+        <div className="flex items-center gap-3 text-sm">
+          <img src={b.image} alt="" className="h-12 w-24 rounded-lg object-cover" />
+          <span className="min-w-0 flex-1 truncate">{b.alt_bn || b.link || "—"}{!b.visible && " · লুকানো"}</span>
+          <button className="underline" onClick={() => setDraft(b as Row)}>এডিট</button>
+          <button aria-label="মুছুন" onClick={() => del(b.id)}><Trash2 className="h-4 w-4 text-destructive" /></button>
+        </div>
+      )} />
+      <p className="text-xs text-muted-foreground">ফিচার্ড প্রোডাক্ট প্রোডাক্ট এডিটরের “ফিচার্ড” অপশন দিয়ে নির্ধারণ করুন।</p>
+    </div>
+  );
+}
+
+/* ---------------- orders ---------------- */
+const STATUSES = ["pending", "confirmed", "shipped", "delivered", "cancelled"];
+const STATUS_BN: Record<string, string> = { pending: "অপেক্ষমাণ", confirmed: "নিশ্চিত", shipped: "পাঠানো হয়েছে", delivered: "ডেলিভারড", cancelled: "বাতিল" };
+const PAY: Record<string, string> = { cod: "COD", bkash: "বিকাশ", nagad: "নগদ", online: "অনলাইন" };
+function Orders() {
+  const { data = [], refetch } = useQuery({ queryKey: ["admin-orders"], queryFn: async () => (await supabase.from("orders").select("*").order("created_at", { ascending: false })).data ?? [] });
+  const [f, setF] = useState("all");
+  const update = async (id: string, patch: { status?: string; tracking?: string }) => {
+    const { error } = await supabase.from("orders").update(patch).eq("id", id);
+    if (error) toast.error(error.message); else { toast.success("আপডেট হয়েছে"); refetch(); }
+  };
+  const list = data.filter((o) => f === "all" || o.status === f);
+  return (
+    <div className="space-y-3">
+      <p className="text-xs text-muted-foreground">এখানে শুধু অ্যাপ থেকে নিশ্চিত হওয়া অর্ডার। WhatsApp জিজ্ঞাসা এখানে আসে না। অর্ডারের দাম ও আইটেম পরিবর্তনযোগ্য নয়।</p>
+      <select className={`${input} w-auto`} value={f} onChange={(e) => setF(e.target.value)}><option value="all">সব</option>{STATUSES.map((s) => <option key={s} value={s}>{STATUS_BN[s]}</option>)}</select>
+      {!list.length && <p className="text-muted-foreground">কোনো অর্ডার নেই।</p>}
+      {list.map((o) => <OrderCard key={o.id} o={o} update={update} />)}
+    </div>
+  );
+}
+function OrderCard({ o, update }: { o: { id: string; code: string; created_at: string; status: string; tracking: string; customer_name: string; phone: string; address: string; area: string; items: unknown; payment_method: string; trx_id: string | null; subtotal: number; delivery_fee: number; total: number; note: string | null }; update: (id: string, p: { status?: string; tracking?: string }) => void }) {
+  const [tr, setTr] = useState(o.tracking ?? "");
+  return (
+    <div className="rounded-2xl bg-card p-4 text-sm shadow-pill">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="font-bold">{o.code} · {new Date(o.created_at).toLocaleString("bn-BD")}</p>
+        <select className={`${input} w-auto`} value={o.status} onChange={(e) => update(o.id, { status: e.target.value })}>{STATUSES.map((s) => <option key={s} value={s}>{STATUS_BN[s]}</option>)}</select>
+      </div>
+      <p className="mt-1">{o.customer_name} · <a className="underline" href={`tel:${o.phone}`}>{o.phone}</a></p>
+      <p className="text-muted-foreground">{o.address} ({o.area === "dhaka" ? "ঢাকা" : "ঢাকার বাইরে"})</p>
+      <p className="mt-1">{(o.items as { name: string; qty: number; price: number; variant?: string }[]).map((i) => `${i.name}${i.variant ? ` (${i.variant})` : ""} × ${i.qty} @ ${BDT(i.price)}`).join(", ")}</p>
+      <p className="mt-1 font-semibold">{PAY[o.payment_method] ?? o.payment_method}{o.trx_id ? ` · TrxID: ${o.trx_id}` : ""} · সাবটোটাল {BDT(o.subtotal)} + ডেলিভারি {BDT(o.delivery_fee)} = {BDT(o.total)}</p>
+      {o.note && <p className="text-muted-foreground">নোট: {o.note}</p>}
+      <div className="mt-2 flex gap-2"><input className={input} placeholder="ট্র্যাকিং তথ্য (কুরিয়ার ও নম্বর)" value={tr} onChange={(e) => setTr(e.target.value)} />
+        <button className={`${btn} bg-muted`} onClick={() => update(o.id, { tracking: tr })}>সেভ</button></div>
+    </div>
+  );
+}
+
+/* ---------------- settings ---------------- */
+function Settings() {
+  const inv = useInvalidate();
+  const [init, setInit] = useState<Row | null>(null);
+  const [v, setV] = useState<Row | null>(null);
+  useEffect(() => { supabase.from("site_settings").select("*").eq("id", 1).maybeSingle().then(({ data }) => { setInit(data ?? { id: 1 }); setV(data ?? { id: 1 }); }); }, []);
+  const dirty = JSON.stringify(v) !== JSON.stringify(init);
+  useDirtyGuard(dirty);
+  if (!v) return null;
+  const set = (k: string, val: unknown) => setV({ ...v, [k]: val });
+  const pay = (v["payments"] ?? { cod: true, bkash: true, nagad: true, online: false }) as Record<string, boolean>;
+  const save = async () => {
+    for (const k of ["facebook", "instagram", "tiktok", "youtube", "imo"]) if (str(v[k]) && !/^https?:\/\//.test(str(v[k]))) return toast.error(`${k} লিংক https:// দিয়ে শুরু করুন`);
+    if (!(Number(v["fee_dhaka"]) >= 0) || !(Number(v["fee_outside"]) >= 0)) return toast.error("ডেলিভারি চার্জ ঠিক করুন");
+    const { error } = await supabase.from("site_settings").upsert({ ...v, id: 1 } as never);
+    if (error) return toast.error(error.message);
+    toast.success("সেভ হয়েছে"); setInit(v); inv("settings");
+  };
+  const t = (k: string, l: string, ph?: string) => <Field key={k} label={l}><Text v={v[k]} ph={ph} on={(s) => set(k, s)} /></Field>;
+  return (
+    <div className="grid gap-3 rounded-2xl bg-card p-4 shadow-pill sm:grid-cols-2">
+      <p className="text-sm font-extrabold sm:col-span-2">যোগাযোগ</p>
+      {t("support_phone", "সাধারণ কল নম্বর")}{t("whatsapp", "WhatsApp (8801…)")}{t("email", "সাপোর্ট ইমেইল")}{t("imo", "imo লিংক (যাচাইকৃত হলে)", "https://")}
+      <p className="text-sm font-extrabold sm:col-span-2">সোশ্যাল লিংক (খালি থাকলে লুকানো থাকবে)</p>
+      {t("facebook", "Facebook", "https://")}{t("instagram", "Instagram", "https://")}{t("tiktok", "TikTok", "https://")}{t("youtube", "YouTube", "https://")}
+      <p className="text-sm font-extrabold sm:col-span-2">ডেলিভারি</p>
+      <Field label="ঢাকা ৳"><Text type="number" v={v["fee_dhaka"]} on={(s) => set("fee_dhaka", num(s) ?? 0)} /></Field>
+      <Field label="ঢাকার বাইরে ৳"><Text type="number" v={v["fee_outside"]} on={(s) => set("fee_outside", num(s) ?? 0)} /></Field>
+      <Field label="এত টাকার বেশি অর্ডারে ফ্রি ডেলিভারি ৳ (খালি = বন্ধ)"><Text type="number" v={v["free_delivery_min"]} on={(s) => set("free_delivery_min", num(s))} /></Field>
+      <p className="text-sm font-extrabold sm:col-span-2">পেমেন্ট</p>
+      <div className="flex flex-wrap gap-4 sm:col-span-2">
+        {(["cod", "bkash", "nagad"] as const).map((k) => <label key={k} className="flex items-center gap-2 text-sm"><input type="checkbox" checked={pay[k] !== false} onChange={(e) => set("payments", { ...pay, [k]: e.target.checked })} />{PAY[k]}</label>)}
+        <label className="flex items-center gap-2 text-sm text-muted-foreground"><input type="checkbox" disabled checked={false} readOnly />অনলাইন গেটওয়ে (সংযুক্ত নয়)</label>
+      </div>
+      {t("bkash", "বিকাশ নম্বর")}{t("nagad", "নগদ নম্বর")}
+      <Actions onSave={save} onCancel={() => confirmDiscard(dirty) && setV(init)} />
+    </div>
+  );
+}
+
+/* ---------------- history ---------------- */
+function History() {
+  const { data = [] } = useQuery({ queryKey: ["admin-audit"], queryFn: async () => (await supabase.from("audit_log").select("*").order("created_at", { ascending: false }).limit(200)).data ?? [] });
+  const { data: products = [] } = useAdminProducts();
+  const names = useMemo(() => Object.fromEntries(products.map((p) => [p.id, p.name_bn])), [products]);
+  return (
+    <div className="space-y-2">
+      {!data.length && <p className="text-muted-foreground">এখনো কোনো পরিবর্তন রেকর্ড হয়নি।</p>}
+      {data.map((a) => {
+        const c = a.changes as Record<string, unknown>;
+        const price = c["price"] as [number, number] | undefined;
+        return (
+          <div key={a.id} className="rounded-2xl bg-card p-3 text-sm shadow-pill">
+            <p className="font-semibold">{names[a.row_id] ?? a.row_id} · {a.action}</p>
+            <p className="text-xs text-muted-foreground">{new Date(a.created_at).toLocaleString("bn-BD")} · {a.actor ? `অ্যাডমিন ${a.actor.slice(0, 8)}` : "সিস্টেম"}
+              {price && price[0] !== price[1] ? ` · দাম ${BDT(price[0])} → ${BDT(price[1])}` : ""}{c["variants_changed"] ? " · ভ্যারিয়েন্ট বদলেছে" : ""}{c["content_changed"] ? " · কনটেন্ট বদলেছে" : ""}</p>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ---------------- generic content ---------------- */
+type F = { key: string; label: string; type?: "text" | "area" | "number" | "select" | "bool" | "image" | "file" | "product" | "date"; options?: [string, string][] };
+type CT = "posts" | "reviews" | "certifications" | "doctors" | "outlets";
+const CFG: Record<CT, { title: string; sortable?: boolean; fields: F[]; note?: string }> = {
+  posts: {
+    title: "title_bn", note: "নতুন কনটেন্ট ড্রাফট হিসেবে সেভ হয়; প্রকাশ করলে তবেই গ্রাহক দেখবে।",
+    fields: [
+      { key: "status", label: "অবস্থা", type: "select", options: [["draft", "ড্রাফট"], ["published", "প্রকাশিত"], ["archived", "আর্কাইভ"]] },
+      { key: "kind", label: "ধরন", type: "select", options: [["article", "আর্টিকেল"], ["tip", "টিপস"]] },
+      { key: "category", label: "ক্যাটাগরি", type: "select", options: [["", "—"], ["digestion", "পেট ও হজম"], ["herbs", "পাতা ও ভেষজ"], ["seeds", "বীজ ও পুষ্টি"], ["foods", "প্রাকৃতিক খাবার"], ["daily", "দৈনন্দিন যত্ন"]] },
+      { key: "reviewed_at", label: "রিভিউর তারিখ", type: "date" },
+      { key: "title_bn", label: "শিরোনাম (বাংলা)" }, { key: "title_en", label: "Title (English)" },
+      { key: "body_bn", label: "লেখা (বাংলা)", type: "area" }, { key: "body_en", label: "Body (English)", type: "area" },
+      { key: "sources", label: "তথ্যসূত্র লিংক (প্রতি লাইনে একটি)", type: "area" }, { key: "image", label: "ছবি", type: "image" },
+    ],
+  },
+  reviews: {
+    title: "text_bn", sortable: true, note: "শুধু আসল রিভিউ দিন। রেটিং কেবল গ্রাহক দিলে লিখুন; ভিডিওতে অটো রেটিং দেবেন না।",
+    fields: [
+      { key: "media_type", label: "ধরন", type: "select", options: [["image", "ছবি"], ["video", "ভিডিও"]] },
+      { key: "media_url", label: "ছবি/ভিডিও লিংক (YouTube চলবে)", type: "image" },
+      { key: "name", label: "গ্রাহকের নাম (ঐচ্ছিক)" }, { key: "rating", label: "রেটিং ১-৫ (ঐচ্ছিক)", type: "number" },
+      { key: "text_bn", label: "মন্তব্য", type: "area" }, { key: "product_id", label: "প্রোডাক্ট", type: "product" },
+      { key: "source_url", label: "সোর্স লিংক" }, { key: "aspect", label: "ভিডিও অনুপাত", type: "select", options: [["16/9", "16:9"], ["9/16", "9:16"], ["4/3", "4:3"], ["1/1", "1:1"]] },
+      { key: "hidden", label: "লুকানো", type: "bool" },
+    ],
+  },
+  certifications: {
+    title: "title", sortable: true, note: "প্রোডাক্টে ম্যাপ করতে প্রোডাক্ট এডিটরের ব্যাজ অংশ ব্যবহার করুন।",
+    fields: [
+      { key: "title", label: "নাম" }, { key: "issuer", label: "প্রদানকারী / মালিকানা" }, { key: "cert_no", label: "নম্বর" },
+      { key: "scope", label: "পরিধি (scope)" }, { key: "valid_until", label: "মেয়াদ" },
+      { key: "image", label: "ছবি", type: "image" }, { key: "doc_url", label: "PDF / ল্যাব রিপোর্ট", type: "file" },
+    ],
+  },
+  doctors: {
+    title: "name",
+    fields: [
+      { key: "name", label: "নাম" }, { key: "degree", label: "ডিগ্রি" },
+      { key: "specialty_bn", label: "বিশেষজ্ঞতা (বাংলা)" }, { key: "specialty_en", label: "Specialty (English)" },
+      { key: "experience", label: "অভিজ্ঞতা" }, { key: "schedule", label: "সময়/প্রাপ্যতা" },
+      { key: "phone", label: "ফোন" }, { key: "whatsapp", label: "WhatsApp (8801…)" }, { key: "photo", label: "ছবি", type: "image" },
+    ],
+  },
+  outlets: {
+    title: "name", sortable: true,
+    fields: [
+      { key: "name", label: "নাম" }, { key: "phone", label: "ফোন" }, { key: "address", label: "ঠিকানা", type: "area" },
+      { key: "map_url", label: "ম্যাপ লিংক (খালি হলে ঠিকানা দিয়ে খুঁজবে)" }, { key: "photo", label: "ছবি", type: "image" }, { key: "visible", label: "দেখাবে", type: "bool" },
+    ],
+  },
+};
+const PUBLIC_KEY: Record<CT, string> = { posts: "posts", reviews: "reviews", certifications: "certifications", doctors: "doctors", outlets: "outlets" };
+
+function Crud({ table }: { table: CT }) {
+  const cfg = CFG[table];
+  const inv = useInvalidate();
+  const [edit, setEdit] = useState<{ init: Row; v: Row } | null>(null);
+  const { data = [], refetch } = useQuery({
+    queryKey: ["admin", table],
+    queryFn: async () => {
+      const q = supabase.from(table).select("*");
+      const r = cfg.sortable ? await q.order("sort") : await q.order("created_at", { ascending: false });
+      return (r.data ?? []) as unknown as (Row & { id: string })[];
+    },
+  });
+  const { data: products = [] } = useAdminProducts();
+  const dirty = !!edit && JSON.stringify(edit.v) !== JSON.stringify(edit.init);
+  useDirtyGuard(dirty);
+  const refresh = () => { refetch(); inv(PUBLIC_KEY[table]); };
+  const save = async () => {
+    const { id, created_at, ...rest } = edit!.v; void created_at;
+    if (table === "reviews" && rest["rating"] != null && (Number(rest["rating"]) < 1 || Number(rest["rating"]) > 5)) return toast.error("রেটিং ১-৫");
+    if (table === "reviews" && !str(rest["media_url"])) return toast.error("ছবি/ভিডিও লিংক দিন");
+    const r = id ? await supabase.from(table).update(rest as never).eq("id", id as string) : await supabase.from(table).insert(rest as never);
+    if (r.error) return toast.error(r.error.message);
     toast.success("সেভ হয়েছে"); setEdit(null); refresh();
   };
   const del = async (id: string) => {
@@ -254,19 +678,55 @@ function Crud({ table }: { table: TableName }) {
     const { error } = await supabase.from(table).delete().eq("id", id);
     if (error) toast.error(error.message); else refresh();
   };
-  if (edit) return <Form fields={cfg.fields} value={edit} onChange={setEdit} onSave={save} onCancel={() => setEdit(null)} />;
+  if (edit) {
+    const v = edit.v; const set = (k: string, val: unknown) => setEdit({ ...edit, v: { ...v, [k]: val } });
+    return (
+      <div className="grid gap-3 rounded-2xl bg-card p-4 shadow-pill sm:grid-cols-2">
+        {cfg.fields.map((f) => {
+          const wide = f.type === "area" || f.type === "image" || f.type === "file";
+          let el: ReactNode;
+          if (f.type === "area") el = <Text area v={v[f.key]} on={(s) => set(f.key, s)} />;
+          else if (f.type === "select") el = <select className={input} value={str(v[f.key] ?? f.options![0][0])} onChange={(e) => set(f.key, e.target.value)}>{f.options!.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>;
+          else if (f.type === "bool") el = <input type="checkbox" checked={!!v[f.key]} onChange={(e) => set(f.key, e.target.checked)} />;
+          else if (f.type === "number") el = <Text type="number" v={v[f.key]} on={(s) => set(f.key, num(s))} />;
+          else if (f.type === "date") el = <Text type="date" v={v[f.key]} on={(s) => set(f.key, s || null)} />;
+          else if (f.type === "image") el = <Upload folder={table} value={str(v[f.key])} onChange={(u) => set(f.key, u)} />;
+          else if (f.type === "file") el = <Upload folder={table} accept="application/pdf,image/jpeg,image/png" label="ফাইল" value={str(v[f.key])} onChange={(u) => set(f.key, u)} />;
+          else if (f.type === "product") el = <select className={input} value={str(v[f.key])} onChange={(e) => set(f.key, e.target.value || null)}><option value="">— কোনো নির্দিষ্ট প্রোডাক্ট নয়</option>{products.map((p) => <option key={p.id} value={p.id}>{p.name_bn}</option>)}</select>;
+          else el = <Text v={v[f.key]} on={(s) => set(f.key, s)} />;
+          return <Field key={f.key} label={f.label} wide={wide}>{el}</Field>;
+        })}
+        {table === "posts" && (
+          <div className="rounded-2xl bg-background p-4 sm:col-span-2">
+            <p className="text-xs font-bold text-muted-foreground">প্রিভিউ</p>
+            {str(v["image"]) && <img src={str(v["image"])} alt="" className="mt-2 aspect-video w-full max-w-md rounded-2xl object-cover" />}
+            <h3 className="mt-2 text-lg font-extrabold">{str(v["title_bn"])}</h3>
+            <p className="mt-1 whitespace-pre-line text-sm leading-7">{str(v["body_bn"])}</p>
+          </div>
+        )}
+        <Actions onSave={save} onCancel={() => confirmDiscard(dirty) && setEdit(null)} />
+      </div>
+    );
+  }
+  const render = (r: Row & { id: string }) => (
+    <div className="flex items-center justify-between gap-3 text-sm">
+      <span className="min-w-0 truncate font-semibold">{str(r[cfg.title]) || str(r["media_url"]) || "—"}
+        {r["status"] ? <span className="ml-2 text-xs font-normal text-muted-foreground">{STATUS_LABEL[str(r["status"])] ?? str(r["status"])}</span> : null}
+        {r["hidden"] ? <span className="ml-2 text-xs font-normal text-muted-foreground">লুকানো</span> : null}</span>
+      <span className="flex shrink-0 gap-3">
+        <button onClick={() => setEdit({ init: r, v: r })} className="underline">এডিট</button>
+        <button onClick={() => del(r.id)} className="text-destructive underline">মুছুন</button>
+      </span>
+    </div>
+  );
+  const blank: Row = table === "posts" ? { status: "draft", kind: "article" } : table === "outlets" ? { visible: true, sort: data.length + 1 } : cfg.sortable ? { sort: data.length + 1 } : {};
   return (
     <div className="space-y-2">
-      <button onClick={() => setEdit({})} className="rounded-full bg-ink px-5 py-2 text-sm font-semibold text-background">+ নতুন {cfg.label}</button>
-      {data.map((r) => (
-        <div key={r["id"] as string} className="flex items-center justify-between gap-3 rounded-2xl bg-card p-3 shadow-pill">
-          <span className="min-w-0 truncate text-sm font-semibold">{(r[cfg.title] as string) || (r["media_url"] as string) || "—"}</span>
-          <span className="flex shrink-0 gap-2 text-sm">
-            <button onClick={() => setEdit(r)} className="underline">এডিট</button>
-            <button onClick={() => del(r["id"] as string)} className="text-destructive underline">মুছুন</button>
-          </span>
-        </div>
-      ))}
+      {cfg.note && <p className="text-xs text-muted-foreground">{cfg.note}</p>}
+      <button onClick={() => setEdit({ init: blank, v: blank })} className={`${btn} bg-ink text-background`}>+ নতুন</button>
+      {cfg.sortable
+        ? <SortList items={data} onReorder={async (a) => { await saveOrder(table as "reviews", a); refresh(); }} render={render} />
+        : data.map((r) => <div key={r.id} className="rounded-2xl bg-card p-3 shadow-pill">{render(r)}</div>)}
     </div>
   );
 }
