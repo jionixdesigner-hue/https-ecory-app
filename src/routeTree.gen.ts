@@ -23,6 +23,7 @@ import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ReviewsRouteImport } from './routes/reviews'
 import { Route as TipsRouteImport } from './routes/tips'
 import { Route as TrackRouteImport } from './routes/track'
+import { Route as ArticleIdRouteImport } from './routes/article.$id'
 import { Route as ProductIdRouteImport } from './routes/product.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -95,6 +96,11 @@ const TrackRoute = TrackRouteImport.update({
   path: '/track',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ArticleIdRoute = ArticleIdRouteImport.update({
+  id: '/article/$id',
+  path: '/article/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProductIdRoute = ProductIdRouteImport.update({
   id: '/product/$id',
   path: '/product/$id',
@@ -116,6 +122,7 @@ export interface FileRoutesByFullPath {
   '/reviews': typeof ReviewsRoute
   '/tips': typeof TipsRoute
   '/track': typeof TrackRoute
+  '/article/$id': typeof ArticleIdRoute
   '/product/$id': typeof ProductIdRoute
 }
 export interface FileRoutesByTo {
@@ -133,6 +140,7 @@ export interface FileRoutesByTo {
   '/reviews': typeof ReviewsRoute
   '/tips': typeof TipsRoute
   '/track': typeof TrackRoute
+  '/article/$id': typeof ArticleIdRoute
   '/product/$id': typeof ProductIdRoute
 }
 export interface FileRoutesById {
@@ -151,6 +159,7 @@ export interface FileRoutesById {
   '/reviews': typeof ReviewsRoute
   '/tips': typeof TipsRoute
   '/track': typeof TrackRoute
+  '/article/$id': typeof ArticleIdRoute
   '/product/$id': typeof ProductIdRoute
 }
 export interface FileRouteTypes {
@@ -170,6 +179,7 @@ export interface FileRouteTypes {
     | '/reviews'
     | '/tips'
     | '/track'
+    | '/article/$id'
     | '/product/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -187,6 +197,7 @@ export interface FileRouteTypes {
     | '/reviews'
     | '/tips'
     | '/track'
+    | '/article/$id'
     | '/product/$id'
   id:
     | '__root__'
@@ -204,6 +215,7 @@ export interface FileRouteTypes {
     | '/reviews'
     | '/tips'
     | '/track'
+    | '/article/$id'
     | '/product/$id'
   fileRoutesById: FileRoutesById
 }
@@ -222,6 +234,7 @@ export interface RootRouteChildren {
   ReviewsRoute: typeof ReviewsRoute
   TipsRoute: typeof TipsRoute
   TrackRoute: typeof TrackRoute
+  ArticleIdRoute: typeof ArticleIdRoute
   ProductIdRoute: typeof ProductIdRoute
 }
 
@@ -325,6 +338,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TrackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/article/$id': {
+      id: '/article/$id'
+      path: '/article/$id'
+      fullPath: '/article/$id'
+      preLoaderRoute: typeof ArticleIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/product/$id': {
       id: '/product/$id'
       path: '/product/$id'
@@ -350,6 +370,7 @@ const rootRouteChildren: RootRouteChildren = {
   ReviewsRoute: ReviewsRoute,
   TipsRoute: TipsRoute,
   TrackRoute: TrackRoute,
+  ArticleIdRoute: ArticleIdRoute,
   ProductIdRoute: ProductIdRoute,
 }
 export const routeTree = rootRouteImport
