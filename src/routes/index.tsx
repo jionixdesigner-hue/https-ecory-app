@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { Search, Camera, Stethoscope, BadgeCheck, Phone, MessageCircle } from "lucide-react";
-import { SUPPORT } from "@/lib/contacts";
+import { useContacts } from "@/lib/contacts";
 import { Shell } from "@/components/Shell";
 import { CategoryRail } from "@/components/CategoryRail";
 import { ProductCard } from "@/components/ProductCard";
@@ -44,6 +44,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
+  const SUPPORT = useContacts().support;
   const { t, lang, add, favourites, toggleFavourite } = useStore();
   const { data: products = [] } = useProducts();
   const [cat, setCat] = useState<string | null>(null);
