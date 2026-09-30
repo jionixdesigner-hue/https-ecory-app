@@ -34,5 +34,6 @@
 - [ ] Bottom nav Home → Category → Health Tips → Profile
 - [ ] Per-variant images (blocked: 2/3-file & size images needed)
 - [ ] WhatsApp order with verified number (blocked: user must confirm number)
-- [ ] ISO 22000 + GMP certificates added; BSTI/JUST scans + outlet photos (blocked: user uploads)
+- [ ] ISO 22000 + GMP certificates added; BSTI/JUST scans + (blocked: user uploads)
+- [x] Outlet page (Jashore)
 - [ ] Account: signup/login, addresses, order history
