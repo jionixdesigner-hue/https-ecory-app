@@ -349,6 +349,7 @@ export type Database = {
           body_en: string
           category: string
           created_at: string
+          excerpt_bn: string
           id: string
           image: string
           kind: string
@@ -363,6 +364,7 @@ export type Database = {
           body_en?: string
           category?: string
           created_at?: string
+          excerpt_bn?: string
           id?: string
           image?: string
           kind?: string
@@ -377,6 +379,7 @@ export type Database = {
           body_en?: string
           category?: string
           created_at?: string
+          excerpt_bn?: string
           id?: string
           image?: string
           kind?: string
