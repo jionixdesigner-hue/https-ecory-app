@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Minus, Plus, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import { Shell } from "@/components/Shell";
-import { BDT, pick, useProducts, useSettings, useStore } from "@/lib/store";
+import { BDT, pick, productVariants, useProducts, useSettings, useStore } from "@/lib/store";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/cart")({
@@ -32,8 +32,8 @@ function CartPage() {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<string | null>(null);
 
-  const lines = cart.map((c) => ({ ...c, p: products.find((p) => p.id === c.id) })).filter((l) => l.p);
-  const subtotal = lines.reduce((a, l) => a + l.p!.price * l.qty, 0);
+  const lines = cart.map((c) => { const p = products.find((p) => p.id === c.id); const variant = p ? productVariants(p).find((v) => v.id === c.variantId) : undefined; return { ...c, p, variant, price: variant?.price ?? p?.price ?? 0 }; }).filter((l) => l.p);
+  const subtotal = lines.reduce((a, l) => a + l.price * l.qty, 0);
   const fee = area === "dhaka" ? 80 : 120;
   const payNumber = pay === "bkash" ? s?.bkash : pay === "nagad" ? s?.nagad : pay === "online" ? s?.bkash : "";
 
@@ -45,7 +45,7 @@ function CartPage() {
     setBusy(true);
     const { data, error } = await supabase.rpc("place_order", {
       _name: f.name, _phone: f.phone, _address: f.address, _area: area, _payment: pay, _trx: f.trx, _note: f.note,
-      _items: lines.map((l) => ({ id: l.id, qty: l.qty })),
+       _items: lines.map((l) => ({ id: l.id, qty: l.qty, variantId: l.variantId })),
     });
     setBusy(false);
     if (error) {
@@ -80,16 +80,17 @@ function CartPage() {
         <div className="space-y-5">
           <div className="space-y-2.5">
             {lines.map((l) => (
-              <div key={l.id} className="flex items-center gap-3 rounded-3xl bg-card p-2.5 shadow-pill">
-                <img src={l.p!.image} alt="" className="h-16 w-16 rounded-2xl object-cover" />
+              <div key={`${l.id}-${l.variantId ?? "base"}`} className="flex items-center gap-3 rounded-3xl bg-card p-2.5 shadow-pill">
+                <img src={l.variant?.image || l.p!.image} alt="" className="h-16 w-16 rounded-2xl object-cover" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold">{pick(l.p!, "name", lang)}</p>
-                  <p className="text-sm font-bold text-primary">{BDT(l.p!.price)}</p>
+                  {l.variant && <p className="text-[10px] text-muted-foreground">{lang === "bn" ? l.variant.label_bn : l.variant.label_en}</p>}
+                  <p className="text-sm font-bold text-primary">{BDT(l.price)}</p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <button onClick={() => setQty(l.id, l.qty - 1)} className="rounded-full bg-muted p-1.5"><Minus className="h-3.5 w-3.5" /></button>
+                  <button onClick={() => setQty(l.id, l.qty - 1, l.variantId)} className="rounded-full bg-muted p-1.5"><Minus className="h-3.5 w-3.5" /></button>
                   <span className="w-5 text-center text-sm font-bold">{l.qty}</span>
-                  <button onClick={() => setQty(l.id, l.qty + 1)} className="rounded-full bg-primary p-1.5 text-primary-foreground"><Plus className="h-3.5 w-3.5" /></button>
+                  <button onClick={() => setQty(l.id, l.qty + 1, l.variantId)} className="rounded-full bg-primary p-1.5 text-primary-foreground"><Plus className="h-3.5 w-3.5" /></button>
                 </div>
               </div>
             ))}
