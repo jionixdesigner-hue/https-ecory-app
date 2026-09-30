@@ -37,3 +37,6 @@
 - [ ] ISO 22000 + GMP certificates added; BSTI/JUST scans + (blocked: user uploads)
 - [x] Outlet page (Jashore)
 - [ ] Account: signup/login, addresses, order history
+- [ ] Category bar: ash/grey color, use uploaded icons, softer shadows app-wide
+- [ ] All product images uniform size (no big/small mismatch)
+- [ ] Finish 2/3-pack images for all jar products, wire into variants
