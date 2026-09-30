@@ -7,28 +7,28 @@ export function ProductCard({ product, lang, favourite, onFavourite, onAdd }: { 
   const variants = productVariants(product);
   const from = variants.length > 1;
   return (
-    <article className="group relative overflow-hidden rounded-[1.35rem] bg-card shadow-pill motion-card">
-      <Button variant="secondary" size="icon" onClick={onFavourite} aria-label={favourite ? "Remove favourite" : "Add favourite"} className="absolute right-2.5 top-2.5 z-10 h-8 w-8 rounded-full bg-card/90 shadow-pill backdrop-blur">
-        <Heart className={`h-4 w-4 ${favourite ? "fill-primary text-primary" : "text-foreground"}`} />
-      </Button>
-      <Link to="/product/$id" params={{ id: product.id }} className="block">
-        <div className="flex aspect-square items-center justify-center overflow-hidden rounded-[1.35rem] bg-secondary p-5">
-          <img src={product.image} alt={product.name_bn} loading="lazy" className="h-4/5 w-4/5 object-contain transition duration-500 group-hover:scale-105" />
-        </div>
-        <div className="px-3.5 pb-3 pt-2.5">
-          <p className="line-clamp-2 min-h-10 text-sm font-bold leading-snug">{pick(product, "name", lang)}</p>
-          <div className="mt-2 flex items-end justify-between gap-2">
-            <div>
-              {from && <span className="block text-[10px] text-muted-foreground">{lang === "bn" ? "শুরু" : "From"}</span>}
-              <span className="text-base font-extrabold text-primary">{BDT(variants[0]?.price ?? product.price)}</span>
-            </div>
-            {product.old_price && <span className="text-[11px] text-muted-foreground line-through">{BDT(product.old_price)}</span>}
-          </div>
-        </div>
-      </Link>
-      <Button size="icon" onClick={onAdd} aria-label="Add to cart" className="absolute bottom-3 right-3 h-8 w-8 rounded-full bg-ink text-background shadow-pill">
-        <Plus className="h-4 w-4" />
-      </Button>
+    <article className="group relative">
+      <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-[1.35rem] bg-[oklch(0.95_0.005_110)] p-4">
+        <Button variant="secondary" size="icon" onClick={onFavourite} aria-label={favourite ? "Remove favourite" : "Add favourite"} className="absolute right-2.5 top-2.5 z-10 h-8 w-8 rounded-full bg-card shadow-none">
+          <Heart className={`h-4 w-4 ${favourite ? "fill-primary text-primary" : "text-foreground"}`} />
+        </Button>
+        <Link to="/product/$id" params={{ id: product.id }} className="flex h-full w-full items-center justify-center">
+          <img src={product.image} alt={product.name_bn} loading="lazy" className="max-h-full max-w-full object-contain transition duration-500 group-hover:scale-105" />
+        </Link>
+      </div>
+      <div className="mt-2 flex items-end justify-between gap-2 px-0.5">
+        <Link to="/product/$id" params={{ id: product.id }} className="min-w-0">
+          <p className="truncate text-sm font-bold leading-snug">{pick(product, "name", lang)}</p>
+          <p className="mt-1 text-sm font-extrabold">
+            {from && <span className="mr-1 text-[10px] font-medium text-muted-foreground">{lang === "bn" ? "শুরু" : "From"}</span>}
+            {BDT(variants[0]?.price ?? product.price)}
+            {product.old_price && <span className="ml-1.5 text-[11px] font-medium text-muted-foreground line-through">{BDT(product.old_price)}</span>}
+          </p>
+        </Link>
+        <Button size="icon" onClick={onAdd} aria-label="Add to cart" className="h-8 w-8 shrink-0 rounded-full bg-primary text-primary-foreground shadow-none">
+          <Plus className="h-4 w-4" />
+        </Button>
+      </div>
     </article>
   );
 }
