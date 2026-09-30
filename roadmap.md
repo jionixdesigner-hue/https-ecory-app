@@ -41,3 +41,4 @@
 - [ ] All product images uniform size (no big/small mismatch)
 - [ ] Finish 2/3-pack images for all jar products, wire into variants
 - [ ] Home banner: 2 uploaded artwork slides, manual swipe only, curved bottom with pill/dot pagination
+- [ ] Category bars: compact rectangular ash-grey bars, label left, icon in white rounded square right, equal sizes
