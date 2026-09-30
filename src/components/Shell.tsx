@@ -1,49 +1,83 @@
-import { Link, useRouter } from "@tanstack/react-router";
+import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { Home, ShoppingCart, PackageSearch, Stethoscope, ChevronLeft, Phone, MessageCircle } from "lucide-react";
+import { Home, ShoppingBag, ShoppingCart, PackageSearch, Stethoscope, ChevronLeft, Phone, MessageCircle, Menu, BadgeCheck, HeartPulse, UserRound, Camera, BookOpen, MapPin, ShieldCheck } from "lucide-react";
 import { useSettings, useStore } from "@/lib/store";
 import logo from "@/assets/ecory-logo.png.asset.json";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
 export function Shell({ children, title }: { children: ReactNode; title?: string }) {
   const { t, lang, setLang, cart } = useStore();
   const router = useRouter();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
   const { data: s } = useSettings();
   const count = cart.reduce((a, c) => a + c.qty, 0);
   const nav = [
     { to: "/", icon: Home, label: t("home") },
-    { to: "/cart", icon: ShoppingCart, label: t("cart"), badge: count },
+    { to: "/products", icon: ShoppingBag, label: t("allProducts") },
+    { to: "/certifications", icon: BadgeCheck, label: t("certs") },
+    { to: "/tips", icon: HeartPulse, label: t("healthTips") },
+    { to: "/profile", icon: UserRound, label: t("profile") },
+  ] as const;
+  const menu = [
+    ...nav,
     { to: "/track", icon: PackageSearch, label: t("track") },
     { to: "/doctor", icon: Stethoscope, label: t("doctor") },
+    { to: "/reviews", icon: Camera, label: t("reviews") },
+    { to: "/tips", icon: BookOpen, label: t("articles") },
+    { to: "/profile", icon: MapPin, label: t("outlets") },
+    { to: "/admin", icon: ShieldCheck, label: lang === "bn" ? "অ্যাডমিন" : "Admin" },
   ] as const;
 
   return (
     <div className="flex min-h-screen justify-center bg-background">
       <div className="relative flex h-[100dvh] w-full max-w-md flex-col overflow-hidden bg-background md:my-6 md:h-[calc(100dvh-3rem)] md:rounded-4xl md:shadow-soft">
-        <header className="flex items-center justify-between gap-3 px-5 pb-2 pt-4">
+        <header className="relative flex min-h-16 items-center justify-between gap-3 px-5 pb-2 pt-4">
           {title ? (
-            <button onClick={() => router.history.back()} className="rounded-full bg-card p-3 shadow-pill" aria-label={t("back")}>
+            <Button variant="secondary" size="icon" onClick={() => router.history.back()} className="rounded-full bg-card shadow-pill" aria-label={t("back")}>
               <ChevronLeft className="h-5 w-5" />
-            </button>
+            </Button>
           ) : (
-            <Link to="/" className="shrink-0">
-              <img src={logo.url} alt="ইকোরি" className="h-9 w-auto" />
-            </Link>
+            <Sheet>
+              <SheetTrigger asChild><Button variant="secondary" size="icon" className="rounded-full bg-card shadow-pill" aria-label={t("menu")}><Menu className="h-5 w-5" /></Button></SheetTrigger>
+              <SheetContent side="left" className="w-[86%] max-w-sm border-0 p-5">
+                <SheetHeader className="text-left">
+                  <img src={logo.url} alt="ইকোরি" className="h-10 w-auto self-start" />
+                  <SheetTitle className="sr-only">{t("menu")}</SheetTitle>
+                  <SheetDescription>{lang === "bn" ? "প্রকৃতির সাথে সুস্থ থাকুন" : "Stay healthy with nature"}</SheetDescription>
+                </SheetHeader>
+                <nav className="mt-7 grid gap-2">
+                  {menu.map((item, i) => (
+                    <SheetClose asChild key={`${item.to}-${i}`}>
+                      <Link to={item.to} search={item.to === "/tips" && item.label === t("articles") ? { kind: "article" } : undefined} className="flex items-center gap-3 rounded-2xl px-3 py-3 text-sm font-semibold hover:bg-primary-soft">
+                        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-soft"><item.icon className="h-4 w-4 text-accent-foreground" /></span>{item.label}
+                      </Link>
+                    </SheetClose>
+                  ))}
+                </nav>
+              </SheetContent>
+            </Sheet>
           )}
-          {title && <h1 className="min-w-0 flex-1 truncate text-center text-base font-bold">{title}</h1>}
-          <div className="flex shrink-0 rounded-full bg-card p-1 shadow-pill text-xs font-semibold">
+          {title ? <h1 className="min-w-0 flex-1 truncate text-center text-base font-bold">{title}</h1> : <Link to="/" className="absolute left-1/2 -translate-x-1/2"><img src={logo.url} alt="ইকোরি" className="h-9 w-auto" /></Link>}
+          <div className="flex shrink-0 items-center gap-2">
+          {!title && <Link to="/cart" aria-label={t("cart")} className="relative flex h-10 w-10 items-center justify-center rounded-full bg-card shadow-pill"><ShoppingCart className="h-5 w-5" />{count > 0 && <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-extrabold text-primary-foreground">{count}</span>}</Link>}
+          {title && <div className="flex rounded-full bg-card p-1 shadow-pill text-xs font-semibold">
             {(["bn", "en"] as const).map((l) => (
-              <button
+                <Button
+                  variant="ghost"
+                  size="sm"
                 key={l}
                 onClick={() => setLang(l)}
-                className={`rounded-full px-3 py-1.5 ${lang === l ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
+                  className={`h-7 rounded-full px-2.5 ${lang === l ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
               >
                 {l === "bn" ? "বাং" : "EN"}
-              </button>
+                </Button>
             ))}
+          </div>}
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto px-5 pb-6 pt-2">{children}</main>
+        <main className="overscroll-soft flex-1 overflow-y-auto px-5 pb-6 pt-2">{children}</main>
 
         {s && (s.support_phone || s.whatsapp) && (
           <div className="absolute bottom-24 right-4 z-20 flex flex-col gap-2">
@@ -61,20 +95,16 @@ export function Shell({ children, title }: { children: ReactNode; title?: string
         )}
 
         <nav className="bg-background px-4 pb-4 pt-2">
-          <div className="grid grid-cols-4 rounded-full bg-card p-1.5 shadow-pill">
+          <div className="flex items-center justify-between gap-1 rounded-full bg-card p-1.5 shadow-pill">
             {nav.map((n) => (
               <Link
                 key={n.to}
                 to={n.to}
-                activeOptions={{ exact: true }}
-                className="relative flex flex-col items-center gap-0.5 rounded-full py-2 text-[10px] font-medium text-muted-foreground"
-                activeProps={{ className: "bg-primary text-primary-foreground" }}
+                activeOptions={{ exact: n.to === "/" }}
+                className={`relative flex h-12 min-w-11 items-center justify-center gap-1.5 rounded-full px-2 text-[10px] font-semibold text-muted-foreground transition-all ${pathname === n.to ? "flex-[1.8] bg-primary text-primary-foreground" : "flex-1"}`}
               >
                 <n.icon className="h-5 w-5" />
-                <span className="max-w-full truncate px-1">{n.label}</span>
-                {"badge" in n && n.badge > 0 && (
-                  <span className="absolute right-3 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-ink px-1 text-[9px] font-bold text-background">{n.badge}</span>
-                )}
+                {pathname === n.to && <span className="max-w-20 truncate">{n.label}</span>}
               </Link>
             ))}
           </div>
