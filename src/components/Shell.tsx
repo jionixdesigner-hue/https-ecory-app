@@ -1,7 +1,7 @@
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { Home, ShoppingBag, ShoppingCart, PackageSearch, Stethoscope, ChevronLeft, Phone, MessageCircle, Menu, BadgeCheck, HeartPulse, UserRound, Camera, BookOpen, MapPin, ShieldCheck } from "lucide-react";
-import { useSettings, useStore } from "@/lib/store";
+import { useStore } from "@/lib/store";
 import logo from "@/assets/ecory-logo.png.asset.json";
 import { SUPPORT } from "@/lib/contacts";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,6 @@ export function Shell({ children, title, bottomBar }: { children: ReactNode; tit
   const { t, lang, setLang, cart } = useStore();
   const router = useRouter();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const { data: s } = useSettings();
   const count = cart.reduce((a, c) => a + c.qty, 0);
   const nav = [
     { to: "/", icon: Home, label: t("home") },
