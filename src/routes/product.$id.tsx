@@ -1,66 +1,62 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
-import { Minus, Plus } from "lucide-react";
+import { useEffect, useState } from "react";
+import { BadgeCheck, Heart, Minus, Plus, ShieldCheck, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Shell } from "@/components/Shell";
-import { BDT, pick, useProducts, useStore } from "@/lib/store";
+import { ProductCard } from "@/components/ProductCard";
+import { BDT, pick, productVariants, useProducts, useStore } from "@/lib/store";
 
-export const Route = createFileRoute("/product/$id")({
-  head: () => ({
-    meta: [
-      { title: "প্রোডাক্ট বিস্তারিত — ইকোরি" },
-      { name: "description", content: "ইকোরির প্রাকৃতিক প্রোডাক্টের বিস্তারিত ও দাম।" },
-      { property: "og:title", content: "প্রোডাক্ট বিস্তারিত — ইকোরি" },
-      { property: "og:description", content: "ইকোরির প্রাকৃতিক প্রোডাক্টের বিস্তারিত ও দাম।" },
-      { property: "og:type", content: "product" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
-  component: ProductPage,
-});
+export const Route = createFileRoute("/product/$id")({ component: ProductPage });
 
 function ProductPage() {
   const { id } = Route.useParams();
-  const { t, lang, add } = useStore();
+  const { t, lang, add, favourites, toggleFavourite } = useStore();
   const nav = useNavigate();
   const { data: products = [], isLoading } = useProducts();
   const p = products.find((x) => x.id === id);
+  const variants = p ? productVariants(p) : [];
+  const [variantId, setVariantId] = useState<string | undefined>();
   const [qty, setQty] = useState(1);
+  useEffect(() => setVariantId(variants[0]?.id), [id, variants.length]);
+  const variant = variants.find((v) => v.id === variantId);
+  const price = variant?.price ?? p?.price ?? 0;
+  const image = variant?.image || p?.image;
+  const related = p ? products.filter((x) => x.id !== p.id && x.category === p.category).slice(0, 4) : [];
+  const sections = p ? [
+    { title: t("benefits"), body: pick(p, "benefits", lang), icon: Sparkles },
+    { title: t("usage"), body: pick(p, "usage", lang), icon: BadgeCheck },
+    { title: t("caution"), body: pick(p, "caution", lang), icon: ShieldCheck },
+  ].filter((x) => x.body) : [];
 
-  return (
-    <Shell title={p ? pick(p, "name", lang) : ""}>
-      {isLoading ? null : !p ? (
-        <p className="py-10 text-center text-muted-foreground">—</p>
-      ) : (
-        <>
-          <div className="overflow-hidden rounded-4xl bg-card shadow-soft">
-            <img src={p.image} alt={p.name_bn} className="aspect-square w-full object-cover" />
-          </div>
-          <h2 className="mt-5 text-xl font-extrabold">{pick(p, "name", lang)}</h2>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-extrabold text-primary">{BDT(p.price)}</span>
-            {p.old_price && <span className="text-sm text-muted-foreground line-through">{BDT(p.old_price)}</span>}
-          </div>
-          <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">{pick(p, "desc", lang)}</p>
-          <div className="mt-6 flex items-center gap-3">
-            <div className="flex items-center gap-3 rounded-full bg-card p-1.5 shadow-pill">
-              <button onClick={() => setQty(Math.max(1, qty - 1))} className="rounded-full bg-muted p-2"><Minus className="h-4 w-4" /></button>
-              <span className="w-6 text-center font-bold">{qty}</span>
-              <button onClick={() => setQty(qty + 1)} className="rounded-full bg-primary p-2 text-primary-foreground"><Plus className="h-4 w-4" /></button>
-            </div>
-            <button
-              onClick={() => {
-                add(p.id, qty);
-                toast.success(t("added"));
-                nav({ to: "/cart" });
-              }}
-              className="flex-1 rounded-full bg-ink py-3.5 font-semibold text-background"
-            >
-              {t("addToCart")}
-            </button>
-          </div>
-        </>
-      )}
-    </Shell>
-  );
+  const order = () => {
+    if (!p) return;
+    add(p.id, qty, variantId);
+    toast.success(t("added"));
+    nav({ to: "/cart" });
+  };
+
+  return <Shell title={p ? pick(p, "name", lang) : ""}>
+    {isLoading ? null : !p ? <p className="py-10 text-center text-muted-foreground">—</p> : <div className="pb-24">
+      <div className="relative overflow-hidden rounded-[2rem] bg-card p-2 shadow-soft">
+        <img src={image} alt={p.name_bn} className="aspect-square w-full rounded-[1.6rem] object-cover" />
+        <button onClick={() => toggleFavourite(p.id)} className="absolute right-5 top-5 flex h-10 w-10 items-center justify-center rounded-full bg-card/90 shadow-pill backdrop-blur" aria-label="Favourite"><Heart className={`h-5 w-5 ${favourites.includes(p.id) ? "fill-primary text-primary" : ""}`} /></button>
+      </div>
+      <h2 className="mt-5 text-xl font-extrabold leading-snug">{pick(p, "name", lang)}</h2>
+      <div className="mt-2 flex items-baseline gap-2"><span className="text-2xl font-extrabold text-primary">{BDT(price)}</span>{p.old_price && !variant && <span className="text-sm text-muted-foreground line-through">{BDT(p.old_price)}</span>}</div>
+
+      {variants.length > 0 && <section className="mt-5"><h3 className="text-sm font-bold">{t("selectPack")}</h3><div className="mt-2 flex flex-wrap gap-2">{variants.map((v) => <button key={v.id} onClick={() => setVariantId(v.id)} className={`rounded-2xl border px-3 py-2.5 text-left text-xs font-bold transition ${variantId === v.id ? "border-primary bg-primary text-primary-foreground" : "border-transparent bg-card shadow-pill"}`}><span className="block">{lang === "bn" ? v.label_bn : v.label_en}</span><span className="mt-0.5 block opacity-75">{BDT(v.price)}</span></button>)}</div></section>}
+
+      <section className="mt-5 rounded-3xl bg-primary-soft p-4"><div className="flex gap-3"><ShieldCheck className="mt-0.5 h-6 w-6 shrink-0 text-accent-foreground" /><div><h3 className="font-extrabold text-accent-foreground">{t("authenticity")}</h3><p className="mt-1 text-xs leading-relaxed text-accent-foreground/80">{lang === "bn" ? "অরিজিনাল পণ্য নিশ্চিত করতে সিল, লেবেল ও মেয়াদ যাচাই করুন। প্রকাশিত সনদ দেখতে সার্টিফিকেট বিভাগ দেখুন।" : "Check the seal, label and expiry to confirm an original product. See published documents in Certificates."}</p></div></div></section>
+      <section className="mt-4 rounded-3xl bg-card p-4 shadow-pill"><h3 className="font-extrabold">{lang === "bn" ? "প্রোডাক্ট পরিচিতি" : "Product description"}</h3><p className="mt-2 whitespace-pre-line text-sm leading-7 text-muted-foreground">{pick(p, "desc", lang)}</p></section>
+      {sections.map((s) => <section key={s.title} className="mt-3 rounded-3xl bg-card p-4 shadow-pill"><h3 className="flex items-center gap-2 font-extrabold"><s.icon className="h-5 w-5 text-primary" />{s.title}</h3><p className="mt-2 whitespace-pre-line text-sm leading-7 text-muted-foreground">{s.body}</p></section>)}
+      {p.source_url && <a href={p.source_url} target="_blank" rel="noreferrer" className="mt-3 block text-center text-xs font-semibold text-primary">{t("verifiedSource")}</a>}
+
+      {related.length > 0 && <><h3 className="mt-7 font-extrabold">{t("related")}</h3><div className="mt-3 grid grid-cols-2 gap-3">{related.map((x) => <ProductCard key={x.id} product={x} lang={lang} favourite={favourites.includes(x.id)} onFavourite={() => toggleFavourite(x.id)} onAdd={() => add(x.id, 1)} />)}</div></>}
+
+      <div className="fixed bottom-[5.7rem] left-1/2 z-40 flex w-[min(calc(100%-2rem),448px)] -translate-x-1/2 items-center gap-2 rounded-full bg-card p-2 shadow-[0_12px_35px_rgba(0,0,0,.2)]">
+        <div className="flex items-center rounded-full bg-muted p-1"><button onClick={() => setQty(Math.max(1, qty - 1))} className="p-2"><Minus className="h-4 w-4" /></button><span className="w-6 text-center text-sm font-bold">{qty}</span><button onClick={() => setQty(qty + 1)} className="p-2"><Plus className="h-4 w-4" /></button></div>
+        <button onClick={order} className="flex flex-1 items-center justify-between rounded-full bg-ink px-5 py-3 text-sm font-bold text-background"><span>{t("orderNow")}</span><span>{BDT(price * qty)}</span></button>
+      </div>
+    </div>}
+  </Shell>;
 }
