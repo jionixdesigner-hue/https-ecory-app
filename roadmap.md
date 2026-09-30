@@ -42,3 +42,6 @@
 - [x] Finish 2/3-pack images for all jar products, wire into variants
 - [x] Home banner: 2 uploaded artwork slides, manual swipe only, curved bottom with pill/dot pagination
 - [x] Category bars: compact rectangular ash-grey bars, label left, icon in white rounded square right, equal sizes
+- [ ] Transparent trimmed product cutouts for cards/detail/variants
+- [ ] Cart & checkout: variant image + price carried from details
+- [ ] Customer reviews from ecorybd.com/YouTube: home section w/ filters, reviews page, product-scoped, admin reorder/hide
