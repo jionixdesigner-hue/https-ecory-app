@@ -59,7 +59,7 @@ function Home() {
 
       <section className="relative mt-5 select-none">
         <div
-          className="relative h-48 touch-pan-y overflow-hidden rounded-[1.75rem] shadow-soft"
+          className="relative aspect-[2.15/1] touch-pan-y overflow-hidden rounded-[1.75rem] shadow-soft"
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
