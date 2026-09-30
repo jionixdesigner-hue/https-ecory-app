@@ -33,6 +33,7 @@ function Profile() {
   const { user, ready } = useSession();
   const { data: products = [] } = useProducts();
   const [view, setView] = useState<View>("home");
+  usePendingProfile();
   const nav = useNavigate();
   const qc = useQueryClient();
   const profile = useQuery({
@@ -270,7 +271,7 @@ function Support() {
 }
 
 // Save profile details entered during signup once the user confirms and logs in
-export function usePendingProfile() {
+function usePendingProfile() {
   const { user } = useSession();
   useEffect(() => {
     if (!user) return;
