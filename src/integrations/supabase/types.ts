@@ -244,30 +244,53 @@ export type Database = {
       }
       reviews: {
         Row: {
+          aspect: string
           created_at: string
+          hidden: boolean
           id: string
           media_type: string
           media_url: string
           name: string
+          product_id: string | null
+          sort: number
+          source_url: string
           text_bn: string
         }
         Insert: {
+          aspect?: string
           created_at?: string
+          hidden?: boolean
           id?: string
           media_type?: string
           media_url: string
           name?: string
+          product_id?: string | null
+          sort?: number
+          source_url?: string
           text_bn?: string
         }
         Update: {
+          aspect?: string
           created_at?: string
+          hidden?: boolean
           id?: string
           media_type?: string
           media_url?: string
           name?: string
+          product_id?: string | null
+          sort?: number
+          source_url?: string
           text_bn?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "reviews_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       site_settings: {
         Row: {

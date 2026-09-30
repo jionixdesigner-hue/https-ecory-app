@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { BadgeCheck, Heart, Minus, Plus, ShieldCheck, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Shell } from "@/components/Shell";
+import { ReviewGallery, useReviews } from "@/components/ReviewGallery";
 import { ProductCard } from "@/components/ProductCard";
 import { BDT, pick, productVariants, useProducts, useStore } from "@/lib/store";
 
@@ -51,6 +52,7 @@ function ProductPage() {
       {sections.map((s) => <section key={s.title} className="mt-3 rounded-3xl bg-card p-4 shadow-pill"><h3 className="flex items-center gap-2 font-extrabold"><s.icon className="h-5 w-5 text-primary" />{s.title}</h3><p className="mt-2 whitespace-pre-line text-sm leading-7 text-muted-foreground">{s.body}</p></section>)}
       {p.source_url && <a href={p.source_url} target="_blank" rel="noreferrer" className="mt-3 block text-center text-xs font-semibold text-primary">{t("verifiedSource")}</a>}
 
+      {p && <ProductReviews id={p.id} />}
       {related.length > 0 && <><h3 className="mt-7 font-extrabold">{t("related")}</h3><div className="mt-3 grid grid-cols-2 gap-3">{related.map((x) => <ProductCard key={x.id} product={x} lang={lang} favourite={favourites.includes(x.id)} onFavourite={() => toggleFavourite(x.id)} onAdd={() => add(x.id, 1)} />)}</div></>}
 
       <div className="fixed bottom-[5.7rem] left-1/2 z-40 flex w-[min(calc(100%-2rem),448px)] -translate-x-1/2 items-center gap-2 rounded-full bg-card p-2 shadow-[0_12px_35px_rgba(0,0,0,.2)]">
@@ -59,4 +61,9 @@ function ProductPage() {
       </div>
     </div>}
   </Shell>;
+}
+function ProductReviews({ id }: { id: string }) {
+  const { data = [] } = useReviews();
+  if (!data.some((r) => r.product_id === id)) return null;
+  return <><h3 className="mt-7 mb-3 font-extrabold">গ্রাহকদের অভিজ্ঞতা</h3><ReviewGallery productId={id} filters={false} /></>;
 }
