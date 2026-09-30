@@ -66,38 +66,57 @@ const DICT = {
   required: ["সব তথ্য দিন", "Please fill all fields"],
   more: ["আরও", "More"],
   all: ["সব", "All"],
+  allProducts: ["সব প্রোডাক্ট", "All Products"],
+  profile: ["প্রোফাইল", "Profile"],
+  favourites: ["পছন্দের প্রোডাক্ট", "Favourites"],
+  saved: ["সেভ করা", "Saved"],
+  menu: ["মেনু", "Menu"],
+  outlets: ["আমাদের আউটলেট", "Our Outlet"],
+  authenticity: ["বিশুদ্ধতা ও মান", "Authenticity & Quality"],
+  benefits: ["উপকারিতা", "Benefits"],
+  usage: ["খাওয়ার / ব্যবহারের নিয়ম", "How to use"],
+  caution: ["সতর্কতা", "Caution"],
+  related: ["আরও প্রোডাক্ট", "You may also like"],
+  orderNow: ["এখনই অর্ডার করুন", "Order now"],
+  selectPack: ["প্যাক নির্বাচন করুন", "Choose a pack"],
+  verifiedSource: ["Ecory ওয়েবসাইটে প্রকাশিত তথ্য", "Information published on Ecory website"],
 } as const;
 export type DictKey = keyof typeof DICT;
 
 export const CATEGORIES = [
-  { key: "natural", bn: "ন্যাচারাল", en: "Natural" },
-  { key: "energy", bn: "এনার্জি", en: "Energy" },
-  { key: "lungs", bn: "ফুসফুস", en: "Lungs" },
-  { key: "heart", bn: "হার্ট", en: "Heart" },
-  { key: "joint", bn: "জয়েন্ট", en: "Joints" },
   { key: "stomach", bn: "পেট ও হজম", en: "Digestion" },
+  { key: "joint", bn: "ব্যথার যত্ন", en: "Pain Care" },
+  { key: "heart", bn: "হার্ট ও সুগার", en: "Heart & Sugar" },
+  { key: "lungs", bn: "শ্বাসযত্ন ও অ্যালার্জি", en: "Breathing & Allergy" },
+  { key: "energy", bn: "শক্তি ও ওয়েলনেস", en: "Energy & Wellness" },
+  { key: "nutrition", bn: "দৈনন্দিন পুষ্টি", en: "Daily Nutrition" },
 ] as const;
 
-type CartItem = { id: string; qty: number };
+export type ProductVariant = { id: string; label_bn: string; label_en: string; price: number; image?: string };
+type CartItem = { id: string; qty: number; variantId?: string };
 type Ctx = {
   lang: Lang;
   setLang: (l: Lang) => void;
   t: (k: DictKey) => string;
   cart: CartItem[];
-  add: (id: string, qty?: number) => void;
-  setQty: (id: string, qty: number) => void;
+  add: (id: string, qty?: number, variantId?: string) => void;
+  setQty: (id: string, qty: number, variantId?: string) => void;
   clear: () => void;
+  favourites: string[];
+  toggleFavourite: (id: string) => void;
 };
 const StoreCtx = createContext<Ctx | null>(null);
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>("bn");
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [favourites, setFavourites] = useState<string[]>([]);
   useEffect(() => {
     const l = localStorage.getItem("ecory-lang");
     if (l === "en") setLangState("en");
     try {
       setCart(JSON.parse(localStorage.getItem("ecory-cart") || "[]"));
+      setFavourites(JSON.parse(localStorage.getItem("ecory-favourites") || "[]"));
     } catch {}
   }, []);
   const save = (c: CartItem[]) => {
@@ -112,12 +131,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     },
     t: (k) => DICT[k][lang === "bn" ? 0 : 1],
     cart,
-    add: (id, qty = 1) => {
-      const ex = cart.find((c) => c.id === id);
-      save(ex ? cart.map((c) => (c.id === id ? { ...c, qty: c.qty + qty } : c)) : [...cart, { id, qty }]);
+    add: (id, qty = 1, variantId) => {
+      const ex = cart.find((c) => c.id === id && c.variantId === variantId);
+      save(ex ? cart.map((c) => (c.id === id && c.variantId === variantId ? { ...c, qty: c.qty + qty } : c)) : [...cart, { id, qty, variantId }]);
     },
-    setQty: (id, qty) => save(qty <= 0 ? cart.filter((c) => c.id !== id) : cart.map((c) => (c.id === id ? { ...c, qty } : c))),
+    setQty: (id, qty, variantId) => save(qty <= 0 ? cart.filter((c) => !(c.id === id && c.variantId === variantId)) : cart.map((c) => (c.id === id && c.variantId === variantId ? { ...c, qty } : c))),
     clear: () => save([]),
+    favourites,
+    toggleFavourite: (id) => {
+      const next = favourites.includes(id) ? favourites.filter((x) => x !== id) : [...favourites, id];
+      setFavourites(next);
+      localStorage.setItem("ecory-favourites", JSON.stringify(next));
+    },
   };
   return <StoreCtx.Provider value={value}>{children}</StoreCtx.Provider>;
 }
@@ -134,6 +159,15 @@ export function pick<T extends Record<string, unknown>>(row: T, field: string, l
 }
 
 export const BDT = (n: number) => `৳ ${n.toLocaleString("en-IN")}`;
+
+export function productVariants(product: Product): ProductVariant[] {
+  if (!Array.isArray(product.variants)) return [];
+  return product.variants.filter((v): v is ProductVariant => {
+    if (!v || typeof v !== "object" || Array.isArray(v)) return false;
+    const row = v as Record<string, unknown>;
+    return typeof row.id === "string" && typeof row.label_bn === "string" && typeof row.label_en === "string" && typeof row.price === "number";
+  });
+}
 
 export function useProducts() {
   return useQuery({
