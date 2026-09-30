@@ -1,17 +1,20 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { Bookmark, BookmarkCheck, Clock, Leaf, Search } from "lucide-react";
 import { Shell } from "@/components/Shell";
 import { pick, useStore, useTable } from "@/lib/store";
-import { Apple, Bone, HeartPulse, Leaf, Wind, Zap } from "lucide-react";
+import { POST_CATEGORIES, catLabel, readMinutes, useBookmarks } from "@/lib/bookmarks";
 
+type Kind = "tip" | "article" | "saved";
 export const Route = createFileRoute("/tips")({
-  validateSearch: (s: Record<string, unknown>) => ({ kind: s["kind"] === "article" ? ("article" as const) : undefined }),
+  validateSearch: (s: Record<string, unknown>): { kind?: Kind } => ({ kind: s["kind"] === "article" || s["kind"] === "saved" ? (s["kind"] as Kind) : undefined }),
   head: () => ({
     meta: [
       { title: "হেলথ টিপস ও আর্টিকেল — ইকোরি" },
-      { name: "description", content: "প্রাকৃতিক উপায়ে সুস্থ থাকার টিপস ও আর্টিকেল।" },
+      { name: "description", content: "প্রাকৃতিক খাবার, ভেষজ ও দৈনন্দিন যত্ন নিয়ে তথ্যসূত্রসহ বাংলা আর্টিকেল ও সহজ হেলথ টিপস।" },
       { property: "og:title", content: "হেলথ টিপস ও আর্টিকেল — ইকোরি" },
-      { property: "og:description", content: "প্রাকৃতিক উপায়ে সুস্থ থাকার টিপস ও আর্টিকেল।" },
-      { property: "og:type", content: "article" },
+      { property: "og:description", content: "তথ্যসূত্রসহ বাংলা স্বাস্থ্য আর্টিকেল ও সহজ দৈনন্দিন টিপস।" },
+      { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
   }),
@@ -20,37 +23,80 @@ export const Route = createFileRoute("/tips")({
 
 function Tips() {
   const { t, lang } = useStore();
+  const bn = lang === "bn";
   const { kind } = Route.useSearch();
-  const tab = kind ?? "tip";
+  const tab: Kind = kind ?? "tip";
   const { data = [] } = useTable("posts");
-  const list = data.filter((p) => p.kind === tab);
-  const groups = [
-    { icon: Apple, bn: "পেট ও হজম", en: "Digestion", textBn: "পর্যাপ্ত পানি পান করুন, আঁশযুক্ত খাবার রাখুন এবং ধীরে চিবিয়ে খান।", textEn: "Drink enough water, include fibre, and eat slowly." },
-    { icon: Bone, bn: "ব্যথার যত্ন", en: "Pain care", textBn: "নিয়মিত হালকা স্ট্রেচিং করুন; স্থায়ী ব্যথায় চিকিৎসকের পরামর্শ নিন।", textEn: "Stretch gently; seek medical advice for persistent pain." },
-    { icon: HeartPulse, bn: "হার্ট ও সুগার", en: "Heart & sugar", textBn: "লবণ ও অতিরিক্ত চিনি সীমিত রাখুন এবং নিয়মিত হাঁটুন।", textEn: "Limit salt and excess sugar, and walk regularly." },
-    { icon: Wind, bn: "শ্বাসযত্ন", en: "Breathing care", textBn: "ধুলাবালি এড়িয়ে চলুন, ধূমপান থেকে দূরে থাকুন এবং ঘর বাতাস চলাচলযোগ্য রাখুন।", textEn: "Avoid dust and smoke, and keep rooms ventilated." },
-    { icon: Zap, bn: "শক্তি ও ঘুম", en: "Energy & sleep", textBn: "নিয়মিত ঘুম, সুষম খাবার ও দৈনিক শরীরচর্চাকে অগ্রাধিকার দিন।", textEn: "Prioritise regular sleep, balanced meals, and daily movement." },
-    { icon: Leaf, bn: "দৈনন্দিন পুষ্টি", en: "Daily nutrition", textBn: "বিভিন্ন রঙের শাকসবজি, ফল ও পরিমিত প্রোটিন বেছে নিন।", textEn: "Choose colourful vegetables, fruit, and adequate protein." },
-  ];
+  const { ids, toggle } = useBookmarks();
+  const [q, setQ] = useState("");
+  const [cat, setCat] = useState<string | null>(null);
+  const match = (p: (typeof data)[number]) =>
+    (!cat || p.category === cat) && (!q.trim() || `${p.title_bn} ${p.title_en} ${p.body_bn} ${p.excerpt_bn}`.toLowerCase().includes(q.trim().toLowerCase()));
+  const list = data.filter((p) => (tab === "saved" ? p.kind === "article" && ids.includes(p.id) : p.kind === tab) && match(p));
+  const tabCls = (on: boolean) => `rounded-full py-2 text-center text-sm font-semibold ${on ? "bg-primary text-primary-foreground" : ""}`;
+
   return (
     <Shell title={tab === "tip" ? t("healthTips") : t("articles")}>
-      <div className="grid grid-cols-2 gap-2 rounded-full bg-card p-1 shadow-pill">
-        <Link to="/tips" search={{ kind: undefined }} className={`rounded-full py-2 text-center text-sm font-semibold ${tab === "tip" ? "bg-primary text-primary-foreground" : ""}`}>{t("healthTips")}</Link>
-        <Link to="/tips" search={{ kind: "article" }} className={`rounded-full py-2 text-center text-sm font-semibold ${tab === "article" ? "bg-primary text-primary-foreground" : ""}`}>{t("articles")}</Link>
+      <div className="grid grid-cols-3 gap-1 rounded-full bg-card p-1 shadow-pill">
+        <Link to="/tips" search={{}} className={tabCls(tab === "tip")}>{t("healthTips")}</Link>
+        <Link to="/tips" search={{ kind: "article" }} className={tabCls(tab === "article")}>{t("articles")}</Link>
+        <Link to="/tips" search={{ kind: "saved" }} className={tabCls(tab === "saved")}>{bn ? "সংরক্ষিত" : "Saved"}{ids.length ? ` (${ids.length})` : ""}</Link>
       </div>
-      <div className="mt-4 space-y-3">
-        {tab === "tip" && groups.map((g) => <article key={g.bn} className="rounded-3xl bg-card p-4 shadow-pill"><div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary-soft"><g.icon className="h-5 w-5 text-accent-foreground" /></span><h2 className="font-bold">{lang === "bn" ? g.bn : g.en}</h2></div><p className="mt-3 text-sm leading-7 text-muted-foreground">{lang === "bn" ? g.textBn : g.textEn}</p></article>)}
-        {list.map((p) => (
-          <article key={p.id} className="overflow-hidden rounded-3xl bg-card shadow-pill">
-            {p.image && <img src={p.image} alt="" className="h-40 w-full object-cover" />}
-            <div className="p-4">
-              <h2 className="font-bold">{pick(p, "title", lang)}</h2>
-              <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">{pick(p, "body", lang)}</p>
-            </div>
-          </article>
+
+      <label className="mt-3 flex items-center gap-2 rounded-full bg-card px-4 py-2.5 shadow-pill">
+        <Search className="h-4 w-4 text-muted-foreground" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={bn ? "খুঁজুন…" : "Search…"} className="w-full bg-transparent text-sm outline-none" />
+      </label>
+      <div className="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5">
+        {[{ key: null, bn: "সব", en: "All" }, ...POST_CATEGORIES].map((c) => (
+          <button key={c.key ?? "all"} onClick={() => setCat(c.key)} className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold ${cat === c.key ? "bg-ink text-background" : "bg-[oklch(0.94_0.004_110)]"}`}>{bn ? c.bn : c.en}</button>
         ))}
+      </div>
+
+      <div className="mt-4 space-y-3">
+        {!list.length && (
+          <p className="rounded-3xl bg-card p-6 text-center text-sm text-muted-foreground shadow-pill">
+            {tab === "saved" ? (bn ? "কোনো আর্টিকেল সংরক্ষণ করা হয়নি।" : "No saved articles yet.") : (bn ? "কিছু পাওয়া যায়নি।" : "Nothing found.")}
+          </p>
+        )}
+        {tab === "tip"
+          ? list.map((p) => (
+              <article key={p.id} className="rounded-3xl bg-card p-4 shadow-pill">
+                <div className="flex items-start gap-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary-soft"><Leaf className="h-5 w-5 text-accent-foreground" /></span>
+                  <div className="min-w-0">
+                    <p className="text-[10.5px] font-bold text-primary">{catLabel(p.category, bn)}</p>
+                    <h2 className="font-bold leading-snug">{pick(p, "title", lang)}</h2>
+                    <p className="mt-1 text-sm leading-7 text-muted-foreground">{pick(p, "body", lang)}</p>
+                  </div>
+                </div>
+              </article>
+            ))
+          : list.map((p) => <ArticleCard key={p.id} p={p} saved={ids.includes(p.id)} onToggle={() => toggle(p.id)} bn={bn} />)}
       </div>
       <p className="mt-4 text-center text-xs text-muted-foreground">{t("disclaimer")}</p>
     </Shell>
+  );
+}
+
+export function ArticleCard({ p, saved, onToggle, bn }: { p: { id: string; title_bn: string; excerpt_bn: string; body_bn: string; image: string; category: string }; saved: boolean; onToggle: () => void; bn: boolean }) {
+  return (
+    <article className="relative overflow-hidden rounded-3xl bg-card shadow-pill">
+      <Link to="/article/$id" params={{ id: p.id }} className="block">
+        {p.image ? <img src={p.image} alt="" className="aspect-[16/9] w-full object-cover" /> : null}
+        <div className="p-4">
+          <div className="flex items-center gap-2 text-[10.5px] font-bold">
+            <span className="rounded-full bg-primary-soft px-2 py-0.5 text-accent-foreground">{catLabel(p.category, bn)}</span>
+            <span className="flex items-center gap-1 text-muted-foreground"><Clock className="h-3 w-3" />{readMinutes(p.body_bn)} {bn ? "মিনিট" : "min"}</span>
+          </div>
+          <h2 className="mt-2 pr-8 text-[15px] font-extrabold leading-snug">{p.title_bn}</h2>
+          {p.excerpt_bn && <p className="mt-1 line-clamp-2 text-sm leading-6 text-muted-foreground">{p.excerpt_bn}</p>}
+        </div>
+      </Link>
+      <button onClick={onToggle} aria-label={saved ? "সংরক্ষণ বাতিল" : "সংরক্ষণ করুন"} aria-pressed={saved}
+        className={`absolute right-3 ${p.image ? "top-3 bg-card/90" : "top-3"} flex h-9 w-9 items-center justify-center rounded-full`}>
+        {saved ? <BookmarkCheck className="h-5 w-5 text-primary" /> : <Bookmark className="h-5 w-5" />}
+      </button>
+    </article>
   );
 }
