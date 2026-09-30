@@ -55,4 +55,5 @@
 - [x] Shared saved state across product cards and Product Details
 - [x] Certificate removed from bottom navigation; still available in Profile and menu
 - [x] Inactive stacked labels and active expanded lime icon+label capsule
-- [ ] Mobile interaction, persistence, account merge and navigation verification
+- [x] Guest mobile save/unsave, count, reload, empty/saved page and navigation verified
+- [ ] Signed-in merge verification (blocked: no account exists yet)
