@@ -13,3 +13,15 @@
 - [ ] সার্টিফিকেশন ও BSTI সেকশন
 - [ ] আলাদা অ্যাডমিন প্যানেল (ব্যানার, প্রোডাক্ট, অর্ডার, কনটেন্ট)
 - [ ] আসল নম্বর, ডাক্তারের তথ্য, সার্টিফিকেট ছবি (ব্লকড: ইউজারের ইনপুট)
+
+## Current redesign
+- [ ] Bottom navigation: Home, All Products, Certificates, Health Tips, Profile
+- [ ] Hamburger menu with every destination; cart in top-right
+- [ ] Horizontal category rail using supplied icons and mapped products
+- [ ] Three compact home shortcuts: Doctor, Reviews, Certificates
+- [ ] Multi-image animated banner with pagination dots
+- [ ] Premium product detail sections, variants, related products, wishlist, sticky order button
+- [ ] Profile page with favourites, orders, and saved items
+- [ ] Expand natural health tips by category
+- [ ] Import verifiable products, reviews, certificates, outlets, and imagery from supplied sites
+- [ ] Add subtle scroll/pull motion and verify mobile layouts
