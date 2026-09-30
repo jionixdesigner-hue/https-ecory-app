@@ -1,26 +1,26 @@
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { Home, ShoppingBag, ShoppingCart, PackageSearch, Stethoscope, ChevronLeft, Phone, MessageCircle, Menu, BadgeCheck, HeartPulse, UserRound, Camera, BookOpen, MapPin, ShieldCheck } from "lucide-react";
+import { Home, ShoppingBag, ShoppingCart, PackageSearch, Stethoscope, ChevronLeft, Phone, MessageCircle, Menu, BadgeCheck, HeartPulse, UserRound, Camera, BookOpen, MapPin, ShieldCheck, Heart } from "lucide-react";
 import { useStore } from "@/lib/store";
 import logo from "@/assets/ecory-logo.png.asset.json";
 import { SUPPORT } from "@/lib/contacts";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
-export function Shell({ children, title, bottomBar }: { children: ReactNode; title?: string; bottomBar?: ReactNode }) {
-  const { t, lang, setLang, cart } = useStore();
+export function Shell({ children, title, bottomBar, commerceActions = false }: { children: ReactNode; title?: string; bottomBar?: ReactNode; commerceActions?: boolean }) {
+  const { t, lang, setLang, cart, favourites } = useStore();
   const router = useRouter();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const count = cart.reduce((a, c) => a + c.qty, 0);
   const nav = [
     { to: "/", icon: Home, label: t("home") },
     { to: "/products", icon: ShoppingBag, label: t("allProducts") },
-    { to: "/certifications", icon: BadgeCheck, label: t("certs") },
     { to: "/tips", icon: HeartPulse, label: t("healthTips") },
     { to: "/profile", icon: UserRound, label: t("profile") },
   ] as const;
   const menu = [
     ...nav,
+    { to: "/certifications", icon: BadgeCheck, label: t("certs") },
     { to: "/track", icon: PackageSearch, label: t("track") },
     { to: "/doctor", icon: Stethoscope, label: t("doctor") },
     { to: "/reviews", icon: Camera, label: t("reviews") },
@@ -60,8 +60,11 @@ export function Shell({ children, title, bottomBar }: { children: ReactNode; tit
           )}
           {title ? <h1 className="min-w-0 flex-1 truncate text-center text-base font-bold">{title}</h1> : <Link to="/" className="absolute left-1/2 -translate-x-1/2"><img src={logo.url} alt="ইকোরি" className="h-9 w-auto" /></Link>}
           <div className="flex shrink-0 items-center gap-2">
-          {!title && <Link to="/cart" aria-label={t("cart")} className="relative flex h-10 w-10 items-center justify-center rounded-full bg-card shadow-pill"><ShoppingCart className="h-5 w-5" />{count > 0 && <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-extrabold text-primary-foreground">{count}</span>}</Link>}
-          {title && <div className="flex rounded-full bg-card p-1 shadow-pill text-xs font-semibold">
+           {commerceActions && <>
+             <Link to="/favourites" aria-label={t("favourites")} className="relative flex h-10 w-10 items-center justify-center rounded-full bg-card shadow-pill"><Heart className={`h-5 w-5 ${favourites.length ? "fill-primary text-primary" : ""}`} />{favourites.length > 0 && <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-extrabold text-primary-foreground">{favourites.length}</span>}</Link>
+             <Link to="/cart" aria-label={t("cart")} className="relative flex h-10 w-10 items-center justify-center rounded-full bg-card shadow-pill"><ShoppingCart className="h-5 w-5" />{count > 0 && <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-extrabold text-primary-foreground">{count}</span>}</Link>
+           </>}
+           {title && !commerceActions && <div className="flex rounded-full bg-card p-1 shadow-pill text-xs font-semibold">
             {(["bn", "en"] as const).map((l) => (
                 <Button
                   variant="ghost"
@@ -93,7 +96,7 @@ export function Shell({ children, title, bottomBar }: { children: ReactNode; tit
         )}
 
         <nav className="bg-background px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
-          <div className="flex items-stretch justify-between gap-1 rounded-full border border-border/60 bg-card px-4 py-1.5 shadow-soft">
+           <div className="flex items-stretch justify-between gap-1 rounded-full border border-border/60 bg-card p-1.5 shadow-soft">
             {nav.map((n) => {
               const active = pathname === n.to;
               return (
@@ -101,13 +104,13 @@ export function Shell({ children, title, bottomBar }: { children: ReactNode; tit
                   key={n.to}
                   to={n.to}
                   activeOptions={{ exact: n.to === "/" }}
-                  className="flex h-14 min-w-11 flex-1 flex-col items-center justify-center gap-0.5"
+                   className={`flex h-14 min-w-0 items-center justify-center rounded-full px-1 transition-all duration-300 ease-out ${active ? "flex-[1.55] flex-row gap-1.5 bg-primary text-primary-foreground" : "flex-1 flex-col gap-0.5"}`}
                   aria-current={active ? "page" : undefined}
                 >
-                  <span className={`flex h-7 w-10 items-center justify-center rounded-full transition-colors duration-200 ${active ? "bg-primary-soft" : ""}`}>
-                    <n.icon className={`h-5 w-5 transition-colors duration-200 ${active ? "text-accent-foreground" : "text-muted-foreground"}`} />
+                   <span className="flex h-7 w-7 shrink-0 items-center justify-center">
+                     <n.icon className={`h-5 w-5 transition-colors duration-200 ${active ? "text-primary-foreground" : "text-muted-foreground"}`} />
                   </span>
-                  <span className={`max-w-full truncate px-0.5 text-center text-[10.5px] leading-none transition-colors duration-200 ${active ? "font-semibold text-accent-foreground" : "font-medium text-muted-foreground"}`}>
+                   <span className={`max-w-full truncate text-center text-[10.5px] leading-none transition-colors duration-200 ${active ? "font-bold text-primary-foreground" : "px-0.5 font-medium text-muted-foreground"}`}>
                     {n.label}
                   </span>
                 </Link>

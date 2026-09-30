@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
@@ -111,13 +111,51 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>("bn");
   const [cart, setCart] = useState<CartItem[]>([]);
   const [favourites, setFavourites] = useState<string[]>([]);
+  const favouritesRef = useRef<string[]>([]);
+  const favouriteOwnerRef = useRef<string | null>(null);
+
+  const setFavouriteState = (ids: string[]) => {
+    const unique = [...new Set(ids)];
+    favouritesRef.current = unique;
+    setFavourites(unique);
+  };
+
   useEffect(() => {
     const l = localStorage.getItem("ecory-lang");
     if (l === "en") setLangState("en");
+    let guestFavourites: string[] = [];
     try {
       setCart(JSON.parse(localStorage.getItem("ecory-cart") || "[]"));
-      setFavourites(JSON.parse(localStorage.getItem("ecory-favourites") || "[]"));
+      guestFavourites = JSON.parse(localStorage.getItem("ecory-favourites") || "[]");
+      setFavouriteState(guestFavourites);
     } catch {}
+
+    let active = true;
+    const syncAccount = async (userId: string | null) => {
+      favouriteOwnerRef.current = userId;
+      if (!userId) {
+        let guest: string[] = [];
+        try { guest = JSON.parse(localStorage.getItem("ecory-favourites") || "[]"); } catch {}
+        setFavouriteState(guest);
+        return;
+      }
+      const local = favouritesRef.current;
+      const { data, error } = await supabase.from("favourites").select("product_id").eq("user_id", userId);
+      if (!active || favouriteOwnerRef.current !== userId || error) return;
+      const merged = [...new Set([...(data ?? []).map((row) => row.product_id), ...local])];
+      if (local.length) {
+        const { error: mergeError } = await supabase.from("favourites").upsert(local.map((productId) => ({ user_id: userId, product_id: productId })), { onConflict: "user_id,product_id", ignoreDuplicates: true });
+        if (!active || favouriteOwnerRef.current !== userId || mergeError) return;
+      }
+      localStorage.removeItem("ecory-favourites");
+      setFavouriteState(merged);
+    };
+    supabase.auth.getSession().then(({ data }) => syncAccount(data.session?.user.id ?? null));
+    const { data: auth } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+      syncAccount(session?.user.id ?? null);
+    });
+    return () => { active = false; auth.subscription.unsubscribe(); };
   }, []);
   const save = (c: CartItem[]) => {
     setCart(c);
@@ -140,9 +178,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     clear: () => save([]),
     favourites,
     toggleFavourite: (id) => {
-      const next = favourites.includes(id) ? favourites.filter((x) => x !== id) : [...favourites, id];
-      setFavourites(next);
-      localStorage.setItem("ecory-favourites", JSON.stringify(next));
+      const wasSaved = favouritesRef.current.includes(id);
+      const next = wasSaved ? favouritesRef.current.filter((x) => x !== id) : [...favouritesRef.current, id];
+      setFavouriteState(next);
+      const owner = favouriteOwnerRef.current;
+      if (!owner) {
+        localStorage.setItem("ecory-favourites", JSON.stringify(next));
+        return;
+      }
+      const request = wasSaved
+        ? supabase.from("favourites").delete().eq("user_id", owner).eq("product_id", id)
+        : supabase.from("favourites").upsert({ user_id: owner, product_id: id }, { onConflict: "user_id,product_id" });
+      void request.then(({ error }) => {
+        if (error && favouriteOwnerRef.current === owner) setFavouriteState(wasSaved ? [...favouritesRef.current, id] : favouritesRef.current.filter((x) => x !== id));
+      });
     },
   };
   return <StoreCtx.Provider value={value}>{children}</StoreCtx.Provider>;

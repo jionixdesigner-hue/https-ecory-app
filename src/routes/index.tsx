@@ -39,7 +39,7 @@ function MethiSlide({ variant }: { variant: "clean" | "nature" }) {
 }
 
 export const Route = createFileRoute("/")({
-  head: () => ({ meta: [{ title: "ইকোরি — ন্যাচারাল সাপ্লিমেন্ট স্টোর" }, { name: "description", content: "খাঁটি ও প্রাকৃতিক সাপ্লিমেন্ট, মধু ও হারবাল পণ্য।" }] }),
+  head: () => ({ meta: [{ title: "ইকোরি — ন্যাচারাল সাপ্লিমেন্ট স্টোর" }, { name: "description", content: "খাঁটি ও প্রাকৃতিক সাপ্লিমেন্ট, মধু ও হারবাল পণ্য।" }, { property: "og:title", content: "ইকোরি — ন্যাচারাল সাপ্লিমেন্ট স্টোর" }, { property: "og:description", content: "খাঁটি ও প্রাকৃতিক সাপ্লিমেন্ট, মধু ও হারবাল পণ্য।" }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Home,
 });
 
@@ -79,7 +79,7 @@ function Home() {
   ] as const;
 
   return (
-    <Shell>
+    <Shell commerceActions>
       <div className="flex items-center gap-2 rounded-full bg-card py-3 pl-5 pr-3 shadow-pill">
         <Search className="h-5 w-5 shrink-0 text-muted-foreground" />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search")} className="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground" />

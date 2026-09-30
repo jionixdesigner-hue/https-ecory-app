@@ -8,6 +8,7 @@ import { useProducts, useStore } from "@/lib/store";
 
 export const Route = createFileRoute("/products")({
   validateSearch: (s: Record<string, unknown>) => ({ category: typeof s["category"] === "string" ? s["category"] : undefined }),
+  head: () => ({ meta: [{ title: "সব প্রোডাক্ট — ইকোরি" }, { name: "description", content: "ইকোরির সব প্রাকৃতিক সাপ্লিমেন্ট ও হারবাল পণ্য দেখুন।" }, { property: "og:title", content: "সব প্রোডাক্ট — ইকোরি" }, { property: "og:description", content: "ইকোরির সব প্রাকৃতিক সাপ্লিমেন্ট ও হারবাল পণ্য দেখুন।" }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Products,
 });
 
@@ -18,7 +19,7 @@ function Products() {
   const [cat, setCat] = useState<string | null>(category ?? null);
   const [q, setQ] = useState("");
   const list = products.filter((p) => (!cat || p.category === cat) && (!q || `${p.name_bn} ${p.name_en}`.toLowerCase().includes(q.toLowerCase())));
-  return <Shell title={t("allProducts")}>
+  return <Shell title={t("allProducts")} commerceActions>
     <div className="flex items-center gap-2 rounded-full bg-card px-4 py-3 shadow-pill"><Search className="h-4 w-4 text-muted-foreground" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search")} className="w-full bg-transparent text-sm outline-none" /></div>
     <div className="mt-4"><CategoryRail lang={lang} active={cat} onSelect={(key) => setCat(cat === key ? null : key)} /></div>
     <p className="mt-4 text-xs font-semibold text-muted-foreground">{list.length} {t("products")}</p>

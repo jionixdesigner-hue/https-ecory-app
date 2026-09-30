@@ -7,8 +7,12 @@ import { ReviewGallery, useReviews } from "@/components/ReviewGallery";
 import { ProductCard } from "@/components/ProductCard";
 import { BDT, pick, productVariants, useProducts, useStore } from "@/lib/store";
 import { TrustRow } from "@/components/TrustRow";
+import { Button } from "@/components/ui/button";
 
-export const Route = createFileRoute("/product/$id")({ component: ProductPage });
+export const Route = createFileRoute("/product/$id")({
+  head: () => ({ meta: [{ title: "প্রোডাক্ট বিস্তারিত — ইকোরি" }, { name: "description", content: "ইকোরি প্রোডাক্টের মূল্য, প্যাক, উপকারিতা ও ব্যবহারের তথ্য।" }, { property: "og:title", content: "প্রোডাক্ট বিস্তারিত — ইকোরি" }, { property: "og:description", content: "ইকোরি প্রোডাক্টের মূল্য, প্যাক, উপকারিতা ও ব্যবহারের তথ্য।" }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  component: ProductPage,
+});
 
 function ProductPage() {
   const { id } = Route.useParams();
@@ -39,7 +43,7 @@ function ProductPage() {
     {isLoading ? null : !p ? <p className="py-10 text-center text-muted-foreground">—</p> : <div className="pb-6">
       <div className="relative overflow-hidden rounded-[2rem] bg-card p-2 shadow-soft">
         <img src={image} alt={p.name_bn} className="aspect-square w-full rounded-[1.6rem] bg-secondary object-contain p-6" />
-        <button onClick={() => toggleFavourite(p.id)} className="absolute right-5 top-5 flex h-10 w-10 items-center justify-center rounded-full bg-card/90 shadow-pill backdrop-blur" aria-label="Favourite"><Heart className={`h-5 w-5 ${favourites.includes(p.id) ? "fill-primary text-primary" : ""}`} /></button>
+        <Button variant="secondary" size="icon" onClick={() => toggleFavourite(p.id)} className="absolute right-5 top-5 rounded-full bg-card/90 shadow-pill backdrop-blur" aria-label={favourites.includes(p.id) ? "Remove favourite" : "Add favourite"}><Heart className={`h-5 w-5 ${favourites.includes(p.id) ? "fill-primary text-primary" : ""}`} /></Button>
       </div>
       <h2 className="mt-5 text-xl font-extrabold leading-snug">{pick(p, "name", lang)}</h2>
       <div className="mt-2 flex items-baseline gap-2"><span className="text-2xl font-extrabold text-primary">{BDT(price)}</span>{p.old_price && !variant && <span className="text-sm text-muted-foreground line-through">{BDT(p.old_price)}</span>}</div>

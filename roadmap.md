@@ -47,3 +47,12 @@
 - [x] Customer reviews from ecorybd.com/YouTube: home section w/ filters, reviews page, product-scoped, admin reorder/hide
 - [x] Apply 1/2/3-file pack image rule to all products; missing PNG report
 - [x] Card image area #ECEDE9, 128/17 radius ratio
+
+## Mandatory favourites & navigation checklist
+- [x] Top favourites button and saved count on Home and product/category views
+- [x] Dedicated favourites page with open, remove, add-to-cart, checkout and empty state
+- [x] Guest local persistence plus signed-in backend merge without duplicates
+- [x] Shared saved state across product cards and Product Details
+- [x] Certificate removed from bottom navigation; still available in Profile and menu
+- [x] Inactive stacked labels and active expanded lime icon+label capsule
+- [ ] Mobile interaction, persistence, account merge and navigation verification
