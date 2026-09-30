@@ -96,8 +96,8 @@ export function Shell({ children, title, bottomBar }: { children: ReactNode; tit
           </div>
         )}
 
-        <nav className="bg-background px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2">
-          <div className="flex items-stretch justify-between gap-1 rounded-full bg-card p-1.5 shadow-pill">
+        <nav className="bg-background px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
+          <div className="flex items-stretch justify-between gap-1 rounded-[1.75rem] border border-border/60 bg-card p-1.5 shadow-soft">
             {nav.map((n) => {
               const active = pathname === n.to;
               return (
@@ -105,14 +105,15 @@ export function Shell({ children, title, bottomBar }: { children: ReactNode; tit
                   key={n.to}
                   to={n.to}
                   activeOptions={{ exact: n.to === "/" }}
-                  className={`relative flex min-w-11 items-center justify-center rounded-full transition-all ${active ? "h-14 flex-[1.8] flex-row gap-1.5 bg-primary px-2 text-[10px] font-semibold text-primary-foreground" : "h-16 flex-1 flex-col gap-0.5 bg-transparent px-1 text-[10px] font-medium leading-none text-muted-foreground"}`}
+                  className="flex h-16 min-w-11 flex-1 flex-col items-center justify-center gap-1 rounded-2xl transition-colors duration-200"
+                  aria-current={active ? "page" : undefined}
                 >
-                  <n.icon className={active ? "h-5 w-5" : "h-[18px] w-[18px]"} />
-                  {active ? (
-                    <span className="max-w-20 truncate">{n.label}</span>
-                  ) : (
-                    <span className="max-w-full truncate text-center text-[10.5px]">{n.label}</span>
-                  )}
+                  <span className={`flex h-7 w-9 items-center justify-center rounded-lg transition-colors duration-200 ${active ? "bg-primary-soft" : "bg-transparent"}`}>
+                    <n.icon className={`h-5 w-5 transition-colors duration-200 ${active ? "text-primary" : "text-muted-foreground"}`} />
+                  </span>
+                  <span className={`max-w-full truncate text-center text-[10.5px] leading-none transition-colors duration-200 ${active ? "font-semibold text-primary" : "font-medium text-muted-foreground"}`}>
+                    {n.label}
+                  </span>
                 </Link>
               );
             })}
