@@ -12,8 +12,8 @@ export function ProductCard({ product, lang, favourite, onFavourite, onAdd }: { 
         <Heart className={`h-4 w-4 ${favourite ? "fill-primary text-primary" : "text-foreground"}`} />
       </Button>
       <Link to="/product/$id" params={{ id: product.id }} className="block">
-        <div className="aspect-square overflow-hidden bg-muted p-2.5">
-          <img src={product.image} alt={product.name_bn} loading="lazy" className="h-full w-full rounded-2xl object-cover transition duration-500 group-hover:scale-105" />
+        <div className="aspect-[4/5] overflow-hidden rounded-[1.35rem] bg-secondary p-4">
+          <img src={product.image} alt={product.name_bn} loading="lazy" className="h-full w-full object-contain transition duration-500 group-hover:scale-105" />
         </div>
         <div className="px-3.5 pb-3 pt-2.5">
           <p className="line-clamp-2 min-h-10 text-sm font-bold leading-snug">{pick(product, "name", lang)}</p>
