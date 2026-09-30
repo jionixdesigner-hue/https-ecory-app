@@ -6,6 +6,7 @@ import { Shell } from "@/components/Shell";
 import { ReviewGallery, useReviews } from "@/components/ReviewGallery";
 import { ProductCard } from "@/components/ProductCard";
 import { BDT, pick, productVariants, useProducts, useStore } from "@/lib/store";
+import { TrustRow } from "@/components/TrustRow";
 
 export const Route = createFileRoute("/product/$id")({ component: ProductPage });
 
