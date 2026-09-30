@@ -6,7 +6,7 @@ import logo from "@/assets/ecory-logo.png.asset.json";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
-export function Shell({ children, title }: { children: ReactNode; title?: string }) {
+export function Shell({ children, title, bottomBar }: { children: ReactNode; title?: string; bottomBar?: ReactNode }) {
   const { t, lang, setLang, cart } = useStore();
   const router = useRouter();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
@@ -78,6 +78,8 @@ export function Shell({ children, title }: { children: ReactNode; title?: string
         </header>
 
         <main className="overscroll-soft flex-1 overflow-y-auto px-5 pb-6 pt-2">{children}</main>
+
+        {bottomBar && <div className="relative z-30 px-4 pt-2">{bottomBar}</div>}
 
         {s && (s.support_phone || s.whatsapp) && (
           <div className="absolute bottom-24 right-4 z-20 flex flex-col gap-2">
