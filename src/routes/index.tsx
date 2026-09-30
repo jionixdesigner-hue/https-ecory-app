@@ -4,6 +4,7 @@ import { Search, Camera, Stethoscope, BadgeCheck } from "lucide-react";
 import { Shell } from "@/components/Shell";
 import { CategoryRail } from "@/components/CategoryRail";
 import { ProductCard } from "@/components/ProductCard";
+import { ReviewGallery } from "@/components/ReviewGallery";
 import { useProducts, useStore } from "@/lib/store";
 import bannerMethimix from "@/assets/banner-methimix.png.asset.json";
 import bannerHoney from "@/assets/banner-honey.png.asset.json";
@@ -129,6 +130,10 @@ function Home() {
       <div className="mt-3 grid grid-cols-2 gap-3.5">
         {list.slice(0, 12).map((p) => <ProductCard key={p.id} product={p} lang={lang} favourite={favourites.includes(p.id)} onFavourite={() => toggleFavourite(p.id)} onAdd={() => add(p.id, 1)} />)}
       </div>
+      <section className="mt-7">
+        <div className="mb-3 flex items-center justify-between"><h3 className="font-extrabold">গ্রাহকদের অভিজ্ঞতা</h3><Link to="/reviews" className="text-xs font-bold text-primary">সব দেখুন</Link></div>
+        <ReviewGallery limit={4} />
+      </section>
     </Shell>
   );
 }
