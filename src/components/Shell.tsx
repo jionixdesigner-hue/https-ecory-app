@@ -25,7 +25,7 @@ export function Shell({ children, title }: { children: ReactNode; title?: string
     { to: "/doctor", icon: Stethoscope, label: t("doctor") },
     { to: "/reviews", icon: Camera, label: t("reviews") },
     { to: "/tips", icon: BookOpen, label: t("articles") },
-    { to: "/profile", icon: MapPin, label: t("outlets") },
+    { to: "/outlets", icon: MapPin, label: t("outlets") },
     { to: "/admin", icon: ShieldCheck, label: lang === "bn" ? "অ্যাডমিন" : "Admin" },
   ] as const;
 

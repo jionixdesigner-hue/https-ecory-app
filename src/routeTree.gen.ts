@@ -14,6 +14,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as CertificationsRouteImport } from './routes/certifications'
 import { Route as DoctorRouteImport } from './routes/doctor'
+import { Route as OutletsRouteImport } from './routes/outlets'
 import { Route as ProductsRouteImport } from './routes/products'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ReviewsRouteImport } from './routes/reviews'
@@ -44,6 +45,11 @@ const CertificationsRoute = CertificationsRouteImport.update({
 const DoctorRoute = DoctorRouteImport.update({
   id: '/doctor',
   path: '/doctor',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OutletsRoute = OutletsRouteImport.update({
+  id: '/outlets',
+  path: '/outlets',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProductsRoute = ProductsRouteImport.update({
@@ -83,6 +89,7 @@ export interface FileRoutesByFullPath {
   '/cart': typeof CartRoute
   '/certifications': typeof CertificationsRoute
   '/doctor': typeof DoctorRoute
+  '/outlets': typeof OutletsRoute
   '/products': typeof ProductsRoute
   '/profile': typeof ProfileRoute
   '/reviews': typeof ReviewsRoute
@@ -96,6 +103,7 @@ export interface FileRoutesByTo {
   '/cart': typeof CartRoute
   '/certifications': typeof CertificationsRoute
   '/doctor': typeof DoctorRoute
+  '/outlets': typeof OutletsRoute
   '/products': typeof ProductsRoute
   '/profile': typeof ProfileRoute
   '/reviews': typeof ReviewsRoute
@@ -110,6 +118,7 @@ export interface FileRoutesById {
   '/cart': typeof CartRoute
   '/certifications': typeof CertificationsRoute
   '/doctor': typeof DoctorRoute
+  '/outlets': typeof OutletsRoute
   '/products': typeof ProductsRoute
   '/profile': typeof ProfileRoute
   '/reviews': typeof ReviewsRoute
@@ -125,6 +134,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/certifications'
     | '/doctor'
+    | '/outlets'
     | '/products'
     | '/profile'
     | '/reviews'
@@ -138,6 +148,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/certifications'
     | '/doctor'
+    | '/outlets'
     | '/products'
     | '/profile'
     | '/reviews'
@@ -151,6 +162,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/certifications'
     | '/doctor'
+    | '/outlets'
     | '/products'
     | '/profile'
     | '/reviews'
@@ -165,6 +177,7 @@ export interface RootRouteChildren {
   CartRoute: typeof CartRoute
   CertificationsRoute: typeof CertificationsRoute
   DoctorRoute: typeof DoctorRoute
+  OutletsRoute: typeof OutletsRoute
   ProductsRoute: typeof ProductsRoute
   ProfileRoute: typeof ProfileRoute
   ReviewsRoute: typeof ReviewsRoute
@@ -208,6 +221,13 @@ declare module '@tanstack/react-router' {
       path: '/doctor'
       fullPath: '/doctor'
       preLoaderRoute: typeof DoctorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/outlets': {
+      id: '/outlets'
+      path: '/outlets'
+      fullPath: '/outlets'
+      preLoaderRoute: typeof OutletsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/products': {
@@ -261,6 +281,7 @@ const rootRouteChildren: RootRouteChildren = {
   CartRoute: CartRoute,
   CertificationsRoute: CertificationsRoute,
   DoctorRoute: DoctorRoute,
+  OutletsRoute: OutletsRoute,
   ProductsRoute: ProductsRoute,
   ProfileRoute: ProfileRoute,
   ReviewsRoute: ReviewsRoute,
