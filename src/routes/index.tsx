@@ -11,7 +11,7 @@ import bannerHoney from "@/assets/banner-honey.png.asset.json";
 import prodMM from "@/assets/prod-mm.png.asset.json";
 import ecoryLogo from "@/assets/ecory-logo.png.asset.json";
 
-const METHI_ID = "f33eca21-6626-4a0f-9379-5a5a91525bed";
+const METHI_ID = "f33eca21-6626-4a0f-9379-5a94ceb6df49";
 type Slide = { kind: "image"; src: string } | { kind: "clean" } | { kind: "nature" };
 const SLIDES: Slide[] = [{ kind: "clean" }, { kind: "nature" }, { kind: "image", src: bannerHoney.url }, { kind: "image", src: bannerMethimix.url }];
 const BANNERS = SLIDES;
