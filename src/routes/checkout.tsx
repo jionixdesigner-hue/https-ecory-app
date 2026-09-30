@@ -47,7 +47,7 @@ function Checkout() {
   const items = useMemo(() => (search.buy ? [{ id: search.buy, variantId: search.variant, qty: search.qty ?? 1 }] : cart), [search, cart]);
   const lines = items.map((c) => { const p = products.find((x) => x.id === c.id); const variant = p ? productVariants(p).find((v) => v.id === c.variantId) : undefined; return { ...c, p, variant, price: variant?.price ?? p?.price ?? 0 }; }).filter((l) => l.p);
   const subtotal = lines.reduce((a, l) => a + l.price * l.qty, 0);
-  const fee = area === "dhaka" ? 80 : 120;
+  const fee = deliveryFee(s, area, subtotal);
   const payNumber = pay === "bkash" ? s?.bkash : pay === "nagad" ? s?.nagad : pay === "online" ? s?.bkash : "";
 
   // Prefill from default saved address / profile
@@ -131,7 +131,7 @@ function Checkout() {
           <div>
             <p className="mb-2 text-sm font-bold">{t("payment")}</p>
             <div className="grid grid-cols-2 gap-2">
-              {(["cod", "bkash", "nagad", "online"] as Pay[]).map((m) => <button key={m} className={chip(pay === m)} onClick={() => setPay(m)}>{t(m)}</button>)}
+              {(["cod", "bkash", "nagad", "online"] as Pay[]).filter((m) => { const pm = s?.payments as Record<string, boolean> | undefined; return pm ? pm[m] !== false && (m !== "online" || pm[m] === true) : m !== "online"; }).map((m) => <button key={m} className={chip(pay === m)} onClick={() => setPay(m)}>{t(m)}</button>)}
             </div>
             {pay !== "cod" && (
               <div className="mt-3 rounded-3xl bg-primary-soft p-4">
