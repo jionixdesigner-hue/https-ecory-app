@@ -3,7 +3,7 @@ import { Shell } from "@/components/Shell";
 import { pick, useStore, useTable } from "@/lib/store";
 
 export const Route = createFileRoute("/tips")({
-  validateSearch: (s: Record<string, unknown>) => ({ kind: s.kind === "article" ? ("article" as const) : undefined }),
+  validateSearch: (s: Record<string, unknown>) => ({ kind: s["kind"] === "article" ? ("article" as const) : undefined }),
   head: () => ({
     meta: [
       { title: "হেলথ টিপস ও আর্টিকেল — ইকোরি" },
@@ -26,7 +26,7 @@ function Tips() {
   return (
     <Shell title={tab === "tip" ? t("healthTips") : t("articles")}>
       <div className="grid grid-cols-2 gap-2 rounded-full bg-card p-1 shadow-pill">
-        <Link to="/tips" search={{}} className={`rounded-full py-2 text-center text-sm font-semibold ${tab === "tip" ? "bg-primary text-primary-foreground" : ""}`}>{t("healthTips")}</Link>
+        <Link to="/tips" search={{ kind: undefined }} className={`rounded-full py-2 text-center text-sm font-semibold ${tab === "tip" ? "bg-primary text-primary-foreground" : ""}`}>{t("healthTips")}</Link>
         <Link to="/tips" search={{ kind: "article" }} className={`rounded-full py-2 text-center text-sm font-semibold ${tab === "article" ? "bg-primary text-primary-foreground" : ""}`}>{t("articles")}</Link>
       </div>
       <div className="mt-4 space-y-3">

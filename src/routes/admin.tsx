@@ -239,7 +239,7 @@ function Crud({ table }: { table: TableName }) {
     void created_at;
     const q = id ? supabase.from(table).update(rest as never).eq("id", id as string) : supabase.from(table).insert(rest as never);
     const { error } = await q;
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("সেভ হয়েছে"); setEdit(null); refresh();
   };
   const del = async (id: string) => {
@@ -252,11 +252,11 @@ function Crud({ table }: { table: TableName }) {
     <div className="space-y-2">
       <button onClick={() => setEdit({})} className="rounded-full bg-ink px-5 py-2 text-sm font-semibold text-background">+ নতুন {cfg.label}</button>
       {data.map((r) => (
-        <div key={r.id as string} className="flex items-center justify-between gap-3 rounded-2xl bg-card p-3 shadow-pill">
-          <span className="min-w-0 truncate text-sm font-semibold">{(r[cfg.title] as string) || (r.media_url as string) || "—"}</span>
+        <div key={r["id"] as string} className="flex items-center justify-between gap-3 rounded-2xl bg-card p-3 shadow-pill">
+          <span className="min-w-0 truncate text-sm font-semibold">{(r[cfg.title] as string) || (r["media_url"] as string) || "—"}</span>
           <span className="flex shrink-0 gap-2 text-sm">
             <button onClick={() => setEdit(r)} className="underline">এডিট</button>
-            <button onClick={() => del(r.id as string)} className="text-destructive underline">মুছুন</button>
+            <button onClick={() => del(r["id"] as string)} className="text-destructive underline">মুছুন</button>
           </span>
         </div>
       ))}
