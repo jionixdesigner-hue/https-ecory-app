@@ -4,7 +4,6 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { BadgeCheck, ChevronLeft, ChevronRight, Globe, Heart, Loader2, LogOut, Mail, MapPin, MessageCircle, Package, PackageSearch, Pencil, Phone, ShieldCheck, Star, Trash2, UserRound, Headset, Check } from "lucide-react";
 import { toast } from "sonner";
 import { Shell } from "@/components/Shell";
-import { ProductCard } from "@/components/ProductCard";
 import { OrderBar } from "@/components/OrderBar";
 import { BDT, productVariants, useProducts, useStore } from "@/lib/store";
 import { useSession } from "@/lib/auth";
@@ -26,7 +25,7 @@ export const Route = createFileRoute("/profile")({
   component: Profile,
 });
 
-type View = "home" | "auth" | "edit" | "orders" | "addresses" | "favourites" | "support";
+type View = "home" | "auth" | "edit" | "orders" | "addresses" | "support";
 const input = "w-full rounded-2xl bg-card px-4 py-3 text-sm shadow-pill outline-none focus:ring-2 focus:ring-ring";
 
 function Profile() {
@@ -67,7 +66,6 @@ function Profile() {
   else if (view === "edit" && user) body = <>{back}<EditProfile userId={user.id} email={user.email ?? ""} initial={profile.data} onDone={() => { qc.invalidateQueries({ queryKey: ["profile"] }); setView("home"); }} /></>;
   else if (view === "orders" && user) body = <>{back}<Orders userId={user.id} /></>;
   else if (view === "addresses" && user) body = <>{back}<Addresses userId={user.id} /></>;
-  else if (view === "favourites") body = <>{back}<Favourites /></>;
   else if (view === "support") body = <>{back}<Support /></>;
   else {
     const name = profile.data?.full_name || user?.email?.split("@")[0] || "";
@@ -89,7 +87,7 @@ function Profile() {
         {row(<Package className="h-4 w-4" />, bn ? "আমার অর্ডার" : "My orders", () => needLogin("orders"))}
         {row(<PackageSearch className="h-4 w-4" />, bn ? "অর্ডার ট্র্যাকিং" : "Order tracking", () => (user ? setView("orders") : nav({ to: "/track", search: { code: undefined } })))}
         {row(<MapPin className="h-4 w-4" />, bn ? "সংরক্ষিত ঠিকানা" : "Saved addresses", () => needLogin("addresses"))}
-        {row(<Heart className="h-4 w-4" />, bn ? "পছন্দের পণ্য" : "Favourites", () => setView("favourites"))}
+        {row(<Heart className="h-4 w-4" />, bn ? "পছন্দের পণ্য" : "Favourites", undefined, "/favourites")}
         {row(<Globe className="h-4 w-4" />, bn ? "ভাষা" : "Language", undefined, undefined, <div className="flex rounded-full bg-secondary p-1 text-xs font-bold">{(["bn", "en"] as const).map((l) => <span key={l} role="button" onClick={() => setLang(l)} className={`rounded-full px-3 py-1 ${lang === l ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>{l === "bn" ? "বাংলা" : "English"}</span>)}</div>)}
       </section>
       <section className="mt-4 divide-y divide-border overflow-hidden rounded-3xl bg-card shadow-pill">
@@ -248,14 +246,6 @@ function Addresses({ userId }: { userId: string }) {
     </div>)}
     <button onClick={() => setEdit({ label: "", name: "", phone: "", address: "", area: "dhaka", is_default: false })} className="w-full rounded-2xl bg-primary py-3.5 font-bold text-primary-foreground">{bn ? "+ নতুন ঠিকানা" : "+ Add address"}</button>
   </div>;
-}
-
-function Favourites() {
-  const { lang, favourites, toggleFavourite, add } = useStore();
-  const { data: products = [], isLoading } = useProducts();
-  const saved = products.filter((p) => favourites.includes(p.id));
-  if (isLoading) return <Loader2 className="mx-auto h-6 w-6 animate-spin text-primary" />;
-  return saved.length ? <div className="grid grid-cols-2 gap-3">{saved.map((p) => <ProductCard key={p.id} product={p} lang={lang} favourite onFavourite={() => toggleFavourite(p.id)} onAdd={() => add(p.id, 1)} />)}</div> : <p className="py-10 text-center text-sm text-muted-foreground">{lang === "bn" ? "এখনও কোনো প্রোডাক্ট সেভ করা হয়নি।" : "No products saved yet."}</p>;
 }
 
 function Support() {
