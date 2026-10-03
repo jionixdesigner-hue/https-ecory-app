@@ -250,6 +250,134 @@ export type Database = {
           },
         ]
       }
+      notification_delivery_log: {
+        Row: {
+          device_id: string | null
+          error: string
+          id: string
+          message_id: string | null
+          sent_at: string
+          status: string
+        }
+        Insert: {
+          device_id?: string | null
+          error?: string
+          id?: string
+          message_id?: string | null
+          sent_at?: string
+          status: string
+        }
+        Update: {
+          device_id?: string | null
+          error?: string
+          id?: string
+          message_id?: string | null
+          sent_at?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_delivery_log_device_id_fkey"
+            columns: ["device_id"]
+            isOneToOne: false
+            referencedRelation: "push_devices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notification_delivery_log_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "notification_messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notification_messages: {
+        Row: {
+          body_bn: string
+          body_en: string
+          created_at: string
+          expires_at: string | null
+          id: string
+          kind: string
+          link: string
+          published: boolean
+          starts_at: string
+          title_bn: string
+          title_en: string
+        }
+        Insert: {
+          body_bn: string
+          body_en?: string
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          kind: string
+          link?: string
+          published?: boolean
+          starts_at?: string
+          title_bn: string
+          title_en?: string
+        }
+        Update: {
+          body_bn?: string
+          body_en?: string
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          kind?: string
+          link?: string
+          published?: boolean
+          starts_at?: string
+          title_bn?: string
+          title_en?: string
+        }
+        Relationships: []
+      }
+      notification_settings: {
+        Row: {
+          daily_enabled: boolean
+          id: number
+        }
+        Insert: {
+          daily_enabled?: boolean
+          id: number
+        }
+        Update: {
+          daily_enabled?: boolean
+          id?: number
+        }
+        Relationships: []
+      }
+      order_events: {
+        Row: {
+          id: string
+          occurred_at: string
+          order_id: string
+          status: string
+        }
+        Insert: {
+          id?: string
+          occurred_at?: string
+          order_id: string
+          status: string
+        }
+        Update: {
+          id?: string
+          occurred_at?: string
+          order_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_events_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       orders: {
         Row: {
           address: string
@@ -529,6 +657,33 @@ export type Database = {
         }
         Relationships: []
       }
+      push_devices: {
+        Row: {
+          enabled: boolean
+          id: string
+          last_attempt_date: string | null
+          secret_hash: string
+          token: string
+          updated_at: string
+        }
+        Insert: {
+          enabled?: boolean
+          id: string
+          last_attempt_date?: string | null
+          secret_hash: string
+          token: string
+          updated_at?: string
+        }
+        Update: {
+          enabled?: boolean
+          id?: string
+          last_attempt_date?: string | null
+          secret_hash?: string
+          token?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       reviews: {
         Row: {
           aspect: string
@@ -677,6 +832,17 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_customers: {
+        Args: { _page?: number; _search?: string }
+        Returns: Json
+      }
+      claim_daily_push_devices: {
+        Args: never
+        Returns: {
+          id: string
+          token: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -697,6 +863,15 @@ export type Database = {
         }
         Returns: string
       }
+      register_push_device: {
+        Args: {
+          _enabled?: boolean
+          _id: string
+          _secret: string
+          _token: string
+        }
+        Returns: undefined
+      }
       track_order: {
         Args: { _code: string; _phone: string }
         Returns: {
@@ -709,6 +884,10 @@ export type Database = {
           total: number
           tracking: string
         }[]
+      }
+      track_order_details: {
+        Args: { _code: string; _phone: string }
+        Returns: Json
       }
     }
     Enums: {
