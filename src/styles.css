@@ -301,3 +301,30 @@
   line-height: 1.65;
   white-space: nowrap;
 }
+
+/* Reference-inspired authentication layout, with Ecory brand assets. */
+.customer-auth {
+  position: relative;
+  isolation: isolate;
+  padding-inline: 4px;
+}
+.customer-auth::before {
+  content: "";
+  position: absolute;
+  inset: -32px -20px -24px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 100% 0%, #eaf3db 0%, transparent 44%), radial-gradient(ellipse at 0% 100%, #e5f8ee 0%, transparent 50%);
+}
+.ecory-auth-login { padding-top: clamp(24px, 7vh, 64px); }
+.ecory-auth-signup { padding-top: 12px; }
+.ecory-auth-logo { background: #f7f7f5; border-radius: 20px; }
+.ecory-auth-form { border-radius: 24px; box-shadow: 0 8px 32px #23351a06; }
+.ecory-auth-tabs { border-radius: 14px; }
+.ecory-auth-tab { border-radius: 11px; transition: background-color 180ms ease; }
+.ecory-auth-field { border-radius: 14px; background: #f7f7f7; border-color: #d7d7d7; }
+.ecory-auth-field > svg { flex-shrink: 0; color: #86BF3C; }
+.ecory-auth-field:focus-within { border-color: #86BF3C; box-shadow: 0 0 0 2px #86bf3c20; }
+.ecory-auth-field input, .ecory-auth-field textarea { line-height: 1.65; }
+.ecory-auth-submit { border-radius: 14px; }
+@media (max-height: 620px) { .ecory-auth-login { padding-top: 12px; } }

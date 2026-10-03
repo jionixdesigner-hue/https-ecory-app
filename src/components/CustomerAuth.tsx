@@ -170,15 +170,17 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
       setBusy(false);
     }
   };
-  const field = "flex min-h-12 items-center gap-3 rounded-lg border bg-muted/30 px-3";
+  const field = "ecory-auth-field flex min-h-12 items-center gap-3 border px-3";
   return (
-    <div className="customer-auth mx-auto max-w-sm pb-4">
+    <div className={`customer-auth mx-auto max-w-sm pb-6 ${mode === "in" ? "ecory-auth-login" : "ecory-auth-signup"}`}>
+      <div className="ecory-auth-logo mx-auto mb-6 flex h-20 w-44 items-center justify-center px-5 py-3">
       <BrandImage
         src={branding?.app_logo}
         alt={bn ? (branding?.name_bn ?? "ইকোরি") : (branding?.name_en ?? "Ecory")}
-        className="mx-auto mb-5 h-20 max-w-[65%] object-contain"
+        className="h-full max-w-full object-contain"
       />
-      <h2 className="text-center text-2xl font-extrabold">
+      </div>
+      <h2 className="text-center text-[28px] font-bold leading-tight">
         {mode === "up"
           ? bn
             ? "অ্যাকাউন্ট খুলুন"
@@ -197,7 +199,7 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
             : "Sign in to continue shopping"}
       </p>
       <form
-        className="mt-5 space-y-3 rounded-xl bg-white p-4"
+        className="ecory-auth-form mt-7 space-y-3.5 bg-white p-5"
         onSubmit={(e) => {
           e.preventDefault();
           void submit();
@@ -205,7 +207,7 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
       >
         {mode === "in" && !sent && (
           <div
-            className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1"
+            className="ecory-auth-tabs grid grid-cols-2 gap-1 bg-muted p-1"
             role="tablist"
             aria-label={bn ? "লগইন পদ্ধতি" : "Login method"}
           >
@@ -216,7 +218,7 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
                 role="tab"
                 aria-selected={method === m}
                 onClick={() => setMethod(m)}
-                className={`rounded-lg py-2.5 text-sm font-bold ${method === m ? "bg-primary text-ink" : ""}`}
+                className={`ecory-auth-tab py-2.5 text-sm font-bold ${method === m ? "bg-primary text-ink" : ""}`}
               >
                 {m === "otp" ? "OTP" : bn ? "পাসওয়ার্ড" : "Password"}
               </button>
@@ -387,7 +389,7 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
         )}
         <button
           disabled={busy}
-          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary px-3 py-3 text-sm font-bold text-ink disabled:opacity-60"
+          className="ecory-auth-submit flex min-h-12 w-full items-center justify-center gap-2 bg-primary px-3 py-3 text-sm font-bold text-ink disabled:opacity-60"
         >
           {busy && <Loader2 size={16} className="animate-spin" />}
           {sent
@@ -407,7 +409,7 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
                   : "Log in"}
         </button>
       </form>
-      <p className="mt-4 text-center text-xs">
+      <p className="mt-5 text-center text-sm">
         {mode === "in"
           ? bn
             ? "অ্যাকাউন্ট নেই?"
