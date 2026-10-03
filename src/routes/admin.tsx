@@ -3,11 +3,12 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
-import { ArrowDown, ArrowUp, GripVertical, ImagePlus, Loader2, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, GripVertical, ImagePlus, Loader2, Plus, Trash2, LayoutDashboard, Package, Grid2X2, PanelsTopLeft, ShoppingBag, Users, Bell, BookOpen, Star, BadgeCheck, Stethoscope, MapPin, Settings2, History as HistoryIcon, Leaf, ExternalLink, LogOut, type LucideIcon } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { BDT } from "@/lib/store";
 import { AdminNotifications } from "@/components/AdminNotifications";
 import { uploadMedia } from "@/lib/admin-upload";
+import "@/admin.css";
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
@@ -279,34 +280,50 @@ const TABS: [Tab, string][] = [
   ["settings", "যোগাযোগ, ডেলিভারি, পেমেন্ট"],
   ["history", "পরিবর্তনের ইতিহাস"],
 ];
+const TAB_ICONS: Record<Tab, LucideIcon> = {
+  dash: LayoutDashboard, products: Package, categories: Grid2X2, banners: PanelsTopLeft,
+  orders: ShoppingBag, customers: Users, notifications: Bell, posts: BookOpen,
+  reviews: Star, certifications: BadgeCheck, doctors: Stethoscope, outlets: MapPin,
+  settings: Settings2, history: HistoryIcon,
+};
 function Panel({ email }: { email: string }) {
   const [tab, setTab] = useState<Tab>("dash");
+  const activeLabel = TABS.find(([key]) => key === tab)?.[1] ?? "ড্যাশবোর্ড";
   return (
-    <div className="mx-auto max-w-6xl p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-extrabold">ইকোরি অ্যাডমিন</h1>
-        <div className="flex items-center gap-3 text-sm">
-          <span className="text-muted-foreground">{email}</span>
-          <Link to="/" className="underline">
-            অ্যাপ দেখুন
-          </Link>
-          <button onClick={() => supabase.auth.signOut()} className="underline">
-            লগআউট
-          </button>
-        </div>
-      </div>
-      <div className="no-scrollbar mt-4 flex gap-2 overflow-x-auto pb-1">
-        {TABS.map(([k, l]) => (
-          <button
-            key={k}
-            onClick={() => setTab(k)}
-            className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold ${tab === k ? "bg-primary text-primary-foreground" : "bg-card shadow-pill"}`}
-          >
-            {l}
-          </button>
-        ))}
-      </div>
-      <div className="mt-5">
+    <div className="ecory-admin">
+      <div className="admin-frame">
+        <header className="admin-header">
+          <div className="admin-brand">
+            <span className="admin-brand-icon"><Leaf aria-hidden="true" size={25} /></span>
+            <div><p className="admin-eyebrow">ECORY • ADMIN</p><h1>ইকোরি অ্যাডমিন</h1></div>
+          </div>
+          <div className="admin-account">
+            <span className="admin-email" title={email}>{email}</span>
+            <div className="admin-actions">
+              <Link to="/" className="admin-action"><ExternalLink size={16} aria-hidden="true" />অ্যাপ দেখুন</Link>
+              <button type="button" onClick={() => supabase.auth.signOut()} className="admin-action"><LogOut size={16} aria-hidden="true" />লগআউট</button>
+            </div>
+          </div>
+        </header>
+        <div className="admin-layout">
+          <nav className="admin-nav" aria-label="অ্যাডমিন মেনু">
+            <p className="admin-menu-heading">স্টোর পরিচালনা</p>
+            <div className="admin-menu-grid">
+              {TABS.map(([key, label]) => {
+                const Icon = TAB_ICONS[key];
+                return (
+                  <button type="button" key={key} onClick={() => setTab(key)}
+                    aria-current={tab === key ? "page" : undefined}
+                    className={`admin-menu-item${tab === key ? " is-active" : ""}`}>
+                    <Icon size={19} aria-hidden="true" /><span>{label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </nav>
+          <main className="admin-content" aria-label={activeLabel}>
+            <div className="admin-section-heading"><p className="admin-eyebrow">ইকোরি স্টোর</p><h2>{activeLabel}</h2></div>
+            <div className="admin-section-body">
         {tab === "dash" && <Dashboard go={setTab} />}
         {tab === "products" && <Products />}
         {tab === "categories" && <Categories />}
@@ -319,6 +336,9 @@ function Panel({ email }: { email: string }) {
         {(["posts", "reviews", "certifications", "doctors", "outlets"] as const).map(
           (t) => tab === t && <Crud key={t} table={t} />,
         )}
+            </div>
+          </main>
+        </div>
       </div>
     </div>
   );
