@@ -1,3 +1,4 @@
+import { NumberText } from "@/components/NumberText";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Minus, Plus } from "lucide-react";
 import { ProductCard } from "@/components/ProductCard";
@@ -75,10 +76,10 @@ function CartPage() {
                   <p className="truncate text-sm font-semibold">{pick(l.p!, "name", lang)}</p>
                   {l.variant && (
                     <p className="ecory-number text-[10px] text-muted-foreground">
-                      {lang === "bn" ? l.variant.label_bn : l.variant.label_en}
+                      <NumberText value={lang === "bn" ? l.variant.label_bn : l.variant.label_en} />
                     </p>
                   )}
-                  <p className="ecory-price text-sm font-bold text-accent-foreground">{BDT(l.price)}</p>
+                  <p className="ecory-price text-sm font-bold text-accent-foreground"><NumberText value={BDT(l.price)} /></p>
                 </div>
                 <div className="flex items-center gap-2">
                   <button
@@ -102,7 +103,7 @@ function CartPage() {
           <div className="space-y-1.5 rounded-3xl bg-card p-4 text-sm shadow-pill">
             <div className="flex justify-between">
               <span>{t("subtotal")}</span>
-              <span className="ecory-price">{BDT(subtotal)}</span>
+              <span className="ecory-price"><NumberText value={BDT(subtotal)} /></span>
             </div>
             <p className="text-xs text-muted-foreground">
               {lang === "bn"

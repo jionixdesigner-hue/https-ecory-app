@@ -1,3 +1,4 @@
+import { NumberText } from "@/components/NumberText";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -17,6 +18,7 @@ import {
   Phone,
   ShieldCheck,
   Star,
+  Share2,
   Trash2,
   UserRound,
   Headset,
@@ -58,6 +60,7 @@ function Profile() {
   const { data: settings } = useSettings();
   const { data: products = [] } = useProducts();
   const [view, setView] = useState<View>("home");
+  const [appShareUrl, setAppShareUrl] = useState("");
   usePendingProfile();
   const nav = useNavigate();
   const qc = useQueryClient();
@@ -92,6 +95,24 @@ function Profile() {
     qc.removeQueries({ queryKey: ["addresses"] });
     setView("home");
     toast.success(bn ? "লগআউট হয়েছে" : "Logged out");
+  };
+
+  const shareApp = async () => {
+    const url = settings?.play_store_url?.trim() || "https://ecory.app/";
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: bn ? "ইকোরি অ্যাপ" : "Ecory App", url });
+        return;
+      } catch (error) {
+        if ((error as Error).name === "AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success(bn ? "অ্যাপের লিংক কপি হয়েছে" : "App link copied");
+    } catch {
+      setAppShareUrl(url);
+    }
   };
 
   const needLogin = (v: View) => (user ? setView(v) : setView("auth"));
@@ -287,6 +308,21 @@ function Profile() {
             {bn ? "অ্যাপের রেটিং দিন" : "Rate Us"}
             <ChevronRight className="ml-auto h-4 w-4" />
           </button>
+        </section>
+        <section className="mt-3 rounded-lg bg-card">
+          <button type="button" onClick={() => void shareApp()} className="flex w-full items-center gap-3 p-4 text-left text-sm font-bold">
+            <Share2 className="h-4 w-4 text-accent-foreground" />
+            {bn ? "অ্যাপ শেয়ার করুন" : "Share App"}
+            <ChevronRight className="ml-auto h-4 w-4" />
+          </button>
+          {appShareUrl && (
+            <div className="px-4 pb-4">
+              <label className="text-xs text-muted-foreground">{bn ? "শেয়ার করতে লিংকটি কপি করুন" : "Copy this link to share"}
+                <input readOnly value={appShareUrl} onFocus={(e) => e.currentTarget.select()} className="mt-2 w-full rounded-md border p-2 text-xs" />
+              </label>
+              <button type="button" onClick={() => setAppShareUrl("")} className="mt-2 text-xs underline">{bn ? "বন্ধ করুন" : "Close"}</button>
+            </div>
+          )}
         </section>
         <SocialLinks bn={bn} />
         {user && (
@@ -499,7 +535,7 @@ function Orders({ userId }: { userId: string }) {
                 >
                   {bn ? (STATUS_BN[o.status] ?? o.status) : o.status}
                 </span>
-                <p className="mt-1 ecory-price ecory-price text-sm font-bold text-accent-foreground">{BDT(o.total)}</p>
+                <p className="mt-1 ecory-price text-sm font-bold text-accent-foreground"><NumberText value={BDT(o.total)} /></p>
               </div>
             </button>
             {open === o.id && (
@@ -532,12 +568,12 @@ function Orders({ userId }: { userId: string }) {
                       {it.variant ? ` · ${it.variant}` : ""} × {it.qty}
                     </span>
                     <span className="font-bold text-accent-foreground">
-                      <span className="ecory-price">{BDT(it.price * it.qty)}</span>
+                      <span className="ecory-price"><NumberText value={BDT(it.price * it.qty)} /></span>
                     </span>
                   </div>
                 ))}
                 <div className="text-xs text-muted-foreground">
-                  {bn ? "ডেলিভারি" : "Delivery"}: {BDT(o.delivery_fee)} · {o.address}
+                  {bn ? "ডেলিভারি" : "Delivery"}: <NumberText value={BDT(o.delivery_fee)} /> · {o.address}
                 </div>
                 <Link
                   to="/track"

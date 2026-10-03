@@ -39,6 +39,7 @@ export function Shell({
   commerceActions = false,
   onBack,
   hideNavigation = false,
+  headerAction,
 }: {
   children: ReactNode;
   title?: string;
@@ -46,6 +47,7 @@ export function Shell({
   commerceActions?: boolean;
   onBack?: (() => void) | undefined;
   hideNavigation?: boolean;
+  headerAction?: ReactNode;
 }) {
   const { data: branding } = useBranding();
   const { t, lang, cart, favourites } = useStore();
@@ -156,6 +158,7 @@ export function Shell({
             </Link>
           )}
           <div className="flex shrink-0 items-center gap-2">
+            {headerAction}
             {commerceActions && (
               <>
                 <NotificationBell />
@@ -218,7 +221,7 @@ export function Shell({
                     key={n.to}
                     to={n.to}
                     activeOptions={{ exact: n.to === "/" }}
-                    className={`ecory-nav-item relative flex h-14 min-w-0 items-center justify-center rounded-full px-1 ${active ? "is-active flex-[2.2] bg-primary text-primary-foreground" : "flex-1"}`}
+                    className={`ecory-nav-item relative flex h-14 min-w-0 items-center justify-center rounded-full px-1 ${active ? "is-active flex-[1.8] bg-primary text-primary-foreground" : "flex-1"}`}
                     aria-current={active ? "page" : undefined}
                   >
                     <span className="ecory-nav-icon absolute flex h-7 w-7 items-center justify-center">

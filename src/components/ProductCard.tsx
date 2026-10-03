@@ -1,3 +1,4 @@
+import { NumberText } from "@/components/NumberText";
 import { Link } from "@tanstack/react-router";
 import { Heart, ShoppingCart, Star } from "lucide-react";
 import { toast } from "sonner";
@@ -87,9 +88,9 @@ export function ProductCard({
           {isHome && variants.length > 1 && (
             <span className="mr-1 text-[10px] font-medium text-muted-foreground">{lang === "bn" ? "শুরু" : "From"}</span>
           )}
-          {BDT(price)}
+          <NumberText value={BDT(price)} />
         </strong>
-        {oldPrice && <del className="text-[10px] text-muted-foreground">{BDT(oldPrice)}</del>}
+        {oldPrice && <del className="text-[10px] text-muted-foreground"><NumberText value={BDT(oldPrice)} /></del>}
         <span
           className="ml-auto flex items-center gap-0.5 text-[10px] text-muted-foreground"
           aria-label={lang === "bn" ? "রেটিং" : "Rating"}

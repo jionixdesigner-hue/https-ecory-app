@@ -254,8 +254,9 @@ function Home() {
           ))}
         </div>
       </section>
+      <OfferTicker />
 
-      <div className="mt-5 grid grid-cols-3 gap-2">
+      <div className="mt-4 grid grid-cols-3 gap-2">
         {shortcuts.map((x) => (
           <Link
             key={x.to}
@@ -270,7 +271,6 @@ function Home() {
         ))}
       </div>
 
-      <OfferTicker />
       <div className="mt-6 flex items-center justify-between">
         <h3 className="font-extrabold">{t("categories")}</h3>
         <Link

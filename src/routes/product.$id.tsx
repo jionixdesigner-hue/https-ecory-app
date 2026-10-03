@@ -1,6 +1,7 @@
+import { NumberText } from "@/components/NumberText";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { BadgeCheck, Heart, ShieldCheck, Sparkles, Star } from "lucide-react";
+import { BadgeCheck, Heart, ShieldCheck, Sparkles, Star, Share2 } from "lucide-react";
 import { ProductImageBox } from "@/components/ProductImageBox";
 import { OrderBar } from "@/components/OrderBar";
 import { Shell } from "@/components/Shell";
@@ -43,6 +44,7 @@ function ProductPage() {
   const stats = reviewStats(reviews, id);
   const [variantId, setVariantId] = useState<string | undefined>();
   const qty = 1;
+  const [shareUrl, setShareUrl] = useState("");
   useEffect(() => setVariantId(variants[0]?.id), [id, variants.length]);
   const variant = variants.find((v) => v.id === variantId) ?? variants[0];
   const { price, oldPrice, discount } = p
@@ -65,9 +67,36 @@ function ProductPage() {
     nav({ to: "/checkout", search: { buy: p.id, variant: variant?.id, qty } });
   };
 
+  const shareProduct = async () => {
+    if (!p) return;
+    const url = new URL(`/product/${encodeURIComponent(p.id)}`, "https://ecory.app");
+    url.search = "";
+    url.hash = "";
+    const link = url.toString();
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: pick(p, "name", lang), url: link });
+        return;
+      } catch (error) {
+        if ((error as Error).name === "AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(link);
+      toast.success(lang === "bn" ? "প্রোডাক্ট লিংক কপি হয়েছে" : "Product link copied");
+    } catch {
+      setShareUrl(link);
+    }
+  };
+
   return (
     <Shell
       title={p ? pick(p, "name", lang) : ""}
+      headerAction={p ? (
+        <button type="button" onClick={() => void shareProduct()} aria-label={lang === "bn" ? "প্রোডাক্ট শেয়ার করুন" : "Share product"} className="flex h-10 w-10 items-center justify-center rounded-full bg-card">
+          <Share2 size={20} />
+        </button>
+      ) : undefined}
       bottomBar={
         p ? (
           <OrderBar
@@ -86,6 +115,14 @@ function ProductPage() {
         <p className="py-10 text-center text-muted-foreground">—</p>
       ) : (
         <div className="pb-4">
+          {shareUrl && (
+            <div className="mb-3 rounded-lg border bg-white p-3">
+              <label className="text-xs font-bold">{lang === "bn" ? "শেয়ার করতে লিংকটি কপি করুন" : "Copy this link to share"}
+                <input readOnly value={shareUrl} onFocus={(e) => e.currentTarget.select()} className="mt-2 w-full rounded-md border p-2 text-xs" />
+              </label>
+              <button type="button" onClick={() => setShareUrl("")} className="mt-2 text-xs underline">{lang === "bn" ? "বন্ধ করুন" : "Close"}</button>
+            </div>
+          )}
           <ProductImageBox src={image || p.image} alt={pick(p, "name", lang)}>
             <Button
               variant="secondary"
@@ -103,7 +140,7 @@ function ProductPage() {
           <h2 className="mt-2 text-base font-extrabold leading-snug">{pick(p, "name", lang)}</h2>
           {variant && (
             <p className="ecory-number mt-1 text-[11px] font-semibold text-muted-foreground">
-              {lang === "bn" ? variant.label_bn : variant.label_en}
+              <NumberText value={lang === "bn" ? variant.label_bn : variant.label_en} />
             </p>
           )}
           <div className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
@@ -113,16 +150,17 @@ function ProductPage() {
           <div className={`mt-2 grid items-center gap-2 py-2 ${oldPrice ? "grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]" : "grid-cols-1"}`}>
             <div className="min-w-0 text-left">
               <p className="text-[10px] text-muted-foreground">{lang === "bn" ? oldPrice ? "অফার মূল্য" : "বর্তমান দাম" : oldPrice ? "Discounted price" : "Price"}</p>
-              <strong className="ecory-price text-xl font-bold">{BDT(price)}</strong>
+              <strong className="ecory-price text-xl font-bold"><NumberText value={BDT(price)} /></strong>
             </div>
             {oldPrice && (
               <>
-                <span className="ecory-number text-center text-[11px] font-bold text-accent-foreground">
-                  {lang === "bn" ? `${discount}% সাশ্রয়` : `Save ${discount}%`}
+                <span className="ecory-number rounded-full bg-primary-soft px-2.5 py-1 text-center text-[11px] font-bold text-accent-foreground"
+                  style={{borderRadius: 9999}}>
+                  <NumberText value={lang === "bn" ? `${discount}% সাশ্রয়` : `Save ${discount}%`} />
                 </span>
                 <div className="min-w-0 text-right">
                   <p className="text-[10px] text-muted-foreground">{lang === "bn" ? "আগের দাম" : "Original price"}</p>
-                  <del className="ecory-number text-sm text-muted-foreground">{BDT(oldPrice)}</del>
+                  <del className="ecory-number text-sm text-muted-foreground"><NumberText value={BDT(oldPrice)} /></del>
                 </div>
               </>
             )}
@@ -132,7 +170,7 @@ function ProductPage() {
             <button
               type="button"
               onClick={() => document.getElementById("product-reviews")?.scrollIntoView({ behavior: "smooth", block: "start" })}
-              className="min-h-8 shrink-0 bg-transparent py-1 text-xs font-bold text-accent-foreground"
+              className="min-h-9 min-w-[120px] shrink-0 rounded-lg border border-primary/25 bg-primary-soft px-4 py-2 text-xs font-bold text-accent-foreground"
             >
               {lang === "bn" ? "কাস্টমার রিভিউ" : "Customer Review"}
             </button>
@@ -147,8 +185,8 @@ function ProductPage() {
                     onClick={() => setVariantId(v.id)}
                     className={`rounded-2xl border px-2.5 py-2 text-left text-xs font-bold transition ${variant?.id === v.id ? "border-primary bg-primary text-primary-foreground" : "border-transparent bg-card shadow-pill"}`}
                   >
-                    <span className="ecory-number block">{lang === "bn" ? v.label_bn : v.label_en}</span>
-                    <span className="ecory-number mt-0.5 block opacity-75">{BDT(v.price)}</span>
+                    <span className="ecory-number block"><NumberText value={lang === "bn" ? v.label_bn : v.label_en} /></span>
+                    <span className="ecory-number mt-0.5 block opacity-75"><NumberText value={BDT(v.price)} /></span>
                   </button>
                 ))}
               </div>

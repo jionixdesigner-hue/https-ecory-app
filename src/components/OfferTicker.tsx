@@ -1,3 +1,4 @@
+import { NumberText } from "@/components/NumberText";
 import { useSettings, useStore } from "@/lib/store";
 export function OfferTicker() {
   const { data: s } = useSettings();
@@ -11,7 +12,7 @@ export function OfferTicker() {
     >
       <span className="sr-only">{message}</span>
       <div aria-hidden="true" className="offer-ticker-motion whitespace-nowrap">
-        {message}
+        <NumberText value={message} />
       </div>
     </div>
   );
