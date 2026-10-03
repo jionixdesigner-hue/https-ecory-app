@@ -302,6 +302,7 @@ function Home() {
       <div className="mt-3 grid grid-cols-2 gap-3.5">
         {list.slice(0, 12).map((p) => (
           <ProductCard
+            appearance="home"
             key={p.id}
             product={p}
             lang={lang}

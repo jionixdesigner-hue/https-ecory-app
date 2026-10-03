@@ -29,7 +29,7 @@ export function CategoryRail({
               />
             </>
           );
-          const cls = `flex min-h-16 items-center gap-2 rounded-lg border px-3 py-2 transition-colors ${active === c.key ? "border-primary bg-primary text-ink" : "border-border/50 bg-white text-foreground"}`;
+          const cls = `flex min-h-16 items-center gap-2 rounded-xl border px-3 py-2 transition-colors ${active === c.key ? "border-primary bg-primary text-ink" : "border-transparent bg-[#ECEDE9] text-foreground"}`;
           return onSelect ? (
             <button key={c.key} type="button" onClick={() => onSelect(c.key)} className={cls}>
               {body}
