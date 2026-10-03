@@ -46,13 +46,22 @@ const confirmDiscard = (dirty: boolean) => !dirty || confirm("সেভ না �
 function Admin() {
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
+  const [recovery, setRecovery] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      (new URLSearchParams(window.location.search).get("recovery") === "1" ||
+        new URLSearchParams(window.location.hash.slice(1)).get("type") === "recovery"),
+  );
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
       setReady(true);
     });
-    const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
+    const { data } = supabase.auth.onAuthStateChange((event, s) => {
+      setSession(s);
+      if (event === "PASSWORD_RECOVERY") setRecovery(true);
+    });
     return () => data.subscription.unsubscribe();
   }, []);
   useEffect(() => {
@@ -60,6 +69,16 @@ function Admin() {
     supabase.rpc("has_role", { _user_id: session.user.id, _role: "admin" }).then(({ data }) => setIsAdmin(!!data));
   }, [session]);
   if (!ready) return null;
+  if (recovery)
+    return (
+      <AdminPasswordReset
+        hasSession={!!session}
+        onDone={() => {
+          setRecovery(false);
+          window.history.replaceState(null, "", window.location.pathname);
+        }}
+      />
+    );
   if (!session) return <Login />;
   if (isAdmin === null)
     return (
@@ -86,6 +105,25 @@ function Login() {
   const [email, setEmail] = useState("");
   const [pw, setPw] = useState("");
   const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
+  const reset = async () => {
+    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      toast.error("আগে সঠিক ইমেইল লিখুন।");
+      return;
+    }
+    setBusy(true);
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: `${window.location.origin}/admin?recovery=1`,
+      });
+      if (error) throw error;
+      setSent(true);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Reset link পাঠানো যায়নি। আবার চেষ্টা করুন।");
+    } finally {
+      setBusy(false);
+    }
+  };
   const go = async () => {
     setBusy(true);
     const r = await supabase.auth.signInWithPassword({ email, password: pw });
@@ -110,7 +148,100 @@ function Login() {
       >
         {busy ? "..." : "লগইন"}
       </button>
+      <button
+        type="button"
+        disabled={busy}
+        onClick={reset}
+        className="w-full py-2 text-sm font-semibold text-primary underline"
+      >
+        পাসওয়ার্ড ভুলে গেছেন?
+      </button>
+      {sent && (
+        <p role="status" className="text-sm">
+          এই ইমেইলে অ্যাকাউন্ট থাকলে reset link পাঠানো হবে। Inbox ও Spam দেখুন।
+        </p>
+      )}
       <p className="text-center text-xs text-muted-foreground">অ্যাকাউন্ট না থাকলে প্রোফাইল পেজ থেকে খুলুন।</p>
+    </div>
+  );
+}
+
+function AdminPasswordReset({ hasSession, onDone }: { hasSession: boolean; onDone: () => void }) {
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+  const save = async () => {
+    if (password.length < 8) {
+      toast.error("কমপক্ষে ৮ অক্ষরের password দিন।");
+      return;
+    }
+    if (password !== confirmPassword) {
+      toast.error("দুই password মিলছে না।");
+      return;
+    }
+    setBusy(true);
+    try {
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error) throw error;
+      setPassword("");
+      setConfirmPassword("");
+      setDone(true);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Password পরিবর্তন হয়নি। আবার চেষ্টা করুন।");
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="mx-auto mt-16 max-w-sm space-y-3 rounded-3xl bg-card p-6 shadow-soft">
+      <h1 className="text-xl font-extrabold">নতুন পাসওয়ার্ড সেট করুন</h1>
+      {done ? (
+        <>
+          <p role="status">Password পরিবর্তন হয়েছে।</p>
+          <button
+            className="w-full rounded-full bg-primary py-3 font-semibold text-primary-foreground"
+            onClick={onDone}
+          >
+            অ্যাডমিনে যান
+          </button>
+        </>
+      ) : hasSession ? (
+        <>
+          <input
+            className={input}
+            aria-label="নতুন পাসওয়ার্ড"
+            autoComplete="new-password"
+            type="password"
+            placeholder="নতুন password (কমপক্ষে ৮ অক্ষর)"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+          <input
+            className={input}
+            aria-label="পাসওয়ার্ড নিশ্চিত করুন"
+            autoComplete="new-password"
+            type="password"
+            placeholder="আবার নতুন password লিখুন"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+          />
+          <button
+            disabled={busy}
+            className="w-full rounded-full bg-primary py-3 font-semibold text-primary-foreground"
+            onClick={save}
+          >
+            {busy ? "সেভ হচ্ছে…" : "নতুন password সেভ করুন"}
+          </button>
+        </>
+      ) : (
+        <>
+          <p role="alert">Reset link যাচাই হয়নি বা মেয়াদ শেষ। নতুন link নিয়ে আবার খুলুন।</p>
+          <button className="underline" onClick={onDone}>
+            লগইনে ফিরে যান
+          </button>
+        </>
+      )}
     </div>
   );
 }
