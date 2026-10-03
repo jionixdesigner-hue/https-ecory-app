@@ -1,8 +1,9 @@
+import { ImoContact } from "@/components/ImoContact";
 import { Phone } from "lucide-react";
 import { useContacts } from "@/lib/contacts";
 import { useStore } from "@/lib/store";
 export function HomeContacts() {
-  const { support, socials } = useContacts();
+  const { support, socials, imoNumber } = useContacts();
   const { lang } = useStore();
   const imo = socials.find((s) => s.key === "imo")?.href;
   const wa = (
@@ -43,7 +44,9 @@ export function HomeContacts() {
         { href: support.whatsappHref, label: "WhatsApp", icon: wa },
         { href: imo, label: "IMO", icon: imoIcon },
       ].map((x) =>
-        x.href ? (
+        x.label === "IMO" && imoNumber ? (
+          <ImoContact key="IMO" number={imoNumber} bn={lang === "bn"} className="ecory-round-icon flex h-10 w-10 items-center justify-center rounded-full border border-primary/30 bg-white text-accent-foreground shadow-soft">{imoIcon}</ImoContact>
+        ) : x.href ? (
           <a
             key={x.label}
             href={x.href}
@@ -59,7 +62,7 @@ export function HomeContacts() {
             key={x.label}
             type="button"
             disabled
-            aria-label={lang === "bn" ? "IMO লিংক এখনো যোগ হয়নি" : "IMO link not configured"}
+            aria-label={lang === "bn" ? "IMO নম্বর এখনো যোগ হয়নি" : "IMO number not configured"}
             className="ecory-round-icon flex h-10 w-10 items-center justify-center rounded-full border bg-white text-muted-foreground opacity-50"
           >
             {x.icon}

@@ -38,8 +38,8 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-ink: var(--ink);
-  --font-sans: "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Ecory Digit One", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Ecory Digit One", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
@@ -238,11 +238,15 @@
   filter: none;
   box-shadow: none;
 }
+.offer-ticker {
+  background: linear-gradient(110deg, #f6faee, #edf5de);
+  box-shadow: 0 3px 12px rgb(68 94 30 / 5%);
+}
 .offer-ticker-motion {
   display: inline-block;
   min-width: max-content;
   padding-left: 100%;
-  animation: ecory-offer-slide 40s linear infinite;
+  animation: ecory-offer-slide 28s linear infinite;
 }
 .offer-ticker:hover .offer-ticker-motion,
 .offer-ticker:focus-within .offer-ticker-motion {
@@ -280,8 +284,8 @@
 
 /* One font for Bangla/Latin labels, taka glyphs and digits in the consumer app. */
 .ecory-consumer {
-  --font-sans: "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Ecory Digit One", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Ecory Digit One", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
   font-family: var(--font-sans);
 }
 .ecory-consumer .ecory-price {
@@ -329,15 +333,24 @@
 .ecory-auth-submit { border-radius: 14px; }
 @media (max-height: 620px) { .ecory-auth-login { padding-top: 12px; } }
 
-/* Language-specific typography; digit one uses the real 300 font weight. */
+/* Only 1 and ১ use this bundled bold face, at every surrounding weight. */
+@font-face {
+  font-family: "Ecory Digit One";
+  src: url("/fonts/ecory-digit-one-bold.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0031, U+09E7;
+}
+/* Language-specific typography. */
 .ecory-consumer:lang(en) {
-  --font-sans: "Roboto", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Archivo", "Roboto", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Ecory Digit One", "Roboto", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Ecory Digit One", "Archivo", "Roboto", ui-sans-serif, system-ui, sans-serif;
 }
 .ecory-consumer:lang(en) h1,
 .ecory-consumer:lang(en) h2,
 .ecory-consumer:lang(en) h3,
 .ecory-consumer:lang(en) h4 { font-family: var(--font-display); }
-.ecory-consumer .ecory-one { font-weight: 300; font-synthesis: none; }
+.ecory-consumer .ecory-one { font-weight: 700; font-synthesis: none; }
 
-.ecory-consumer:lang(bn) .ecory-one { font-family: "Hind Siliguri", sans-serif; font-weight: 300; }
+.ecory-consumer:lang(bn) .ecory-one { font-family: "Ecory Digit One", "Hind Siliguri", sans-serif; font-weight: 700; }

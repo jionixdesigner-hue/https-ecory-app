@@ -1,3 +1,4 @@
+import { loginIdentity } from "@/lib/customer-identity";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -1663,12 +1664,19 @@ function Settings() {
       !/^https:\/\/play\.google\.com\/store\/apps\/details\?id=/.test(str(v["play_store_url"]))
     )
       return void toast.error("সঠিক Play Store app link দিন");
-    for (const k of ["facebook", "instagram", "tiktok", "youtube", "imo"])
+    for (const k of ["facebook", "instagram", "tiktok", "youtube"])
       if (str(v[k]) && !/^https?:\/\//.test(str(v[k])))
         return void toast.error(`${k} লিংক https:// দিয়ে শুরু করুন`);
+    let imoValue = str(v["imo"]).trim();
+    if (imoValue && !/^https?:\/\//.test(imoValue)) {
+      const identity = loginIdentity(imoValue);
+      if (!identity || !("phone" in identity))
+        return void toast.error("সঠিক IMO মোবাইল নম্বর দিন (01XXXXXXXXX)");
+      imoValue = identity.phone;
+    }
     if (!(Number(v["fee_dhaka"]) >= 0) || !(Number(v["fee_outside"]) >= 0))
       return void toast.error("ডেলিভারি চার্জ ঠিক করুন");
-    const { error } = await supabase.from("site_settings").upsert({ ...v, id: 1 } as never);
+    const { error } = await supabase.from("site_settings").upsert({ ...v, imo: imoValue, id: 1 } as never);
     if (error) return void toast.error(error.message);
     toast.success("সেভ হয়েছে");
     setInit(v);
@@ -1709,7 +1717,7 @@ function Settings() {
       {t("support_phone", "সাধারণ কল নম্বর")}
       {t("whatsapp", "WhatsApp (8801…)")}
       {t("email", "সাপোর্ট ইমেইল")}
-      {t("imo", "imo লিংক (যাচাইকৃত হলে)", "https://")}
+      {t("imo", "IMO মোবাইল নম্বর", "01XXXXXXXXX")}
       <p className="text-sm font-extrabold sm:col-span-2">সোশ্যাল লিংক (খালি থাকলে লুকানো থাকবে)</p>
       {t("facebook", "Facebook", "https://")}
       {t("instagram", "Instagram", "https://")}

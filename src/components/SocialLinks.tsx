@@ -1,3 +1,4 @@
+import { ImoContact } from "@/components/ImoContact";
 import type React from "react";
 import { useContacts } from "@/lib/contacts";
 
@@ -9,12 +10,16 @@ const ICONS: Record<string, React.ReactNode> = {
 };
 
 export function SocialLinks({ bn }: { bn: boolean }) {
-  const { socials } = useContacts();
-  if (!socials.length) return null;
+  const { socials, imoNumber } = useContacts();
+  if (!socials.length && !imoNumber) return null;
   return (
     <section className="mt-4 rounded-3xl bg-card p-4 shadow-pill">
       <h3 className="text-sm font-extrabold">{bn ? "আমাদের সঙ্গে যুক্ত থাকুন" : "Stay connected"}</h3>
       <div className="mt-3 grid grid-cols-3 gap-2">
+        {imoNumber && <ImoContact number={imoNumber} bn={bn} className="flex flex-col items-center gap-1.5 rounded-2xl py-2">
+          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-secondary text-black"><svg viewBox="0 0 28 28" className="h-6 w-6" aria-hidden="true"><path d="M24 13c0 6-5 10-11 10H4l2-4a10 10 0 1 1 18-6Z" fill="none" stroke="currentColor" strokeWidth="1.5"/><text x="5" y="16" fontSize="9" fontWeight="700" fill="currentColor">imo</text></svg></span>
+          <span className="text-[10.5px] font-semibold text-muted-foreground">IMO</span>
+        </ImoContact>}
         {socials.map((s) => (
           <a key={s.key} href={s.href} target="_blank" rel="noopener noreferrer" className="flex flex-col items-center gap-1.5 rounded-2xl py-2">
             <span className="flex h-11 w-11 items-center justify-center rounded-full bg-secondary text-black">{ICONS[s.key] ?? s.name[0]}</span>

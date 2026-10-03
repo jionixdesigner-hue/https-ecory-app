@@ -31,6 +31,7 @@ export const BSTI_PRODUCT_IDS = new Set([
 ]);
 
 // Live contacts from admin settings, falling back to the verified defaults above.
+import { loginIdentity } from "@/lib/customer-identity";
 import { useSettings } from "@/lib/store";
 const digits = (s: string) => s.replace(/[^\d]/g, "");
 export function useContacts() {
@@ -50,5 +51,7 @@ export function useContacts() {
         .filter(([, , h]) => /^https?:\/\//.test(h || ""))
         .map(([key, name, href]) => ({ key, name, href: href as string }))
     : SOCIALS.map((x) => ({ ...x }));
-  return { support, socials, email: s?.email || "" };
+  const imoIdentity = loginIdentity(s?.imo || "");
+  const imoNumber = imoIdentity && "phone" in imoIdentity ? imoIdentity.phone : "";
+  return { support, socials, imoNumber, email: s?.email || "" };
 }
