@@ -32,6 +32,11 @@ export function ProductCard({
         className={`relative flex aspect-square items-center justify-center overflow-hidden ${isHome ? "p-[12%]" : "bg-white p-[10%]"}`}
         style={isHome ? { backgroundColor: "#ECEDE9", borderRadius: "13.3%" } : undefined}
       >
+        {discount > 0 && (
+          <span className="absolute bottom-2 left-2 bg-primary-soft px-1.5 py-0.5 text-[9px] font-bold text-accent-foreground" style={{borderRadius: 6}}>
+            {discount}% {lang === "bn" ? "ছাড়" : "off"}
+          </span>
+        )}
         {product.best_selling && (
           <span className="absolute left-0 top-0 z-10 rounded-md bg-accent-foreground px-2 py-1 text-[9px] font-bold text-white">
             {lang === "bn" ? "সর্বাধিক বিক্রিত" : "Best Selling"}
@@ -73,12 +78,12 @@ export function ProductCard({
       <Link
         to="/product/$id"
         params={{ id: product.id }}
-        className={`mt-2 line-clamp-2 font-bold leading-snug ${isHome ? "min-h-9 text-sm" : "min-h-9 text-xs"}`}
+        className={`mt-2 truncate font-bold leading-snug ${isHome ? "h-5 text-sm" : "h-5 text-xs"}`}
       >
         {pick(product, "name", lang)}
       </Link>
-      <div className="mt-1 flex h-10 flex-wrap items-center gap-x-1.5 gap-y-1">
-        <strong className="text-sm text-accent-foreground">
+      <div className="mt-1 flex min-h-5 items-center gap-x-1.5 gap-y-1">
+        <strong className="ecory-price text-sm text-accent-foreground">
           {isHome && variants.length > 1 && (
             <span className="mr-1 text-[10px] font-medium text-muted-foreground">{lang === "bn" ? "শুরু" : "From"}</span>
           )}
@@ -93,12 +98,6 @@ export function ProductCard({
           {rating?.toFixed(1) ?? "—"}
         </span>
       </div>
-      <span
-        className={`mt-1 min-h-4 text-[10px] font-semibold text-accent-foreground ${discount > 0 ? "" : "invisible"}`}
-        aria-hidden={discount === 0}
-      >
-        {discount}% {lang === "bn" ? "ছাড়" : "off"}
-      </span>
       <button
         type="button"
         disabled={!available}

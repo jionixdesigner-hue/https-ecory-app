@@ -499,7 +499,7 @@ function Orders({ userId }: { userId: string }) {
                 >
                   {bn ? (STATUS_BN[o.status] ?? o.status) : o.status}
                 </span>
-                <p className="mt-1 text-sm font-bold text-accent-foreground">{BDT(o.total)}</p>
+                <p className="mt-1 ecory-price ecory-price text-sm font-bold text-accent-foreground">{BDT(o.total)}</p>
               </div>
             </button>
             {open === o.id && (
@@ -532,7 +532,7 @@ function Orders({ userId }: { userId: string }) {
                       {it.variant ? ` · ${it.variant}` : ""} × {it.qty}
                     </span>
                     <span className="font-bold text-accent-foreground">
-                      {BDT(it.price * it.qty)}
+                      <span className="ecory-price">{BDT(it.price * it.qty)}</span>
                     </span>
                   </div>
                 ))}

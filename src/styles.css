@@ -277,3 +277,27 @@
   font-weight: 800;
   bottom: 22px;
 }
+
+/* One font for Bangla/Latin labels, taka glyphs and digits in the consumer app. */
+.ecory-consumer {
+  --font-sans: "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans);
+}
+.ecory-consumer .ecory-price {
+  color: #86BF3C;
+  font-family: "Noto Sans Bengali", ui-sans-serif, system-ui, sans-serif;
+  font-weight: 700;
+  font-synthesis: none;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  line-height: 1.4;
+}
+
+.ecory-consumer .ecory-number {
+  font-family: "Noto Sans Bengali", ui-sans-serif, system-ui, sans-serif;
+  font-synthesis: none;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.65;
+  white-space: nowrap;
+}

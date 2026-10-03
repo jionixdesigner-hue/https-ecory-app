@@ -20,7 +20,7 @@ export function OrderBar({
     <div className="ecory-order-bar flex flex-wrap items-center justify-between gap-2 rounded-full bg-card py-1.5 pl-6 pr-1.5 shadow-[0_6px_24px_-8px_oklch(0.3_0.02_120/0.25)]">
       <div className="leading-tight">
         <p className="text-[11px] text-muted-foreground">{lang === "bn" ? "মোট মূল্য" : "Total"}</p>
-        <p className="text-lg font-extrabold text-accent-foreground">{takaBn(total, lang)}</p>
+        <p className="ecory-price text-lg font-extrabold text-accent-foreground">{takaBn(total, lang)}</p>
       </div>
       <div className="ml-auto flex items-center gap-1.5">
         {onAdd && (

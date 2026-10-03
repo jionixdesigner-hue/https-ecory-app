@@ -74,11 +74,11 @@ function CartPage() {
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold">{pick(l.p!, "name", lang)}</p>
                   {l.variant && (
-                    <p className="text-[10px] text-muted-foreground">
+                    <p className="ecory-number text-[10px] text-muted-foreground">
                       {lang === "bn" ? l.variant.label_bn : l.variant.label_en}
                     </p>
                   )}
-                  <p className="text-sm font-bold text-accent-foreground">{BDT(l.price)}</p>
+                  <p className="ecory-price text-sm font-bold text-accent-foreground">{BDT(l.price)}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <button
@@ -102,7 +102,7 @@ function CartPage() {
           <div className="space-y-1.5 rounded-3xl bg-card p-4 text-sm shadow-pill">
             <div className="flex justify-between">
               <span>{t("subtotal")}</span>
-              <span>{BDT(subtotal)}</span>
+              <span className="ecory-price">{BDT(subtotal)}</span>
             </div>
             <p className="text-xs text-muted-foreground">
               {lang === "bn"

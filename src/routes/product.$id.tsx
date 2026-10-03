@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { BadgeCheck, Heart, ShieldCheck, Sparkles, Star } from "lucide-react";
+import { BadgeCheck, Heart, ShieldCheck, Sparkles, Star, Images } from "lucide-react";
+import { ProductImageBox } from "@/components/ProductImageBox";
 import { OrderBar } from "@/components/OrderBar";
 import { Shell } from "@/components/Shell";
 import { ReviewGallery, useReviews } from "@/components/ReviewGallery";
@@ -85,44 +86,57 @@ function ProductPage() {
         <p className="py-10 text-center text-muted-foreground">—</p>
       ) : (
         <div className="pb-4">
-          <div className="relative aspect-square overflow-hidden rounded-lg bg-white p-6">
-            <img src={image} alt={pick(p, "name", lang)} className="h-full w-full object-contain" />
+          <ProductImageBox src={image || p.image} alt={pick(p, "name", lang)}>
             <Button
               variant="secondary"
               size="icon"
               onClick={() => toggleFavourite(p.id)}
-              className="absolute right-5 top-5 rounded-full bg-card/90 shadow-pill backdrop-blur"
+              className="absolute right-3 top-3 bg-white shadow-none"
+              style={{borderRadius: "50%"}}
               aria-label={favourites.includes(p.id) ? "Remove favourite" : "Add favourite"}
             >
               <Heart
                 className={`h-5 w-5 ${favourites.includes(p.id) ? "fill-primary text-primary" : ""}`}
               />
             </Button>
-          </div>
+          </ProductImageBox>
           <h2 className="mt-2 text-base font-extrabold leading-snug">{pick(p, "name", lang)}</h2>
           {variant && (
-            <p className="mt-1 text-[11px] font-semibold text-muted-foreground">
+            <p className="ecory-number mt-1 text-[11px] font-semibold text-muted-foreground">
               {lang === "bn" ? variant.label_bn : variant.label_en}
             </p>
           )}
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            <span className="text-xl font-extrabold text-accent-foreground">{BDT(price)}</span>
-            {oldPrice && <del className="text-xs text-muted-foreground">{BDT(oldPrice)}</del>}
-            {discount > 0 && (
-              <span className="text-xs font-bold text-accent-foreground">
-                {discount}% {lang === "bn" ? "ছাড়" : "off"}
-              </span>
-            )}
+          <div className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
+            <Star size={12} className="text-primary fill-primary" />
+            {stats.rating?.toFixed(1) ?? "—"} · {stats.count} {t("reviews")}
+          </div>
+          <div className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 bg-primary-soft/40 px-3 py-3" style={{borderRadius: 10}}>
+              {oldPrice ? (
+                <div className="min-w-0">
+                  <p className="text-[10px] text-muted-foreground">{lang === "bn" ? "আগের দাম" : "Original price"}</p>
+                  <del className="text-sm text-muted-foreground">{BDT(oldPrice)}</del>
+                </div>
+              ) : <span />}
+              {discount > 0 ? (
+                <span className="bg-primary px-2 py-1 text-[10px] font-bold text-primary-foreground" style={{borderRadius: 9999}}>
+                  {discount}% {lang === "bn" ? "ছাড়" : "off"}
+                </span>
+              ) : <span />}
+              <div className="min-w-0 text-right">
+                <p className="text-[10px] text-accent-foreground">{lang === "bn" ? oldPrice ? "অফার মূল্য" : "বর্তমান দাম" : oldPrice ? "Discounted price" : "Price"}</p>
+                <strong className="ecory-price text-lg font-extrabold text-accent-foreground">{BDT(price)}</strong>
+              </div>
+            </div>
             <button
-              onClick={() =>
-                document
-                  .getElementById("product-reviews")
-                  ?.scrollIntoView({ behavior: "smooth", block: "start" })
-              }
-              className="ml-auto flex items-center gap-1 rounded-lg bg-primary-soft px-2 py-2 text-[10px] font-bold text-accent-foreground"
+              type="button"
+              onClick={() => document.getElementById("product-reviews")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+              className="flex flex-col items-center justify-center gap-1 bg-primary-soft px-2 py-2 text-[10px] font-bold text-accent-foreground"
+              style={{borderRadius: 8}}
             >
-              <Star size={12} />
-              {stats.rating?.toFixed(1) ?? "—"} · {stats.count} {t("reviews")}
+              <Images size={16} />
+              <span>{lang === "bn" ? "ছবি/ভিডিও" : "Photo/video"}</span>
+              <span>{t("reviews")}</span>
             </button>
           </div>
 
@@ -136,8 +150,8 @@ function ProductPage() {
                     onClick={() => setVariantId(v.id)}
                     className={`rounded-2xl border px-2.5 py-2 text-left text-xs font-bold transition ${variant?.id === v.id ? "border-primary bg-primary text-primary-foreground" : "border-transparent bg-card shadow-pill"}`}
                   >
-                    <span className="block">{lang === "bn" ? v.label_bn : v.label_en}</span>
-                    <span className="mt-0.5 block opacity-75">{BDT(v.price)}</span>
+                    <span className="ecory-number block">{lang === "bn" ? v.label_bn : v.label_en}</span>
+                    <span className="ecory-number mt-0.5 block opacity-75">{BDT(v.price)}</span>
                   </button>
                 ))}
               </div>

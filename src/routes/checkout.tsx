@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
+import { ProductImageBox } from "@/components/ProductImageBox";
 import { Shell } from "@/components/Shell";
 import { OrderBar } from "@/components/OrderBar";
 import { Star } from "lucide-react";
@@ -169,36 +170,21 @@ function Checkout() {
             {lines.map((l) => (
               <div
                 key={`${l.id}-${l.variantId ?? "base"}`}
-                className="flex items-center gap-3 rounded-3xl bg-card p-2.5 shadow-pill"
+                className="space-y-2"
               >
-                <img
-                  src={l.variant?.image || l.p!.image}
-                  alt=""
-                  className="h-14 w-14 rounded-2xl bg-[oklch(0.95_0.004_110)] object-contain p-1.5"
-                />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold">{pick(l.p!, "name", lang)}</p>
-                  {l.variant && (
-                    <p className="text-[10px] text-muted-foreground">
-                      {lang === "bn" ? l.variant.label_bn : l.variant.label_en}
-                    </p>
-                  )}
+                <ProductImageBox src={l.variant?.image || l.p!.image} alt={pick(l.p!, "name", lang)} />
+                <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-bold">{pick(l.p!, "name", lang)}</p>
+                    {l.variant && <p className="ecory-number text-[11px] text-muted-foreground">{lang === "bn" ? l.variant.label_bn : l.variant.label_en}</p>}
+                  </div>
+                  <strong className="ecory-price text-sm text-accent-foreground">{l.qty} × {BDT(l.price)}</strong>
                 </div>
-                <p className="text-sm font-bold text-accent-foreground">
-                  {l.qty} × {BDT(l.price)}
-                </p>
-                <div className="mt-1 flex flex-wrap items-center gap-1 text-[10px] text-muted-foreground">
-                  {offerPrice(l.p!, l.variant).oldPrice && (
-                    <del>{BDT(offerPrice(l.p!, l.variant).oldPrice!)}</del>
-                  )}
-                  {offerPrice(l.p!, l.variant).discount > 0 && (
-                    <span className="text-accent-foreground">
-                      {offerPrice(l.p!, l.variant).discount}% {lang === "bn" ? "ছাড়" : "off"}
-                    </span>
-                  )}
-                  <Star size={10} />
-                  {reviewStats(reviews, l.id).rating?.toFixed(1) ?? "—"} ·{" "}
-                  {reviewStats(reviews, l.id).count} {t("reviews")}
+                <div className="flex flex-wrap items-center gap-2 px-1 text-[11px] text-muted-foreground">
+                  {offerPrice(l.p!, l.variant).oldPrice && <del>{BDT(offerPrice(l.p!, l.variant).oldPrice!)}</del>}
+                  {offerPrice(l.p!, l.variant).discount > 0 && <span className="font-bold text-accent-foreground">{offerPrice(l.p!, l.variant).discount}% {lang === "bn" ? "ছাড়" : "off"}</span>}
+                  <Star size={11} className="text-primary" />
+                  {reviewStats(reviews, l.id).rating?.toFixed(1) ?? "—"} · {reviewStats(reviews, l.id).count} {t("reviews")}
                 </div>
               </div>
             ))}
@@ -289,15 +275,15 @@ function Checkout() {
           <div className="space-y-1.5 rounded-3xl bg-card p-4 text-sm shadow-pill">
             <div className="flex justify-between">
               <span>{t("subtotal")}</span>
-              <span>{BDT(subtotal)}</span>
+              <span className="ecory-price">{BDT(subtotal)}</span>
             </div>
             <div className="flex justify-between">
               <span>{t("delivery")}</span>
-              <span>{BDT(fee)}</span>
+              <span className="ecory-price">{BDT(fee)}</span>
             </div>
             <div className="flex justify-between border-t pt-2 text-base font-extrabold text-accent-foreground">
               <span>{t("total")}</span>
-              <span>{BDT(subtotal + fee)}</span>
+              <span className="ecory-price">{BDT(subtotal + fee)}</span>
             </div>
           </div>
         </div>
