@@ -170,7 +170,7 @@ function ProductPage() {
             <button
               type="button"
               onClick={() => document.getElementById("product-reviews")?.scrollIntoView({ behavior: "smooth", block: "start" })}
-              className="min-h-9 min-w-[120px] shrink-0 rounded-lg border border-primary/25 bg-primary-soft px-4 py-2 text-xs font-bold text-accent-foreground"
+              className="ecory-review-button min-h-10 min-w-[130px] shrink-0 rounded-lg border border-primary px-4 py-2 text-[13px] font-bold text-accent-foreground"
             >
               {lang === "bn" ? "কাস্টমার রিভিউ" : "Customer Review"}
             </button>

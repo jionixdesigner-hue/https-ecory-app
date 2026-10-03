@@ -354,3 +354,36 @@
 .ecory-consumer .ecory-one { font-weight: 700; font-synthesis: none; }
 
 .ecory-consumer:lang(bn) .ecory-one { font-family: "Ecory Digit One", "Hind Siliguri", sans-serif; font-weight: 700; }
+
+/* Light press feedback without changing layout or existing transforms. */
+:where(button, a[href], [role="button"]) {
+  -webkit-tap-highlight-color: transparent;
+  transition: scale 160ms cubic-bezier(.22, 1, .36, 1),
+    background-color 200ms ease, color 200ms ease, border-color 200ms ease,
+    box-shadow 200ms ease, opacity 160ms ease;
+}
+:where(button, a[href], [role="button"]):not(:disabled):not([aria-disabled="true"]):active {
+  scale: .975;
+}
+.ecory-consumer .ecory-nav-item {
+  transition: flex 320ms cubic-bezier(.22, 1, .36, 1),
+    background-color 240ms ease, scale 160ms cubic-bezier(.22, 1, .36, 1);
+}
+.ecory-review-button {
+  background: linear-gradient(115deg, #caec94, #b9df7d);
+  box-shadow: 0 3px 9px rgb(77 109 30 / 13%);
+}
+.ecory-review-button:focus-visible {
+  outline: 2px solid #6b9c2f;
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .ecory-review-button:hover {
+    box-shadow: 0 4px 12px rgb(77 109 30 / 22%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(button, a[href], [role="button"]):active {
+    scale: 1;
+  }
+}
