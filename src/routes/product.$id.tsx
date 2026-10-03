@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { BadgeCheck, Heart, ShieldCheck, Sparkles, Star, Images } from "lucide-react";
+import { BadgeCheck, Heart, ShieldCheck, Sparkles, Star } from "lucide-react";
 import { ProductImageBox } from "@/components/ProductImageBox";
 import { OrderBar } from "@/components/OrderBar";
 import { Shell } from "@/components/Shell";
@@ -110,39 +110,36 @@ function ProductPage() {
             <Star size={12} className="text-primary fill-primary" />
             {stats.rating?.toFixed(1) ?? "—"} · {stats.count} {t("reviews")}
           </div>
-          <div className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-            <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 bg-primary-soft/40 px-3 py-3" style={{borderRadius: 10}}>
-              {oldPrice ? (
-                <div className="min-w-0">
-                  <p className="text-[10px] text-muted-foreground">{lang === "bn" ? "আগের দাম" : "Original price"}</p>
-                  <del className="text-sm text-muted-foreground">{BDT(oldPrice)}</del>
-                </div>
-              ) : <span />}
-              {discount > 0 ? (
-                <span className="bg-primary px-2 py-1 text-[10px] font-bold text-primary-foreground" style={{borderRadius: 9999}}>
-                  {discount}% {lang === "bn" ? "ছাড়" : "off"}
-                </span>
-              ) : <span />}
-              <div className="min-w-0 text-right">
-                <p className="text-[10px] text-accent-foreground">{lang === "bn" ? oldPrice ? "অফার মূল্য" : "বর্তমান দাম" : oldPrice ? "Discounted price" : "Price"}</p>
-                <strong className="ecory-price text-lg font-extrabold text-accent-foreground">{BDT(price)}</strong>
-              </div>
+          <div className={`mt-2 grid items-center gap-2 py-2 ${oldPrice ? "grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]" : "grid-cols-1"}`}>
+            <div className="min-w-0 text-left">
+              <p className="text-[10px] text-muted-foreground">{lang === "bn" ? oldPrice ? "অফার মূল্য" : "বর্তমান দাম" : oldPrice ? "Discounted price" : "Price"}</p>
+              <strong className="ecory-price text-xl font-bold">{BDT(price)}</strong>
             </div>
+            {oldPrice && (
+              <>
+                <span className="ecory-number text-center text-[11px] font-bold text-accent-foreground">
+                  {lang === "bn" ? `${discount}% সাশ্রয়` : `Save ${discount}%`}
+                </span>
+                <div className="min-w-0 text-right">
+                  <p className="text-[10px] text-muted-foreground">{lang === "bn" ? "আগের দাম" : "Original price"}</p>
+                  <del className="ecory-number text-sm text-muted-foreground">{BDT(oldPrice)}</del>
+                </div>
+              </>
+            )}
+          </div>
+          <div className="mt-3 flex items-center justify-between gap-2">
+            {variants.length > 0 ? <h3 className="text-sm font-bold">{t("selectPack")}</h3> : <span />}
             <button
               type="button"
               onClick={() => document.getElementById("product-reviews")?.scrollIntoView({ behavior: "smooth", block: "start" })}
-              className="flex flex-col items-center justify-center gap-1 bg-primary-soft px-2 py-2 text-[10px] font-bold text-accent-foreground"
-              style={{borderRadius: 8}}
+              className="min-h-8 shrink-0 bg-transparent py-1 text-xs font-bold text-accent-foreground"
             >
-              <Images size={16} />
-              <span>{lang === "bn" ? "ছবি/ভিডিও" : "Photo/video"}</span>
-              <span>{t("reviews")}</span>
+              {lang === "bn" ? "কাস্টমার রিভিউ" : "Customer Review"}
             </button>
           </div>
 
           {variants.length > 0 && (
-            <section className="mt-3">
-              <h3 className="text-sm font-bold">{t("selectPack")}</h3>
+            <section>
               <div className="mt-2 flex flex-wrap gap-2">
                 {variants.map((v) => (
                   <button
