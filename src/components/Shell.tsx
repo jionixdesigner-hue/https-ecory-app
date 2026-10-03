@@ -19,6 +19,7 @@ import {
   ShieldCheck,
   Heart,
 } from "lucide-react";
+import { NotificationBell } from "@/components/Notifications";
 import { useStore } from "@/lib/store";
 import logo from "@/assets/ecory-logo.png.asset.json";
 import { useContacts } from "@/lib/contacts";
@@ -38,18 +39,21 @@ export function Shell({
   title,
   bottomBar,
   commerceActions = false,
+  onBack,
 }: {
   children: ReactNode;
   title?: string;
   bottomBar?: ReactNode;
   commerceActions?: boolean;
+  onBack?: (() => void) | undefined;
 }) {
   const SUPPORT = useContacts().support;
-  const { t, lang, setLang, cart, favourites } = useStore();
+  const { t, lang, cart, favourites } = useStore();
   const router = useRouter();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const isProductPage = /^\/product\/[^/]+\/?$/.test(pathname);
   const goBack = () => {
+    if (onBack) return onBack();
     if (router.history.canGoBack()) router.history.back();
     else void router.navigate({ to: "/products", search: { category: undefined } });
   };
@@ -97,7 +101,7 @@ export function Shell({
                   <Menu className="h-5 w-5" />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="left" className="w-[86%] max-w-sm border-0 p-5">
+              <SheetContent side="left" className="w-[86%] max-w-sm overflow-y-auto overscroll-contain border-0 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
                 <SheetHeader className="text-left">
                   <img src={logo.url} alt="ইকোরি" className="h-10 w-auto self-start" />
                   <SheetTitle className="sr-only">{t("menu")}</SheetTitle>
@@ -127,13 +131,14 @@ export function Shell({
           {title ? (
             <h1 className="min-w-0 flex-1 truncate text-center text-base font-bold">{title}</h1>
           ) : (
-            <Link to="/" className="absolute left-1/2 -translate-x-1/2">
-              <img src={logo.url} alt="ইকোরি" className="h-9 w-auto" />
+            <Link to="/" className="flex min-w-0 flex-1 justify-center">
+              <img src={logo.url} alt="ইকোরি" className="h-9 max-w-full object-contain" />
             </Link>
           )}
           <div className="flex shrink-0 items-center gap-2">
             {commerceActions && (
               <>
+                <NotificationBell />
                 <Link
                   to="/favourites"
                   aria-label={t("favourites")}
@@ -160,21 +165,7 @@ export function Shell({
                 </Link>
               </>
             )}
-            {title && !commerceActions && (
-              <div className="flex rounded-full bg-card p-1 shadow-pill text-xs font-semibold">
-                {(["bn", "en"] as const).map((l) => (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    key={l}
-                    onClick={() => setLang(l)}
-                    className={`h-7 rounded-full px-2.5 ${lang === l ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
-                  >
-                    {l === "bn" ? "বাং" : "EN"}
-                  </Button>
-                ))}
-              </div>
-            )}
+
           </div>
         </header>
 
@@ -219,16 +210,16 @@ export function Shell({
                     key={n.to}
                     to={n.to}
                     activeOptions={{ exact: n.to === "/" }}
-                    className={`flex h-14 min-w-0 items-center justify-center rounded-full px-1 transition-all duration-300 ease-out ${active ? "flex-[1.55] flex-row gap-1.5 bg-primary text-primary-foreground" : "flex-1 flex-col gap-0.5"}`}
+                    className={`ecory-nav-item relative flex h-14 min-w-0 items-center justify-center rounded-full px-1 ${active ? "is-active flex-[1.55] bg-primary text-primary-foreground" : "flex-1"}`}
                     aria-current={active ? "page" : undefined}
                   >
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center">
+                    <span className="ecory-nav-icon absolute flex h-7 w-7 items-center justify-center">
                       <n.icon
                         className={`h-5 w-5 transition-colors duration-200 ${active ? "text-primary-foreground" : "text-muted-foreground"}`}
                       />
                     </span>
                     <span
-                      className={`max-w-full truncate text-center text-[10.5px] leading-none transition-colors duration-200 ${active ? "font-bold text-primary-foreground" : "px-0.5 font-medium text-muted-foreground"}`}
+                      className={`ecory-nav-label absolute max-w-full truncate text-center text-[10px] leading-none transition-colors duration-200 ${active ? "font-bold text-primary-foreground" : "px-0.5 font-medium text-muted-foreground"}`}
                     >
                       {n.label}
                     </span>

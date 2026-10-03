@@ -6,6 +6,7 @@ import type { Session, SupabaseClient } from "@supabase/supabase-js";
 import { ArrowDown, ArrowUp, GripVertical, ImagePlus, Loader2, Plus, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { BDT } from "@/lib/store";
+import { AdminNotifications } from "@/components/AdminNotifications";
 import { uploadMedia } from "@/lib/admin-upload";
 
 export const Route = createFileRoute("/admin")({
@@ -254,6 +255,7 @@ type Tab =
   | "banners"
   | "orders"
   | "customers"
+  | "notifications"
   | "posts"
   | "reviews"
   | "certifications"
@@ -268,6 +270,7 @@ const TABS: [Tab, string][] = [
   ["banners", "ব্যানার ও হোম"],
   ["orders", "অর্ডার"],
   ["customers", "গ্রাহক"],
+  ["notifications", "নোটিফিকেশন"],
   ["posts", "আর্টিকেল/টিপস"],
   ["reviews", "রিভিউ"],
   ["certifications", "সার্টিফিকেট"],
@@ -310,6 +313,7 @@ function Panel({ email }: { email: string }) {
         {tab === "banners" && <Banners />}
         {tab === "orders" && <Orders />}
         {tab === "customers" && <AdminCustomers />}
+        {tab === "notifications" && <AdminNotifications />}
         {tab === "settings" && <Settings />}
         {tab === "history" && <History />}
         {(["posts", "reviews", "certifications", "doctors", "outlets"] as const).map(

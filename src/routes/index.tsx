@@ -127,7 +127,7 @@ function Home() {
       </div>
 
       <div className="mt-4 grid grid-cols-2 gap-2">
-        <a href={SUPPORT.callHref} className="flex items-center justify-center gap-2 rounded-full bg-card py-2.5 text-xs font-bold shadow-pill"><Phone className="h-4 w-4 text-primary" />{lang === "bn" ? "কল করুন" : "Call"} · {SUPPORT.callDisplay}</a>
+        <a href={SUPPORT.callHref} className="flex min-w-0 items-center justify-center gap-1.5 rounded-full bg-card px-2 py-2.5 text-[11px] font-bold shadow-pill"><Phone className="h-4 w-4 shrink-0 text-primary" /><span className="min-w-0 truncate whitespace-nowrap" dir="ltr">{SUPPORT.callDisplay}</span></a>
         <a href={SUPPORT.whatsappHref} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2 rounded-full bg-card py-2.5 text-xs font-bold shadow-pill"><MessageCircle className="h-4 w-4 text-primary" />WhatsApp</a>
       </div>
       <div className="mt-6 flex items-center justify-between"><h3 className="font-extrabold">{t("categories")}</h3><Link to="/products" search={{ category: undefined }} className="text-xs font-bold text-primary">{lang === "bn" ? "সব ক্যাটাগরি" : "All categories"}</Link></div>

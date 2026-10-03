@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { BadgeCheck, ChevronLeft, ChevronRight, Globe, Heart, Loader2, LogOut, Mail, MapPin, MessageCircle, Package, PackageSearch, Pencil, Phone, ShieldCheck, Star, Trash2, UserRound, Headset, Check } from "lucide-react";
+import { BadgeCheck, Eye, EyeOff, ChevronRight, Globe, Heart, Loader2, LogOut, Mail, MapPin, MessageCircle, Package, PackageSearch, Pencil, Phone, ShieldCheck, Star, Trash2, UserRound, Headset, Check } from "lucide-react";
 import { toast } from "sonner";
 import { Shell } from "@/components/Shell";
 import { OrderBar } from "@/components/OrderBar";
@@ -57,16 +57,15 @@ function Profile() {
     toast.success(bn ? "লগআউট হয়েছে" : "Logged out");
   };
 
-  const back = <button onClick={() => setView("home")} className="mb-4 flex items-center gap-1 text-sm font-bold text-muted-foreground"><ChevronLeft className="h-4 w-4" />{bn ? "প্রোফাইল" : "Profile"}</button>;
   const needLogin = (v: View) => (user ? setView(v) : setView("auth"));
 
   let body: ReactNode;
   if (!ready) body = <Loader2 className="mx-auto mt-10 h-6 w-6 animate-spin text-primary" />;
-  else if (view === "auth") body = <>{back}<AuthForm onDone={() => setView("home")} /></>;
-  else if (view === "edit" && user) body = <>{back}<EditProfile userId={user.id} email={user.email ?? ""} initial={profile.data} onDone={() => { qc.invalidateQueries({ queryKey: ["profile"] }); setView("home"); }} /></>;
-  else if (view === "orders" && user) body = <>{back}<Orders userId={user.id} /></>;
-  else if (view === "addresses" && user) body = <>{back}<Addresses userId={user.id} /></>;
-  else if (view === "support") body = <>{back}<Support /></>;
+  else if (view === "auth") body = <><AuthForm onDone={() => setView("home")} /></>;
+  else if (view === "edit" && user) body = <><EditProfile userId={user.id} email={user.email ?? ""} initial={profile.data} onDone={() => { qc.invalidateQueries({ queryKey: ["profile"] }); setView("home"); }} /></>;
+  else if (view === "orders" && user) body = <><Orders userId={user.id} /></>;
+  else if (view === "addresses" && user) body = <><Addresses userId={user.id} /></>;
+  else if (view === "support") body = <><Support /></>;
   else {
     const name = profile.data?.full_name || user?.email?.split("@")[0] || "";
     const initials = name.slice(0, 2).toUpperCase();
@@ -85,7 +84,6 @@ function Profile() {
       </section>
       <section className="mt-4 divide-y divide-border overflow-hidden rounded-3xl bg-card shadow-pill">
         {row(<Package className="h-4 w-4" />, bn ? "আমার অর্ডার" : "My orders", () => needLogin("orders"))}
-        {row(<PackageSearch className="h-4 w-4" />, bn ? "অর্ডার ট্র্যাকিং" : "Order tracking", () => (user ? setView("orders") : nav({ to: "/track", search: { code: undefined } })))}
         {row(<MapPin className="h-4 w-4" />, bn ? "সংরক্ষিত ঠিকানা" : "Saved addresses", () => needLogin("addresses"))}
         {row(<Heart className="h-4 w-4" />, bn ? "পছন্দের পণ্য" : "Favourites", undefined, "/favourites")}
         {row(<Globe className="h-4 w-4" />, bn ? "ভাষা" : "Language", undefined, undefined, <div className="flex rounded-full bg-secondary p-1 text-xs font-bold">{(["bn", "en"] as const).map((l) => <span key={l} role="button" onClick={() => setLang(l)} className={`rounded-full px-3 py-1 ${lang === l ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>{l === "bn" ? "বাংলা" : "English"}</span>)}</div>)}
@@ -100,7 +98,7 @@ function Profile() {
       {user && <section className="mt-4 overflow-hidden rounded-3xl bg-card shadow-pill">{row(<LogOut className="h-4 w-4" />, bn ? "লগআউট" : "Log out", logout)}</section>}
     </>;
   }
-  return <Shell title={bn ? "প্রোফাইল" : "Profile"} bottomBar={bar}>{body}</Shell>;
+  return <Shell title={bn ? "প্রোফাইল" : "Profile"} bottomBar={bar} onBack={view !== "home" ? () => setView("home") : undefined}>{body}</Shell>;
 }
 
 function AuthForm({ onDone }: { onDone: () => void }) {
@@ -110,6 +108,7 @@ function AuthForm({ onDone }: { onDone: () => void }) {
   const [f, setF] = useState({ name: "", phone: "", email: "", pw: "" });
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const submit = async () => {
     if (!/^\S+@\S+\.\S+$/.test(f.email) || f.pw.length < 6) { toast.error(bn ? "সঠিক ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন" : "Valid email and 6+ char password required"); return; }
     if (mode === "up" && (!f.name.trim() || !/^01\d{9}$/.test(f.phone))) { toast.error(bn ? "নাম ও সঠিক মোবাইল নম্বর দিন" : "Enter name and valid mobile"); return; }
@@ -120,11 +119,12 @@ function AuthForm({ onDone }: { onDone: () => void }) {
       if (error) { toast.error(bn ? "ইমেইল বা পাসওয়ার্ড ভুল, অথবা ইমেইল নিশ্চিত করা হয়নি" : error.message); return; }
       toast.success(bn ? "লগইন সফল" : "Logged in"); onDone();
     } else {
-      const { error } = await supabase.auth.signUp({ email: f.email.trim(), password: f.pw, options: { emailRedirectTo: `${window.location.origin}/profile`, data: { full_name: f.name.trim(), phone: f.phone } } });
+      const { data, error } = await supabase.auth.signUp({ email: f.email.trim(), password: f.pw, options: { emailRedirectTo: `${window.location.origin}/profile`, data: { full_name: f.name.trim(), phone: f.phone } } });
       setBusy(false);
       if (error) { toast.error(error.message); return; }
-      localStorage.setItem("ecory-pending-profile", JSON.stringify({ full_name: f.name.trim(), phone: f.phone }));
-      setSent(true);
+      localStorage.setItem("ecory-pending-profile", JSON.stringify({ full_name: f.name.trim(), phone: f.phone, email: f.email.trim() }));
+      if (data.session) { toast.success(bn ? "অ্যাকাউন্ট তৈরি হয়েছে" : "Account created"); onDone(); }
+      else setSent(true);
     }
   };
   if (sent) return <div className="rounded-3xl bg-card p-6 text-center shadow-pill"><Mail className="mx-auto h-10 w-10 text-primary" /><h2 className="mt-3 font-extrabold">{bn ? "ইমেইল চেক করুন" : "Check your email"}</h2><p className="mt-2 text-sm text-muted-foreground">{bn ? "অ্যাকাউন্ট চালু করতে ইমেইলে পাঠানো লিংকে ক্লিক করুন, তারপর লগইন করুন।" : "Click the link we emailed to activate your account, then log in."}</p></div>;
@@ -132,7 +132,7 @@ function AuthForm({ onDone }: { onDone: () => void }) {
     <div className="grid grid-cols-2 rounded-full bg-card p-1 shadow-pill">{(["in", "up"] as const).map((m) => <button key={m} onClick={() => setMode(m)} className={`rounded-full py-2 text-sm font-bold ${mode === m ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>{m === "in" ? (bn ? "লগইন" : "Log in") : (bn ? "অ্যাকাউন্ট খুলুন" : "Sign up")}</button>)}</div>
     {mode === "up" && <><input className={input} maxLength={100} placeholder={bn ? "আপনার নাম" : "Name"} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /><input className={input} maxLength={11} inputMode="tel" placeholder={bn ? "মোবাইল নম্বর" : "Mobile"} value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value.replace(/\D/g, "") })} /></>}
     <input className={input} type="email" maxLength={255} placeholder={bn ? "ইমেইল" : "Email"} value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
-    <input className={input} type="password" placeholder={bn ? "পাসওয়ার্ড" : "Password"} value={f.pw} onChange={(e) => setF({ ...f, pw: e.target.value })} />
+    <div className="relative"><input className={`${input} pr-12`} type={showPassword ? "text" : "password"} autoComplete={mode === "up" ? "new-password" : "current-password"} placeholder={bn ? "পাসওয়ার্ড" : "Password"} value={f.pw} onChange={(e) => setF({ ...f, pw: e.target.value })} /><button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-2 text-muted-foreground">{showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}</button></div>
     <button disabled={busy} onClick={submit} className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-3.5 font-bold text-primary-foreground disabled:opacity-60">{busy && <Loader2 className="h-4 w-4 animate-spin" />}{mode === "in" ? (bn ? "লগইন" : "Log in") : (bn ? "অ্যাকাউন্ট খুলুন" : "Sign up")}</button>
   </div>;
 }
@@ -262,14 +262,16 @@ function Support() {
   </div>;
 }
 
-// Save profile details entered during signup once the user confirms and logs in
+// Save signup metadata only for the authenticated account.
 function usePendingProfile() {
   const { user } = useSession();
   useEffect(() => {
     if (!user) return;
     const raw = localStorage.getItem("ecory-pending-profile");
     const meta = user.user_metadata as { full_name?: string; phone?: string };
-    const p = raw ? JSON.parse(raw) : meta?.full_name ? meta : null;
+    let pending: { full_name?: string; phone?: string; email?: string } | null = null;
+    try { pending = raw ? JSON.parse(raw) : null; } catch { localStorage.removeItem("ecory-pending-profile"); }
+    const p = meta?.full_name ? meta : pending?.email === user.email ? pending : null;
     if (!p) return;
     supabase.from("profiles").select("id").eq("id", user.id).maybeSingle().then(async ({ data }) => {
       if (!data) await supabase.from("profiles").insert({ id: user.id, full_name: p.full_name ?? "", phone: p.phone ?? "", email: user.email ?? "" });

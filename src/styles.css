@@ -159,3 +159,10 @@
   -webkit-mask: linear-gradient(#000,#000) top / 100% calc(100% - 8px) no-repeat, var(--curve) bottom center / 80px 8px no-repeat, linear-gradient(#000,#000) bottom left / calc(50% - 40px) 8px no-repeat, linear-gradient(#000,#000) bottom right / calc(50% - 40px) 8px no-repeat;
   mask: linear-gradient(#000,#000) top / 100% calc(100% - 8px) no-repeat, var(--curve) bottom center / 80px 8px no-repeat, linear-gradient(#000,#000) bottom left / calc(50% - 40px) 8px no-repeat, linear-gradient(#000,#000) bottom right / calc(50% - 40px) 8px no-repeat;
 }
+
+/* Stable geometry lets labels move instead of changing flex direction. */
+.ecory-nav-item { transition: flex 320ms cubic-bezier(.22,1,.36,1), background-color 240ms ease; }
+.ecory-nav-icon { left:50%; top:7px; transform:translateX(-50%); transition:left 320ms cubic-bezier(.22,1,.36,1),top 320ms cubic-bezier(.22,1,.36,1),transform 320ms cubic-bezier(.22,1,.36,1); }
+.ecory-nav-label { left:50%; bottom:8px; transform:translateX(-50%); transition:left 320ms cubic-bezier(.22,1,.36,1),bottom 320ms cubic-bezier(.22,1,.36,1),transform 320ms cubic-bezier(.22,1,.36,1); }
+.ecory-nav-item.is-active .ecory-nav-icon { left:8px; top:14px; transform:translateX(0); }
+.ecory-nav-item.is-active .ecory-nav-label { left:39px; right:5px; bottom:23px; transform:translateX(0); text-align:left; }

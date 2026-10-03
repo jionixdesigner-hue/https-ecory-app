@@ -218,7 +218,7 @@ export function productVariants(product: Product): ProductVariant[] {
     if (!v || typeof v !== "object" || Array.isArray(v)) return false;
     const row = v as Record<string, unknown>;
     return row["disabled"] !== true && typeof row["id"] === "string" && typeof row["label_bn"] === "string" && typeof row["label_en"] === "string" && typeof row["price"] === "number";
-  });
+  }).map(v => ({ ...v, label_en: v.label_en.replace(/\bjars?\b/gi, m => m.toLowerCase() === "jars" ? "files" : "file") }));
 }
 
 export function useProducts() {
