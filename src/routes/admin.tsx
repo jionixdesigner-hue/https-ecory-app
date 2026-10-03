@@ -3,12 +3,39 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
-import { ArrowDown, ArrowUp, GripVertical, ImagePlus, Loader2, Plus, Trash2, LayoutDashboard, Package, Grid2X2, PanelsTopLeft, ShoppingBag, Users, Bell, BookOpen, Star, BadgeCheck, Stethoscope, MapPin, Settings2, History as HistoryIcon, Leaf, ExternalLink, LogOut, type LucideIcon } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  GripVertical,
+  ImagePlus,
+  Loader2,
+  Plus,
+  Trash2,
+  LayoutDashboard,
+  Package,
+  Grid2X2,
+  PanelsTopLeft,
+  ShoppingBag,
+  Users,
+  Bell,
+  BookOpen,
+  Star,
+  BadgeCheck,
+  Stethoscope,
+  MapPin,
+  Settings2,
+  History as HistoryIcon,
+  ExternalLink,
+  LogOut,
+  type LucideIcon,
+} from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { BDT } from "@/lib/store";
 import { AdminNotifications } from "@/components/AdminNotifications";
 import { uploadMedia } from "@/lib/admin-upload";
 import "@/admin.css";
+import { AdminBranding } from "@/components/AdminBranding";
+import { BrandImage, useBranding } from "@/lib/branding";
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
@@ -27,7 +54,8 @@ export const Route = createFileRoute("/admin")({
 });
 
 type Row = Record<string, unknown>;
-const input = "w-full rounded-xl border bg-card px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring";
+const input =
+  "w-full rounded-xl border bg-card px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring";
 const btn = "rounded-full px-5 py-2 text-sm font-semibold";
 const str = (v: unknown) => (v == null ? "" : String(v));
 
@@ -42,7 +70,8 @@ function useDirtyGuard(dirty: boolean) {
     return () => window.removeEventListener("beforeunload", h);
   }, [dirty]);
 }
-const confirmDiscard = (dirty: boolean) => !dirty || confirm("সেভ না করা পরিবর্তন বাতিল হবে। নিশ্চিত?");
+const confirmDiscard = (dirty: boolean) =>
+  !dirty || confirm("সেভ না করা পরিবর্তন বাতিল হবে। নিশ্চিত?");
 
 /* ---------------- access ---------------- */
 function Admin() {
@@ -68,7 +97,9 @@ function Admin() {
   }, []);
   useEffect(() => {
     if (!session) return setIsAdmin(null);
-    supabase.rpc("has_role", { _user_id: session.user.id, _role: "admin" }).then(({ data }) => setIsAdmin(!!data));
+    supabase
+      .rpc("has_role", { _user_id: session.user.id, _role: "admin" })
+      .then(({ data }) => setIsAdmin(!!data));
   }, [session]);
   if (!ready) return null;
   if (recovery)
@@ -121,7 +152,9 @@ function Login() {
       if (error) throw error;
       setSent(true);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Reset link পাঠানো যায়নি। আবার চেষ্টা করুন।");
+      toast.error(
+        error instanceof Error ? error.message : "Reset link পাঠানো যায়নি। আবার চেষ্টা করুন।",
+      );
     } finally {
       setBusy(false);
     }
@@ -135,7 +168,12 @@ function Login() {
   return (
     <div className="mx-auto mt-16 max-w-sm space-y-3 rounded-3xl bg-card p-6 shadow-soft">
       <h1 className="text-xl font-extrabold">অ্যাডমিন লগইন</h1>
-      <input className={input} placeholder="ইমেইল" value={email} onChange={(e) => setEmail(e.target.value)} />
+      <input
+        className={input}
+        placeholder="ইমেইল"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+      />
       <input
         className={input}
         type="password"
@@ -163,7 +201,9 @@ function Login() {
           এই ইমেইলে অ্যাকাউন্ট থাকলে reset link পাঠানো হবে। Inbox ও Spam দেখুন।
         </p>
       )}
-      <p className="text-center text-xs text-muted-foreground">অ্যাকাউন্ট না থাকলে প্রোফাইল পেজ থেকে খুলুন।</p>
+      <p className="text-center text-xs text-muted-foreground">
+        অ্যাকাউন্ট না থাকলে প্রোফাইল পেজ থেকে খুলুন।
+      </p>
     </div>
   );
 }
@@ -190,7 +230,9 @@ function AdminPasswordReset({ hasSession, onDone }: { hasSession: boolean; onDon
       setConfirmPassword("");
       setDone(true);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Password পরিবর্তন হয়নি। আবার চেষ্টা করুন।");
+      toast.error(
+        error instanceof Error ? error.message : "Password পরিবর্তন হয়নি। আবার চেষ্টা করুন।",
+      );
     } finally {
       setBusy(false);
     }
@@ -263,7 +305,8 @@ type Tab =
   | "doctors"
   | "outlets"
   | "settings"
-  | "history";
+  | "history"
+  | "branding";
 const TABS: [Tab, string][] = [
   ["dash", "ড্যাশবোর্ড"],
   ["products", "প্রোডাক্ট"],
@@ -279,14 +322,27 @@ const TABS: [Tab, string][] = [
   ["outlets", "আউটলেট"],
   ["settings", "যোগাযোগ, ডেলিভারি, পেমেন্ট"],
   ["history", "পরিবর্তনের ইতিহাস"],
+  ["branding", "লোগো ও ব্র্যান্ডিং"],
 ];
 const TAB_ICONS: Record<Tab, LucideIcon> = {
-  dash: LayoutDashboard, products: Package, categories: Grid2X2, banners: PanelsTopLeft,
-  orders: ShoppingBag, customers: Users, notifications: Bell, posts: BookOpen,
-  reviews: Star, certifications: BadgeCheck, doctors: Stethoscope, outlets: MapPin,
-  settings: Settings2, history: HistoryIcon,
+  dash: LayoutDashboard,
+  products: Package,
+  categories: Grid2X2,
+  banners: PanelsTopLeft,
+  orders: ShoppingBag,
+  customers: Users,
+  notifications: Bell,
+  posts: BookOpen,
+  reviews: Star,
+  certifications: BadgeCheck,
+  doctors: Stethoscope,
+  outlets: MapPin,
+  settings: Settings2,
+  history: HistoryIcon,
+  branding: ImagePlus,
 };
 function Panel({ email }: { email: string }) {
+  const { data: branding } = useBranding();
   const [tab, setTab] = useState<Tab>("dash");
   const activeLabel = TABS.find(([key]) => key === tab)?.[1] ?? "ড্যাশবোর্ড";
   return (
@@ -294,14 +350,35 @@ function Panel({ email }: { email: string }) {
       <div className="admin-frame">
         <header className="admin-header">
           <div className="admin-brand">
-            <span className="admin-brand-icon"><Leaf aria-hidden="true" size={25} /></span>
-            <div><p className="admin-eyebrow">ECORY • ADMIN</p><h1>ইকোরি অ্যাডমিন</h1></div>
+            <span className="admin-brand-icon">
+              <BrandImage
+                src={branding?.admin_logo}
+                alt="অ্যাডমিন লোগো"
+                className="h-9 w-9 object-contain"
+              />
+            </span>
+            <div>
+              <p className="admin-eyebrow">ECORY • ADMIN</p>
+              <h1>{branding?.admin_name || "ইকোরি অ্যাডমিন"}</h1>
+            </div>
           </div>
           <div className="admin-account">
-            <span className="admin-email" title={email}>{email}</span>
+            <span className="admin-email" title={email}>
+              {email}
+            </span>
             <div className="admin-actions">
-              <Link to="/" className="admin-action"><ExternalLink size={16} aria-hidden="true" />অ্যাপ দেখুন</Link>
-              <button type="button" onClick={() => supabase.auth.signOut()} className="admin-action"><LogOut size={16} aria-hidden="true" />লগআউট</button>
+              <Link to="/" className="admin-action">
+                <ExternalLink size={16} aria-hidden="true" />
+                অ্যাপ দেখুন
+              </Link>
+              <button
+                type="button"
+                onClick={() => supabase.auth.signOut()}
+                className="admin-action"
+              >
+                <LogOut size={16} aria-hidden="true" />
+                লগআউট
+              </button>
             </div>
           </div>
         </header>
@@ -312,30 +389,39 @@ function Panel({ email }: { email: string }) {
               {TABS.map(([key, label]) => {
                 const Icon = TAB_ICONS[key];
                 return (
-                  <button type="button" key={key} onClick={() => setTab(key)}
+                  <button
+                    type="button"
+                    key={key}
+                    onClick={() => setTab(key)}
                     aria-current={tab === key ? "page" : undefined}
-                    className={`admin-menu-item${tab === key ? " is-active" : ""}`}>
-                    <Icon size={19} aria-hidden="true" /><span>{label}</span>
+                    className={`admin-menu-item${tab === key ? " is-active" : ""}`}
+                  >
+                    <Icon size={19} aria-hidden="true" />
+                    <span>{label}</span>
                   </button>
                 );
               })}
             </div>
           </nav>
           <main className="admin-content" aria-label={activeLabel}>
-            <div className="admin-section-heading"><p className="admin-eyebrow">ইকোরি স্টোর</p><h2>{activeLabel}</h2></div>
+            <div className="admin-section-heading">
+              <p className="admin-eyebrow">ইকোরি স্টোর</p>
+              <h2>{activeLabel}</h2>
+            </div>
             <div className="admin-section-body">
-        {tab === "dash" && <Dashboard go={setTab} />}
-        {tab === "products" && <Products />}
-        {tab === "categories" && <Categories />}
-        {tab === "banners" && <Banners />}
-        {tab === "orders" && <Orders />}
-        {tab === "customers" && <AdminCustomers />}
-        {tab === "notifications" && <AdminNotifications />}
-        {tab === "settings" && <Settings />}
-        {tab === "history" && <History />}
-        {(["posts", "reviews", "certifications", "doctors", "outlets"] as const).map(
-          (t) => tab === t && <Crud key={t} table={t} />,
-        )}
+              {tab === "dash" && <Dashboard go={setTab} />}
+              {tab === "products" && <Products />}
+              {tab === "categories" && <Categories />}
+              {tab === "banners" && <Banners />}
+              {tab === "orders" && <Orders />}
+              {tab === "customers" && <AdminCustomers />}
+              {tab === "notifications" && <AdminNotifications />}
+              {tab === "settings" && <Settings />}
+              {tab === "branding" && <AdminBranding />}
+              {tab === "history" && <History />}
+              {(["posts", "reviews", "certifications", "doctors", "outlets"] as const).map(
+                (t) => tab === t && <Crud key={t} table={t} />,
+              )}
             </div>
           </main>
         </div>
@@ -351,7 +437,10 @@ function Dashboard({ go }: { go: (t: Tab) => void }) {
       const [p, o, pending] = await Promise.all([
         supabase.from("products").select("id", { count: "exact", head: true }),
         supabase.from("orders").select("id", { count: "exact", head: true }),
-        supabase.from("orders").select("id", { count: "exact", head: true }).eq("status", "pending"),
+        supabase
+          .from("orders")
+          .select("id", { count: "exact", head: true })
+          .eq("status", "pending"),
       ]);
       return { products: p.count ?? 0, orders: o.count ?? 0, pending: pending.count ?? 0 };
     },
@@ -404,9 +493,21 @@ function Text({
   ph?: string | undefined;
 }) {
   return area ? (
-    <textarea rows={4} className={input} value={str(v)} placeholder={ph} onChange={(e) => on(e.target.value)} />
+    <textarea
+      rows={4}
+      className={input}
+      value={str(v)}
+      placeholder={ph}
+      onChange={(e) => on(e.target.value)}
+    />
   ) : (
-    <input type={type} className={input} value={str(v)} placeholder={ph} onChange={(e) => on(e.target.value)} />
+    <input
+      type={type}
+      className={input}
+      value={str(v)}
+      placeholder={ph}
+      onChange={(e) => on(e.target.value)}
+    />
   );
 }
 const num = (s: string) => (s.trim() === "" ? null : Math.round(Number(s)));
@@ -458,7 +559,12 @@ function Upload({
         <label className={`${btn} inline-flex cursor-pointer items-center gap-2 bg-muted`}>
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImagePlus className="h-4 w-4" />}
           {value ? `${label} বদলান` : `${label} আপলোড`}
-          <input type="file" accept={accept} className="hidden" onChange={(e) => pick(e.target.files?.[0])} />
+          <input
+            type="file"
+            accept={accept}
+            className="hidden"
+            onChange={(e) => pick(e.target.files?.[0])}
+          />
         </label>
         <input
           className={`${input} text-xs`}
@@ -485,7 +591,11 @@ function Actions({
 }) {
   return (
     <div className="sticky bottom-0 z-10 flex flex-wrap gap-2 border-t bg-background/95 py-3 sm:col-span-2">
-      <button disabled={saving} onClick={onSave} className={`${btn} bg-primary text-primary-foreground`}>
+      <button
+        disabled={saving}
+        onClick={onSave}
+        className={`${btn} bg-primary text-primary-foreground`}
+      >
         {saving ? "সেভ হচ্ছে…" : "সেভ"}
       </button>
       {onCancel && (
@@ -537,7 +647,10 @@ function SortList<T extends { id: string }>({
           }}
           className="flex items-center gap-2 rounded-2xl bg-card p-2 shadow-pill"
         >
-          <GripVertical className="h-4 w-4 shrink-0 cursor-grab text-muted-foreground" aria-hidden />
+          <GripVertical
+            className="h-4 w-4 shrink-0 cursor-grab text-muted-foreground"
+            aria-hidden
+          />
           <div className="min-w-0 flex-1">{render(it)}</div>
           <button
             aria-label="উপরে"
@@ -662,8 +775,17 @@ function Products() {
           <Plus className="h-4 w-4" />
           নতুন প্রোডাক্ট
         </button>
-        <input className={`${input} max-w-xs`} placeholder="খুঁজুন…" value={q} onChange={(e) => setQ(e.target.value)} />
-        <select className={`${input} w-auto`} value={filter} onChange={(e) => setFilter(e.target.value)}>
+        <input
+          className={`${input} max-w-xs`}
+          placeholder="খুঁজুন…"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+        />
+        <select
+          className={`${input} w-auto`}
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
+        >
           <option value="all">সব (আর্কাইভ ছাড়া)</option>
           {Object.entries(STATUS_LABEL).map(([k, l]) => (
             <option key={k} value={k}>
@@ -684,7 +806,11 @@ function Products() {
         }}
         render={(p) => (
           <div className="flex items-center gap-3">
-            <img src={p.image} alt="" className="h-12 w-12 rounded-xl bg-[#ECEDE9] object-contain" />
+            <img
+              src={p.image}
+              alt=""
+              className="h-12 w-12 rounded-xl bg-[#ECEDE9] object-contain"
+            />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-bold">{p.name_bn}</p>
               <p className="text-xs text-muted-foreground">
@@ -709,7 +835,8 @@ function ProductEditor({ initial, all, onDone }: { initial: Row; all: Row[]; onD
   const { data: cats = [] } = useAdminCategories();
   const { data: certs = [] } = useQuery({
     queryKey: ["admin-certs"],
-    queryFn: async () => (await supabase.from("certifications").select("id,title").order("sort")).data ?? [],
+    queryFn: async () =>
+      (await supabase.from("certifications").select("id,title").order("sort")).data ?? [],
   });
   const dirty = JSON.stringify(v) !== JSON.stringify(initial);
   useDirtyGuard(dirty);
@@ -758,7 +885,11 @@ function ProductEditor({ initial, all, onDone }: { initial: Row; all: Row[]; onD
     <div className="grid gap-4 lg:grid-cols-[1fr_300px]">
       <div className="grid gap-3 rounded-2xl bg-card p-4 shadow-pill sm:grid-cols-2">
         <Field label="অবস্থা">
-          <select className={input} value={str(v["status"])} onChange={(e) => set("status", e.target.value)}>
+          <select
+            className={input}
+            value={str(v["status"])}
+            onChange={(e) => set("status", e.target.value)}
+          >
             {Object.entries(STATUS_LABEL).map(([k, l]) => (
               <option key={k} value={k}>
                 {l}
@@ -767,7 +898,11 @@ function ProductEditor({ initial, all, onDone }: { initial: Row; all: Row[]; onD
           </select>
         </Field>
         <Field label="ক্যাটাগরি">
-          <select className={input} value={str(v["category"])} onChange={(e) => set("category", e.target.value)}>
+          <select
+            className={input}
+            value={str(v["category"])}
+            onChange={(e) => set("category", e.target.value)}
+          >
             <option value="">—</option>
             {cats.map((c) => (
               <option key={c.key} value={c.key}>
@@ -782,6 +917,14 @@ function ProductEditor({ initial, all, onDone }: { initial: Row; all: Row[]; onD
         <Field label="Name (English)">
           <Text v={v["name_en"]} on={(s) => set("name_en", s)} />
         </Field>
+        <label className="flex items-center gap-2 text-sm sm:col-span-2">
+          <input
+            type="checkbox"
+            checked={v["best_selling"] === true}
+            onChange={(e) => set("best_selling", e.target.checked)}
+          />
+          Best Selling — সর্বাধিক বিক্রিত ট্যাগ
+        </label>
         <Field label="বিক্রয়মূল্য ৳ *">
           <Text type="number" v={v["price"]} on={(s) => set("price", num(s) ?? 0)} />
         </Field>
@@ -794,7 +937,14 @@ function ProductEditor({ initial, all, onDone }: { initial: Row; all: Row[]; onD
           </p>
         )}
         <Field label="অফার লেখা">
-          <Text v={v["offer_text_bn"]} on={(s) => set("offer_text_bn", s)} ph="যেমন: ৩টি নিলে ফ্রি ডেলিভারি" />
+          <Text
+            v={v["offer_text_bn"]}
+            on={(s) => set("offer_text_bn", s)}
+            ph="যেমন: ৩টি নিলে ফ্রি ডেলিভারি"
+          />
+        </Field>
+        <Field label="Offer text (English)">
+          <Text v={v["offer_text_en"]} on={(s) => set("offer_text_en", s)} />
         </Field>
         <Field label="SKU">
           <Text v={v["sku"]} on={(s) => set("sku", s)} />
@@ -808,7 +958,11 @@ function ProductEditor({ initial, all, onDone }: { initial: Row; all: Row[]; onD
           স্টকে আছে
         </label>
         <label className="flex items-center gap-2 text-sm font-semibold">
-          <input type="checkbox" checked={!!v["featured"]} onChange={(e) => set("featured", e.target.checked)} />
+          <input
+            type="checkbox"
+            checked={!!v["featured"]}
+            onChange={(e) => set("featured", e.target.checked)}
+          />
           ফিচার্ড
         </label>
         <Field label="সংক্ষিপ্ত বিবরণ (বাংলা)" wide>
@@ -835,8 +989,8 @@ function ProductEditor({ initial, all, onDone }: { initial: Row; all: Row[]; onD
           <p className="text-sm font-extrabold">প্রধান ছবি</p>
           <Upload folder="products" value={str(v["image"])} onChange={(u) => set("image", u)} />
           <p className="text-xs text-muted-foreground">
-            স্বচ্ছ ব্যাকগ্রাউন্ডের PNG দিন। অটো ব্যাকগ্রাউন্ড রিমুভ এখানে নেই — প্রসেস করা PNG আপলোড করুন। অ্যাপের ধূসর
-            বক্স ও কোণা আলাদাভাবে যোগ হয়।
+            স্বচ্ছ ব্যাকগ্রাউন্ডের PNG দিন। অটো ব্যাকগ্রাউন্ড রিমুভ এখানে নেই — প্রসেস করা PNG আপলোড
+            করুন। অ্যাপের ধূসর বক্স ও কোণা আলাদাভাবে যোগ হয়।
           </p>
         </div>
         <div className="space-y-2 sm:col-span-2">
@@ -851,7 +1005,11 @@ function ProductEditor({ initial, all, onDone }: { initial: Row; all: Row[]; onD
             }
             render={(x) => (
               <div className="flex items-center gap-2">
-                <img src={x.g} alt="" className="h-12 w-12 rounded-lg bg-[#ECEDE9] object-contain" />
+                <img
+                  src={x.g}
+                  alt=""
+                  className="h-12 w-12 rounded-lg bg-[#ECEDE9] object-contain"
+                />
                 <span className="min-w-0 flex-1 truncate text-xs">{x.g}</span>
                 <button className="text-xs underline" onClick={() => set("image", x.g)}>
                   প্রধান করুন
@@ -905,7 +1063,8 @@ function ProductEditor({ initial, all, onDone }: { initial: Row; all: Row[]; onD
             </button>
           </div>
           <p className="text-xs text-muted-foreground">
-            প্যাক সংখ্যা এখানে; কার্টের পরিমাণ গ্রাহক আলাদাভাবে বাছাই করবে। আগের অর্ডারের দাম বদলাবে না।
+            প্যাক সংখ্যা এখানে; কার্টের পরিমাণ গ্রাহক আলাদাভাবে বাছাই করবে। আগের অর্ডারের দাম বদলাবে
+            না।
           </p>
           <SortList
             items={variants}
@@ -981,7 +1140,9 @@ function ProductEditor({ initial, all, onDone }: { initial: Row; all: Row[]; onD
                     </button>
                   </label>
                   {x.old_price != null && x.old_price > x.price && (
-                    <p className="text-xs text-primary sm:col-span-4">সাশ্রয় {BDT(x.old_price - x.price)}</p>
+                    <p className="text-xs text-primary sm:col-span-4">
+                      সাশ্রয় {BDT(x.old_price - x.price)}
+                    </p>
                   )}
                   <div className="sm:col-span-4">
                     <Upload
@@ -1001,16 +1162,23 @@ function ProductEditor({ initial, all, onDone }: { initial: Row; all: Row[]; onD
           <p className="text-sm font-extrabold">ব্যাজ ও সার্টিফিকেট</p>
           <p className="text-xs text-muted-foreground">প্রমাণ থাকলেই কেবল চালু করুন।</p>
           <div className="flex flex-wrap gap-3">
-            {[["bsti", "BSTI"], ...certs.map((c) => [`cert:${c.id}`, c.title])].map(([k, l]: string[]) => (
-              <label key={k!} className="flex items-center gap-1 text-sm">
-                <input
-                  type="checkbox"
-                  checked={badges.includes(k!)}
-                  onChange={(e) => set("badges", e.target.checked ? [...badges, k!] : badges.filter((b) => b !== k))}
-                />
-                {l}
-              </label>
-            ))}
+            {[["bsti", "BSTI"], ...certs.map((c) => [`cert:${c.id}`, c.title])].map(
+              ([k, l]: string[]) => (
+                <label key={k!} className="flex items-center gap-1 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={badges.includes(k!)}
+                    onChange={(e) =>
+                      set(
+                        "badges",
+                        e.target.checked ? [...badges, k!] : badges.filter((b) => b !== k),
+                      )
+                    }
+                  />
+                  {l}
+                </label>
+              ),
+            )}
           </div>
         </div>
         <div className="space-y-2 sm:col-span-2">
@@ -1024,7 +1192,9 @@ function ProductEditor({ initial, all, onDone }: { initial: Row; all: Row[]; onD
                 return (
                   <button
                     key={id}
-                    onClick={() => set("related", on ? related.filter((r) => r !== id) : [...related, id])}
+                    onClick={() =>
+                      set("related", on ? related.filter((r) => r !== id) : [...related, id])
+                    }
                     className={`rounded-full px-3 py-1 text-xs ${on ? "bg-primary text-primary-foreground" : "bg-muted"}`}
                   >
                     {str(p["name_bn"])}
@@ -1063,16 +1233,22 @@ function ProductEditor({ initial, all, onDone }: { initial: Row; all: Row[]; onD
         <p className="text-xs font-bold text-muted-foreground">মোবাইল প্রিভিউ</p>
         <div className="mx-auto w-48 rounded-[1.1rem] bg-background p-2">
           <div className="aspect-square overflow-hidden rounded-[17px] bg-[#ECEDE9]">
-            {str(v["image"]) && <img src={str(v["image"])} alt="" className="h-full w-full object-contain p-2" />}
+            {str(v["image"]) && (
+              <img src={str(v["image"])} alt="" className="h-full w-full object-contain p-2" />
+            )}
           </div>
           <p className="mt-2 line-clamp-2 text-sm font-bold">{str(v["name_bn"]) || "নাম"}</p>
           <p className="text-sm font-extrabold">
             {BDT(price)}{" "}
             {old != null && old > price && (
-              <span className="text-xs font-normal text-muted-foreground line-through">{BDT(old)}</span>
+              <span className="text-xs font-normal text-muted-foreground line-through">
+                {BDT(old)}
+              </span>
             )}
           </p>
-          {str(v["offer_text_bn"]) && <p className="text-[11px] text-primary">{str(v["offer_text_bn"])}</p>}
+          {str(v["offer_text_bn"]) && (
+            <p className="text-[11px] text-primary">{str(v["offer_text_bn"])}</p>
+          )}
         </div>
         {!!v["id"] && v["status"] === "published" && (
           <a
@@ -1084,7 +1260,11 @@ function ProductEditor({ initial, all, onDone }: { initial: Row; all: Row[]; onD
             লাইভ পেজ দেখুন
           </a>
         )}
-        {dirty && <p className="text-center text-xs font-semibold text-destructive">সেভ না করা পরিবর্তন আছে</p>}
+        {dirty && (
+          <p className="text-center text-xs font-semibold text-destructive">
+            সেভ না করা পরিবর্তন আছে
+          </p>
+        )}
       </aside>
     </div>
   );
@@ -1096,7 +1276,8 @@ function Categories() {
   const [draft, setDraft] = useState<Row | null>(null);
   const inv = useInvalidate();
   const save = async () => {
-    if (!str(draft!["key"]).trim() || !str(draft!["name_bn"]).trim()) return void toast.error("কী ও বাংলা নাম দিন");
+    if (!str(draft!["key"]).trim() || !str(draft!["name_bn"]).trim())
+      return void toast.error("কী ও বাংলা নাম দিন");
     // Only database columns: SortList adds an id solely for rendering.
     const payload = {
       key: str(draft!["key"]),
@@ -1116,7 +1297,16 @@ function Categories() {
   return (
     <div className="space-y-3">
       <button
-        onClick={() => setDraft({ key: "", name_bn: "", name_en: "", icon: "", visible: true, sort: data.length + 1 })}
+        onClick={() =>
+          setDraft({
+            key: "",
+            name_bn: "",
+            name_en: "",
+            icon: "",
+            visible: true,
+            sort: data.length + 1,
+          })
+        }
         className={`${btn} bg-ink text-background`}
       >
         + নতুন ক্যাটাগরি
@@ -1169,13 +1359,21 @@ function Categories() {
                 ({c.key}){!c.visible && " · লুকানো"}
               </span>
             </span>
-            <button className="underline" onClick={() => { const { id: _displayId, ...category } = c; setDraft(category as Row); }}>
+            <button
+              className="underline"
+              onClick={() => {
+                const { id: _displayId, ...category } = c;
+                setDraft(category as Row);
+              }}
+            >
               এডিট
             </button>
           </div>
         )}
       />
-      <p className="text-xs text-muted-foreground">প্রোডাক্টের ক্যাটাগরি প্রোডাক্ট এডিটর থেকে বদলান।</p>
+      <p className="text-xs text-muted-foreground">
+        প্রোডাক্টের ক্যাটাগরি প্রোডাক্ট এডিটর থেকে বদলান।
+      </p>
     </div>
   );
 }
@@ -1213,11 +1411,20 @@ function Banners() {
   return (
     <div className="space-y-3">
       <p className="text-xs text-muted-foreground">
-        কোনো ব্যানার না থাকলে অ্যাপের বর্তমান ডিফল্ট স্লাইডগুলো দেখাবে। স্লাইড হাতে সোয়াইপ হয় ও নিচের বাঁকা ডিজাইন
-        অ্যাপ নিজে যোগ করে। অনুপাত প্রায় ২.১৫:১ রাখুন।
+        কোনো ব্যানার না থাকলে অ্যাপের বর্তমান ডিফল্ট স্লাইডগুলো দেখাবে। স্লাইড হাতে সোয়াইপ হয় ও
+        নিচের বাঁকা ডিজাইন অ্যাপ নিজে যোগ করে। অনুপাত প্রায় ২.১৫:১ রাখুন।
       </p>
       <button
-        onClick={() => setDraft({ image: "", link: "", alt_bn: "", visible: true, sort: data.length + 1 })}
+        onClick={() =>
+          setDraft({
+            image: "",
+            link: "",
+            alt_bn: "",
+            alt_en: "",
+            visible: true,
+            sort: data.length + 1,
+          })
+        }
         className={`${btn} bg-ink text-background`}
       >
         + নতুন ব্যানার
@@ -1225,13 +1432,28 @@ function Banners() {
       {draft && (
         <div className="grid gap-3 rounded-2xl bg-card p-4 shadow-pill sm:grid-cols-2">
           <div className="sm:col-span-2">
-            <Upload folder="banners" value={str(draft["image"])} onChange={(u) => setDraft({ ...draft, image: u })} />
+            <Upload
+              folder="banners"
+              value={str(draft["image"])}
+              onChange={(u) => setDraft({ ...draft, image: u })}
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <Upload
+              folder="banners"
+              label="Banner image (English, optional)"
+              value={str(draft["image_en"])}
+              onChange={(u) => setDraft({ ...draft, image_en: u })}
+            />
           </div>
           <Field label="লিংক (যেমন /product/…)">
             <Text v={draft["link"]} on={(s) => setDraft({ ...draft, link: s })} />
           </Field>
           <Field label="ছবির বিবরণ (অ্যাক্সেসিবিলিটি)">
             <Text v={draft["alt_bn"]} on={(s) => setDraft({ ...draft, alt_bn: s })} />
+          </Field>
+          <Field label="Image description (English)">
+            <Text v={draft["alt_en"]} on={(s) => setDraft({ ...draft, alt_en: s })} />
           </Field>
           <label className="flex items-center gap-2 text-sm">
             <input
@@ -1244,7 +1466,10 @@ function Banners() {
           {str(draft["image"]) && (
             <div className="sm:col-span-2">
               <p className="text-xs font-bold text-muted-foreground">মোবাইল প্রিভিউ</p>
-              <div className="mt-1 w-80 max-w-full overflow-hidden rounded-[1.75rem]" style={{ aspectRatio: "2.15/1" }}>
+              <div
+                className="mt-1 w-80 max-w-full overflow-hidden rounded-[1.75rem]"
+                style={{ aspectRatio: "2.15/1" }}
+              >
                 <img src={str(draft["image"])} alt="" className="h-full w-full object-cover" />
               </div>
             </div>
@@ -1296,7 +1521,8 @@ function Orders() {
   const { data = [], refetch } = useQuery({
     queryKey: ["admin-orders"],
     queryFn: async () =>
-      (await supabase.from("orders").select("*").order("created_at", { ascending: false })).data ?? [],
+      (await supabase.from("orders").select("*").order("created_at", { ascending: false })).data ??
+      [],
   });
   const [f, setF] = useState("all");
   const update = async (id: string, patch: { status?: string; tracking?: string }) => {
@@ -1311,8 +1537,8 @@ function Orders() {
   return (
     <div className="space-y-3">
       <p className="text-xs text-muted-foreground">
-        এখানে শুধু অ্যাপ থেকে নিশ্চিত হওয়া অর্ডার। WhatsApp জিজ্ঞাসা এখানে আসে না। অর্ডারের দাম ও আইটেম পরিবর্তনযোগ্য
-        নয়।
+        এখানে শুধু অ্যাপ থেকে নিশ্চিত হওয়া অর্ডার। WhatsApp জিজ্ঞাসা এখানে আসে না। অর্ডারের দাম ও
+        আইটেম পরিবর্তনযোগ্য নয়।
       </p>
       <select className={`${input} w-auto`} value={f} onChange={(e) => setF(e.target.value)}>
         <option value="all">সব</option>
@@ -1388,8 +1614,8 @@ function OrderCard({
       </p>
       <p className="mt-1 font-semibold">
         {PAY[o.payment_method] ?? o.payment_method}
-        {o.trx_id ? ` · TrxID: ${o.trx_id}` : ""} · সাবটোটাল {BDT(o.subtotal)} + ডেলিভারি {BDT(o.delivery_fee)} ={" "}
-        {BDT(o.total)}
+        {o.trx_id ? ` · TrxID: ${o.trx_id}` : ""} · সাবটোটাল {BDT(o.subtotal)} + ডেলিভারি{" "}
+        {BDT(o.delivery_fee)} = {BDT(o.total)}
       </p>
       {o.note && <p className="text-muted-foreground">নোট: {o.note}</p>}
       <div className="mt-2 flex gap-2">
@@ -1427,10 +1653,19 @@ function Settings() {
   useDirtyGuard(dirty);
   if (!v) return null;
   const set = (k: string, val: unknown) => setV({ ...v, [k]: val });
-  const pay = (v["payments"] ?? { cod: true, bkash: true, nagad: true, online: false }) as Record<string, boolean>;
+  const pay = (v["payments"] ?? { cod: true, bkash: true, nagad: true, online: false }) as Record<
+    string,
+    boolean
+  >;
   const save = async () => {
+    if (
+      str(v["play_store_url"]) &&
+      !/^https:\/\/play\.google\.com\/store\/apps\/details\?id=/.test(str(v["play_store_url"]))
+    )
+      return void toast.error("সঠিক Play Store app link দিন");
     for (const k of ["facebook", "instagram", "tiktok", "youtube", "imo"])
-      if (str(v[k]) && !/^https?:\/\//.test(str(v[k]))) return void toast.error(`${k} লিংক https:// দিয়ে শুরু করুন`);
+      if (str(v[k]) && !/^https?:\/\//.test(str(v[k])))
+        return void toast.error(`${k} লিংক https:// দিয়ে শুরু করুন`);
     if (!(Number(v["fee_dhaka"]) >= 0) || !(Number(v["fee_outside"]) >= 0))
       return void toast.error("ডেলিভারি চার্জ ঠিক করুন");
     const { error } = await supabase.from("site_settings").upsert({ ...v, id: 1 } as never);
@@ -1446,6 +1681,30 @@ function Settings() {
   );
   return (
     <div className="grid gap-3 rounded-2xl bg-card p-4 shadow-pill sm:grid-cols-2">
+      <p className="text-sm font-extrabold sm:col-span-2">হোমের চলমান অফার / Message</p>
+      {t("ticker_bn", "চলমান মেসেজ (বাংলা)")}
+      {t("ticker_en", "Scrolling message (English)")}
+      <label className="flex items-center gap-2 text-sm sm:col-span-2">
+        <input
+          type="checkbox"
+          checked={v["ticker_enabled"] === true}
+          onChange={(e) => set("ticker_enabled", e.target.checked)}
+        />
+        হোমে মেসেজ দেখাবে
+      </label>
+      {t(
+        "play_store_url",
+        "Rate Us — প্রকাশিত Play Store app link",
+        "https://play.google.com/store/apps/details?id=…",
+      )}
+      <label className="flex items-center gap-2 text-sm sm:col-span-2">
+        <input
+          type="checkbox"
+          checked={v["phone_auth_enabled"] === true}
+          onChange={(e) => set("phone_auth_enabled", e.target.checked)}
+        />
+        ফোন দিয়ে Login/Signup চালু (Cloud phone auth ও SMS provider সেটআপ করার পর)
+      </label>
       <p className="text-sm font-extrabold sm:col-span-2">যোগাযোগ</p>
       {t("support_phone", "সাধারণ কল নম্বর")}
       {t("whatsapp", "WhatsApp (8801…)")}
@@ -1464,7 +1723,11 @@ function Settings() {
         <Text type="number" v={v["fee_outside"]} on={(s) => set("fee_outside", num(s) ?? 0)} />
       </Field>
       <Field label="এত টাকার বেশি অর্ডারে ফ্রি ডেলিভারি ৳ (খালি = বন্ধ)">
-        <Text type="number" v={v["free_delivery_min"]} on={(s) => set("free_delivery_min", num(s))} />
+        <Text
+          type="number"
+          v={v["free_delivery_min"]}
+          on={(s) => set("free_delivery_min", num(s))}
+        />
       </Field>
       <p className="text-sm font-extrabold sm:col-span-2">পেমেন্ট</p>
       <div className="flex flex-wrap gap-4 sm:col-span-2">
@@ -1495,10 +1758,19 @@ function History() {
   const { data = [] } = useQuery({
     queryKey: ["admin-audit"],
     queryFn: async () =>
-      (await supabase.from("audit_log").select("*").order("created_at", { ascending: false }).limit(200)).data ?? [],
+      (
+        await supabase
+          .from("audit_log")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .limit(200)
+      ).data ?? [],
   });
   const { data: products = [] } = useAdminProducts();
-  const names = useMemo(() => Object.fromEntries(products.map((p) => [p.id, p.name_bn])), [products]);
+  const names = useMemo(
+    () => Object.fromEntries(products.map((p) => [p.id, p.name_bn])),
+    [products],
+  );
   return (
     <div className="space-y-2">
       {!data.length && <p className="text-muted-foreground">এখনো কোনো পরিবর্তন রেকর্ড হয়নি।</p>}
@@ -1570,7 +1842,8 @@ const CFG: Record<CT, { title: string; sortable?: boolean; fields: F[]; note?: s
         ],
       },
       { key: "reviewed_at", label: "রিভিউর তারিখ", type: "date" },
-      { key: "excerpt_bn", label: "সংক্ষিপ্ত সারাংশ (কার্ডে দেখাবে)", type: "area" },
+      { key: "excerpt_bn", label: "সংক্ষিপ্ত সারাংশ (বাংলা)", type: "area" },
+      { key: "excerpt_en", label: "Excerpt (English)", type: "area" },
       { key: "title_bn", label: "শিরোনাম (বাংলা)" },
       { key: "title_en", label: "Title (English)" },
       { key: "body_bn", label: "লেখা (বাংলা)", type: "area" },
@@ -1595,8 +1868,10 @@ const CFG: Record<CT, { title: string; sortable?: boolean; fields: F[]; note?: s
       },
       { key: "media_url", label: "ছবি/ভিডিও লিংক (YouTube চলবে)", type: "image" },
       { key: "name", label: "গ্রাহকের নাম (ঐচ্ছিক)" },
+      { key: "name_en", label: "Customer name (English)" },
       { key: "rating", label: "রেটিং ১-৫ (ঐচ্ছিক)", type: "number" },
       { key: "text_bn", label: "মন্তব্য", type: "area" },
+      { key: "text_en", label: "Review text (English)", type: "area" },
       { key: "product_id", label: "প্রোডাক্ট", type: "product" },
       { key: "source_url", label: "সোর্স লিংক" },
       {
@@ -1619,9 +1894,12 @@ const CFG: Record<CT, { title: string; sortable?: boolean; fields: F[]; note?: s
     note: "প্রোডাক্টে ম্যাপ করতে প্রোডাক্ট এডিটরের ব্যাজ অংশ ব্যবহার করুন।",
     fields: [
       { key: "title", label: "নাম" },
+      { key: "title_en", label: "Title (English)" },
       { key: "issuer", label: "প্রদানকারী / মালিকানা" },
+      { key: "issuer_en", label: "Issuer (English)" },
       { key: "cert_no", label: "নম্বর" },
       { key: "scope", label: "পরিধি (scope)" },
+      { key: "scope_en", label: "Scope (English)" },
       { key: "valid_until", label: "মেয়াদ" },
       { key: "image", label: "ছবি", type: "image" },
       { key: "doc_url", label: "PDF / ল্যাব রিপোর্ট", type: "file" },
@@ -1631,11 +1909,15 @@ const CFG: Record<CT, { title: string; sortable?: boolean; fields: F[]; note?: s
     title: "name",
     fields: [
       { key: "name", label: "নাম" },
+      { key: "name_en", label: "Name (English)" },
       { key: "degree", label: "ডিগ্রি" },
+      { key: "degree_en", label: "Degree (English)" },
       { key: "specialty_bn", label: "বিশেষজ্ঞতা (বাংলা)" },
       { key: "specialty_en", label: "Specialty (English)" },
       { key: "experience", label: "অভিজ্ঞতা" },
+      { key: "experience_en", label: "Experience (English)" },
       { key: "schedule", label: "সময়/প্রাপ্যতা" },
+      { key: "schedule_en", label: "Schedule (English)" },
       { key: "phone", label: "ফোন" },
       { key: "whatsapp", label: "WhatsApp (8801…)" },
       { key: "photo", label: "ছবি", type: "image" },
@@ -1646,8 +1928,10 @@ const CFG: Record<CT, { title: string; sortable?: boolean; fields: F[]; note?: s
     sortable: true,
     fields: [
       { key: "name", label: "নাম" },
+      { key: "name_en", label: "Name (English)" },
       { key: "phone", label: "ফোন" },
       { key: "address", label: "ঠিকানা", type: "area" },
+      { key: "address_en", label: "Address (English)", type: "area" },
       { key: "map_url", label: "ম্যাপ লিংক (খালি হলে ঠিকানা দিয়ে খুঁজবে)" },
       { key: "photo", label: "ছবি", type: "image" },
       { key: "visible", label: "দেখাবে", type: "bool" },
@@ -1670,7 +1954,9 @@ function Crud({ table }: { table: CT }) {
     queryKey: ["admin", table],
     queryFn: async () => {
       const q = supabase.from(table).select("*");
-      const r = cfg.sortable ? await q.order("sort") : await q.order("created_at", { ascending: false });
+      const r = cfg.sortable
+        ? await q.order("sort")
+        : await q.order("created_at", { ascending: false });
       return (r.data ?? []) as unknown as (Row & { id: string })[];
     },
   });
@@ -1684,9 +1970,14 @@ function Crud({ table }: { table: CT }) {
   const save = async () => {
     const { id, created_at, ...rest } = edit!.v;
     void created_at;
-    if (table === "reviews" && rest["rating"] != null && (Number(rest["rating"]) < 1 || Number(rest["rating"]) > 5))
+    if (
+      table === "reviews" &&
+      rest["rating"] != null &&
+      (Number(rest["rating"]) < 1 || Number(rest["rating"]) > 5)
+    )
       return void toast.error("রেটিং ১-৫");
-    if (table === "reviews" && !str(rest["media_url"])) return void toast.error("ছবি/ভিডিও লিংক দিন");
+    if (table === "reviews" && !str(rest["media_url"]))
+      return void toast.error("ছবি/ভিডিও লিংক দিন");
     const r = id
       ? await supabase
           .from(table)
@@ -1728,9 +2019,17 @@ function Crud({ table }: { table: CT }) {
               </select>
             );
           else if (f.type === "bool")
-            el = <input type="checkbox" checked={!!v[f.key]} onChange={(e) => set(f.key, e.target.checked)} />;
-          else if (f.type === "number") el = <Text type="number" v={v[f.key]} on={(s) => set(f.key, num(s))} />;
-          else if (f.type === "date") el = <Text type="date" v={v[f.key]} on={(s) => set(f.key, s || null)} />;
+            el = (
+              <input
+                type="checkbox"
+                checked={!!v[f.key]}
+                onChange={(e) => set(f.key, e.target.checked)}
+              />
+            );
+          else if (f.type === "number")
+            el = <Text type="number" v={v[f.key]} on={(s) => set(f.key, num(s))} />;
+          else if (f.type === "date")
+            el = <Text type="date" v={v[f.key]} on={(s) => set(f.key, s || null)} />;
           else if (f.type === "image")
             el = <Upload folder={table} value={str(v[f.key])} onChange={(u) => set(f.key, u)} />;
           else if (f.type === "file")
@@ -1745,7 +2044,11 @@ function Crud({ table }: { table: CT }) {
             );
           else if (f.type === "product")
             el = (
-              <select className={input} value={str(v[f.key])} onChange={(e) => set(f.key, e.target.value || null)}>
+              <select
+                className={input}
+                value={str(v[f.key])}
+                onChange={(e) => set(f.key, e.target.value || null)}
+              >
                 <option value="">— কোনো নির্দিষ্ট প্রোডাক্ট নয়</option>
                 {products.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -1788,7 +2091,9 @@ function Crud({ table }: { table: CT }) {
             {STATUS_LABEL[str(r["status"])] ?? str(r["status"])}
           </span>
         ) : null}
-        {r["hidden"] ? <span className="ml-2 text-xs font-normal text-muted-foreground">লুকানো</span> : null}
+        {r["hidden"] ? (
+          <span className="ml-2 text-xs font-normal text-muted-foreground">লুকানো</span>
+        ) : null}
       </span>
       <span className="flex shrink-0 gap-3">
         <button onClick={() => setEdit({ init: r, v: r })} className="underline">
@@ -1811,7 +2116,10 @@ function Crud({ table }: { table: CT }) {
   return (
     <div className="space-y-2">
       {cfg.note && <p className="text-xs text-muted-foreground">{cfg.note}</p>}
-      <button onClick={() => setEdit({ init: blank, v: blank })} className={`${btn} bg-ink text-background`}>
+      <button
+        onClick={() => setEdit({ init: blank, v: blank })}
+        className={`${btn} bg-ink text-background`}
+      >
         + নতুন
       </button>
       {cfg.sortable ? (
@@ -1890,7 +2198,9 @@ function AdminCustomers() {
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-extrabold">গ্রাহক {q.data && `(${q.data.total.toLocaleString("bn-BD")})`}</h2>
+        <h2 className="text-xl font-extrabold">
+          গ্রাহক {q.data && `(${q.data.total.toLocaleString("bn-BD")})`}
+        </h2>
         <button
           className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground"
           disabled={q.isFetching}
@@ -1930,7 +2240,13 @@ function AdminCustomers() {
                   <tr key={c.id} className="border-b last:border-0">
                     <td className="p-3">
                       <div className="flex items-center gap-2">
-                        {c.avatar && <img src={c.avatar} alt="" className="h-9 w-9 rounded-full object-cover" />}
+                        {c.avatar && (
+                          <img
+                            src={c.avatar}
+                            alt=""
+                            className="h-9 w-9 rounded-full object-cover"
+                          />
+                        )}
                         <span>{c.full_name || "নাম দেওয়া হয়নি"}</span>
                       </div>
                     </td>
@@ -1941,7 +2257,10 @@ function AdminCustomers() {
                     <td className="p-3">{customerDate(c.last_sign_in_at)}</td>
                     <td className="p-3">{c.order_count.toLocaleString("bn-BD")}</td>
                     <td className="p-3">
-                      <button className="font-semibold text-primary underline" onClick={() => setSelected(c.id)}>
+                      <button
+                        className="font-semibold text-primary underline"
+                        onClick={() => setSelected(c.id)}
+                      >
                         বিস্তারিত
                       </button>
                     </td>
@@ -1949,7 +2268,9 @@ function AdminCustomers() {
                 ))}
               </tbody>
             </table>
-            {q.data.rows.length === 0 && <p className="p-5 text-center">কোনো গ্রাহক পাওয়া যায়নি।</p>}
+            {q.data.rows.length === 0 && (
+              <p className="p-5 text-center">কোনো গ্রাহক পাওয়া যায়নি।</p>
+            )}
           </div>
           <div className="flex items-center justify-between gap-2 text-sm">
             <button

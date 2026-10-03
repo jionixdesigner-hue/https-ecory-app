@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 
@@ -57,7 +57,10 @@ const DICT = {
   experience: ["অভিজ্ঞতা", "Experience"],
   schedule: ["সময়", "Schedule"],
   certNo: ["নম্বর", "No."],
-  disclaimer: ["* সাধারণ পরামর্শ — গুরুতর সমস্যায় ডাক্তারের পরামর্শ নিন।", "* General advice — consult a doctor for serious issues."],
+  disclaimer: [
+    "* সাধারণ পরামর্শ — গুরুতর সমস্যায় ডাক্তারের পরামর্শ নিন।",
+    "* General advice — consult a doctor for serious issues.",
+  ],
   pending: ["অপেক্ষমাণ", "Pending"],
   confirmed: ["কনফার্মড", "Confirmed"],
   shipped: ["পাঠানো হয়েছে", "Shipped"],
@@ -92,7 +95,17 @@ export const CATEGORIES = [
   { key: "nutrition", bn: "দৈনন্দিন পুষ্টি", en: "Daily Nutrition" },
 ] as const;
 
-export type ProductVariant = { id: string; label_bn: string; label_en: string; price: number; old_price?: number | null; sku?: string; in_stock?: boolean; disabled?: boolean; image?: string };
+export type ProductVariant = {
+  id: string;
+  label_bn: string;
+  label_en: string;
+  price: number;
+  old_price?: number | null;
+  sku?: string;
+  in_stock?: boolean;
+  disabled?: boolean;
+  image?: string;
+};
 type CartItem = { id: string; qty: number; variantId?: string };
 type Ctx = {
   lang: Lang;
@@ -110,6 +123,7 @@ const g = globalThis as unknown as { __ecoryStoreCtx?: import("react").Context<C
 const StoreCtx = g.__ecoryStoreCtx ?? (g.__ecoryStoreCtx = createContext<Ctx | null>(null));
 
 export function StoreProvider({ children }: { children: ReactNode }) {
+  const qc = useQueryClient();
   const [lang, setLangState] = useState<Lang>("bn");
   const [cart, setCart] = useState<CartItem[]>([]);
   const [favourites, setFavourites] = useState<string[]>([]);
@@ -137,16 +151,24 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       favouriteOwnerRef.current = userId;
       if (!userId) {
         let guest: string[] = [];
-        try { guest = JSON.parse(localStorage.getItem("ecory-favourites") || "[]"); } catch {}
+        try {
+          guest = JSON.parse(localStorage.getItem("ecory-favourites") || "[]");
+        } catch {}
         setFavouriteState(guest);
         return;
       }
       const local = favouritesRef.current;
-      const { data, error } = await supabase.from("favourites").select("product_id").eq("user_id", userId);
+      const { data, error } = await supabase
+        .from("favourites")
+        .select("product_id")
+        .eq("user_id", userId);
       if (!active || favouriteOwnerRef.current !== userId || error) return;
       const merged = [...new Set([...(data ?? []).map((row) => row.product_id), ...local])];
       if (local.length) {
-        const { error: mergeError } = await supabase.from("favourites").upsert(local.map((productId) => ({ user_id: userId, product_id: productId })), { onConflict: "user_id,product_id", ignoreDuplicates: true });
+        const { error: mergeError } = await supabase.from("favourites").upsert(
+          local.map((productId) => ({ user_id: userId, product_id: productId })),
+          { onConflict: "user_id,product_id", ignoreDuplicates: true },
+        );
         if (!active || favouriteOwnerRef.current !== userId || mergeError) return;
       }
       localStorage.removeItem("ecory-favourites");
@@ -157,12 +179,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
       syncAccount(session?.user.id ?? null);
     });
-    return () => { active = false; auth.subscription.unsubscribe(); };
+    return () => {
+      active = false;
+      auth.subscription.unsubscribe();
+    };
   }, []);
   const save = (c: CartItem[]) => {
     setCart(c);
     localStorage.setItem("ecory-cart", JSON.stringify(c));
   };
+  useEffect(() => {
+    document.documentElement.lang = lang === "bn" ? "bn" : "en";
+  }, [lang]);
   const value: Ctx = {
     lang,
     setLang: (l) => {
@@ -172,16 +200,31 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     t: (k) => DICT[k][lang === "bn" ? 0 : 1],
     cart,
     add: (id, qty = 1, variantId) => {
+      const product = qc.getQueryData<Product[]>(["products"])?.find((p) => p.id === id);
+      variantId = variantId ?? (product ? productVariants(product)[0]?.id : undefined);
       const ex = cart.find((c) => c.id === id && c.variantId === variantId);
       const item: CartItem = variantId ? { id, qty, variantId } : { id, qty };
-      save(ex ? cart.map((c) => (c.id === id && c.variantId === variantId ? { ...c, qty: c.qty + qty } : c)) : [...cart, item]);
+      save(
+        ex
+          ? cart.map((c) =>
+              c.id === id && c.variantId === variantId ? { ...c, qty: c.qty + qty } : c,
+            )
+          : [...cart, item],
+      );
     },
-    setQty: (id, qty, variantId) => save(qty <= 0 ? cart.filter((c) => !(c.id === id && c.variantId === variantId)) : cart.map((c) => (c.id === id && c.variantId === variantId ? { ...c, qty } : c))),
+    setQty: (id, qty, variantId) =>
+      save(
+        qty <= 0
+          ? cart.filter((c) => !(c.id === id && c.variantId === variantId))
+          : cart.map((c) => (c.id === id && c.variantId === variantId ? { ...c, qty } : c)),
+      ),
     clear: () => save([]),
     favourites,
     toggleFavourite: (id) => {
       const wasSaved = favouritesRef.current.includes(id);
-      const next = wasSaved ? favouritesRef.current.filter((x) => x !== id) : [...favouritesRef.current, id];
+      const next = wasSaved
+        ? favouritesRef.current.filter((x) => x !== id)
+        : [...favouritesRef.current, id];
       setFavouriteState(next);
       const owner = favouriteOwnerRef.current;
       if (!owner) {
@@ -190,9 +233,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       }
       const request = wasSaved
         ? supabase.from("favourites").delete().eq("user_id", owner).eq("product_id", id)
-        : supabase.from("favourites").upsert({ user_id: owner, product_id: id }, { onConflict: "user_id,product_id" });
+        : supabase
+            .from("favourites")
+            .upsert({ user_id: owner, product_id: id }, { onConflict: "user_id,product_id" });
       void request.then(({ error }) => {
-        if (error && favouriteOwnerRef.current === owner) setFavouriteState(wasSaved ? [...favouritesRef.current, id] : favouritesRef.current.filter((x) => x !== id));
+        if (error && favouriteOwnerRef.current === owner)
+          setFavouriteState(
+            wasSaved
+              ? [...favouritesRef.current, id]
+              : favouritesRef.current.filter((x) => x !== id),
+          );
       });
     },
   };
@@ -207,25 +257,45 @@ export function useStore() {
 
 export function pick<T extends Record<string, unknown>>(row: T, field: string, lang: Lang): string {
   const v = row[`${field}_${lang}`] as string | undefined;
-  return v || (row[`${field}_bn`] as string) || "";
+  return v || (lang === "bn" ? (row[field] as string) || "" : "");
 }
 
 export const BDT = (n: number) => `৳ ${n.toLocaleString("en-IN")}`;
 
 export function productVariants(product: Product): ProductVariant[] {
   if (!Array.isArray(product.variants)) return [];
-  return product.variants.filter((v): v is ProductVariant => {
-    if (!v || typeof v !== "object" || Array.isArray(v)) return false;
-    const row = v as Record<string, unknown>;
-    return row["disabled"] !== true && typeof row["id"] === "string" && typeof row["label_bn"] === "string" && typeof row["label_en"] === "string" && typeof row["price"] === "number";
-  }).map(v => ({ ...v, label_en: v.label_en.replace(/\bjars?\b/gi, m => m.toLowerCase() === "jars" ? "files" : "file") }));
+  return product.variants
+    .filter((v): v is ProductVariant => {
+      if (!v || typeof v !== "object" || Array.isArray(v)) return false;
+      const row = v as Record<string, unknown>;
+      return (
+        row["disabled"] !== true &&
+        typeof row["id"] === "string" &&
+        typeof row["label_bn"] === "string" &&
+        typeof row["label_en"] === "string" &&
+        typeof row["price"] === "number"
+      );
+    })
+    .map((v) => ({
+      ...v,
+      label_en: v.label_en.replace(/\bjars?\b/gi, (m) =>
+        m.toLowerCase() === "jars" ? "files" : "file",
+      ),
+    }));
 }
 
 export function useProducts() {
   return useQuery({
     queryKey: ["products"],
+    refetchInterval: 60000,
+    refetchOnWindowFocus: true,
     queryFn: async () => {
-      const { data, error } = await supabase.from("products").select("*").eq("active", true).eq("status", "published").order("sort");
+      const { data, error } = await supabase
+        .from("products")
+        .select("*")
+        .eq("active", true)
+        .eq("status", "published")
+        .order("sort");
       if (error) throw error;
       return data;
     },
@@ -234,8 +304,14 @@ export function useProducts() {
 export function useSettings() {
   return useQuery({
     queryKey: ["settings"],
+    refetchInterval: 60000,
+    refetchOnWindowFocus: true,
     queryFn: async () => {
-      const { data, error } = await supabase.from("site_settings").select("*").eq("id", 1).maybeSingle();
+      const { data, error } = await supabase
+        .from("site_settings")
+        .select("*")
+        .eq("id", 1)
+        .maybeSingle();
       if (error) throw error;
       return data;
     },
@@ -244,10 +320,21 @@ export function useSettings() {
 export function useCategories() {
   return useQuery({
     queryKey: ["categories"],
+    refetchInterval: 60000,
+    refetchOnWindowFocus: true,
     queryFn: async () => {
-      const { data, error } = await supabase.from("categories").select("*").eq("visible", true).order("sort");
+      const { data, error } = await supabase
+        .from("categories")
+        .select("*")
+        .eq("visible", true)
+        .order("sort");
       if (error) throw error;
-      return data.map((c) => ({ key: c.key, bn: c.name_bn, en: c.name_en || c.name_bn, icon: c.icon }));
+      return data.map((c) => ({
+        key: c.key,
+        bn: c.name_bn,
+        en: c.name_en || "Category",
+        icon: c.icon,
+      }));
     },
     placeholderData: CATEGORIES.map((c) => ({ ...c, icon: "" })),
   });
@@ -255,24 +342,50 @@ export function useCategories() {
 export function useBanners() {
   return useQuery({
     queryKey: ["banners"],
+    refetchInterval: 60000,
+    refetchOnWindowFocus: true,
     queryFn: async () => {
-      const { data, error } = await supabase.from("banners").select("*").eq("visible", true).order("sort");
+      const { data, error } = await supabase
+        .from("banners")
+        .select("*")
+        .eq("visible", true)
+        .order("sort");
       if (error) throw error;
       return data;
     },
   });
 }
-export function deliveryFee(s: { fee_dhaka?: number; fee_outside?: number; free_delivery_min?: number | null } | null | undefined, area: string, subtotal: number) {
+export function deliveryFee(
+  s:
+    | { fee_dhaka?: number; fee_outside?: number; free_delivery_min?: number | null }
+    | null
+    | undefined,
+  area: string,
+  subtotal: number,
+) {
   if (s?.free_delivery_min != null && subtotal >= s.free_delivery_min) return 0;
   return area === "dhaka" ? (s?.fee_dhaka ?? 80) : (s?.fee_outside ?? 120);
 }
 export function useTable<T extends "posts" | "reviews" | "doctors" | "certifications">(table: T) {
   return useQuery({
     queryKey: [table],
+    refetchInterval: 60000,
+    refetchOnWindowFocus: true,
     queryFn: async () => {
-      const { data, error } = await supabase.from(table).select("*").order("created_at", { ascending: false });
+      const { data, error } = await supabase
+        .from(table)
+        .select("*")
+        .order("created_at", { ascending: false });
       if (error) throw error;
-      return data as Tables<T>[];
+      return (
+        table === "posts"
+          ? (data as unknown as Tables<"posts">[]).filter((p) => p.status === "published")
+          : data
+      ) as Tables<T>[];
     },
   });
+}
+
+export function contentText(row: Record<string, unknown>, field: string, lang: Lang): string {
+  return String((lang === "bn" ? row[field] : row[field + "_en"]) || "");
 }

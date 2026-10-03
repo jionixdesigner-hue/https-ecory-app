@@ -18,10 +18,12 @@ export const Route = createFileRoute("/reviews")({
 });
 
 function Reviews() {
-  const { t } = useStore();
+  const { t, lang } = useStore();
   return (
     <Shell title={t("reviews")}>
-      <h2 className="mb-3 text-lg font-extrabold">গ্রাহকদের অভিজ্ঞতা</h2>
+      <h2 className="mb-3 text-lg font-extrabold">
+        {lang === "bn" ? "গ্রাহকদের অভিজ্ঞতা" : "Customer experiences"}
+      </h2>
       <ReviewGallery />
     </Shell>
   );

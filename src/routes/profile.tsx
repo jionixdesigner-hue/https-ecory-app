@@ -1,7 +1,27 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { BadgeCheck, Eye, EyeOff, ChevronRight, Globe, Heart, Loader2, LogOut, Mail, MapPin, MessageCircle, Package, PackageSearch, Pencil, Phone, ShieldCheck, Star, Trash2, UserRound, Headset, Check } from "lucide-react";
+import {
+  BadgeCheck,
+  ChevronRight,
+  Globe,
+  Heart,
+  Loader2,
+  LogOut,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Package,
+  PackageSearch,
+  Pencil,
+  Phone,
+  ShieldCheck,
+  Star,
+  Trash2,
+  UserRound,
+  Headset,
+  Check,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Shell } from "@/components/Shell";
 import { OrderBar } from "@/components/OrderBar";
@@ -9,6 +29,8 @@ import { BDT, productVariants, useProducts, useStore } from "@/lib/store";
 import { useSession } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { useContacts } from "@/lib/contacts";
+import { CustomerAuth } from "@/components/CustomerAuth";
+import { useSettings } from "@/lib/store";
 import { SocialLinks } from "@/components/SocialLinks";
 
 export const Route = createFileRoute("/profile")({
@@ -26,12 +48,14 @@ export const Route = createFileRoute("/profile")({
 });
 
 type View = "home" | "auth" | "edit" | "orders" | "addresses" | "support";
-const input = "w-full rounded-2xl bg-card px-4 py-3 text-sm shadow-pill outline-none focus:ring-2 focus:ring-ring";
+const input =
+  "w-full rounded-2xl bg-card px-4 py-3 text-sm shadow-pill outline-none focus:ring-2 focus:ring-ring";
 
 function Profile() {
   const { lang, setLang, cart } = useStore();
   const bn = lang === "bn";
   const { user, ready } = useSession();
+  const { data: settings } = useSettings();
   const { data: products = [] } = useProducts();
   const [view, setView] = useState<View>("home");
   usePendingProfile();
@@ -41,18 +65,31 @@ function Profile() {
     queryKey: ["profile", user?.id],
     enabled: !!user,
     queryFn: async () => {
-      const { data, error } = await supabase.from("profiles").select("*").eq("id", user!.id).maybeSingle();
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", user!.id)
+        .maybeSingle();
       if (error) throw error;
       return data;
     },
   });
-  const cartTotal = cart.reduce((a, c) => { const p = products.find((x) => x.id === c.id); const v = p ? productVariants(p).find((x) => x.id === c.variantId) : undefined; return a + (v?.price ?? p?.price ?? 0) * c.qty; }, 0);
-  const bar = cart.length && cartTotal ? <OrderBar total={cartTotal} onOrder={() => nav({ to: "/checkout", search: {} })} /> : undefined;
+  const cartTotal = cart.reduce((a, c) => {
+    const p = products.find((x) => x.id === c.id);
+    const v = p ? productVariants(p).find((x) => x.id === c.variantId) : undefined;
+    return a + (v?.price ?? p?.price ?? 0) * c.qty;
+  }, 0);
+  const bar =
+    cart.length && cartTotal ? (
+      <OrderBar total={cartTotal} onOrder={() => nav({ to: "/checkout", search: {} })} />
+    ) : undefined;
 
   const logout = async () => {
     await qc.cancelQueries();
     await supabase.auth.signOut();
-    qc.removeQueries({ queryKey: ["profile"] }); qc.removeQueries({ queryKey: ["myorders"] }); qc.removeQueries({ queryKey: ["addresses"] });
+    qc.removeQueries({ queryKey: ["profile"] });
+    qc.removeQueries({ queryKey: ["myorders"] });
+    qc.removeQueries({ queryKey: ["addresses"] });
     setView("home");
     toast.success(bn ? "লগআউট হয়েছে" : "Logged out");
   };
@@ -61,113 +98,342 @@ function Profile() {
 
   let body: ReactNode;
   if (!ready) body = <Loader2 className="mx-auto mt-10 h-6 w-6 animate-spin text-primary" />;
-  else if (view === "auth") body = <><AuthForm onDone={() => setView("home")} /></>;
-  else if (view === "edit" && user) body = <><EditProfile userId={user.id} email={user.email ?? ""} initial={profile.data} onDone={() => { qc.invalidateQueries({ queryKey: ["profile"] }); setView("home"); }} /></>;
-  else if (view === "orders" && user) body = <><Orders userId={user.id} /></>;
-  else if (view === "addresses" && user) body = <><Addresses userId={user.id} /></>;
-  else if (view === "support") body = <><Support /></>;
+  else if (view === "auth")
+    body = (
+      <>
+        <CustomerAuth onDone={() => setView("home")} />
+      </>
+    );
+  else if (view === "edit" && user)
+    body = (
+      <>
+        <EditProfile
+          userId={user.id}
+          email={user.email ?? ""}
+          initial={profile.data}
+          onDone={() => {
+            qc.invalidateQueries({ queryKey: ["profile"] });
+            setView("home");
+          }}
+        />
+      </>
+    );
+  else if (view === "orders" && user)
+    body = (
+      <>
+        <Orders userId={user.id} />
+      </>
+    );
+  else if (view === "addresses" && user)
+    body = (
+      <>
+        <Addresses userId={user.id} />
+      </>
+    );
+  else if (view === "support")
+    body = (
+      <>
+        <Support />
+      </>
+    );
   else {
     const name = profile.data?.full_name || user?.email?.split("@")[0] || "";
     const initials = name.slice(0, 2).toUpperCase();
-    const row = (icon: ReactNode, label: string, onClick?: () => void, to?: string, extra?: ReactNode) => {
+    const row = (
+      icon: ReactNode,
+      label: string,
+      onClick?: () => void,
+      to?: string,
+      extra?: ReactNode,
+    ) => {
       const cls = "flex w-full items-center gap-3 px-4 py-3.5 text-left text-sm font-semibold";
-      const inner = <><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-soft text-accent-foreground">{icon}</span><span className="flex-1">{label}</span>{extra ?? <ChevronRight className="h-4 w-4 text-muted-foreground" />}</>;
-      return to ? <Link to={to} className={cls}>{inner}</Link> : <button onClick={onClick} className={cls}>{inner}</button>;
+      const inner = (
+        <>
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-soft text-accent-foreground">
+            {icon}
+          </span>
+          <span className="flex-1">{label}</span>
+          {extra ?? <ChevronRight className="h-4 w-4 text-muted-foreground" />}
+        </>
+      );
+      return to ? (
+        <Link to={to} className={cls}>
+          {inner}
+        </Link>
+      ) : (
+        <button onClick={onClick} className={cls}>
+          {inner}
+        </button>
+      );
     };
-    body = <>
-      <section className="rounded-3xl bg-card p-5 shadow-pill">
-        {user ? <div className="flex items-center gap-4">
-          {profile.data?.avatar ? <img src={profile.data.avatar} alt="" className="h-16 w-16 rounded-full object-cover" /> : <span className="flex h-16 w-16 items-center justify-center rounded-full bg-primary text-xl font-extrabold text-primary-foreground">{initials || <UserRound />}</span>}
-          <div className="min-w-0 flex-1"><h2 className="truncate text-lg font-extrabold">{name}</h2><p className="text-sm text-muted-foreground">{profile.data?.phone || user.email}</p>
-            <button onClick={() => setView("edit")} className="mt-2 inline-flex items-center gap-1 rounded-full bg-primary-soft px-3 py-1.5 text-xs font-bold text-accent-foreground"><Pencil className="h-3 w-3" />{bn ? "এডিট প্রোফাইল" : "Edit profile"}</button></div>
-        </div> : <div className="flex items-center gap-4"><span className="flex h-16 w-16 items-center justify-center rounded-full bg-secondary"><UserRound className="h-7 w-7 text-muted-foreground" /></span><div className="flex-1"><p className="text-sm text-muted-foreground">{bn ? "অতিথি হিসেবে অর্ডার করতে পারবেন" : "You can order as a guest"}</p><button onClick={() => setView("auth")} className="mt-2 rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">{bn ? "লগইন / অ্যাকাউন্ট খুলুন" : "Log in / Sign up"}</button></div></div>}
-      </section>
-      <section className="mt-4 divide-y divide-border overflow-hidden rounded-3xl bg-card shadow-pill">
-        {row(<Package className="h-4 w-4" />, bn ? "আমার অর্ডার" : "My orders", () => needLogin("orders"))}
-        {row(<MapPin className="h-4 w-4" />, bn ? "সংরক্ষিত ঠিকানা" : "Saved addresses", () => needLogin("addresses"))}
-        {row(<Heart className="h-4 w-4" />, bn ? "পছন্দের পণ্য" : "Favourites", undefined, "/favourites")}
-        {row(<Globe className="h-4 w-4" />, bn ? "ভাষা" : "Language", undefined, undefined, <div className="flex rounded-full bg-secondary p-1 text-xs font-bold">{(["bn", "en"] as const).map((l) => <span key={l} role="button" onClick={() => setLang(l)} className={`rounded-full px-3 py-1 ${lang === l ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>{l === "bn" ? "বাংলা" : "English"}</span>)}</div>)}
-      </section>
-      <section className="mt-4 divide-y divide-border overflow-hidden rounded-3xl bg-card shadow-pill">
-        {row(<Headset className="h-4 w-4" />, bn ? "সহায়তা" : "Support", () => setView("support"))}
-        {row(<MapPin className="h-4 w-4" />, bn ? "আমাদের আউটলেট" : "Our outlets", undefined, "/outlets")}
-        {row(<BadgeCheck className="h-4 w-4" />, bn ? "আমাদের সম্পর্কে ও সার্টিফিকেট" : "About & certificates", undefined, "/certifications")}
-        {row(<ShieldCheck className="h-4 w-4" />, bn ? "গোপনীয়তা নীতি ও শর্তাবলি" : "Privacy & terms", undefined, "/privacy")}
-      </section>
-      <SocialLinks bn={bn} />
-      {user && <section className="mt-4 overflow-hidden rounded-3xl bg-card shadow-pill">{row(<LogOut className="h-4 w-4" />, bn ? "লগআউট" : "Log out", logout)}</section>}
-    </>;
+    body = (
+      <>
+        <section className="rounded-3xl bg-card p-5 shadow-pill">
+          {user ? (
+            <div className="flex items-center gap-4">
+              {profile.data?.avatar ? (
+                <img
+                  src={profile.data.avatar}
+                  alt=""
+                  className="h-16 w-16 rounded-full object-cover"
+                />
+              ) : (
+                <span className="flex h-16 w-16 items-center justify-center rounded-full bg-primary text-xl font-extrabold text-primary-foreground">
+                  {initials || <UserRound />}
+                </span>
+              )}
+              <div className="min-w-0 flex-1">
+                <h2 className="truncate text-lg font-extrabold">{name}</h2>
+                <p className="text-sm text-muted-foreground">{profile.data?.phone || user.email}</p>
+                <button
+                  onClick={() => setView("edit")}
+                  className="mt-2 inline-flex items-center gap-1 rounded-full bg-primary-soft px-3 py-1.5 text-xs font-bold text-accent-foreground"
+                >
+                  <Pencil className="h-3 w-3" />
+                  {bn ? "এডিট প্রোফাইল" : "Edit profile"}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="flex items-center gap-4">
+              <span className="flex h-16 w-16 items-center justify-center rounded-full bg-secondary">
+                <UserRound className="h-7 w-7 text-muted-foreground" />
+              </span>
+              <div className="flex-1">
+                <p className="text-sm text-muted-foreground">
+                  {bn ? "অতিথি হিসেবে অর্ডার করতে পারবেন" : "You can order as a guest"}
+                </p>
+                <button
+                  onClick={() => setView("auth")}
+                  className="mt-2 rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground"
+                >
+                  {bn ? "লগইন / অ্যাকাউন্ট খুলুন" : "Log in / Sign up"}
+                </button>
+              </div>
+            </div>
+          )}
+        </section>
+        <section className="mt-4 divide-y divide-border overflow-hidden rounded-3xl bg-card shadow-pill">
+          {row(<Package className="h-4 w-4" />, bn ? "আমার অর্ডার" : "My orders", () =>
+            needLogin("orders"),
+          )}
+          {row(<MapPin className="h-4 w-4" />, bn ? "সংরক্ষিত ঠিকানা" : "Saved addresses", () =>
+            needLogin("addresses"),
+          )}
+          {row(
+            <Heart className="h-4 w-4" />,
+            bn ? "পছন্দের পণ্য" : "Favourites",
+            undefined,
+            "/favourites",
+          )}
+          {row(
+            <Globe className="h-4 w-4" />,
+            bn ? "ভাষা" : "Language",
+            undefined,
+            undefined,
+            <div className="flex rounded-full bg-secondary p-1 text-xs font-bold">
+              {(["bn", "en"] as const).map((l) => (
+                <span
+                  key={l}
+                  role="button"
+                  onClick={() => setLang(l)}
+                  className={`rounded-full px-3 py-1 ${lang === l ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
+                >
+                  {l === "bn" ? "বাংলা" : "English"}
+                </span>
+              ))}
+            </div>,
+          )}
+        </section>
+        <section className="mt-4 divide-y divide-border overflow-hidden rounded-3xl bg-card shadow-pill">
+          {row(<Headset className="h-4 w-4" />, bn ? "সহায়তা" : "Support", () =>
+            setView("support"),
+          )}
+          {row(
+            <MapPin className="h-4 w-4" />,
+            bn ? "আমাদের আউটলেট" : "Our outlets",
+            undefined,
+            "/outlets",
+          )}
+          {row(
+            <BadgeCheck className="h-4 w-4" />,
+            bn ? "আমাদের সম্পর্কে ও সার্টিফিকেট" : "About & certificates",
+            undefined,
+            "/certifications",
+          )}
+          {row(
+            <ShieldCheck className="h-4 w-4" />,
+            bn ? "গোপনীয়তা নীতি ও শর্তাবলি" : "Privacy & terms",
+            undefined,
+            "/privacy",
+          )}
+        </section>
+        <section className="mt-4 rounded-lg bg-card">
+          <button
+            type="button"
+            className="flex w-full items-center gap-3 p-4 text-left text-sm font-bold"
+            onClick={() => {
+              if (settings?.play_store_url)
+                window.open(settings.play_store_url, "_blank", "noopener,noreferrer");
+              else
+                toast.info(
+                  bn
+                    ? "Play Store link এখনো যোগ করা হয়নি"
+                    : "Play Store link has not been added yet",
+                );
+            }}
+          >
+            <Star className="h-4 w-4 text-accent-foreground" />
+            {bn ? "অ্যাপের রেটিং দিন" : "Rate Us"}
+            <ChevronRight className="ml-auto h-4 w-4" />
+          </button>
+        </section>
+        <SocialLinks bn={bn} />
+        {user && (
+          <section className="mt-4 overflow-hidden rounded-3xl bg-card shadow-pill">
+            {row(<LogOut className="h-4 w-4" />, bn ? "লগআউট" : "Log out", logout)}
+          </section>
+        )}
+      </>
+    );
   }
-  return <Shell title={bn ? "প্রোফাইল" : "Profile"} bottomBar={bar} onBack={view !== "home" ? () => setView("home") : undefined}>{body}</Shell>;
+  return (
+    <Shell
+      title={bn ? "প্রোফাইল" : "Profile"}
+      bottomBar={view === "auth" ? undefined : bar}
+      hideNavigation={view === "auth"}
+      onBack={view !== "home" ? () => setView("home") : undefined}
+    >
+      {body}
+    </Shell>
+  );
 }
 
-function AuthForm({ onDone }: { onDone: () => void }) {
+type ProfileRow =
+  { full_name: string; phone: string; email: string; avatar: string } | null | undefined;
+function EditProfile({
+  userId,
+  email,
+  initial,
+  onDone,
+}: {
+  userId: string;
+  email: string;
+  initial: ProfileRow;
+  onDone: () => void;
+}) {
   const { lang } = useStore();
   const bn = lang === "bn";
-  const [mode, setMode] = useState<"in" | "up">("in");
-  const [f, setF] = useState({ name: "", phone: "", email: "", pw: "" });
-  const [busy, setBusy] = useState(false);
-  const [sent, setSent] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
-  const submit = async () => {
-    if (!/^\S+@\S+\.\S+$/.test(f.email) || f.pw.length < 6) { toast.error(bn ? "সঠিক ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন" : "Valid email and 6+ char password required"); return; }
-    if (mode === "up" && (!f.name.trim() || !/^01\d{9}$/.test(f.phone))) { toast.error(bn ? "নাম ও সঠিক মোবাইল নম্বর দিন" : "Enter name and valid mobile"); return; }
-    setBusy(true);
-    if (mode === "in") {
-      const { error } = await supabase.auth.signInWithPassword({ email: f.email.trim(), password: f.pw });
-      setBusy(false);
-      if (error) { toast.error(bn ? "ইমেইল বা পাসওয়ার্ড ভুল, অথবা ইমেইল নিশ্চিত করা হয়নি" : error.message); return; }
-      toast.success(bn ? "লগইন সফল" : "Logged in"); onDone();
-    } else {
-      const { data, error } = await supabase.auth.signUp({ email: f.email.trim(), password: f.pw, options: { emailRedirectTo: `${window.location.origin}/profile`, data: { full_name: f.name.trim(), phone: f.phone } } });
-      setBusy(false);
-      if (error) { toast.error(error.message); return; }
-      localStorage.setItem("ecory-pending-profile", JSON.stringify({ full_name: f.name.trim(), phone: f.phone, email: f.email.trim() }));
-      if (data.session) { toast.success(bn ? "অ্যাকাউন্ট তৈরি হয়েছে" : "Account created"); onDone(); }
-      else setSent(true);
-    }
-  };
-  if (sent) return <div className="rounded-3xl bg-card p-6 text-center shadow-pill"><Mail className="mx-auto h-10 w-10 text-primary" /><h2 className="mt-3 font-extrabold">{bn ? "ইমেইল চেক করুন" : "Check your email"}</h2><p className="mt-2 text-sm text-muted-foreground">{bn ? "অ্যাকাউন্ট চালু করতে ইমেইলে পাঠানো লিংকে ক্লিক করুন, তারপর লগইন করুন।" : "Click the link we emailed to activate your account, then log in."}</p></div>;
-  return <div className="space-y-3">
-    <div className="grid grid-cols-2 rounded-full bg-card p-1 shadow-pill">{(["in", "up"] as const).map((m) => <button key={m} onClick={() => setMode(m)} className={`rounded-full py-2 text-sm font-bold ${mode === m ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>{m === "in" ? (bn ? "লগইন" : "Log in") : (bn ? "অ্যাকাউন্ট খুলুন" : "Sign up")}</button>)}</div>
-    {mode === "up" && <><input className={input} maxLength={100} placeholder={bn ? "আপনার নাম" : "Name"} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /><input className={input} maxLength={11} inputMode="tel" placeholder={bn ? "মোবাইল নম্বর" : "Mobile"} value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value.replace(/\D/g, "") })} /></>}
-    <input className={input} type="email" maxLength={255} placeholder={bn ? "ইমেইল" : "Email"} value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
-    <div className="relative"><input className={`${input} pr-12`} type={showPassword ? "text" : "password"} autoComplete={mode === "up" ? "new-password" : "current-password"} placeholder={bn ? "পাসওয়ার্ড" : "Password"} value={f.pw} onChange={(e) => setF({ ...f, pw: e.target.value })} /><button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-2 text-muted-foreground">{showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}</button></div>
-    <button disabled={busy} onClick={submit} className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-3.5 font-bold text-primary-foreground disabled:opacity-60">{busy && <Loader2 className="h-4 w-4 animate-spin" />}{mode === "in" ? (bn ? "লগইন" : "Log in") : (bn ? "অ্যাকাউন্ট খুলুন" : "Sign up")}</button>
-  </div>;
-}
-
-type ProfileRow = { full_name: string; phone: string; email: string; avatar: string } | null | undefined;
-function EditProfile({ userId, email, initial, onDone }: { userId: string; email: string; initial: ProfileRow; onDone: () => void }) {
-  const { lang } = useStore();
-  const bn = lang === "bn";
-  const [f, setF] = useState({ full_name: initial?.full_name ?? "", phone: initial?.phone ?? "", email: initial?.email || email, avatar: initial?.avatar ?? "" });
+  const [f, setF] = useState({
+    full_name: initial?.full_name ?? "",
+    phone: initial?.phone ?? "",
+    email: initial?.email || email,
+    avatar: initial?.avatar ?? "",
+  });
   const [busy, setBusy] = useState(false);
   const onPhoto = (file?: File) => {
     if (!file) return;
     const img = new Image();
-    img.onload = () => { const c = document.createElement("canvas"); const s = 200; c.width = s; c.height = s; const ctx = c.getContext("2d")!; const m = Math.min(img.width, img.height); ctx.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, s, s); setF((x) => ({ ...x, avatar: c.toDataURL("image/jpeg", 0.8) })); URL.revokeObjectURL(img.src); };
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      const s = 200;
+      c.width = s;
+      c.height = s;
+      const ctx = c.getContext("2d")!;
+      const m = Math.min(img.width, img.height);
+      ctx.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, s, s);
+      setF((x) => ({ ...x, avatar: c.toDataURL("image/jpeg", 0.8) }));
+      URL.revokeObjectURL(img.src);
+    };
     img.src = URL.createObjectURL(file);
   };
   const save = async () => {
-    if (!f.full_name.trim() || (f.phone && !/^01\d{9}$/.test(f.phone))) { toast.error(bn ? "নাম ও সঠিক মোবাইল নম্বর দিন" : "Enter name and valid mobile"); return; }
+    if (!f.full_name.trim() || (f.phone && !/^01\d{9}$/.test(f.phone))) {
+      toast.error(bn ? "নাম ও সঠিক মোবাইল নম্বর দিন" : "Enter name and valid mobile");
+      return;
+    }
     setBusy(true);
-    const { error } = await supabase.from("profiles").upsert({ id: userId, full_name: f.full_name.trim().slice(0, 100), phone: f.phone, email: f.email.trim().slice(0, 255), avatar: f.avatar, updated_at: new Date().toISOString() });
+    const { error } = await supabase
+      .from("profiles")
+      .upsert({
+        id: userId,
+        full_name: f.full_name.trim().slice(0, 100),
+        phone: f.phone,
+        email: f.email.trim().slice(0, 255),
+        avatar: f.avatar,
+        updated_at: new Date().toISOString(),
+      });
     setBusy(false);
-    if (error) { toast.error(bn ? "সেভ হয়নি" : error.message); return; }
-    toast.success(bn ? "প্রোফাইল সেভ হয়েছে" : "Profile saved"); onDone();
+    if (error) {
+      toast.error(bn ? "সেভ হয়নি" : error.message);
+      return;
+    }
+    toast.success(bn ? "প্রোফাইল সেভ হয়েছে" : "Profile saved");
+    onDone();
   };
-  return <div className="space-y-3">
-    <label className="mx-auto flex w-fit cursor-pointer flex-col items-center gap-2">{f.avatar ? <img src={f.avatar} alt="" className="h-24 w-24 rounded-full object-cover" /> : <span className="flex h-24 w-24 items-center justify-center rounded-full bg-secondary"><UserRound className="h-10 w-10 text-muted-foreground" /></span>}<span className="text-xs font-bold text-primary">{bn ? "ছবি পরিবর্তন" : "Change photo"}</span><input type="file" accept="image/*" className="hidden" onChange={(e) => onPhoto(e.target.files?.[0])} /></label>
-    <input className={input} maxLength={100} placeholder={bn ? "নাম" : "Name"} value={f.full_name} onChange={(e) => setF({ ...f, full_name: e.target.value })} />
-    <input className={input} maxLength={11} inputMode="tel" placeholder={bn ? "মোবাইল নম্বর" : "Mobile"} value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value.replace(/\D/g, "") })} />
-    <input className={input} type="email" maxLength={255} placeholder={bn ? "ইমেইল (ঐচ্ছিক)" : "Email (optional)"} value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
-    <button disabled={busy} onClick={save} className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-3.5 font-bold text-primary-foreground disabled:opacity-60">{busy && <Loader2 className="h-4 w-4 animate-spin" />}{bn ? "সেভ করুন" : "Save"}</button>
-  </div>;
+  return (
+    <div className="space-y-3">
+      <label className="mx-auto flex w-fit cursor-pointer flex-col items-center gap-2">
+        {f.avatar ? (
+          <img src={f.avatar} alt="" className="h-24 w-24 rounded-full object-cover" />
+        ) : (
+          <span className="flex h-24 w-24 items-center justify-center rounded-full bg-secondary">
+            <UserRound className="h-10 w-10 text-muted-foreground" />
+          </span>
+        )}
+        <span className="text-xs font-bold text-primary">
+          {bn ? "ছবি পরিবর্তন" : "Change photo"}
+        </span>
+        <input
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={(e) => onPhoto(e.target.files?.[0])}
+        />
+      </label>
+      <input
+        className={input}
+        maxLength={100}
+        placeholder={bn ? "নাম" : "Name"}
+        value={f.full_name}
+        onChange={(e) => setF({ ...f, full_name: e.target.value })}
+      />
+      <input
+        className={input}
+        maxLength={11}
+        inputMode="tel"
+        placeholder={bn ? "মোবাইল নম্বর" : "Mobile"}
+        value={f.phone}
+        onChange={(e) => setF({ ...f, phone: e.target.value.replace(/\D/g, "") })}
+      />
+      <input
+        className={input}
+        type="email"
+        maxLength={255}
+        placeholder={bn ? "ইমেইল (ঐচ্ছিক)" : "Email (optional)"}
+        value={f.email}
+        onChange={(e) => setF({ ...f, email: e.target.value })}
+      />
+      <button
+        disabled={busy}
+        onClick={save}
+        className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-3.5 font-bold text-primary-foreground disabled:opacity-60"
+      >
+        {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+        {bn ? "সেভ করুন" : "Save"}
+      </button>
+    </div>
+  );
 }
 
 const STEPS = ["pending", "confirmed", "shipped", "delivered"] as const;
-const STATUS_BN: Record<string, string> = { pending: "অপেক্ষমাণ", confirmed: "কনফার্মড", shipped: "পথে আছে", delivered: "ডেলিভারড", cancelled: "বাতিল" };
+const STATUS_BN: Record<string, string> = {
+  pending: "অপেক্ষমাণ",
+  confirmed: "কনফার্মড",
+  shipped: "পথে আছে",
+  delivered: "ডেলিভারড",
+  cancelled: "বাতিল",
+};
 type OrderItem = { name: string; qty: number; price: number; variant?: string; image?: string };
 function Orders({ userId }: { userId: string }) {
   const { lang } = useStore();
@@ -176,30 +442,129 @@ function Orders({ userId }: { userId: string }) {
   const q = useQuery({
     queryKey: ["myorders", userId],
     queryFn: async () => {
-      const { data, error } = await supabase.from("orders").select("id, code, status, total, subtotal, delivery_fee, payment_method, items, address, created_at").eq("user_id", userId).order("created_at", { ascending: false });
+      const { data, error } = await supabase
+        .from("orders")
+        .select(
+          "id, code, status, total, subtotal, delivery_fee, payment_method, items, address, created_at",
+        )
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false });
       if (error) throw error;
       return data;
     },
   });
   if (q.isLoading) return <Loader2 className="mx-auto mt-10 h-6 w-6 animate-spin text-primary" />;
-  if (q.error) return <p className="text-center text-sm text-destructive">{bn ? "অর্ডার লোড হয়নি" : "Could not load orders"}</p>;
-  if (!q.data?.length) return <div className="py-10 text-center"><Package className="mx-auto h-10 w-10 text-muted-foreground" /><p className="mt-3 text-sm text-muted-foreground">{bn ? "এখনও কোনো অর্ডার নেই" : "No orders yet"}</p><Link to="/products" search={{ category: undefined }} className="mt-4 inline-block rounded-full bg-primary px-5 py-2 text-sm font-bold text-primary-foreground">{bn ? "কেনাকাটা শুরু করুন" : "Start shopping"}</Link></div>;
-  return <div className="space-y-3">{q.data.map((o) => {
-    const idx = STEPS.indexOf(o.status as (typeof STEPS)[number]);
-    const items = (o.items as unknown as OrderItem[]) ?? [];
-    return <div key={o.id} className="rounded-3xl bg-card p-4 shadow-pill">
-      <button onClick={() => setOpen(open === o.id ? null : o.id)} className="flex w-full items-center justify-between text-left"><div><p className="font-extrabold tracking-wide">{o.code}</p><p className="text-xs text-muted-foreground">{new Date(o.created_at).toLocaleDateString(bn ? "bn-BD" : "en-GB")}</p></div><div className="text-right"><span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${o.status === "cancelled" ? "bg-destructive/10 text-destructive" : "bg-primary-soft text-accent-foreground"}`}>{bn ? STATUS_BN[o.status] ?? o.status : o.status}</span><p className="mt-1 text-sm font-bold">{BDT(o.total)}</p></div></button>
-      {open === o.id && <div className="mt-4 space-y-3 border-t pt-4">
-        {o.status !== "cancelled" && <div className="flex items-center">{STEPS.map((s, i) => <div key={s} className="flex flex-1 flex-col items-center gap-1"><span className={`flex h-7 w-7 items-center justify-center rounded-full ${i <= idx ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"}`}><Check className="h-3.5 w-3.5" /></span><span className="text-[10px]">{bn ? STATUS_BN[s] : s}</span></div>)}</div>}
-        {items.map((it, i) => <div key={i} className="flex items-center gap-3 text-sm">{it.image && <img src={it.image} alt="" className="h-10 w-10 rounded-xl bg-secondary object-contain p-1" />}<span className="flex-1">{it.name}{it.variant ? ` · ${it.variant}` : ""} × {it.qty}</span><span className="font-bold">{BDT(it.price * it.qty)}</span></div>)}
-        <div className="text-xs text-muted-foreground">{bn ? "ডেলিভারি" : "Delivery"}: {BDT(o.delivery_fee)} · {o.address}</div>
-        <Link to="/track" search={{ code: o.code }} className="inline-flex items-center gap-1 text-xs font-bold text-primary"><PackageSearch className="h-4 w-4" />{bn ? "ট্র্যাকিং পেজে দেখুন" : "Open tracking"}</Link>
-      </div>}
-    </div>;
-  })}</div>;
+  if (q.error)
+    return (
+      <p className="text-center text-sm text-destructive">
+        {bn ? "অর্ডার লোড হয়নি" : "Could not load orders"}
+      </p>
+    );
+  if (!q.data?.length)
+    return (
+      <div className="py-10 text-center">
+        <Package className="mx-auto h-10 w-10 text-muted-foreground" />
+        <p className="mt-3 text-sm text-muted-foreground">
+          {bn ? "এখনও কোনো অর্ডার নেই" : "No orders yet"}
+        </p>
+        <Link
+          to="/products"
+          search={{ category: undefined }}
+          className="mt-4 inline-block rounded-full bg-primary px-5 py-2 text-sm font-bold text-primary-foreground"
+        >
+          {bn ? "কেনাকাটা শুরু করুন" : "Start shopping"}
+        </Link>
+      </div>
+    );
+  return (
+    <div className="space-y-3">
+      {q.data.map((o) => {
+        const idx = STEPS.indexOf(o.status as (typeof STEPS)[number]);
+        const items = (o.items as unknown as OrderItem[]) ?? [];
+        return (
+          <div key={o.id} className="rounded-3xl bg-card p-4 shadow-pill">
+            <button
+              onClick={() => setOpen(open === o.id ? null : o.id)}
+              className="flex w-full items-center justify-between text-left"
+            >
+              <div>
+                <p className="font-extrabold tracking-wide">{o.code}</p>
+                <p className="text-xs text-muted-foreground">
+                  {new Date(o.created_at).toLocaleDateString(bn ? "bn-BD" : "en-GB")}
+                </p>
+              </div>
+              <div className="text-right">
+                <span
+                  className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${o.status === "cancelled" ? "bg-destructive/10 text-destructive" : "bg-primary-soft text-accent-foreground"}`}
+                >
+                  {bn ? (STATUS_BN[o.status] ?? o.status) : o.status}
+                </span>
+                <p className="mt-1 text-sm font-bold text-accent-foreground">{BDT(o.total)}</p>
+              </div>
+            </button>
+            {open === o.id && (
+              <div className="mt-4 space-y-3 border-t pt-4">
+                {o.status !== "cancelled" && (
+                  <div className="flex items-center">
+                    {STEPS.map((s, i) => (
+                      <div key={s} className="flex flex-1 flex-col items-center gap-1">
+                        <span
+                          className={`flex h-7 w-7 items-center justify-center rounded-full ${i <= idx ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"}`}
+                        >
+                          <Check className="h-3.5 w-3.5" />
+                        </span>
+                        <span className="text-[10px]">{bn ? STATUS_BN[s] : s}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {items.map((it, i) => (
+                  <div key={i} className="flex items-center gap-3 text-sm">
+                    {it.image && (
+                      <img
+                        src={it.image}
+                        alt=""
+                        className="h-10 w-10 rounded-xl bg-secondary object-contain p-1"
+                      />
+                    )}
+                    <span className="flex-1">
+                      {it.name}
+                      {it.variant ? ` · ${it.variant}` : ""} × {it.qty}
+                    </span>
+                    <span className="font-bold text-accent-foreground">
+                      {BDT(it.price * it.qty)}
+                    </span>
+                  </div>
+                ))}
+                <div className="text-xs text-muted-foreground">
+                  {bn ? "ডেলিভারি" : "Delivery"}: {BDT(o.delivery_fee)} · {o.address}
+                </div>
+                <Link
+                  to="/track"
+                  search={{ code: o.code }}
+                  className="inline-flex items-center gap-1 text-xs font-bold text-primary"
+                >
+                  <PackageSearch className="h-4 w-4" />
+                  {bn ? "ট্র্যাকিং পেজে দেখুন" : "Open tracking"}
+                </Link>
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
 }
 
-type Addr = { id?: string; label: string; name: string; phone: string; address: string; area: "dhaka" | "outside"; is_default: boolean };
+type Addr = {
+  id?: string;
+  label: string;
+  name: string;
+  phone: string;
+  address: string;
+  area: "dhaka" | "outside";
+  is_default: boolean;
+};
 function Addresses({ userId }: { userId: string }) {
   const { lang } = useStore();
   const bn = lang === "bn";
@@ -208,7 +573,11 @@ function Addresses({ userId }: { userId: string }) {
   const q = useQuery({
     queryKey: ["addresses", userId],
     queryFn: async () => {
-      const { data, error } = await supabase.from("addresses").select("*").eq("user_id", userId).order("created_at");
+      const { data, error } = await supabase
+        .from("addresses")
+        .select("*")
+        .eq("user_id", userId)
+        .order("created_at");
       if (error) throw error;
       return data;
     },
@@ -221,31 +590,175 @@ function Addresses({ userId }: { userId: string }) {
   };
   const save = async () => {
     if (!edit) return;
-    if (!edit.name.trim() || !/^01\d{9}$/.test(edit.phone) || edit.address.trim().length < 5) { toast.error(bn ? "নাম, মোবাইল ও ঠিকানা দিন" : "Name, mobile and address required"); return; }
-    const row = { label: edit.label.slice(0, 40), name: edit.name.trim().slice(0, 100), phone: edit.phone, address: edit.address.trim().slice(0, 500), area: edit.area, user_id: userId, is_default: edit.is_default || !q.data?.length };
-    if (row.is_default) await supabase.from("addresses").update({ is_default: false }).eq("user_id", userId);
-    const { error } = edit.id ? await supabase.from("addresses").update(row).eq("id", edit.id) : await supabase.from("addresses").insert(row);
-    if (error) { toast.error(bn ? "সেভ হয়নি" : error.message); return; }
-    setEdit(null); refresh(); toast.success(bn ? "ঠিকানা সেভ হয়েছে" : "Address saved");
+    if (!edit.name.trim() || !/^01\d{9}$/.test(edit.phone) || edit.address.trim().length < 5) {
+      toast.error(bn ? "নাম, মোবাইল ও ঠিকানা দিন" : "Name, mobile and address required");
+      return;
+    }
+    const row = {
+      label: edit.label.slice(0, 40),
+      name: edit.name.trim().slice(0, 100),
+      phone: edit.phone,
+      address: edit.address.trim().slice(0, 500),
+      area: edit.area,
+      user_id: userId,
+      is_default: edit.is_default || !q.data?.length,
+    };
+    if (row.is_default)
+      await supabase.from("addresses").update({ is_default: false }).eq("user_id", userId);
+    const { error } = edit.id
+      ? await supabase.from("addresses").update(row).eq("id", edit.id)
+      : await supabase.from("addresses").insert(row);
+    if (error) {
+      toast.error(bn ? "সেভ হয়নি" : error.message);
+      return;
+    }
+    setEdit(null);
+    refresh();
+    toast.success(bn ? "ঠিকানা সেভ হয়েছে" : "Address saved");
   };
-  const del = async (id: string) => { await supabase.from("addresses").delete().eq("id", id); refresh(); };
-  if (edit) return <div className="space-y-3">
-    <input className={input} maxLength={40} placeholder={bn ? "লেবেল (বাসা / অফিস)" : "Label (Home / Office)"} value={edit.label} onChange={(e) => setEdit({ ...edit, label: e.target.value })} />
-    <input className={input} maxLength={100} placeholder={bn ? "প্রাপকের নাম" : "Recipient name"} value={edit.name} onChange={(e) => setEdit({ ...edit, name: e.target.value })} />
-    <input className={input} maxLength={11} inputMode="tel" placeholder={bn ? "মোবাইল নম্বর" : "Mobile"} value={edit.phone} onChange={(e) => setEdit({ ...edit, phone: e.target.value.replace(/\D/g, "") })} />
-    <textarea className={input} rows={2} maxLength={500} placeholder={bn ? "পূর্ণ ঠিকানা" : "Full address"} value={edit.address} onChange={(e) => setEdit({ ...edit, address: e.target.value })} />
-    <div className="grid grid-cols-2 gap-2">{(["dhaka", "outside"] as const).map((a) => <button key={a} onClick={() => setEdit({ ...edit, area: a })} className={`rounded-2xl py-3 text-sm font-semibold shadow-pill ${edit.area === a ? "bg-primary text-primary-foreground" : "bg-card"}`}>{a === "dhaka" ? (bn ? "ঢাকার ভিতরে" : "Inside Dhaka") : (bn ? "ঢাকার বাইরে" : "Outside Dhaka")}</button>)}</div>
-    <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={edit.is_default} onChange={(e) => setEdit({ ...edit, is_default: e.target.checked })} />{bn ? "ডিফল্ট ঠিকানা" : "Default address"}</label>
-    <div className="flex gap-2"><button onClick={() => setEdit(null)} className="flex-1 rounded-2xl bg-card py-3 font-bold shadow-pill">{bn ? "বাতিল" : "Cancel"}</button><button onClick={save} className="flex-1 rounded-2xl bg-primary py-3 font-bold text-primary-foreground">{bn ? "সেভ" : "Save"}</button></div>
-  </div>;
-  return <div className="space-y-3">
-    {q.isLoading ? <Loader2 className="mx-auto h-6 w-6 animate-spin text-primary" /> : !q.data?.length ? <p className="py-6 text-center text-sm text-muted-foreground">{bn ? "কোনো ঠিকানা সেভ করা নেই" : "No saved addresses"}</p> : q.data.map((a) => <div key={a.id} className="rounded-3xl bg-card p-4 shadow-pill">
-      <div className="flex items-start justify-between gap-2"><div><p className="font-extrabold">{a.label || a.name} {a.is_default && <span className="ml-1 rounded-full bg-primary-soft px-2 py-0.5 text-[10px] font-bold text-accent-foreground">{bn ? "ডিফল্ট" : "Default"}</span>}</p><p className="text-xs text-muted-foreground">{a.name} · {a.phone}</p><p className="mt-1 text-sm">{a.address}</p></div>
-        <div className="flex gap-1"><button aria-label="edit" onClick={() => setEdit({ ...a, area: a.area as Addr["area"] })} className="rounded-full bg-secondary p-2"><Pencil className="h-3.5 w-3.5" /></button><button aria-label="delete" onClick={() => del(a.id)} className="rounded-full bg-secondary p-2 text-destructive"><Trash2 className="h-3.5 w-3.5" /></button></div></div>
-      {!a.is_default && <button onClick={() => makeDefault(a.id)} className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-primary"><Star className="h-3.5 w-3.5" />{bn ? "ডিফল্ট করুন" : "Set default"}</button>}
-    </div>)}
-    <button onClick={() => setEdit({ label: "", name: "", phone: "", address: "", area: "dhaka", is_default: false })} className="w-full rounded-2xl bg-primary py-3.5 font-bold text-primary-foreground">{bn ? "+ নতুন ঠিকানা" : "+ Add address"}</button>
-  </div>;
+  const del = async (id: string) => {
+    await supabase.from("addresses").delete().eq("id", id);
+    refresh();
+  };
+  if (edit)
+    return (
+      <div className="space-y-3">
+        <input
+          className={input}
+          maxLength={40}
+          placeholder={bn ? "লেবেল (বাসা / অফিস)" : "Label (Home / Office)"}
+          value={edit.label}
+          onChange={(e) => setEdit({ ...edit, label: e.target.value })}
+        />
+        <input
+          className={input}
+          maxLength={100}
+          placeholder={bn ? "প্রাপকের নাম" : "Recipient name"}
+          value={edit.name}
+          onChange={(e) => setEdit({ ...edit, name: e.target.value })}
+        />
+        <input
+          className={input}
+          maxLength={11}
+          inputMode="tel"
+          placeholder={bn ? "মোবাইল নম্বর" : "Mobile"}
+          value={edit.phone}
+          onChange={(e) => setEdit({ ...edit, phone: e.target.value.replace(/\D/g, "") })}
+        />
+        <textarea
+          className={input}
+          rows={2}
+          maxLength={500}
+          placeholder={bn ? "পূর্ণ ঠিকানা" : "Full address"}
+          value={edit.address}
+          onChange={(e) => setEdit({ ...edit, address: e.target.value })}
+        />
+        <div className="grid grid-cols-2 gap-2">
+          {(["dhaka", "outside"] as const).map((a) => (
+            <button
+              key={a}
+              onClick={() => setEdit({ ...edit, area: a })}
+              className={`rounded-2xl py-3 text-sm font-semibold shadow-pill ${edit.area === a ? "bg-primary text-primary-foreground" : "bg-card"}`}
+            >
+              {a === "dhaka"
+                ? bn
+                  ? "ঢাকার ভিতরে"
+                  : "Inside Dhaka"
+                : bn
+                  ? "ঢাকার বাইরে"
+                  : "Outside Dhaka"}
+            </button>
+          ))}
+        </div>
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={edit.is_default}
+            onChange={(e) => setEdit({ ...edit, is_default: e.target.checked })}
+          />
+          {bn ? "ডিফল্ট ঠিকানা" : "Default address"}
+        </label>
+        <div className="flex gap-2">
+          <button
+            onClick={() => setEdit(null)}
+            className="flex-1 rounded-2xl bg-card py-3 font-bold shadow-pill"
+          >
+            {bn ? "বাতিল" : "Cancel"}
+          </button>
+          <button
+            onClick={save}
+            className="flex-1 rounded-2xl bg-primary py-3 font-bold text-primary-foreground"
+          >
+            {bn ? "সেভ" : "Save"}
+          </button>
+        </div>
+      </div>
+    );
+  return (
+    <div className="space-y-3">
+      {q.isLoading ? (
+        <Loader2 className="mx-auto h-6 w-6 animate-spin text-primary" />
+      ) : !q.data?.length ? (
+        <p className="py-6 text-center text-sm text-muted-foreground">
+          {bn ? "কোনো ঠিকানা সেভ করা নেই" : "No saved addresses"}
+        </p>
+      ) : (
+        q.data.map((a) => (
+          <div key={a.id} className="rounded-3xl bg-card p-4 shadow-pill">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <p className="font-extrabold">
+                  {a.label || a.name}{" "}
+                  {a.is_default && (
+                    <span className="ml-1 rounded-full bg-primary-soft px-2 py-0.5 text-[10px] font-bold text-accent-foreground">
+                      {bn ? "ডিফল্ট" : "Default"}
+                    </span>
+                  )}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {a.name} · {a.phone}
+                </p>
+                <p className="mt-1 text-sm">{a.address}</p>
+              </div>
+              <div className="flex gap-1">
+                <button
+                  aria-label="edit"
+                  onClick={() => setEdit({ ...a, area: a.area as Addr["area"] })}
+                  className="rounded-full bg-secondary p-2"
+                >
+                  <Pencil className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  aria-label="delete"
+                  onClick={() => del(a.id)}
+                  className="rounded-full bg-secondary p-2 text-destructive"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+            {!a.is_default && (
+              <button
+                onClick={() => makeDefault(a.id)}
+                className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-primary"
+              >
+                <Star className="h-3.5 w-3.5" />
+                {bn ? "ডিফল্ট করুন" : "Set default"}
+              </button>
+            )}
+          </div>
+        ))
+      )}
+      <button
+        onClick={() =>
+          setEdit({ label: "", name: "", phone: "", address: "", area: "dhaka", is_default: false })
+        }
+        className="w-full rounded-2xl bg-primary py-3.5 font-bold text-primary-foreground"
+      >
+        {bn ? "+ নতুন ঠিকানা" : "+ Add address"}
+      </button>
+    </div>
+  );
 }
 
 function Support() {
@@ -253,29 +766,98 @@ function Support() {
   const { lang } = useStore();
   const bn = lang === "bn";
   const items = [
-    { href: SUPPORT.callHref, icon: Phone, label: bn ? "কল করুন" : "Call us", sub: SUPPORT.callDisplay },
-    { href: SUPPORT.whatsappHref, icon: MessageCircle, label: "WhatsApp", sub: SUPPORT.whatsappDisplay },
+    {
+      href: SUPPORT.callHref,
+      icon: Phone,
+      label: bn ? "কল করুন" : "Call us",
+      sub: SUPPORT.callDisplay,
+    },
+    {
+      href: SUPPORT.whatsappHref,
+      icon: MessageCircle,
+      label: "WhatsApp",
+      sub: SUPPORT.whatsappDisplay,
+    },
   ];
-  return <div className="space-y-3">
-    {items.map((i) => <a key={i.href} href={i.href} target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-3xl bg-card p-4 shadow-pill"><span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary text-primary-foreground"><i.icon className="h-5 w-5" /></span><div><p className="font-extrabold">{i.label}</p><p className="text-sm text-muted-foreground">{i.sub}</p></div></a>)}
-    <p className="rounded-2xl bg-primary-soft p-3 text-xs text-accent-foreground">{bn ? "ইমেইল সহায়তার ঠিকানা এখনো যোগ করা হয়নি।" : "Support email has not been configured yet."}</p>
-  </div>;
+  return (
+    <div className="space-y-3">
+      {items.map((i) => (
+        <a
+          key={i.href}
+          href={i.href}
+          target="_blank"
+          rel="noreferrer"
+          className="flex items-center gap-3 rounded-3xl bg-card p-4 shadow-pill"
+        >
+          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
+            <i.icon className="h-5 w-5" />
+          </span>
+          <div>
+            <p className="font-extrabold">{i.label}</p>
+            <p className="text-sm text-muted-foreground">{i.sub}</p>
+          </div>
+        </a>
+      ))}
+      <p className="rounded-2xl bg-primary-soft p-3 text-xs text-accent-foreground">
+        {bn
+          ? "ইমেইল সহায়তার ঠিকানা এখনো যোগ করা হয়নি।"
+          : "Support email has not been configured yet."}
+      </p>
+    </div>
+  );
 }
 
 // Save signup metadata only for the authenticated account.
 function usePendingProfile() {
+  const qc = useQueryClient();
   const { user } = useSession();
   useEffect(() => {
     if (!user) return;
     const raw = localStorage.getItem("ecory-pending-profile");
-    const meta = user.user_metadata as { full_name?: string; phone?: string };
+    const meta = user.user_metadata as { full_name?: string; phone?: string; address?: string };
     let pending: { full_name?: string; phone?: string; email?: string } | null = null;
-    try { pending = raw ? JSON.parse(raw) : null; } catch { localStorage.removeItem("ecory-pending-profile"); }
+    try {
+      pending = raw ? JSON.parse(raw) : null;
+    } catch {
+      localStorage.removeItem("ecory-pending-profile");
+    }
     const p = meta?.full_name ? meta : pending?.email === user.email ? pending : null;
     if (!p) return;
-    supabase.from("profiles").select("id").eq("id", user.id).maybeSingle().then(async ({ data }) => {
-      if (!data) await supabase.from("profiles").insert({ id: user.id, full_name: p.full_name ?? "", phone: p.phone ?? "", email: user.email ?? "" });
-      localStorage.removeItem("ecory-pending-profile");
-    });
+    supabase
+      .from("profiles")
+      .select("id")
+      .eq("id", user.id)
+      .maybeSingle()
+      .then(async ({ data }) => {
+        if (!data)
+          await supabase
+            .from("profiles")
+            .insert({
+              id: user.id,
+              full_name: p.full_name ?? "",
+              phone: (p.phone ?? user.phone ?? "").replace(/^\+88/, ""),
+              email: user.email ?? "",
+            });
+        if (meta.address?.trim()) {
+          const { data: addresses } = await supabase
+            .from("addresses")
+            .select("id")
+            .eq("user_id", user.id)
+            .limit(1);
+          if (!addresses?.length)
+            await supabase
+              .from("addresses")
+              .insert({
+                user_id: user.id,
+                name: meta.full_name ?? "",
+                phone: (meta.phone ?? user.phone ?? "").replace(/^\+88/, ""),
+                address: meta.address.trim().slice(0, 500),
+                label: "Home",
+                area: "outside",
+                is_default: true,
+              });
+        }
+        localStorage.removeItem("ecory-pending-profile");
+      });
   }, [user?.id]);
 }

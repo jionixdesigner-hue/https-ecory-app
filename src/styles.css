@@ -140,12 +140,20 @@
 }
 
 @keyframes card-rise {
-  from { opacity: 0; transform: translateY(12px) rotateX(2deg); }
-  to { opacity: 1; transform: translateY(0) rotateX(0); }
+  from {
+    opacity: 0;
+    transform: translateY(12px) rotateX(2deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotateX(0);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
@@ -156,13 +164,116 @@
 /* Reusable banner container: small shallow bottom-centre curve (80px x 7px) */
 .banner-mask {
   --curve: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 8' preserveAspectRatio='none'%3E%3Cpath d='M0 0H80V8C68 8 62 1 40 1C18 1 12 8 0 8Z'/%3E%3C/svg%3E");
-  -webkit-mask: linear-gradient(#000,#000) top / 100% calc(100% - 8px) no-repeat, var(--curve) bottom center / 80px 8px no-repeat, linear-gradient(#000,#000) bottom left / calc(50% - 40px) 8px no-repeat, linear-gradient(#000,#000) bottom right / calc(50% - 40px) 8px no-repeat;
-  mask: linear-gradient(#000,#000) top / 100% calc(100% - 8px) no-repeat, var(--curve) bottom center / 80px 8px no-repeat, linear-gradient(#000,#000) bottom left / calc(50% - 40px) 8px no-repeat, linear-gradient(#000,#000) bottom right / calc(50% - 40px) 8px no-repeat;
+  -webkit-mask:
+    linear-gradient(#000, #000) top / 100% calc(100% - 8px) no-repeat,
+    var(--curve) bottom center / 80px 8px no-repeat,
+    linear-gradient(#000, #000) bottom left / calc(50% - 40px) 8px no-repeat,
+    linear-gradient(#000, #000) bottom right / calc(50% - 40px) 8px no-repeat;
+  mask:
+    linear-gradient(#000, #000) top / 100% calc(100% - 8px) no-repeat,
+    var(--curve) bottom center / 80px 8px no-repeat,
+    linear-gradient(#000, #000) bottom left / calc(50% - 40px) 8px no-repeat,
+    linear-gradient(#000, #000) bottom right / calc(50% - 40px) 8px no-repeat;
 }
 
 /* Stable geometry lets labels move instead of changing flex direction. */
-.ecory-nav-item { transition: flex 320ms cubic-bezier(.22,1,.36,1), background-color 240ms ease; }
-.ecory-nav-icon { left:50%; top:7px; transform:translateX(-50%); transition:left 320ms cubic-bezier(.22,1,.36,1),top 320ms cubic-bezier(.22,1,.36,1),transform 320ms cubic-bezier(.22,1,.36,1); }
-.ecory-nav-label { left:50%; bottom:8px; transform:translateX(-50%); transition:left 320ms cubic-bezier(.22,1,.36,1),bottom 320ms cubic-bezier(.22,1,.36,1),transform 320ms cubic-bezier(.22,1,.36,1); }
-.ecory-nav-item.is-active .ecory-nav-icon { left:8px; top:14px; transform:translateX(0); }
-.ecory-nav-item.is-active .ecory-nav-label { left:39px; right:5px; bottom:23px; transform:translateX(0); text-align:left; }
+.ecory-nav-item {
+  transition:
+    flex 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 240ms ease;
+}
+.ecory-nav-icon {
+  left: 50%;
+  top: 7px;
+  transform: translateX(-50%);
+  transition:
+    left 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    top 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ecory-nav-label {
+  left: 50%;
+  bottom: 8px;
+  transform: translateX(-50%);
+  transition:
+    left 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    bottom 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ecory-nav-item.is-active .ecory-nav-icon {
+  left: 8px;
+  top: 14px;
+  transform: translateX(0);
+}
+.ecory-nav-item.is-active .ecory-nav-label {
+  left: 39px;
+  right: 5px;
+  bottom: 23px;
+  transform: translateX(0);
+  text-align: left;
+}
+
+/* Storefront shape refresh; keep admin independently styled. */
+.ecory-consumer {
+  --radius: 0.5rem;
+}
+.ecory-consumer main [class*="rounded-2xl"],
+.ecory-consumer main [class*="rounded-3xl"],
+.ecory-consumer main [class*="rounded-4xl"],
+.ecory-consumer main [class*="rounded-["] {
+  border-radius: 10px;
+}
+.ecory-consumer main button.rounded-full,
+.ecory-consumer main a.rounded-full,
+.ecory-consumer main label.rounded-full {
+  border-radius: 8px;
+}
+.ecory-consumer .ecory-order-bar,
+.ecory-consumer .ecory-order-bar button,
+.ecory-consumer nav .rounded-full,
+.ecory-consumer .ecory-round-icon {
+  border-radius: 9999px;
+}
+.product-card img {
+  filter: none;
+  box-shadow: none;
+}
+.offer-ticker-motion {
+  display: inline-block;
+  min-width: max-content;
+  padding-left: 100%;
+  animation: ecory-offer-slide 25s linear infinite;
+}
+.offer-ticker:hover .offer-ticker-motion,
+.offer-ticker:focus-within .offer-ticker-motion {
+  animation-play-state: paused;
+}
+@keyframes ecory-offer-slide {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .offer-ticker-motion {
+    animation: none;
+    padding-left: 12px;
+    white-space: normal;
+  }
+}
+
+/* Active nav labels grow after sliding beside the icon. */
+.ecory-nav-label {
+  transition:
+    left 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    bottom 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    font-size 320ms ease;
+}
+.ecory-nav-item.is-active .ecory-nav-label {
+  font-size: 12px;
+  font-weight: 800;
+  bottom: 22px;
+}

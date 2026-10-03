@@ -1,24 +1,63 @@
 import { Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import { useCategories, type Lang } from "@/lib/store";
 import { CATEGORY_ICONS } from "@/lib/catalog";
-
-export function CategoryRail({ lang, active, onSelect }: { lang: Lang; active?: string | null; onSelect?: (key: string) => void }) {
+export function CategoryRail({
+  lang,
+  active,
+  onSelect,
+}: {
+  lang: Lang;
+  active?: string | null;
+  onSelect?: (key: string) => void;
+}) {
   const { data: cats = [] } = useCategories();
+  const [expanded, setExpanded] = useState(false);
+  const visible = expanded ? cats : cats.slice(0, 4);
   return (
-    <div className="no-scrollbar -mx-5 flex snap-x gap-2 overflow-x-auto px-5 pb-1">
-      {cats.map((c) => {
-        const on = active === c.key;
-        const body = (
-          <>
-            <span className="min-w-0 flex-1 truncate text-left text-[12px] font-bold leading-tight">{c[lang]}</span>
-            <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${on ? "bg-background/15" : "bg-card"}`}>
-              <img src={c.icon || CATEGORY_ICONS[c.key]} alt="" className={`h-5 w-5 object-contain ${on ? "brightness-0" : ""}`} />
-            </span>
-          </>
-        );
-        const cls = `flex h-11 w-[136px] shrink-0 snap-start items-center gap-2 rounded-xl px-3 transition ${on ? "bg-primary text-primary-foreground" : "bg-[oklch(0.94_0.004_110)] text-foreground"}`;
-        return onSelect ? <button key={c.key} type="button" onClick={() => onSelect(c.key)} className={cls}>{body}</button> : <Link key={c.key} to="/products" search={{ category: c.key }} className={cls}>{body}</Link>;
-      })}
+    <div>
+      <div className="grid grid-cols-2 gap-2">
+        {visible.map((c) => {
+          const body = (
+            <>
+              <span className="min-w-0 flex-1 text-left text-xs font-bold">{c[lang]}</span>
+              <img
+                src={c.icon || CATEGORY_ICONS[c.key]}
+                alt=""
+                className="h-9 w-9 shrink-0 object-contain"
+              />
+            </>
+          );
+          const cls = `flex min-h-16 items-center gap-2 rounded-lg border px-3 py-2 transition-colors ${active === c.key ? "border-primary bg-primary text-ink" : "border-border/50 bg-white text-foreground"}`;
+          return onSelect ? (
+            <button key={c.key} type="button" onClick={() => onSelect(c.key)} className={cls}>
+              {body}
+            </button>
+          ) : (
+            <Link key={c.key} to="/products" search={{ category: c.key }} className={cls}>
+              {body}
+            </Link>
+          );
+        })}
+      </div>
+      {cats.length > 4 && (
+        <button
+          type="button"
+          aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}
+          className="mx-auto mt-3 flex items-center gap-2 rounded-lg border bg-white px-5 py-2 text-xs font-bold"
+        >
+          {lang === "bn"
+            ? expanded
+              ? "কম দেখুন"
+              : "আরও দেখুন"
+            : expanded
+              ? "See less"
+              : "See more"}
+          {expanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+        </button>
+      )}
     </div>
   );
 }

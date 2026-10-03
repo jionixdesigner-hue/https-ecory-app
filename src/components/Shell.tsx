@@ -1,5 +1,5 @@
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import {
   Home,
   ShoppingBag,
@@ -7,8 +7,6 @@ import {
   PackageSearch,
   Stethoscope,
   ChevronLeft,
-  Phone,
-  MessageCircle,
   Menu,
   BadgeCheck,
   HeartPulse,
@@ -19,10 +17,10 @@ import {
   ShieldCheck,
   Heart,
 } from "lucide-react";
+import { HomeContacts } from "@/components/HomeContacts";
 import { NotificationBell } from "@/components/Notifications";
 import { useStore } from "@/lib/store";
 import { BrandImage, useBranding } from "@/lib/branding";
-import { useContacts } from "@/lib/contacts";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -40,18 +38,22 @@ export function Shell({
   bottomBar,
   commerceActions = false,
   onBack,
+  hideNavigation = false,
 }: {
   children: ReactNode;
   title?: string;
   bottomBar?: ReactNode;
   commerceActions?: boolean;
   onBack?: (() => void) | undefined;
+  hideNavigation?: boolean;
 }) {
-  const SUPPORT = useContacts().support;
   const { data: branding } = useBranding();
   const { t, lang, cart, favourites } = useStore();
   const router = useRouter();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  useEffect(() => {
+    document.title = `${title || (lang === "bn" ? "ইকোরি — প্রাকৃতিক পণ্য" : "Ecory — Natural products")} — ${branding?.name_en || "Ecory"}`;
+  }, [title, lang, branding?.name_en]);
   const isProductPage = /^\/product\/[^/]+\/?$/.test(pathname);
   const goBack = () => {
     if (onBack) return onBack();
@@ -77,7 +79,7 @@ export function Shell({
   ] as const;
 
   return (
-    <div className="flex min-h-screen justify-center bg-background">
+    <div className="ecory-consumer flex min-h-screen justify-center bg-background">
       <div className="relative flex h-[100dvh] w-full max-w-md flex-col overflow-hidden bg-background md:my-6 md:h-[calc(100dvh-3rem)] md:rounded-4xl md:shadow-soft">
         <header className="relative flex min-h-16 shrink-0 items-center justify-between gap-3 px-5 pb-2 pt-4">
           {title ? (
@@ -102,9 +104,18 @@ export function Shell({
                   <Menu className="h-5 w-5" />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="left" className="w-[86%] max-w-sm overflow-y-auto overscroll-contain border-0 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+              <SheetContent
+                side="left"
+                className="w-[86%] max-w-sm overflow-y-auto overscroll-contain border-0 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
+              >
                 <SheetHeader className="text-left">
-                  <BrandImage src={branding?.menu_logo || branding?.app_logo} alt={lang === "bn" ? branding?.name_bn || "ইকোরি" : branding?.name_en || "Ecory"} className="h-10 max-w-full object-contain self-start" />
+                  <BrandImage
+                    src={branding?.menu_logo || branding?.app_logo}
+                    alt={
+                      lang === "bn" ? branding?.name_bn || "ইকোরি" : branding?.name_en || "Ecory"
+                    }
+                    className="h-10 max-w-full object-contain self-start"
+                  />
                   <SheetTitle className="sr-only">{t("menu")}</SheetTitle>
                   <SheetDescription>
                     {lang === "bn" ? "প্রকৃতির সাথে সুস্থ থাকুন" : "Stay healthy with nature"}
@@ -115,7 +126,11 @@ export function Shell({
                     <SheetClose asChild key={`${item.to}-${i}`}>
                       <Link
                         to={item.to}
-                        search={item.to === "/tips" && item.label === t("articles") ? { kind: "article" } : true}
+                        search={
+                          item.to === "/tips" && item.label === t("articles")
+                            ? { kind: "article" }
+                            : true
+                        }
                         className="flex items-center gap-3 rounded-2xl px-3 py-3 text-sm font-semibold hover:bg-primary-soft"
                       >
                         <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-soft">
@@ -133,7 +148,11 @@ export function Shell({
             <h1 className="min-w-0 flex-1 truncate text-center text-base font-bold">{title}</h1>
           ) : (
             <Link to="/" className="flex min-w-0 flex-1 justify-center">
-              <BrandImage src={branding?.app_logo} alt={lang === "bn" ? branding?.name_bn || "ইকোরি" : branding?.name_en || "Ecory"} className="h-9 max-w-full object-contain" />
+              <BrandImage
+                src={branding?.app_logo}
+                alt={lang === "bn" ? branding?.name_bn || "ইকোরি" : branding?.name_en || "Ecory"}
+                className="h-9 max-w-full object-contain"
+              />
             </Link>
           )}
           <div className="flex shrink-0 items-center gap-2">
@@ -145,7 +164,9 @@ export function Shell({
                   aria-label={t("favourites")}
                   className="relative flex h-10 w-10 items-center justify-center rounded-full bg-card shadow-pill"
                 >
-                  <Heart className={`h-5 w-5 ${favourites.length ? "fill-primary text-primary" : ""}`} />
+                  <Heart
+                    className={`h-5 w-5 ${favourites.length ? "fill-primary text-primary" : ""}`}
+                  />
                   {favourites.length > 0 && (
                     <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-extrabold text-primary-foreground">
                       {favourites.length}
@@ -166,11 +187,12 @@ export function Shell({
                 </Link>
               </>
             )}
-
           </div>
         </header>
 
-        <main className="overscroll-soft min-h-0 flex-1 overflow-y-auto px-5 pb-6 pt-2">{children}</main>
+        <main className="overscroll-soft min-h-0 flex-1 overflow-y-auto px-5 pb-6 pt-2">
+          {children}
+        </main>
 
         {bottomBar && (
           <div
@@ -180,28 +202,13 @@ export function Shell({
           </div>
         )}
 
-        {!bottomBar && !isProductPage && (
-          <div className="absolute bottom-28 right-4 z-20 flex flex-col gap-2">
-            <a
-              href={SUPPORT.whatsappHref}
-              target="_blank"
-              rel="noreferrer"
-              aria-label={`WhatsApp ${SUPPORT.whatsappDisplay}`}
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-soft"
-            >
-              <MessageCircle className="h-5 w-5" />
-            </a>
-            <a
-              href={SUPPORT.callHref}
-              aria-label={`${t("call")} ${SUPPORT.callDisplay}`}
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-ink text-background shadow-soft"
-            >
-              <Phone className="h-5 w-5" />
-            </a>
+        {pathname === "/" && (
+          <div className="absolute bottom-28 right-4 z-20">
+            <HomeContacts />
           </div>
         )}
 
-        {!isProductPage && (
+        {!isProductPage && !hideNavigation && (
           <nav className="shrink-0 bg-background px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
             <div className="flex items-stretch justify-between gap-1 rounded-full border border-border/60 bg-card p-1.5 shadow-soft">
               {nav.map((n) => {
@@ -211,7 +218,7 @@ export function Shell({
                     key={n.to}
                     to={n.to}
                     activeOptions={{ exact: n.to === "/" }}
-                    className={`ecory-nav-item relative flex h-14 min-w-0 items-center justify-center rounded-full px-1 ${active ? "is-active flex-[1.55] bg-primary text-primary-foreground" : "flex-1"}`}
+                    className={`ecory-nav-item relative flex h-14 min-w-0 items-center justify-center rounded-full px-1 ${active ? "is-active flex-[2.2] bg-primary text-primary-foreground" : "flex-1"}`}
                     aria-current={active ? "page" : undefined}
                   >
                     <span className="ecory-nav-icon absolute flex h-7 w-7 items-center justify-center">
