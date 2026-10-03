@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { NotificationBell } from "@/components/Notifications";
 import { useStore } from "@/lib/store";
-import logo from "@/assets/ecory-logo.png.asset.json";
+import { BrandImage, useBranding } from "@/lib/branding";
 import { useContacts } from "@/lib/contacts";
 import { Button } from "@/components/ui/button";
 import {
@@ -48,6 +48,7 @@ export function Shell({
   onBack?: (() => void) | undefined;
 }) {
   const SUPPORT = useContacts().support;
+  const { data: branding } = useBranding();
   const { t, lang, cart, favourites } = useStore();
   const router = useRouter();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
@@ -103,7 +104,7 @@ export function Shell({
               </SheetTrigger>
               <SheetContent side="left" className="w-[86%] max-w-sm overflow-y-auto overscroll-contain border-0 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
                 <SheetHeader className="text-left">
-                  <img src={logo.url} alt="ইকোরি" className="h-10 w-auto self-start" />
+                  <BrandImage src={branding?.menu_logo || branding?.app_logo} alt={lang === "bn" ? branding?.name_bn || "ইকোরি" : branding?.name_en || "Ecory"} className="h-10 max-w-full object-contain self-start" />
                   <SheetTitle className="sr-only">{t("menu")}</SheetTitle>
                   <SheetDescription>
                     {lang === "bn" ? "প্রকৃতির সাথে সুস্থ থাকুন" : "Stay healthy with nature"}
@@ -132,7 +133,7 @@ export function Shell({
             <h1 className="min-w-0 flex-1 truncate text-center text-base font-bold">{title}</h1>
           ) : (
             <Link to="/" className="flex min-w-0 flex-1 justify-center">
-              <img src={logo.url} alt="ইকোরি" className="h-9 max-w-full object-contain" />
+              <BrandImage src={branding?.app_logo} alt={lang === "bn" ? branding?.name_bn || "ইকোরি" : branding?.name_en || "Ecory"} className="h-9 max-w-full object-contain" />
             </Link>
           )}
           <div className="flex shrink-0 items-center gap-2">

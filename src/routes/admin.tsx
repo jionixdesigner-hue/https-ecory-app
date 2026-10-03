@@ -3,12 +3,14 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
-import { ArrowDown, ArrowUp, GripVertical, ImagePlus, Loader2, Plus, Trash2, LayoutDashboard, Package, Grid2X2, PanelsTopLeft, ShoppingBag, Users, Bell, BookOpen, Star, BadgeCheck, Stethoscope, MapPin, Settings2, History as HistoryIcon, Leaf, ExternalLink, LogOut, type LucideIcon } from "lucide-react";
+import { ArrowDown, ArrowUp, GripVertical, ImagePlus, Loader2, Plus, Trash2, LayoutDashboard, Package, Grid2X2, PanelsTopLeft, ShoppingBag, Users, Bell, BookOpen, Star, BadgeCheck, Stethoscope, MapPin, Settings2, History as HistoryIcon, ExternalLink, LogOut, type LucideIcon } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { BDT } from "@/lib/store";
 import { AdminNotifications } from "@/components/AdminNotifications";
 import { uploadMedia } from "@/lib/admin-upload";
 import "@/admin.css";
+import { AdminBranding } from "@/components/AdminBranding";
+import { BrandImage, useBranding } from "@/lib/branding";
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
@@ -263,7 +265,8 @@ type Tab =
   | "doctors"
   | "outlets"
   | "settings"
-  | "history";
+  | "history"
+  | "branding";
 const TABS: [Tab, string][] = [
   ["dash", "ড্যাশবোর্ড"],
   ["products", "প্রোডাক্ট"],
@@ -279,14 +282,16 @@ const TABS: [Tab, string][] = [
   ["outlets", "আউটলেট"],
   ["settings", "যোগাযোগ, ডেলিভারি, পেমেন্ট"],
   ["history", "পরিবর্তনের ইতিহাস"],
+  ["branding", "লোগো ও ব্র্যান্ডিং"],
 ];
 const TAB_ICONS: Record<Tab, LucideIcon> = {
   dash: LayoutDashboard, products: Package, categories: Grid2X2, banners: PanelsTopLeft,
   orders: ShoppingBag, customers: Users, notifications: Bell, posts: BookOpen,
   reviews: Star, certifications: BadgeCheck, doctors: Stethoscope, outlets: MapPin,
-  settings: Settings2, history: HistoryIcon,
+  settings: Settings2, history: HistoryIcon, branding: ImagePlus,
 };
 function Panel({ email }: { email: string }) {
+  const { data: branding } = useBranding();
   const [tab, setTab] = useState<Tab>("dash");
   const activeLabel = TABS.find(([key]) => key === tab)?.[1] ?? "ড্যাশবোর্ড";
   return (
@@ -294,8 +299,8 @@ function Panel({ email }: { email: string }) {
       <div className="admin-frame">
         <header className="admin-header">
           <div className="admin-brand">
-            <span className="admin-brand-icon"><Leaf aria-hidden="true" size={25} /></span>
-            <div><p className="admin-eyebrow">ECORY • ADMIN</p><h1>ইকোরি অ্যাডমিন</h1></div>
+            <span className="admin-brand-icon"><BrandImage src={branding?.admin_logo} alt="অ্যাডমিন লোগো" className="h-9 w-9 object-contain" /></span>
+            <div><p className="admin-eyebrow">ECORY • ADMIN</p><h1>{branding?.admin_name || "ইকোরি অ্যাডমিন"}</h1></div>
           </div>
           <div className="admin-account">
             <span className="admin-email" title={email}>{email}</span>
@@ -332,6 +337,7 @@ function Panel({ email }: { email: string }) {
         {tab === "customers" && <AdminCustomers />}
         {tab === "notifications" && <AdminNotifications />}
         {tab === "settings" && <Settings />}
+        {tab === "branding" && <AdminBranding />}
         {tab === "history" && <History />}
         {(["posts", "reviews", "certifications", "doctors", "outlets"] as const).map(
           (t) => tab === t && <Crud key={t} table={t} />,
