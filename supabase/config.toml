@@ -5,3 +5,9 @@ verify_jwt = false
 
 [auth.email]
 enable_confirmations = false
+
+[functions.payment-start]
+verify_jwt = false
+
+[functions.payment-callback]
+verify_jwt = false
