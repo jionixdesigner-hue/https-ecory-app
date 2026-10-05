@@ -65,5 +65,7 @@
 - [ ] 24 Bangla articles + 40 health tips per uploaded brief
 
 ## New requests
-- [ ] Google sign-in button in customer auth UI + enable provider
-- [ ] Deploy existing daily-notifications Edge Function (config as-is; secret already saved)
+- [x] Google sign-in button in customer auth UI + enable provider
+- [x] Deploy existing daily-notifications Edge Function (config as-is; secret already saved)
+- [x] Security fix: removed unbound public read policy on media storage
+- [x] Routine security package update (@tanstack/react-start, react-router, router-plugin)
