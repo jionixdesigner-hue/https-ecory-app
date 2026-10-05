@@ -1,3 +1,4 @@
+import { productPurpose } from "@/lib/product-purpose";
 import { EditableIcon } from "@/lib/presentation";
 import { NumberText } from "@/components/NumberText";
 import { Link } from "@tanstack/react-router";
@@ -76,9 +77,10 @@ export function ProductCard({
       <Link
         to="/product/$id"
         params={{ id: product.id }}
-        className={`ecory-product-name mt-2 truncate font-bold leading-snug ${isHome ? "h-5 text-sm" : "h-5 text-xs"}`}
+        className={`ecory-product-name mt-2 line-clamp-2 font-bold leading-snug ${isHome ? "h-5 text-sm" : "h-5 text-xs"}`}
       >
         {pick(product, "name", lang)}
+        {productPurpose(product, lang) && <span className="ml-1 text-[11px] font-normal">({productPurpose(product, lang)})</span>}
       </Link>
       <div className="mt-1 flex min-h-5 items-center gap-x-1.5 gap-y-1">
         <strong className="ecory-price text-sm text-accent-foreground">

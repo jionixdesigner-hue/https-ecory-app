@@ -1,4 +1,3 @@
-import { Capacitor } from "@capacitor/core";
 import { EditableIcon, FONT_CONTROLS, usePresentation } from "@/lib/presentation";
 import type { CSSProperties } from "react";
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";
@@ -19,6 +18,8 @@ import {
   MapPin,
   ShieldCheck,
   Heart,
+  Info,
+  Phone,
 } from "lucide-react";
 import { HomeContacts } from "@/components/HomeContacts";
 import { NotificationBell } from "@/components/Notifications";
@@ -73,25 +74,24 @@ export function Shell({
     { to: "/", icon: Home, label: t("home") },
     { to: "/cart", icon: ShoppingCart, label: t("cart") },
     { to: "/products", icon: ShoppingBag, label: t("allProducts") },
-    { to: "/tips", icon: HeartPulse, label: t("healthTips") },
+    { to: "/doctor", icon: Stethoscope, label: (lang === "bn" ? ui?.shortcuts["doctor"]?.bn : ui?.shortcuts["doctor"]?.en) || (lang === "bn" ? "ডাক্তার" : "Doctor") },
     { to: "/profile", icon: UserRound, label: t("profile") },
   ] as const;
   const menu = [
-    {to:"/profile",icon:UserRound,label:t("profile")},
-    {to:"/products",icon:ShoppingBag,label:t("allProducts")},
-    {to:"/reviews",icon:Camera,label:t("reviews")},
-    {to:"/track",icon:PackageSearch,label:t("track")},
-    {to:"/certifications",icon:BadgeCheck,label:t("certs")},
-    {to:"/outlets",icon:MapPin,label:t("outlets")},
     {to:"/",icon:Home,label:t("home")},
+    {to:"/profile",icon:UserRound,label:t("profile")},
+    {to:"/products",icon:ShoppingBag,label:t("products")},
     {to:"/cart",icon:ShoppingCart,label:t("cart")},
-    {to:"/doctor",icon:Stethoscope,label:t("doctor")},
-    {to:"/tips",icon:HeartPulse,label:t("healthTips")},
-    {to:"/tips",icon:BookOpen,label:t("articles")},
-    {to:"/admin",icon:ShieldCheck,label:lang==="bn"?"অ্যাডমিন":"Admin"},
+    {to:"/track",icon:PackageSearch,label:t("track")},
+    {to:"/reviews",icon:Camera,label:t("reviews")},
+    {to:"/certifications",icon:BadgeCheck,label:t("certs")},
+    {to:"/doctor",icon:Stethoscope,label:lang === "bn" ? "ডাক্তার" : "Doctor"},
+    {to:"/outlets",icon:MapPin,label:t("outlets")},
+    {to:"/about",icon:Info,label:lang === "bn" ? "আমাদের সম্পর্কে" : "About"},
+    {to:"/contact",icon:Phone,label:lang === "bn" ? "যোগাযোগ" : "Contact"},
   ] as const;
-  const navKey:Record<string,string>={"/":"home","/cart":"cart","/products":"products","/tips":"tips","/profile":"profile"};
-  const menuKey:Record<string,string>={"/reviews":"reviews","/track":"track","/certifications":"certificates","/outlets":"outlets","/doctor":"doctor","/admin":"admin"};
+  const navKey:Record<string,string>={"/":"home","/cart":"cart","/products":"products","/doctor":"doctor","/profile":"profile"};
+  const menuKey:Record<string,string>={"/reviews":"reviews","/track":"track","/certifications":"certificates","/outlets":"outlets","/doctor":"doctor","/about":"about","/contact":"contact"};
 
   return (
     <div style={typeStyle} className="ecory-consumer flex min-h-screen justify-center bg-background">
@@ -141,12 +141,8 @@ export function Shell({
                     <SheetClose asChild key={`${item.to}-${i}`}>
                       <Link
                         to={item.to}
-                        search={
-                          item.to === "/tips" && item.label === t("articles")
-                            ? { kind: "article" }
-                            : true
-                        }
-                        className={`flex items-center gap-3 rounded-2xl px-3 py-3 text-sm font-semibold hover:bg-primary-soft ${item.to === "/admin" ? (Capacitor.isNativePlatform()?"hidden":"hidden md:flex") : ""}`}
+                        search={true}
+                        className="flex items-center gap-3 rounded-2xl px-3 py-3 text-sm font-semibold hover:bg-primary-soft"
                       >
                         <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-soft">
                           <EditableIcon name={menuKey[item.to]?`menu_${menuKey[item.to]}`:`nav_${navKey[item.to]}`} className="h-5 w-5"><item.icon className="h-4 w-4 text-accent-foreground" /></EditableIcon>

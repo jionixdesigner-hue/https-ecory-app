@@ -1,7 +1,7 @@
 import { EditableIcon, usePresentation } from "@/lib/presentation";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
-import { Search, Camera, Stethoscope, BadgeCheck, HeartPulse } from "lucide-react";
+import { Search, Camera, Stethoscope, BadgeCheck, HeartPulse, Tags } from "lucide-react";
 import { Shell } from "@/components/Shell";
 import { OfferTicker } from "@/components/OfferTicker";
 import { useBranding, BrandImage } from "@/lib/branding";
@@ -129,7 +129,7 @@ function Home() {
       }))
     : SLIDES;
   const { data: products = [] } = useProducts();
-  const [cat, setCat] = useState<string | null>(null);
+
   const [q, setQ] = useState("");
   const [slide, setSlide] = useState(0);
   const [dragX, setDragX] = useState(0);
@@ -165,12 +165,11 @@ function Home() {
   };
   const list = products.filter(
     (p) =>
-      (!cat || p.category === cat) &&
       (!q || `${p.name_bn} ${p.name_en}`.toLowerCase().includes(q.toLowerCase())),
   );
   const {data:ui}=usePresentation();
   const shortcuts = [
-    { key:"doctor", to: "/doctor", icon: Stethoscope, label: t("doctor") },
+    { key:"offers", to: "/offers", icon: Tags, label: lang === "bn" ? "সব অফার" : "Offers" },
     { key:"reviews", to: "/reviews", icon: Camera, label: t("reviews") },
     { key:"certificates", to: "/certifications", icon: BadgeCheck, label: t("certs") },
     { key:"tips", to: "/tips", icon: HeartPulse, label: t("healthTips") },
@@ -287,13 +286,12 @@ function Home() {
       <div className="mt-3">
         <CategoryRail
           lang={lang}
-          active={cat}
-          onSelect={(key) => setCat(cat === key ? null : key)}
+          excludeOffers
         />
       </div>
 
       <div className="mt-5 flex items-center justify-between">
-        <h3 className="font-extrabold">{cat ? t("products") : t("allProducts")}</h3>
+        <h3 className="font-extrabold">{t("allProducts")}</h3>
         <Link
           to="/products"
           search={{ category: undefined }}

@@ -1,4 +1,4 @@
-import { EditableIcon } from "@/lib/presentation";
+import { EditableIcon, usePresentation } from "@/lib/presentation";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { Copy } from "lucide-react";
@@ -7,6 +7,9 @@ import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription } 
 
 export function ImoContact({ number, bn, children, className }: { number: string; bn: boolean; children: ReactNode; className: string }) {
   const [copied, setCopied] = useState(false);
+  const {data:ui}=usePresentation();
+  let officialLink="";
+  try { const u=new URL(ui?.shortcuts["imo_link"]?.en || ""); if(u.protocol==="https:"&&(u.hostname==="imo.im"||u.hostname.endsWith(".imo.im"))) officialLink=u.href; } catch {}
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(number);
@@ -15,6 +18,7 @@ export function ImoContact({ number, bn, children, className }: { number: string
       toast.info(bn ? "নম্বরের ঘরে চাপ দিয়ে নম্বরটি কপি করুন" : "Select the number below and copy it");
     }
   };
+  if(officialLink) return <a href={officialLink} aria-label={bn ? "IMO খুলুন" : "Open IMO"} className={className}>{children}</a>;
   return (
     <Dialog onOpenChange={() => setCopied(false)}>
       <DialogTrigger asChild><button type="button" aria-label={bn ? "IMO যোগাযোগ" : "IMO contact"} className={className}>{children}</button></DialogTrigger>

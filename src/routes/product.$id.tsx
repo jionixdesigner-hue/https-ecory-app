@@ -1,3 +1,4 @@
+import { productPurpose } from "@/lib/product-purpose";
 import { EditableIcon } from "@/lib/presentation";
 import { NumberText } from "@/components/NumberText";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
@@ -138,7 +139,7 @@ function ProductPage() {
               /></EditableIcon>
             </Button>
           </ProductImageBox>
-          <h2 className="mt-2 text-base font-extrabold leading-snug">{pick(p, "name", lang)}</h2>
+          <h2 className="mt-2 text-base font-extrabold leading-snug">{pick(p, "name", lang)}{productPurpose(p, lang) && <span className="ml-1 text-sm font-normal">({productPurpose(p, lang)})</span>}</h2>
           {variant && (
             <p className="ecory-number mt-1 text-[11px] font-semibold text-muted-foreground">
               <NumberText value={lang === "bn" ? variant.label_bn : variant.label_en} />
@@ -155,7 +156,7 @@ function ProductPage() {
             </div>
             {oldPrice && (
               <>
-                <span className="ecory-number rounded-full bg-primary-soft px-2.5 py-1 text-center text-[11px] font-bold text-accent-foreground"
+                <span className="ecory-discount-pill ecory-number rounded-full border border-primary/40 bg-primary-soft px-3 py-1.5 text-center text-[12px] font-semibold text-black"
                   style={{borderRadius: 9999}}>
                   <NumberText value={lang === "bn" ? `${discount}% সাশ্রয়` : `Save ${discount}%`} />
                 </span>

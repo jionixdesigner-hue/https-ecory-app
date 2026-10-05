@@ -187,6 +187,8 @@ export type Database = {
       };
       doctors: {
         Row: {
+          consultation_fee: number | null;
+          consultation_free: boolean;
           name_en: string;
           degree_en: string;
           experience_en: string;
@@ -204,6 +206,8 @@ export type Database = {
           whatsapp: string;
         };
         Insert: {
+          consultation_fee?: number | null;
+          consultation_free?: boolean;
           name_en?: string;
           degree_en?: string;
           experience_en?: string;
@@ -221,6 +225,8 @@ export type Database = {
           whatsapp?: string;
         };
         Update: {
+          consultation_fee?: number | null;
+          consultation_free?: boolean;
           name_en?: string;
           degree_en?: string;
           experience_en?: string;
@@ -423,6 +429,8 @@ export type Database = {
       };
       products: {
         Row: {
+          purpose_bn: string;
+          purpose_en: string;
           offer_text_en: string;
           best_selling: boolean;
           active: boolean;
@@ -461,6 +469,8 @@ export type Database = {
           variants: Json;
         };
         Insert: {
+          purpose_bn?: string;
+          purpose_en?: string;
           offer_text_en?: string;
           best_selling?: boolean;
           active?: boolean;
@@ -499,6 +509,8 @@ export type Database = {
           variants?: Json;
         };
         Update: {
+          purpose_bn?: string;
+          purpose_en?: string;
           offer_text_en?: string;
           best_selling?: boolean;
           active?: boolean;

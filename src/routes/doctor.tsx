@@ -1,8 +1,9 @@
+import { whatsappLink } from "@/lib/whatsapp";
 import { EditableIcon } from "@/lib/presentation";
 import { createFileRoute } from "@tanstack/react-router";
 import { Phone, MessageCircle, Stethoscope } from "lucide-react";
 import { Shell } from "@/components/Shell";
-import { pick, contentText, useStore, useTable } from "@/lib/store";
+import { BDT, pick, contentText, useStore, useTable } from "@/lib/store";
 
 export const Route = createFileRoute("/doctor")({
   head: () => ({
@@ -60,6 +61,10 @@ function Doctor() {
                 <p className="font-semibold">{contentText(d, "schedule", lang)}</p>
               </div>
             </div>
+            <div className="mt-4 flex items-center justify-between rounded-lg border border-primary/25 bg-primary-soft px-4 py-3">
+              <span>{lang === "bn" ? "পরামর্শ ফি" : "Consultation fee"}</span>
+              <strong>{d.consultation_free ? (lang === "bn" ? "বিনামূল্যে" : "Free") : d.consultation_fee != null ? BDT(d.consultation_fee) : (lang === "bn" ? "ফি জানতে কল করুন" : "Call for fee")}</strong>
+            </div>
             <div className="mt-4 grid grid-cols-2 gap-2">
               {d.phone && (
                 <a
@@ -67,12 +72,12 @@ function Doctor() {
                   className="flex items-center justify-center gap-2 rounded-full bg-ink py-3 font-semibold text-background"
                 >
                   <EditableIcon name="icon_phone"><Phone className="h-4 w-4" /></EditableIcon>
-                  {t("call")}
+                  {lang === "bn" ? "পরামর্শের জন্য কল" : "Call doctor"}
                 </a>
               )}
-              {d.whatsapp && (
+              {d.whatsapp && whatsappLink(d.whatsapp) && (
                 <a
-                  href={`https://wa.me/${d.whatsapp}`}
+                  href={whatsappLink(d.whatsapp)}
                   target="_blank"
                   rel="noreferrer"
                   className="flex items-center justify-center gap-2 rounded-full bg-primary py-3 font-semibold text-primary-foreground"

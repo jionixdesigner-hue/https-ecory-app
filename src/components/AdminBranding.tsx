@@ -7,9 +7,9 @@ import { brandingClient, DEFAULT_BRANDING, originalLogo, useBranding, type Brand
 
 type ImageKey = "app_logo" | "menu_logo" | "admin_logo" | "favicon" | "android_icon";
 const ASSETS: { key: ImageKey; label: string; hint: string }[] = [
-  { key: "app_logo", label: "অ্যাপের হেডার লোগো", hint: "স্বচ্ছ PNG ভালো। প্রস্তাবিত ৮০০×৩০০px; ছবি stretch হবে না।" },
-  { key: "menu_logo", label: "মেনুর লোগো", hint: "খালি রাখলে অ্যাপের হেডার লোগো ব্যবহার হবে।" },
-  { key: "admin_logo", label: "অ্যাডমিন লোগো / আইকন", hint: "প্রস্তাবিত ৫১২×৫১২px PNG।" },
+  { key: "app_logo", label: "অ্যাপের হেডার লোগো", hint: "স্বচ্ছ PNG ভালো। ৮:৩ ratio • প্রস্তাবিত ৮০০×৩০০px; ছবি stretch হবে না।" },
+  { key: "menu_logo", label: "মেনুর লোগো", hint: "৮:৩ • ৮০০×৩০০px PNG; খালি রাখলে অ্যাপের হেডার লোগো ব্যবহার হবে।" },
+  { key: "admin_logo", label: "অ্যাডমিন লোগো / আইকন", hint: "১:১ • প্রস্তাবিত ৫১২×৫১২px PNG।" },
   { key: "favicon", label: "ব্রাউজার ট্যাবের আইকন", hint: "বর্গাকার PNG, অন্তত ৬৪×৬৪px; প্রস্তাবিত ২৫৬×২৫৬px।" },
   { key: "android_icon", label: "Android APK-এর আইকন", hint: "বর্গাকার PNG, অন্তত ১০২৪×১০২৪px। সেভ করা ছবিটি পরের APK build-এ ব্যবহার করতে হবে।" },
 ];

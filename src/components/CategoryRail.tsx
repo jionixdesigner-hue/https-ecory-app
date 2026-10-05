@@ -8,14 +8,17 @@ export function CategoryRail({
   lang,
   active,
   onSelect,
+  excludeOffers = false,
 }: {
   lang: Lang;
   active?: string | null;
   onSelect?: (key: string) => void;
+  excludeOffers?: boolean;
 }) {
   const { data: cats = [] } = useCategories();
   const [expanded, setExpanded] = useState(false);
-  const visible = expanded ? cats : cats.slice(0, 4);
+  const categories = excludeOffers ? cats.filter(c => !/offer|অফার/i.test(`${c.key} ${c.bn} ${c.en}`)) : cats;
+  const visible = expanded ? categories : categories.slice(0, 4);
   return (
     <div>
       <div className="grid grid-cols-2 gap-2">
@@ -42,7 +45,7 @@ export function CategoryRail({
           );
         })}
       </div>
-      {cats.length > 4 && (
+      {categories.length > 4 && (
         <button
           type="button"
           aria-expanded={expanded}

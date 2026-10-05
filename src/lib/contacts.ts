@@ -1,3 +1,4 @@
+import { whatsappNumber, whatsappLink } from "./whatsapp";
 // Single source of truth for customer-facing contacts and social links.
 export const SUPPORT = {
   callDisplay: "09613-825382",
@@ -37,14 +38,14 @@ const digits = (s: string) => s.replace(/[^\d]/g, "");
 export function useContacts() {
   const { data: s } = useSettings();
   const call = s?.support_phone || SUPPORT.callDisplay;
-  const wa = digits(s?.whatsapp || SUPPORT.whatsappNumber);
+  const wa = whatsappNumber(s?.whatsapp || "") || SUPPORT.whatsappNumber;
   const callDigits = digits(call);
   const support = {
     callDisplay: call,
     callHref: `tel:${callDigits.startsWith("0") ? "+88" + callDigits : "+" + callDigits}`,
     whatsappDisplay: s?.whatsapp ? `+${wa}` : SUPPORT.whatsappDisplay,
     whatsappNumber: wa,
-    whatsappHref: `https://wa.me/${wa}`,
+    whatsappHref: whatsappLink(wa),
   };
   const socials = s
     ? ([["facebook", "Facebook", s.facebook], ["instagram", "Instagram", s.instagram], ["tiktok", "TikTok", s.tiktok], ["youtube", "YouTube", s.youtube], ["imo", "imo", s.imo]] as const)

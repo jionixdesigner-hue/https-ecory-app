@@ -574,6 +574,7 @@ function Upload({
           value={value}
           onChange={(e) => onChange(e.target.value)}
         />
+        <p className="text-xs text-black">{(folder.startsWith("products") || folder === "variants") ? "১:১ • ১২০০×১২০০px transparent PNG; label অক্ষত রাখুন" : folder.startsWith("banners") ? "২.১৫:১ • ১২৯০×৬০০px; মূল লেখা মাঝের নিরাপদ অংশে রাখুন" : folder === "certifications" ? "মূল document ratio • অন্তত ১৬০০px লম্বা দিক; PDF-ও দেওয়া যাবে" : folder === "posts" ? "১৬:৯ • ১২০০×৬৭৫px cover" : folder === "outlets" ? "৪:৩ • ১২০০×৯০০px" : folder === "reviews" ? "মূল ছবি/ভিডিও ratio অক্ষত; ছবি অন্তত ১২০০px" : "১:১ • ৮০০×৮০০px PNG/JPG"}</p>
         {warn && <p className="text-xs font-semibold text-destructive">{warn}</p>}
       </div>
     </div>
@@ -919,6 +920,8 @@ function ProductEditor({ initial, all, onDone }: { initial: Row; all: Row[]; onD
         <Field label="Name (English)">
           <Text v={v["name_en"]} on={(s) => set("name_en", s)} />
         </Field>
+        <Field label="নামের পাশে ছোট ব্যবহার (বাংলা)"><Text v={v["purpose_bn"]} on={(s) => set("purpose_bn", s)} ph="যেমন: হজমের যত্ন" /></Field>
+        <Field label="Short use (English)"><Text v={v["purpose_en"]} on={(s) => set("purpose_en", s)} ph="e.g. Digestive care" /></Field>
         <label className="flex items-center gap-2 text-sm sm:col-span-2">
           <input
             type="checkbox"
@@ -1931,6 +1934,8 @@ const CFG: Record<CT, { title: string; sortable?: boolean; fields: F[]; note?: s
       { key: "schedule_en", label: "Schedule (English)" },
       { key: "phone", label: "ফোন" },
       { key: "whatsapp", label: "WhatsApp (8801…)" },
+      { key: "consultation_free", label: "বিনামূল্যে পরামর্শ", type: "bool" },
+      { key: "consultation_fee", label: "পরামর্শ ফি ৳ (Free চালু না থাকলে)", type: "number" },
       { key: "photo", label: "ছবি", type: "image" },
     ],
   },
@@ -1989,6 +1994,7 @@ function Crud({ table }: { table: CT }) {
       return void toast.error("রেটিং ১-৫");
     if (table === "reviews" && !str(rest["media_url"]))
       return void toast.error("ছবি/ভিডিও লিংক দিন");
+    if(table === "doctors" && rest["consultation_fee"] != null && Number(rest["consultation_fee"]) < 0) return void toast.error("ফি শূন্য বা তার বেশি দিন");
     const r = id
       ? await supabase
           .from(table)

@@ -162,7 +162,7 @@
 
 /* Reusable banner container: small shallow bottom-centre curve (80px x 7px) */
 .banner-mask {
-  --curve: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 8' preserveAspectRatio='none'%3E%3Cpath d='M0 0H80V8C68 8 62 1 40 1C18 1 12 8 0 8Z'/%3E%3C/svg%3E");
+  --curve: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 8' preserveAspectRatio='none'%3E%3Cpath d='M0 0H80V8H72Q68 8 66 4L64 2Q63 1 60 1H20Q17 1 16 2L14 4Q12 8 8 8H0Z'/%3E%3C/svg%3E");
   -webkit-mask:
     linear-gradient(#000, #000) top / 100% calc(100% - 8px) no-repeat,
     var(--curve) bottom center / 80px 8px no-repeat,
@@ -331,8 +331,8 @@
 
 /* Language-specific typography. */
 .ecory-consumer:lang(en) {
-  --font-sans: "Roboto", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Archivo", "Roboto", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Open Sans", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Open Sans", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
 }
 .ecory-consumer:lang(en) h1,
 .ecory-consumer:lang(en) h2,
@@ -404,3 +404,16 @@
 .ecory-consumer .text-sm:not(.ecory-product-name):not(.ecory-detail-price):not(.ecory-detail-text):not(.ecory-section-title) { font-size: var(--ecory-body-size,14px); }
 .ecory-consumer .text-xs { font-size: calc(var(--ecory-body-size,14px) * 6 / 7); }
 .ecory-consumer .product-card .ecory-price, .ecory-consumer .ecory-item-row .ecory-price { font-size: calc(var(--ecory-price-size,20px) * .75); }
+
+/* Oct 5 follow-up: inset navigation, readable text and consistent contact logos. */
+.ecory-consumer { --foreground: #000; --muted-foreground: #000; color: #000; }
+.ecory-consumer [class*="text-muted-foreground"], .ecory-consumer [class*="text-gray-"], .ecory-consumer [class*="text-slate-"], .ecory-consumer [class*="text-zinc-"], .ecory-consumer [class*="text-neutral-"], .ecory-consumer [class*="text-stone-"], .ecory-consumer [class*="text-black/"] { color: #000; }
+.ecory-consumer ::placeholder { color: #000; opacity: 1; }
+.ecory-consumer .ecory-nav-item.is-active .ecory-nav-icon { left: 14px; width: 18px; }
+.ecory-consumer .ecory-nav-item.is-active .ecory-nav-label { left: 37px; right: 12px; text-align: left; }
+.ecory-consumer .ecory-contact-icon { width: 44px; height: 44px; flex-shrink: 0; }
+.ecory-contact-icon > svg { width: 22px; height: 22px; }
+.ecory-consumer .product-card .ecory-product-name { height: 2.8em; min-height: 2.8em; }
+.offer-ticker { cursor: pointer; text-decoration: none; }
+.offer-ticker-motion { pointer-events: none; }
+.ecory-discount-pill { box-shadow: 0 1px 3px rgb(40 70 20 / 8%); letter-spacing: .01em; }

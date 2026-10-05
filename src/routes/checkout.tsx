@@ -392,6 +392,7 @@ function Checkout() {
       bottomBar={
         lines.length ? (
           <OrderAction
+            total={subtotal + (district ? fee : 0)}
             onClick={() => void submit()}
             busy={busy}
             disabled={productsLoading || settingsLoading}

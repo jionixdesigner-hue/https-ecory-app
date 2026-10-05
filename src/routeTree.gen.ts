@@ -10,12 +10,15 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutRouteImport } from './routes/about'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as CertificationsRouteImport } from './routes/certifications'
 import { Route as CheckoutRouteImport } from './routes/checkout'
+import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DoctorRouteImport } from './routes/doctor'
 import { Route as FavouritesRouteImport } from './routes/favourites'
+import { Route as OffersRouteImport } from './routes/offers'
 import { Route as OutletsRouteImport } from './routes/outlets'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProductsRouteImport } from './routes/products'
@@ -29,6 +32,11 @@ import { Route as ProductIdRouteImport } from './routes/product.$id'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -51,6 +59,11 @@ const CheckoutRoute = CheckoutRouteImport.update({
   path: '/checkout',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DoctorRoute = DoctorRouteImport.update({
   id: '/doctor',
   path: '/doctor',
@@ -59,6 +72,11 @@ const DoctorRoute = DoctorRouteImport.update({
 const FavouritesRoute = FavouritesRouteImport.update({
   id: '/favourites',
   path: '/favourites',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OffersRoute = OffersRouteImport.update({
+  id: '/offers',
+  path: '/offers',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OutletsRoute = OutletsRouteImport.update({
@@ -109,12 +127,15 @@ const ProductIdRoute = ProductIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
   '/cart': typeof CartRoute
   '/certifications': typeof CertificationsRoute
   '/checkout': typeof CheckoutRoute
+  '/contact': typeof ContactRoute
   '/doctor': typeof DoctorRoute
   '/favourites': typeof FavouritesRoute
+  '/offers': typeof OffersRoute
   '/outlets': typeof OutletsRoute
   '/privacy': typeof PrivacyRoute
   '/products': typeof ProductsRoute
@@ -127,12 +148,15 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
   '/cart': typeof CartRoute
   '/certifications': typeof CertificationsRoute
   '/checkout': typeof CheckoutRoute
+  '/contact': typeof ContactRoute
   '/doctor': typeof DoctorRoute
   '/favourites': typeof FavouritesRoute
+  '/offers': typeof OffersRoute
   '/outlets': typeof OutletsRoute
   '/privacy': typeof PrivacyRoute
   '/products': typeof ProductsRoute
@@ -146,12 +170,15 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
   '/cart': typeof CartRoute
   '/certifications': typeof CertificationsRoute
   '/checkout': typeof CheckoutRoute
+  '/contact': typeof ContactRoute
   '/doctor': typeof DoctorRoute
   '/favourites': typeof FavouritesRoute
+  '/offers': typeof OffersRoute
   '/outlets': typeof OutletsRoute
   '/privacy': typeof PrivacyRoute
   '/products': typeof ProductsRoute
@@ -166,12 +193,15 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/about'
     | '/admin'
     | '/cart'
     | '/certifications'
     | '/checkout'
+    | '/contact'
     | '/doctor'
     | '/favourites'
+    | '/offers'
     | '/outlets'
     | '/privacy'
     | '/products'
@@ -184,12 +214,15 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/about'
     | '/admin'
     | '/cart'
     | '/certifications'
     | '/checkout'
+    | '/contact'
     | '/doctor'
     | '/favourites'
+    | '/offers'
     | '/outlets'
     | '/privacy'
     | '/products'
@@ -202,12 +235,15 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/about'
     | '/admin'
     | '/cart'
     | '/certifications'
     | '/checkout'
+    | '/contact'
     | '/doctor'
     | '/favourites'
+    | '/offers'
     | '/outlets'
     | '/privacy'
     | '/products'
@@ -221,12 +257,15 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
   AdminRoute: typeof AdminRoute
   CartRoute: typeof CartRoute
   CertificationsRoute: typeof CertificationsRoute
   CheckoutRoute: typeof CheckoutRoute
+  ContactRoute: typeof ContactRoute
   DoctorRoute: typeof DoctorRoute
   FavouritesRoute: typeof FavouritesRoute
+  OffersRoute: typeof OffersRoute
   OutletsRoute: typeof OutletsRoute
   PrivacyRoute: typeof PrivacyRoute
   ProductsRoute: typeof ProductsRoute
@@ -245,6 +284,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -275,6 +321,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CheckoutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/doctor': {
       id: '/doctor'
       path: '/doctor'
@@ -287,6 +340,13 @@ declare module '@tanstack/react-router' {
       path: '/favourites'
       fullPath: '/favourites'
       preLoaderRoute: typeof FavouritesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/offers': {
+      id: '/offers'
+      path: '/offers'
+      fullPath: '/offers'
+      preLoaderRoute: typeof OffersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/outlets': {
@@ -357,12 +417,15 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
   AdminRoute: AdminRoute,
   CartRoute: CartRoute,
   CertificationsRoute: CertificationsRoute,
   CheckoutRoute: CheckoutRoute,
+  ContactRoute: ContactRoute,
   DoctorRoute: DoctorRoute,
   FavouritesRoute: FavouritesRoute,
+  OffersRoute: OffersRoute,
   OutletsRoute: OutletsRoute,
   PrivacyRoute: PrivacyRoute,
   ProductsRoute: ProductsRoute,

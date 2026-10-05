@@ -12,8 +12,8 @@ export function HomeContacts() {
   const wa = (
     <svg
       viewBox="0 0 24 24"
-      width="21"
-      height="21"
+      width="22"
+      height="22"
       fill="none"
       stroke="currentColor"
       strokeWidth="1.8"
@@ -24,7 +24,7 @@ export function HomeContacts() {
     </svg>
   );
   const imoIcon = (
-    <svg viewBox="0 0 28 28" width="24" height="24" aria-hidden="true">
+    <svg viewBox="0 0 28 28" width="22" height="22" aria-hidden="true">
       <path
         d="M24 13c0 6-5 10-11 10H4l2-4a10 10 0 1 1 18-6Z"
         fill="none"
@@ -42,7 +42,7 @@ export function HomeContacts() {
         {
           href: support.callHref,
           label: lang === "bn" ? "কল করুন" : "Call",
-          key:"contact_call", icon: <EditableIcon name="icon_phone"><Phone size={20} /></EditableIcon>,
+          key:"contact_call", icon: <EditableIcon name="icon_phone"><Phone size={22} /></EditableIcon>,
         },
         { key:"contact_whatsapp", href: support.whatsappHref, label: "WhatsApp", icon: wa },
         { key:"contact_imo", href: imo, label: "IMO", icon: imoIcon },
@@ -66,7 +66,7 @@ export function HomeContacts() {
             type="button"
             disabled
             aria-label={lang === "bn" ? "IMO নম্বর এখনো যোগ হয়নি" : "IMO number not configured"}
-            className="ecory-round-icon flex h-10 w-10 items-center justify-center rounded-full border bg-white text-muted-foreground opacity-50"
+            className="ecory-round-icon flex h-11 w-11 items-center justify-center rounded-full border bg-white text-muted-foreground opacity-50"
           >
             <EditableIcon name={x.key} className="h-full w-full" fill>{x.icon}</EditableIcon>
           </button>

@@ -1,3 +1,4 @@
+import { AboutEcory } from "@/components/AboutEcory";
 import { uiClient } from "@/lib/presentation";
 import { EditableIcon } from "@/lib/presentation";
 import { MyOrders } from "@/components/MyOrders";
@@ -327,6 +328,7 @@ function Profile() {
             </div>
           )}
         </section>
+        <AboutEcory bn={bn} />
         <SocialLinks bn={bn} />
         {user && (
           <section className="mt-4 overflow-hidden rounded-3xl bg-card shadow-pill">

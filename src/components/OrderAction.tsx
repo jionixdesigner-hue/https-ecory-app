@@ -1,14 +1,16 @@
 import { Loader2, ShoppingBag } from "lucide-react";
 import { EditableIcon } from "@/lib/presentation";
-import { useStore } from "@/lib/store";
+import { BDT, useStore } from "@/lib/store";
 export function OrderAction({
   onClick,
   busy = false,
   disabled = false,
+  total,
 }: {
   onClick: () => void;
   busy?: boolean;
   disabled?: boolean;
+  total?: number;
 }) {
   const { lang } = useStore();
   return (
@@ -29,7 +31,8 @@ export function OrderAction({
           </EditableIcon>
         </EditableIcon>
       )}
-      {lang === "bn" ? "অর্ডার করুন" : "Order Now"}
+      <span>{lang === "bn" ? "অর্ডার করুন" : "Order Now"}</span>
+      {total !== undefined && <span className="border-l border-current/25 pl-3 tabular-nums">{BDT(total)}</span>}
     </button>
   );
 }

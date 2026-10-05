@@ -1,3 +1,4 @@
+import { productPurpose } from "@/lib/product-purpose";
 import { EditableIcon } from "@/lib/presentation";
 import { Minus, Plus, X } from "lucide-react";
 import { useStore, BDT, pick, productVariants, type Product } from "@/lib/store";
@@ -36,6 +37,7 @@ export function OrderItemRow({
       <div className="min-w-0 flex-1">
         <h3 className="ecory-product-name pr-1 text-sm font-semibold leading-snug">
           {pick(product, "name", lang)}
+          {productPurpose(product, lang) && <span className="ml-1 text-xs font-normal">({productPurpose(product, lang)})</span>}
         </h3>
         <p className="ecory-price mt-1 text-sm font-semibold">{BDT(v?.price ?? product.price)}</p>
         {variants.length > 0 && (

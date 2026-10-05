@@ -15,7 +15,7 @@ const labels: Record<string, string> = {
   nav_home: "Navigation — Home",
   nav_cart: "Navigation — Cart",
   nav_products: "Navigation — All Products",
-  nav_tips: "Navigation — Health Tips",
+  nav_doctor: "Navigation — Doctor",
   nav_profile: "Navigation — Profile",
   contact_call: "Home — Call",
   contact_whatsapp: "Home — WhatsApp",
@@ -24,7 +24,7 @@ const labels: Record<string, string> = {
   social_instagram: "Instagram Logo",
   social_tiktok: "TikTok Logo",
   social_youtube: "YouTube Logo",
-  social_imo: "IMO Logo",
+  social_website: "Website Logo",
   header_cart: "Header Cart",
   header_menu: "Menu",
   header_back: "Back",
@@ -36,7 +36,8 @@ const labels: Record<string, string> = {
   payment_online: "Online Payment",
 };
 const SHORTCUTS = [
-  ["doctor", "ডাক্তারের পরামর্শ", "Doctor Advice"],
+  ["offers", "সব অফার", "Offers"],
+  ["doctor", "Navigation — ডাক্তার", "Doctor"],
   ["reviews", "রিভিউ", "Reviews"],
   ["certificates", "সার্টিফিকেশন", "Certificates"],
   ["tips", "হেলথ টিপস", "Health Tips"],
@@ -87,6 +88,8 @@ export function AdminPresentation() {
     if (!v) return;
     if (v.ticker_link && !safeOfferLink(v.ticker_link))
       return void toast.error("অফারের link /checkout?... অথবা https:// দিয়ে দিন");
+    const imoLink=v.shortcuts["imo_link"]?.en;
+    if (imoLink) { try { const u=new URL(imoLink); if(u.protocol!=="https:" || !(u.hostname === "imo.im" || u.hostname.endsWith(".imo.im"))) throw new Error(); } catch { return void toast.error("IMO-এর আসল https://...imo.im link দিন"); } }
     setBusy("save");
     const { error } = await uiClient.from("app_ui_settings").upsert({ ...v, id: 1 });
     setBusy("");
@@ -175,7 +178,7 @@ export function AdminPresentation() {
               <img src={v.shortcuts[key]?.image} alt="" className="my-3 h-16 w-16 object-contain" />
             )}
             <label className="mt-3 block text-xs">
-              Button-এর ছবি (ঐচ্ছিক)
+              Button-এর ছবি (ঐচ্ছিক) — ১:১, ৫১২×৫১২px PNG
               <input
                 type="file"
                 accept="image/png,image/jpeg"
@@ -208,6 +211,12 @@ export function AdminPresentation() {
           </section>
         ))}
       </div>
+      <section className="rounded-xl border bg-white p-4 space-y-3">
+        <h3 className="font-semibold">Profile / About — প্রতিষ্ঠানের তথ্য</h3>
+        {(["bn", "en"] as const).map(language => <label key={language} className="block text-sm">{language === "bn" ? "সম্পূর্ণ তথ্য (বাংলা)" : "Full company information (English)"}<textarea rows={7} className={control} value={v.shortcuts["about"]?.[language] || ""} placeholder="খালি রাখলে ecorybd.com-এর তথ্য দেখাবে" onChange={e => set({...v, shortcuts:{...v.shortcuts,about:{bn:v.shortcuts["about"]?.bn||"",en:v.shortcuts["about"]?.en||"",image:"",[language]:e.target.value}}})}/></label>)}
+        <label className="block text-sm">IMO থেকে পাওয়া Contact / Global Call link<input className={control} value={v.shortcuts["imo_link"]?.en||""} placeholder="https://...imo.im/..." onChange={e=>set({...v,shortcuts:{...v.shortcuts,imo_link:{bn:"",en:e.target.value,image:""}}})}/></label>
+        <p className="text-xs">শুধু নম্বর থেকে direct chat link বানানো হবে না। IMO-তে তৈরি আসল link দিলে Contact button সেটি খুলবে।</p>
+      </section>
       <section className="rounded-xl border bg-white p-4">
         <h3 className="font-semibold">Font Size — সরাসরি Preview</h3>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -264,6 +273,7 @@ export function AdminPresentation() {
               <p className="break-words text-xs font-medium">
                 {labels[key] || key.replace(/_/g, " ")}
               </p>
+              <p className="mt-1 text-xs">১:১ • ৫১২×৫১২px PNG; contact logo-তে বাইরের ফাঁকা margin রাখবেন না।</p>
               {v.icons[key] && (
                 <img src={v.icons[key]} alt="" className="my-2 h-12 w-12 object-contain" />
               )}
