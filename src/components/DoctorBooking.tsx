@@ -39,7 +39,7 @@ export function DoctorBooking({ doctor, bn }: { doctor: Tables<"doctors">; bn: b
     finally { setBusy(false); }
   }
   return <div className="mt-4">
-    <div className="flex items-center justify-between gap-3"><strong className="ecory-price text-lg">{free ? (bn ? "বিনামূল্যে" : "Free") : BDT(doctor.consultation_fee!)}</strong><button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="rounded-xl bg-primary-soft px-5 py-3 text-sm font-semibold text-accent-foreground">{bn ? "বুক করুন" : "Book consultation"}</button></div>
+    <div className="flex items-center justify-between gap-3"><strong className="ecory-price text-lg">{free ? (bn ? "বিনামূল্যে" : "Free") : BDT(doctor.consultation_fee!)}</strong><button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="min-w-[60%] rounded-xl bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground">{bn ? "বুক করুন" : "Book consultation"}</button></div>
     {open && <div className="mt-3 rounded-xl border p-4">
       {!ready ? <p>{bn ? "অপেক্ষা করুন…" : "Loading…"}</p> : !user ? <Link to="/profile" className="font-bold underline">{bn ? "Booking করতে আগে Login করুন" : "Sign in to book"}</Link> : <form onSubmit={submit} className="space-y-3">
         <label className="block text-sm">{bn ? "রোগীর নাম" : "Patient name"}<input name="name" required minLength={2} maxLength={100} defaultValue={user.user_metadata?.["name"] || ""} className="mt-1 w-full rounded-lg border bg-white p-2" /></label>

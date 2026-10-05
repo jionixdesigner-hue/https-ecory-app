@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
@@ -34,6 +35,16 @@ function Doctor() {
   const { data = [], isLoading, error } = useTable("doctors");
   const {user}=useSession();
   const bookings=useQuery({queryKey:["my-doctor-bookings-exists",user?.id],enabled:!!user,refetchInterval:15000,queryFn:async()=>{const r=await supabase.from("doctor_bookings").select("id").eq("user_id",user!.id).limit(1);if(r.error)throw r.error;return !!r.data.length;}});
+  const payments=useQuery({queryKey:["doctor-paid-access",user?.id],enabled:!!user,refetchInterval:15000,queryFn:async()=>{const r=await supabase.from("doctor_bookings").select("doctor_id,payment_status,status").eq("user_id",user!.id).eq("payment_status","paid").neq("status","cancelled");if(r.error)throw r.error;return r.data;}});
+  function requestCall(d: typeof data[number],e:React.MouseEvent<HTMLAnchorElement>){
+   if(d.consultation_free || d.consultation_fee===0 || payments.data?.some(b=>b.doctor_id===d.id))return;
+   e.preventDefault();
+   if(!user){toast.info(lang==="bn"?"আগে লগইন করে বুকিং করুন।":"Sign in and book first.");return;}
+   if(d.consultation_fee==null){toast.info(lang==="bn"?"এই Doctor-এর ফি এখনো নির্ধারিত হয়নি।":"Fee has not been configured.");return;}
+   const url=d.consultation_payment_url||"";
+   if(/^https:\/\//.test(url))window.open(url,"_blank","noopener,noreferrer");
+   else toast.info(lang==="bn"?"আগে বুকিং করুন। পেমেন্ট লিংক এখনো দেওয়া হয়নি।":"Book first. Payment link is not configured yet.");
+  }
   const visible = data;
   return (
     <Shell title={t("doctor")}>
@@ -77,10 +88,11 @@ function Doctor() {
               {d.phone && (
                 <a
                   href={`tel:${d.phone}`}
+                  onClick={(e)=>requestCall(d,e)}
                   className="flex items-center justify-center gap-2 rounded-xl border border-black/10 bg-white py-2.5 text-sm font-semibold text-black"
                 >
                   <EditableIcon name="icon_phone"><Phone className="h-4 w-4" /></EditableIcon>
-                  {lang === "bn" ? "পরামর্শের জন্য কল" : "Call doctor"}
+                  {(d.consultation_free || d.consultation_fee===0 || payments.data?.some(b=>b.doctor_id===d.id)) ? (lang === "bn" ? "পরামর্শের জন্য কল" : "Call doctor") : (lang === "bn" ? "আগে ফি দিন" : "Pay before calling")}
                 </a>
               )}
               {d.whatsapp && whatsappLink(d.whatsapp) && (
