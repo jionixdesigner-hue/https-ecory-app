@@ -356,8 +356,9 @@ function Panel({ email }: { email: string }) {
   return (
     <div className="ecory-admin">
       <div className="admin-frame">
+        <button type="button" className="admin-action mb-3 self-start" onClick={() => setTab("dash")} aria-label="অ্যাডমিনে ফিরে যান"><ChevronLeft size={18} />ফিরে যান</button>
         <header className="admin-header">
-          <Link to="/" className="admin-brand" aria-label="ইকোরি Home">
+          <button type="button" onClick={() => setTab("dash")} className="admin-brand text-left" aria-label="অ্যাডমিন ড্যাশবোর্ড">
             <span className="admin-brand-icon">
               <BrandImage
                 src={branding?.admin_logo}
@@ -369,13 +370,12 @@ function Panel({ email }: { email: string }) {
               <p className="admin-eyebrow">ECORY • ADMIN</p>
               <h1>{branding?.admin_name || "ইকোরি অ্যাডমিন"}</h1>
             </div>
-          </Link>
+          </button>
           <div className="admin-account">
             <span className="admin-email" title={email}>
               {email}
             </span>
             <div className="admin-actions">
-              <button type="button" className="admin-action" onClick={() => tab === "dash" ? window.location.assign("/") : setTab("dash")}><ChevronLeft size={16} />ফিরে যান</button>
               <Link to="/" className="admin-action">
                 <ExternalLink size={16} aria-hidden="true" />
                 অ্যাপ দেখুন

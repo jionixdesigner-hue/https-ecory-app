@@ -67,6 +67,7 @@ function Profile() {
   const [appShareUrl, setAppShareUrl] = useState("");
   usePendingProfile();
   const nav = useNavigate();
+  const bookingExists=useQuery({queryKey:["my-doctor-bookings-exists",user?.id],enabled:!!user,refetchInterval:15000,queryFn:async()=>{const r=await supabase.from("doctor_bookings").select("id").eq("user_id",user!.id).limit(1);if(r.error)throw r.error;return !!r.data.length;}});
   const qc = useQueryClient();
   const profile = useQuery({
     queryKey: ["profile", user?.id],
@@ -242,7 +243,7 @@ function Profile() {
           {row(<EditableIcon name="icon_package"><Package className="h-4 w-4" /></EditableIcon>, bn ? "আমার অর্ডার" : "My orders", () =>
             needLogin("orders"),
           )}
-          {row(<EditableIcon name="nav_doctor"><Info className="h-4 w-4" /></EditableIcon>, bn ? "আমার বুকিং" : "My bookings", undefined, "/doctor-bookings")}
+          {bookingExists.data && row(<EditableIcon name="nav_doctor"><Info className="h-4 w-4" /></EditableIcon>, bn ? "আমার বুকিং" : "My bookings", undefined, "/doctor-bookings")}
           {row(<EditableIcon name="icon_map_pin"><MapPin className="h-4 w-4" /></EditableIcon>, bn ? "সংরক্ষিত ঠিকানা" : "Saved addresses", () =>
             needLogin("addresses"),
           )}

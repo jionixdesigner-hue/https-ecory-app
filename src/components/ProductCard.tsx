@@ -77,12 +77,12 @@ export function ProductCard({
       <Link
         to="/product/$id"
         params={{ id: product.id }}
-        className={`ecory-product-name mt-1.5 line-clamp-2 font-bold leading-snug ${isHome ? "h-5 text-sm" : "h-5 text-xs"}`}
+        className={`ecory-product-name mt-1.5 line-clamp-2 font-bold leading-snug ${isHome ? "text-sm" : "text-xs"}`}
       >
         {pick(product, "name", lang)}
       </Link>
-      <p title={productPurpose(product, lang)} className="mt-0.5 h-4 truncate text-[11px] font-normal leading-4 text-black">{productPurpose(product, lang)}</p>
-      <div className="mt-0.5 flex min-h-5 items-center gap-x-1.5 gap-y-1">
+      {productPurpose(product, lang) && <p title={productPurpose(product, lang)} className="mt-0 truncate text-[11px] font-normal leading-[14px] text-black">{productPurpose(product, lang)}</p>}
+      <div className="mt-0 flex min-h-5 items-center gap-x-1.5 gap-y-1">
         <strong className="ecory-price text-sm text-accent-foreground">
           {isHome && variants.length > 1 && (
             <span className="mr-1 text-[10px] font-medium text-muted-foreground">{lang === "bn" ? "শুরু" : "From"}</span>

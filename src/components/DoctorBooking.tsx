@@ -39,7 +39,7 @@ export function DoctorBooking({ doctor, bn }: { doctor: Tables<"doctors">; bn: b
     finally { setBusy(false); }
   }
   return <div className="mt-4">
-    <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="w-full rounded-xl bg-primary py-3 font-bold text-primary-foreground">{free ? (bn ? "বিনামূল্যে পরামর্শ বুক করুন" : "Book free consultation") : (bn ? "পরামর্শ বুক করুন" : "Book consultation")}</button>
+    <div className="flex items-center justify-between gap-3"><strong className="ecory-price text-lg">{free ? (bn ? "বিনামূল্যে" : "Free") : BDT(doctor.consultation_fee!)}</strong><button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="rounded-xl bg-primary-soft px-5 py-3 text-sm font-semibold text-accent-foreground">{bn ? "বুক করুন" : "Book consultation"}</button></div>
     {open && <div className="mt-3 rounded-xl border p-4">
       {!ready ? <p>{bn ? "অপেক্ষা করুন…" : "Loading…"}</p> : !user ? <Link to="/profile" className="font-bold underline">{bn ? "Booking করতে আগে Login করুন" : "Sign in to book"}</Link> : <form onSubmit={submit} className="space-y-3">
         <label className="block text-sm">{bn ? "রোগীর নাম" : "Patient name"}<input name="name" required minLength={2} maxLength={100} defaultValue={user.user_metadata?.["name"] || ""} className="mt-1 w-full rounded-lg border bg-white p-2" /></label>
@@ -66,6 +66,6 @@ export function MyDoctorBookings({ bn }: { bn: boolean }) {
   return <section className="mt-6 space-y-3">
     {error && <p>{bn ? "Booking তালিকা লোড হয়নি। পরে চেষ্টা করুন।" : "Could not load bookings. Try again later."}</p>}
     {!error && !data.length && <p>{bn ? "এখনো কোনো booking নেই।" : "No bookings yet."}</p>}
-    {data.map(b => <div key={b.id} className="rounded-xl border bg-white p-3 text-sm"><strong>{b.patient_name}</strong><p>{contentText(doctors.find(d => d.id === b.doctor_id) || { name: "Doctor", name_en: "Doctor" }, "name", bn ? "bn" : "en")}</p><p>{bookingDate(b.preferred_date,bn)} · {bookingTime(b.preferred_time)}</p><p>{bookingStatus(b.status,bn)} · {bookingStatus(b.payment_status,bn)}</p><Link to="/doctor-booking/$id" params={{id:b.id}} className="mt-2 inline-block font-semibold underline">{bn?"বুকিং বিস্তারিত":"Booking details"}</Link>{b.admin_note && <p>{b.admin_note}</p>}</div>)}
+    {data.map(b => <div key={b.id} className="rounded-xl border bg-white p-3 text-sm"><strong>{b.patient_name}</strong><p>{contentText(doctors.find(d => d.id === b.doctor_id) || { name: "Doctor", name_en: "Doctor" }, "name", bn ? "bn" : "en")}</p><p>{bookingDate(b.preferred_date,bn)} · {bookingTime(b.preferred_time)}</p><p className="mt-2"><span className={`inline-block rounded-full border px-3 py-1 font-semibold ${b.status === "cancelled" ? "border-red-200 bg-red-50" : b.status === "confirmed" || b.status === "completed" ? "border-green-200 bg-green-50" : "border-amber-200 bg-amber-50"}`}>{bookingStatus(b.status,bn)}</span><span className="ml-2">{bookingStatus(b.payment_status,bn)}</span></p><Link to="/doctor-booking/$id" params={{id:b.id}} className="mt-2 inline-block font-semibold underline">{bn?"বুকিং বিস্তারিত":"Booking details"}</Link>{b.admin_note && <p>{b.admin_note}</p>}</div>)}
   </section>;
 }

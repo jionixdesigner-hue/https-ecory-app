@@ -22,10 +22,11 @@ export async function saveBookingPdf(id: string, title: string, lines: string[],
  await document.fonts.load(`400 32px "${bn?"Hind Siliguri":"Open Sans"}"`);
  const pages:{data:Uint8Array;width:number;height:number}[]=[];let canvas=document.createElement("canvas");let ctx=canvas.getContext("2d")!;let y=220;
  const family=bn?'"Hind Siliguri", sans-serif':'"Open Sans", sans-serif';
- function startPage(){canvas=document.createElement("canvas");canvas.width=1240;canvas.height=1754;ctx=canvas.getContext("2d")!;ctx.fillStyle="#fff";ctx.fillRect(0,0,1240,1754);ctx.fillStyle="#4D741C";ctx.font=`600 52px ${family}`;ctx.fillText("ECORY",64,98);ctx.fillStyle="#000";ctx.font=`600 34px ${family}`;ctx.fillText(title,64,156);ctx.strokeStyle="#ddd";ctx.beginPath();ctx.moveTo(64,182);ctx.lineTo(1176,182);ctx.stroke();y=230;}
- function finishPage(){ctx.fillStyle="#000";ctx.font=`400 24px ${family}`;ctx.fillText(`Ecory · ${pages.length+1}`,64,1692);const encoded=canvas.toDataURL("image/jpeg",.92).split(",")[1]!;pages.push({data:Uint8Array.from(atob(encoded),c=>c.charCodeAt(0)),width:1240,height:1754});}
+ function startPage(){canvas=document.createElement("canvas");canvas.width=1240;canvas.height=1754;ctx=canvas.getContext("2d")!;ctx.fillStyle="#fff";ctx.fillRect(0,0,1240,1754);ctx.fillStyle="#f4f7ef";ctx.fillRect(0,0,1240,190);ctx.fillStyle="#4D741C";ctx.font=`600 52px ${family}`;ctx.fillText("ECORY",64,98);ctx.fillStyle="#000";ctx.font=`600 34px ${family}`;ctx.fillText(title,64,156);ctx.font=`400 24px ${family}`;ctx.textAlign="right";ctx.fillText(`#${id.slice(0,8).toUpperCase()}`,1176,98);ctx.textAlign="left";ctx.strokeStyle="#ddd";ctx.beginPath();ctx.moveTo(64,182);ctx.lineTo(1176,182);ctx.stroke();y=230;}
+ function finishPage(){ctx.fillStyle="#000";ctx.font=`400 24px ${family}`;ctx.strokeStyle="#ddd";ctx.beginPath();ctx.moveTo(64,1650);ctx.lineTo(1176,1650);ctx.stroke();ctx.fillText(`Ecory · ${pages.length+1}`,64,1692);ctx.textAlign="right";ctx.fillText(bn?"বুকিং রসিদ — পেমেন্টের প্রমাণ নয়":"Booking receipt — not proof of payment",1176,1692);ctx.textAlign="left";const encoded=canvas.toDataURL("image/jpeg",.92).split(",")[1]!;pages.push({data:Uint8Array.from(atob(encoded),c=>c.charCodeAt(0)),width:1240,height:1754});}
  startPage();
  for(const entry of lines){for(const logical of entry.split("\n")){
+  if(logical){ctx.fillStyle="#f8f9f6";ctx.fillRect(52,y-36,1136,49);}else{y+=12;}
   ctx.font=`${/[1১]/.test(logical)?700:400} 32px ${family}`;
   let line="";
   for(const char of logical){if(ctx.measureText(line+char).width>1100){if(y>1600){finishPage();startPage();ctx.font=`${/[1১]/.test(logical)?700:400} 32px ${family}`;}ctx.fillStyle="#000";ctx.fillText(line,64,y);y+=48;line="";}line+=char;}
