@@ -63,3 +63,7 @@
 
 ## Articles & tips (queued)
 - [ ] 24 Bangla articles + 40 health tips per uploaded brief
+
+## New requests
+- [ ] Google sign-in button in customer auth UI + enable provider
+- [ ] Deploy existing daily-notifications Edge Function (config as-is; secret already saved)
