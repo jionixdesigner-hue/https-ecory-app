@@ -171,6 +171,21 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
       setBusy(false);
     }
   };
+  const googleSignIn = async () => {
+    setBusy(true);
+    try {
+      const result = await lovable.auth.signInWithOAuth("google", {
+        redirect_uri: window.location.origin,
+      });
+      if (result.redirected) return;
+      if (result.error) throw result.error;
+      await complete();
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
   const field = "ecory-auth-field flex min-h-12 items-center gap-3 border px-3";
   return (
     <div className={`customer-auth mx-auto max-w-sm pb-6 ${mode === "in" ? "ecory-auth-login" : "ecory-auth-signup"}`}>
