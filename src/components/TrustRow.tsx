@@ -1,3 +1,4 @@
+import { EditableIcon } from "@/lib/presentation";
 import { Link } from "@tanstack/react-router";
 import { Award, BadgeCheck, ShieldCheck, Stamp } from "lucide-react";
 import { useProducts } from "@/lib/store";
@@ -9,26 +10,26 @@ export function TrustRow({ productId, bn }: { productId: string; bn: boolean }) 
   const hasBsti = Array.isArray(badges) && badges.includes("bsti");
   const items = [
     {
-      icon: Award,
+      key: "iso", icon: Award,
       label: bn ? "ISO সনদপ্রাপ্ত" : "ISO Certified",
       to: "/certifications" as const,
       note: bn ? "উৎপাদক" : "Manufacturer",
     },
     {
-      icon: BadgeCheck,
+      key: "gmp", icon: BadgeCheck,
       label: bn ? "GMP সনদপ্রাপ্ত" : "GMP Certified",
       to: "/certifications" as const,
       note: bn ? "উৎপাদক" : "Manufacturer",
     },
     {
-      icon: ShieldCheck,
+      key: "authentic", icon: ShieldCheck,
       label: bn ? "আসল প্রোডাক্ট" : "Authentic Product",
       note: bn ? "ব্র্যান্ড নিশ্চয়তা" : "Brand assurance",
     },
     ...(hasBsti
       ? [
           {
-            icon: Stamp,
+            key: "bsti", icon: Stamp,
             label: bn ? "BSTI সনদপ্রাপ্ত" : "BSTI Certified",
             to: "/certifications" as const,
             note: bn ? "প্রোডাক্ট" : "Product",
@@ -41,7 +42,7 @@ export function TrustRow({ productId, bn }: { productId: string; bn: boolean }) 
       {items.map((i) => {
         const body = (
           <>
-            <i.icon className="h-[18px] w-[18px] text-primary" />
+            <EditableIcon name={`trust_${i.key}`}><i.icon className="h-[18px] w-[18px] text-primary" /></EditableIcon>
             <span className="text-[8.5px] font-bold leading-tight text-foreground">{i.label}</span>
             <span className="text-[8px] leading-none text-muted-foreground">{i.note}</span>
           </>

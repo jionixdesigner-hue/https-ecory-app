@@ -1,10 +1,10 @@
+import { EditableIcon } from "@/lib/presentation";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Eye, EyeOff, Loader2, Mail, UserRound, MapPin, LockKeyhole } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable/index";
 import { loginIdentity } from "@/lib/customer-identity";
 import { useSettings, useStore } from "@/lib/store";
 import { BrandImage, useBranding } from "@/lib/branding";
@@ -171,21 +171,6 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
       setBusy(false);
     }
   };
-  const googleSignIn = async () => {
-    setBusy(true);
-    try {
-      const result = await lovable.auth.signInWithOAuth("google", {
-        redirect_uri: window.location.origin,
-      });
-      if (result.redirected) return;
-      if (result.error) throw result.error;
-      await complete();
-    } catch (e) {
-      toast.error((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  };
   const field = "ecory-auth-field flex min-h-12 items-center gap-3 border px-3";
   return (
     <div className={`customer-auth mx-auto max-w-sm pb-6 ${mode === "in" ? "ecory-auth-login" : "ecory-auth-signup"}`}>
@@ -248,7 +233,7 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
               {destination && ("phone" in destination ? destination.phone : destination.email)}
             </p>
             <label className={field}>
-              <Mail size={18} />
+              <EditableIcon name="icon_mail"><Mail size={18} /></EditableIcon>
               <input
                 aria-label="OTP"
                 value={token}
@@ -280,7 +265,7 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
           <>
             {mode === "up" && (
               <label className={field}>
-                <UserRound size={18} />
+                <EditableIcon name="icon_user_round"><UserRound size={18} /></EditableIcon>
                 <input
                   aria-label={bn ? "আপনার নাম" : "Full name"}
                   autoComplete="name"
@@ -293,7 +278,7 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
               </label>
             )}
             <label className={field}>
-              <Mail size={18} />
+              <EditableIcon name="icon_mail"><Mail size={18} /></EditableIcon>
               <input
                 aria-label={bn ? "ইমেইল অথবা ফোন" : "Email or phone"}
                 autoComplete="username"
@@ -307,7 +292,7 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
             {mode === "up" && (
               <>
                 <label className={field}>
-                  <MapPin size={18} />
+                  <EditableIcon name="icon_map_pin"><MapPin size={18} /></EditableIcon>
                   <textarea
                     aria-label={bn ? "পূর্ণ ঠিকানা" : "Full address"}
                     autoComplete="street-address"
@@ -336,7 +321,7 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
             )}
             {(mode === "up" || method === "password") && (
               <label className={field}>
-                <LockKeyhole size={18} />
+                <EditableIcon name="icon_lock_keyhole"><LockKeyhole size={18} /></EditableIcon>
                 <input
                   aria-label={bn ? "পাসওয়ার্ড" : "Password"}
                   autoComplete={mode === "up" ? "new-password" : "current-password"}
@@ -359,14 +344,14 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
                   }
                   onClick={() => setShow(!show)}
                 >
-                  {show ? <EyeOff size={18} /> : <Eye size={18} />}
+                  {show ? <EditableIcon name="icon_eye_off"><EyeOff size={18} /></EditableIcon> : <EditableIcon name="icon_eye"><Eye size={18} /></EditableIcon>}
                 </button>
               </label>
             )}
             {mode === "up" && (
               <>
                 <label className={field}>
-                  <LockKeyhole size={18} />
+                  <EditableIcon name="icon_lock_keyhole"><LockKeyhole size={18} /></EditableIcon>
                   <input
                     aria-label={bn ? "পাসওয়ার্ড নিশ্চিত করুন" : "Confirm Password"}
                     type={showConfirm ? "text" : "password"}
@@ -383,7 +368,7 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
                     }
                     onClick={() => setShowConfirm(!showConfirm)}
                   >
-                    {showConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
+                    {showConfirm ? <EditableIcon name="icon_eye_off"><EyeOff size={18} /></EditableIcon> : <EditableIcon name="icon_eye"><Eye size={18} /></EditableIcon>}
                   </button>
                 </label>
                 <label className="flex items-start gap-2 text-xs">
@@ -407,7 +392,7 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
           disabled={busy}
           className="ecory-auth-submit flex min-h-12 w-full items-center justify-center gap-2 bg-primary px-3 py-3 text-sm font-bold text-ink disabled:opacity-60"
         >
-          {busy && <Loader2 size={16} className="animate-spin" />}
+          {busy && <EditableIcon name="icon_loader2"><Loader2 size={16} className="animate-spin" /></EditableIcon>}
           {sent
             ? bn
               ? "OTP নিশ্চিত করুন"
@@ -425,36 +410,6 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
                   : "Log in"}
         </button>
       </form>
-      <button
-        type="button"
-        disabled={busy}
-        onClick={() => void googleSignIn()}
-        className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 border bg-white px-3 py-3 text-sm font-bold text-foreground disabled:opacity-60"
-      >
-        {busy ? (
-          <Loader2 size={16} className="animate-spin" />
-        ) : (
-          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-            <path
-              fill="#4285F4"
-              d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92a8.78 8.78 0 0 0 2.68-6.62Z"
-            />
-            <path
-              fill="#34A853"
-              d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86a5.4 5.4 0 0 1-5.07-3.72H.9v2.33A9 9 0 0 0 9 18Z"
-            />
-            <path
-              fill="#FBBC05"
-              d="M3.93 10.7a5.41 5.41 0 0 1 0-3.4V4.97H.9a9 9 0 0 0 0 8.06l3.03-2.33Z"
-            />
-            <path
-              fill="#EA4335"
-              d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.59A8.65 8.65 0 0 0 9 0 9 9 0 0 0 .9 4.97l3.03 2.33A5.4 5.4 0 0 1 9 3.58Z"
-            />
-          </svg>
-        )}
-        {bn ? "Google দিয়ে সাইন ইন করুন" : "Sign in with Google"}
-      </button>
       <p className="mt-5 text-center text-sm">
         {mode === "in"
           ? bn

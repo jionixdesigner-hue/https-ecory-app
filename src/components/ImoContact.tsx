@@ -1,3 +1,4 @@
+import { EditableIcon } from "@/lib/presentation";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { Copy } from "lucide-react";
@@ -21,7 +22,7 @@ export function ImoContact({ number, bn, children, className }: { number: string
         <DialogTitle>{bn ? "IMO-তে যোগাযোগ করুন" : "Contact us on IMO"}</DialogTitle>
         <DialogDescription>{bn ? "নম্বরটি কপি করে IMO-তে Contact খুঁজে মেসেজ বা কল করুন।" : "Copy this number and find the contact in IMO to message or call."}</DialogDescription>
         <input aria-label={bn ? "IMO নম্বর" : "IMO number"} readOnly value={number} onFocus={(e) => e.currentTarget.select()} className="w-full rounded-lg border bg-white p-3 text-center text-lg font-semibold" />
-        <button type="button" onClick={copy} className="flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 font-semibold text-primary-foreground"><Copy size={18} />{copied ? (bn ? "কপি হয়েছে" : "Copied") : (bn ? "নম্বর কপি করুন" : "Copy number")}</button>
+        <button type="button" onClick={copy} className="flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 font-semibold text-primary-foreground"><EditableIcon name="icon_copy"><Copy size={18} /></EditableIcon>{copied ? (bn ? "কপি হয়েছে" : "Copied") : (bn ? "নম্বর কপি করুন" : "Copy number")}</button>
       </DialogContent>
     </Dialog>
   );

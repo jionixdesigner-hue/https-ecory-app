@@ -1,3 +1,4 @@
+import { EditableIcon } from "@/lib/presentation";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
@@ -55,7 +56,7 @@ export function CategoryRail({
             : expanded
               ? "See less"
               : "See more"}
-          {expanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+          {expanded ? <EditableIcon name="icon_chevron_up"><ChevronUp size={14} /></EditableIcon> : <EditableIcon name="icon_chevron_down"><ChevronDown size={14} /></EditableIcon>}
         </button>
       )}
     </div>

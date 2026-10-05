@@ -1,3 +1,4 @@
+import { EditableIcon } from "@/lib/presentation";
 import { NumberText } from "@/components/NumberText";
 import { Loader2, ShoppingBag, ShoppingCart } from "lucide-react";
 import { takaBn } from "@/lib/auth";
@@ -31,7 +32,7 @@ export function OrderBar({
             onClick={onAdd}
             className="flex min-h-11 items-center gap-1 rounded-full bg-primary-soft px-3 text-[11px] font-bold text-accent-foreground disabled:opacity-60"
           >
-            <ShoppingCart size={14} />
+            <EditableIcon name="icon_shopping_cart"><ShoppingCart size={14} /></EditableIcon>
             {lang === "bn" ? "কার্টে যোগ" : "Add to Cart"}
           </button>
         )}
@@ -41,9 +42,9 @@ export function OrderBar({
           className="flex h-11 items-center gap-2 rounded-full bg-primary px-3 text-xs font-bold text-primary-foreground transition active:scale-95 disabled:opacity-60"
         >
           {busy ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
+            <EditableIcon name="icon_loader2"><Loader2 className="h-4 w-4 animate-spin" /></EditableIcon>
           ) : (
-            <ShoppingBag className="h-4 w-4" />
+            <EditableIcon name="icon_shopping_bag"><ShoppingBag className="h-4 w-4" /></EditableIcon>
           )}
           {lang === "bn" ? "অর্ডার করুন" : "Order now"}
         </button>

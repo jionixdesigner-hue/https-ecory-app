@@ -1,3 +1,5 @@
+import { EditableIcon } from "@/lib/presentation";
+import { createPortal } from "react-dom";
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Play, X } from "lucide-react";
@@ -45,14 +47,14 @@ export function ReviewGallery({
   useEffect(() => {
     if (!open) return;
     const previous = document.activeElement as HTMLElement | null;
-    closeRef.current?.focus();
+    closeRef.current?.focus({preventScroll:true});
     const esc = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(null);
     };
     window.addEventListener("keydown", esc);
     return () => {
       window.removeEventListener("keydown", esc);
-      previous?.focus();
+      previous?.focus({preventScroll:true});
     };
   }, [open]);
   let list = productId ? data.filter((r) => r.product_id === productId) : data;
@@ -107,7 +109,7 @@ export function ReviewGallery({
                       className="h-full w-full object-contain"
                     />
                   ) : (
-                    <img
+                    <img decoding="async"
                       src={thumb}
                       alt={pick(r, "text", lang) || (bn ? "রিভিউ" : "Review")}
                       loading="lazy"
@@ -117,7 +119,7 @@ export function ReviewGallery({
                   {r.media_type === "video" && (
                     <span className="absolute inset-0 flex items-center justify-center bg-foreground/10">
                       <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-soft">
-                        <Play className="ml-0.5 h-4 w-4 fill-current" />
+                        <EditableIcon name="icon_play"><Play className="ml-0.5 h-4 w-4 fill-current" /></EditableIcon>
                       </span>
                     </span>
                   )}
@@ -135,7 +137,7 @@ export function ReviewGallery({
           })}
         </div>
       )}
-      {open && (
+      {open && createPortal(
         <div
           role="dialog"
           aria-modal="true"
@@ -149,27 +151,28 @@ export function ReviewGallery({
             onClick={() => setOpen(null)}
             className="absolute right-4 top-4 rounded-full bg-background p-2"
           >
-            <X className="h-5 w-5" />
+            <EditableIcon name="icon_x"><X className="h-5 w-5" /></EditableIcon>
           </button>
           <div className="w-full max-w-2xl" onClick={(e) => e.stopPropagation()}>
             {open.media_type === "video" && ytId(open.media_url) ? (
               <iframe
-                src={`https://www.youtube.com/embed/${ytId(open.media_url)}?rel=0&playsinline=1`}
+                src={`https://www.youtube.com/embed/${ytId(open.media_url)}?rel=0&playsinline=1&autoplay=1`}
                 title={pick(open, "text", lang)}
                 style={{ aspectRatio: open.aspect || "16/9" }}
                 className="max-h-[80vh] w-full rounded-2xl bg-foreground"
-                allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                allow="autoplay; accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
                 allowFullScreen
               />
             ) : open.media_type === "video" ? (
               <video
                 src={open.media_url}
                 controls
+                autoPlay
                 playsInline
                 className="max-h-[80vh] w-full rounded-2xl"
               />
             ) : (
-              <img
+              <img decoding="async"
                 src={open.media_url}
                 alt={pick(open, "text", lang)}
                 className="max-h-[85vh] w-full rounded-2xl object-contain"
@@ -179,7 +182,7 @@ export function ReviewGallery({
               <p className="mt-3 text-center text-sm text-background">{pick(open, "text", lang)}</p>
             )}
           </div>
-        </div>
+        </div>, document.body
       )}
     </div>
   );

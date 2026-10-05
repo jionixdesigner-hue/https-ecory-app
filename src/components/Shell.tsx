@@ -1,3 +1,6 @@
+import { Capacitor } from "@capacitor/core";
+import { EditableIcon, FONT_CONTROLS, usePresentation } from "@/lib/presentation";
+import type { CSSProperties } from "react";
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 import {
@@ -50,12 +53,15 @@ export function Shell({
   headerAction?: ReactNode;
 }) {
   const { data: branding } = useBranding();
+  const { data: ui } = usePresentation();
+  const typeStyle = Object.fromEntries(FONT_CONTROLS.map(f=>[`--ecory-${f.key}-size`, `${Math.max(f.min,Math.min(f.max,Number(ui?.fonts[f.key])||f.value))}px`])) as CSSProperties;
   const { t, lang, cart, favourites } = useStore();
   const router = useRouter();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   useEffect(() => {
     document.title = `${title || (lang === "bn" ? "ইকোরি — প্রাকৃতিক পণ্য" : "Ecory — Natural products")} — ${branding?.name_en || "Ecory"}`;
   }, [title, lang, branding?.name_en]);
+  useEffect(()=>{const previous=FONT_CONTROLS.map(f=>[f.key,document.documentElement.style.getPropertyValue(`--ecory-${f.key}-size`)] as const);FONT_CONTROLS.forEach(f=>document.documentElement.style.setProperty(`--ecory-${f.key}-size`,`${Math.max(f.min,Math.min(f.max,Number(ui?.fonts[f.key])||f.value))}px`));return()=>previous.forEach(([key,value])=>value?document.documentElement.style.setProperty(`--ecory-${key}-size`,value):document.documentElement.style.removeProperty(`--ecory-${key}-size`));},[ui?.fonts]);
   const isProductPage = /^\/product\/[^/]+\/?$/.test(pathname);
   const goBack = () => {
     if (onBack) return onBack();
@@ -65,23 +71,30 @@ export function Shell({
   const count = cart.reduce((a, c) => a + c.qty, 0);
   const nav = [
     { to: "/", icon: Home, label: t("home") },
+    { to: "/cart", icon: ShoppingCart, label: t("cart") },
     { to: "/products", icon: ShoppingBag, label: t("allProducts") },
     { to: "/tips", icon: HeartPulse, label: t("healthTips") },
     { to: "/profile", icon: UserRound, label: t("profile") },
   ] as const;
   const menu = [
-    ...nav,
-    { to: "/certifications", icon: BadgeCheck, label: t("certs") },
-    { to: "/track", icon: PackageSearch, label: t("track") },
-    { to: "/doctor", icon: Stethoscope, label: t("doctor") },
-    { to: "/reviews", icon: Camera, label: t("reviews") },
-    { to: "/tips", icon: BookOpen, label: t("articles") },
-    { to: "/outlets", icon: MapPin, label: t("outlets") },
-    { to: "/admin", icon: ShieldCheck, label: lang === "bn" ? "অ্যাডমিন" : "Admin" },
+    {to:"/profile",icon:UserRound,label:t("profile")},
+    {to:"/products",icon:ShoppingBag,label:t("allProducts")},
+    {to:"/reviews",icon:Camera,label:t("reviews")},
+    {to:"/track",icon:PackageSearch,label:t("track")},
+    {to:"/certifications",icon:BadgeCheck,label:t("certs")},
+    {to:"/outlets",icon:MapPin,label:t("outlets")},
+    {to:"/",icon:Home,label:t("home")},
+    {to:"/cart",icon:ShoppingCart,label:t("cart")},
+    {to:"/doctor",icon:Stethoscope,label:t("doctor")},
+    {to:"/tips",icon:HeartPulse,label:t("healthTips")},
+    {to:"/tips",icon:BookOpen,label:t("articles")},
+    {to:"/admin",icon:ShieldCheck,label:lang==="bn"?"অ্যাডমিন":"Admin"},
   ] as const;
+  const navKey:Record<string,string>={"/":"home","/cart":"cart","/products":"products","/tips":"tips","/profile":"profile"};
+  const menuKey:Record<string,string>={"/reviews":"reviews","/track":"track","/certifications":"certificates","/outlets":"outlets","/doctor":"doctor","/admin":"admin"};
 
   return (
-    <div className="ecory-consumer flex min-h-screen justify-center bg-background">
+    <div style={typeStyle} className="ecory-consumer flex min-h-screen justify-center bg-background">
       <div className="relative flex h-[100dvh] w-full max-w-md flex-col overflow-hidden bg-background md:my-6 md:h-[calc(100dvh-3rem)] md:rounded-4xl md:shadow-soft">
         <header className="relative flex min-h-16 shrink-0 items-center justify-between gap-3 px-5 pb-2 pt-4">
           {title ? (
@@ -92,7 +105,7 @@ export function Shell({
               className="rounded-full bg-card shadow-pill"
               aria-label={t("back")}
             >
-              <ChevronLeft className="h-5 w-5" />
+              <EditableIcon name="header_back"><EditableIcon name="icon_chevron_left"><ChevronLeft className="h-5 w-5" /></EditableIcon></EditableIcon>
             </Button>
           ) : (
             <Sheet>
@@ -103,7 +116,7 @@ export function Shell({
                   className="rounded-full bg-card shadow-pill"
                   aria-label={t("menu")}
                 >
-                  <Menu className="h-5 w-5" />
+                  <EditableIcon name="header_menu"><EditableIcon name="icon_menu"><Menu className="h-5 w-5" /></EditableIcon></EditableIcon>
                 </Button>
               </SheetTrigger>
               <SheetContent
@@ -133,10 +146,10 @@ export function Shell({
                             ? { kind: "article" }
                             : true
                         }
-                        className="flex items-center gap-3 rounded-2xl px-3 py-3 text-sm font-semibold hover:bg-primary-soft"
+                        className={`flex items-center gap-3 rounded-2xl px-3 py-3 text-sm font-semibold hover:bg-primary-soft ${item.to === "/admin" ? (Capacitor.isNativePlatform()?"hidden":"hidden md:flex") : ""}`}
                       >
                         <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-soft">
-                          <item.icon className="h-4 w-4 text-accent-foreground" />
+                          <EditableIcon name={menuKey[item.to]?`menu_${menuKey[item.to]}`:`nav_${navKey[item.to]}`} className="h-5 w-5"><item.icon className="h-4 w-4 text-accent-foreground" /></EditableIcon>
                         </span>
                         {item.label}
                       </Link>
@@ -159,29 +172,29 @@ export function Shell({
           )}
           <div className="flex shrink-0 items-center gap-2">
             {headerAction}
-            {commerceActions && (
+            {(commerceActions || isProductPage) && (
               <>
-                <NotificationBell />
-                <Link
+                {commerceActions && <NotificationBell />}
+                {commerceActions && <Link
                   to="/favourites"
                   aria-label={t("favourites")}
                   className="relative flex h-10 w-10 items-center justify-center rounded-full bg-card shadow-pill"
                 >
-                  <Heart
+                  <EditableIcon name="icon_heart"><Heart
                     className={`h-5 w-5 ${favourites.length ? "fill-primary text-primary" : ""}`}
-                  />
+                  /></EditableIcon>
                   {favourites.length > 0 && (
                     <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-extrabold text-primary-foreground">
                       {favourites.length}
                     </span>
                   )}
-                </Link>
+                </Link>}
                 <Link
                   to="/cart"
                   aria-label={t("cart")}
                   className="relative flex h-10 w-10 items-center justify-center rounded-full bg-card shadow-pill"
                 >
-                  <ShoppingCart className="h-5 w-5" />
+                  <EditableIcon name="header_cart"><EditableIcon name="icon_shopping_cart"><ShoppingCart className="h-5 w-5" /></EditableIcon></EditableIcon>
                   {count > 0 && (
                     <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-extrabold text-primary-foreground">
                       {count}
@@ -225,9 +238,9 @@ export function Shell({
                     aria-current={active ? "page" : undefined}
                   >
                     <span className="ecory-nav-icon absolute flex h-7 w-7 items-center justify-center">
-                      <n.icon
+                      <EditableIcon name={`nav_${navKey[n.to]}`}><n.icon
                         className={`h-5 w-5 transition-colors duration-200 ${active ? "text-primary-foreground" : "text-muted-foreground"}`}
-                      />
+                      /></EditableIcon>
                     </span>
                     <span
                       className={`ecory-nav-label absolute max-w-full truncate text-center text-[10px] leading-none transition-colors duration-200 ${active ? "font-bold text-primary-foreground" : "px-0.5 font-medium text-muted-foreground"}`}

@@ -1,3 +1,4 @@
+import { EditableIcon } from "@/lib/presentation";
 import { NumberText } from "@/components/NumberText";
 import { Link } from "@tanstack/react-router";
 import { Heart, ShoppingCart, Star } from "lucide-react";
@@ -29,6 +30,7 @@ export function ProductCard({
   const available = product.in_stock && v?.in_stock !== false;
   return (
     <article className={`product-card relative flex min-w-0 flex-col ${isHome ? "" : "rounded-lg bg-white p-2.5"}`}>
+      {product.best_selling && <span className="ecory-best-selling absolute -top-2 left-1 z-20 rounded-full bg-accent-foreground px-3 py-1 text-[10px] font-semibold text-white" style={{borderRadius:9999}}>{lang === "bn" ? "সর্বাধিক বিক্রিত" : "Best Selling"}</span>}
       <div
         className={`relative flex aspect-square items-center justify-center overflow-hidden ${isHome ? "p-[12%]" : "bg-white p-[10%]"}`}
         style={isHome ? { backgroundColor: "#ECEDE9", borderRadius: "13.3%" } : undefined}
@@ -36,11 +38,6 @@ export function ProductCard({
         {discount > 0 && (
           <span className="absolute bottom-2 left-2 bg-primary-soft px-1.5 py-0.5 text-[9px] font-bold text-accent-foreground" style={{borderRadius: 6}}>
             {discount}% {lang === "bn" ? "ছাড়" : "off"}
-          </span>
-        )}
-        {product.best_selling && (
-          <span className="absolute left-0 top-0 z-10 rounded-md bg-accent-foreground px-2 py-1 text-[9px] font-bold text-white">
-            {lang === "bn" ? "সর্বাধিক বিক্রিত" : "Best Selling"}
           </span>
         )}
         <button
@@ -58,17 +55,17 @@ export function ProductCard({
           className={`absolute z-10 flex items-center justify-center bg-white ${isHome ? "right-2.5 top-2.5 h-8 w-8" : "right-0 top-0 p-1"}`}
           style={isHome ? { borderRadius: "50%" } : undefined}
         >
-          <Heart
+          <EditableIcon name="icon_heart"><Heart
             size={16}
             className={favourite ? "fill-primary text-primary" : "text-muted-foreground"}
-          />
+          /></EditableIcon>
         </button>
         <Link
           to="/product/$id"
           params={{ id: product.id }}
           className="flex h-full w-full items-center justify-center"
         >
-          <img
+          <img decoding="async"
             src={v?.image || product.image}
             alt={pick(product, "name", lang)}
             loading="lazy"
@@ -79,7 +76,7 @@ export function ProductCard({
       <Link
         to="/product/$id"
         params={{ id: product.id }}
-        className={`mt-2 truncate font-bold leading-snug ${isHome ? "h-5 text-sm" : "h-5 text-xs"}`}
+        className={`ecory-product-name mt-2 truncate font-bold leading-snug ${isHome ? "h-5 text-sm" : "h-5 text-xs"}`}
       >
         {pick(product, "name", lang)}
       </Link>
@@ -95,7 +92,7 @@ export function ProductCard({
           className="ml-auto flex items-center gap-0.5 text-[10px] text-muted-foreground"
           aria-label={lang === "bn" ? "রেটিং" : "Rating"}
         >
-          <Star size={11} className={rating ? "fill-primary text-primary" : ""} />
+          <EditableIcon name="icon_star"><Star size={11} className={rating ? "fill-primary text-primary" : ""} /></EditableIcon>
           {rating?.toFixed(1) ?? "—"}
         </span>
       </div>
@@ -108,7 +105,7 @@ export function ProductCard({
         }}
         className="mt-2 flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-primary-soft px-1 py-2 text-[11px] font-bold text-accent-foreground disabled:opacity-50"
       >
-        <ShoppingCart size={14} />
+        <EditableIcon name="icon_shopping_cart"><ShoppingCart size={14} /></EditableIcon>
         {available
           ? lang === "bn"
             ? "কার্টে যোগ করুন"

@@ -1,3 +1,4 @@
+import { EditableIcon, usePresentation } from "@/lib/presentation";
 import { ImoContact } from "@/components/ImoContact";
 import { Phone } from "lucide-react";
 import { useContacts } from "@/lib/contacts";
@@ -5,6 +6,8 @@ import { useStore } from "@/lib/store";
 export function HomeContacts() {
   const { support, socials, imoNumber } = useContacts();
   const { lang } = useStore();
+  const {data:ui}=usePresentation();
+  const circle=(key:string)=>`ecory-round-icon ecory-contact-icon flex h-11 w-11 overflow-hidden items-center justify-center rounded-full ${ui?.icons[key]?"bg-transparent":"bg-accent-foreground text-white"}`;
   const imo = socials.find((s) => s.key === "imo")?.href;
   const wa = (
     <svg
@@ -39,13 +42,13 @@ export function HomeContacts() {
         {
           href: support.callHref,
           label: lang === "bn" ? "কল করুন" : "Call",
-          icon: <Phone size={20} />,
+          key:"contact_call", icon: <EditableIcon name="icon_phone"><Phone size={20} /></EditableIcon>,
         },
-        { href: support.whatsappHref, label: "WhatsApp", icon: wa },
-        { href: imo, label: "IMO", icon: imoIcon },
+        { key:"contact_whatsapp", href: support.whatsappHref, label: "WhatsApp", icon: wa },
+        { key:"contact_imo", href: imo, label: "IMO", icon: imoIcon },
       ].map((x) =>
         x.label === "IMO" && imoNumber ? (
-          <ImoContact key="IMO" number={imoNumber} bn={lang === "bn"} className="ecory-round-icon flex h-10 w-10 items-center justify-center rounded-full border border-primary/30 bg-white text-accent-foreground shadow-soft">{imoIcon}</ImoContact>
+          <ImoContact key="IMO" number={imoNumber} bn={lang === "bn"} className={circle(x.key)}><EditableIcon name="contact_imo" className="h-full w-full" fill>{imoIcon}</EditableIcon></ImoContact>
         ) : x.href ? (
           <a
             key={x.label}
@@ -53,9 +56,9 @@ export function HomeContacts() {
             target={x.href.startsWith("tel:") ? undefined : "_blank"}
             rel="noopener noreferrer"
             aria-label={x.label}
-            className="ecory-round-icon flex h-10 w-10 items-center justify-center rounded-full border border-primary/30 bg-white text-accent-foreground shadow-soft"
+            className={circle(x.key)}
           >
-            {x.icon}
+            <EditableIcon name={x.key} className="h-full w-full" fill>{x.icon}</EditableIcon>
           </a>
         ) : (
           <button
@@ -65,7 +68,7 @@ export function HomeContacts() {
             aria-label={lang === "bn" ? "IMO নম্বর এখনো যোগ হয়নি" : "IMO number not configured"}
             className="ecory-round-icon flex h-10 w-10 items-center justify-center rounded-full border bg-white text-muted-foreground opacity-50"
           >
-            {x.icon}
+            <EditableIcon name={x.key} className="h-full w-full" fill>{x.icon}</EditableIcon>
           </button>
         ),
       )}
