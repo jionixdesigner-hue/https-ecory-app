@@ -441,22 +441,3 @@
 /* Shared helper-copy token also covers menus/dialogs rendered in a portal. */
 :root { --muted-foreground: #000; }
 [class*="text-muted-foreground"] { color: #000 !important; }
-
-/* Alpha-mask keeps the uploaded shape; colour is controlled by interaction state. */
-.ecory-uploaded-icon {
-  display: inline-block;
-  flex-shrink: 0;
-  background-color: #000;
-  mask-mode: alpha;
-  mask-size: contain;
-  mask-position: center;
-  mask-repeat: no-repeat;
-  -webkit-mask-size: contain;
-  -webkit-mask-position: center;
-  -webkit-mask-repeat: no-repeat;
-  transition: background-color 160ms ease;
-}
-:is(.is-active, [aria-current="page"], [aria-pressed="true"], [aria-selected="true"], [data-state="active"]) .ecory-uploaded-icon,
-:is(button:not(:disabled), a[href], [role="button"]):active .ecory-uploaded-icon { background-color: #fff; }
-.ecory-contact-icon:active { background-color: #86BF3C; }
-a:active > span:has(.ecory-uploaded-icon) { background-color: #86BF3C; }

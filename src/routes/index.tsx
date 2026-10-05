@@ -1,4 +1,4 @@
-import { UploadedIcon, EditableIcon, usePresentation } from "@/lib/presentation";
+import { EditableIcon, usePresentation } from "@/lib/presentation";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { Search, Camera, Stethoscope, BadgeCheck, HeartPulse, Tags } from "lucide-react";
@@ -266,7 +266,7 @@ function Home() {
             className="flex min-w-0 items-center justify-center gap-1.5 rounded-lg border border-primary/20 bg-white px-1 py-3 text-center"
           >
             <span className="flex h-6 w-6 shrink-0 items-center justify-center text-accent-foreground">
-              {ui?.shortcuts[x.key]?.image ? <UploadedIcon src={ui.shortcuts[x.key]?.image} className="h-7 w-7"><x.icon className="h-4.5 w-4.5" /></UploadedIcon> : <EditableIcon name={`shortcut_${x.key}`}><x.icon className="h-4.5 w-4.5 text-accent-foreground" /></EditableIcon>}
+              {ui?.shortcuts[x.key]?.image ? <img src={ui.shortcuts[x.key]?.image} alt="" className="h-7 w-7 object-contain"/> : <EditableIcon name={`shortcut_${x.key}`}><x.icon className="h-4.5 w-4.5 text-accent-foreground" /></EditableIcon>}
             </span>
             <span className="line-clamp-1 text-[11px] font-bold">{(lang==="bn"?ui?.shortcuts[x.key]?.bn:ui?.shortcuts[x.key]?.en)||x.label}</span>
           </Link>

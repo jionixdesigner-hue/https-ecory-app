@@ -1,4 +1,4 @@
-import { EditableIcon } from "@/lib/presentation";
+import { EditableIcon, usePresentation } from "@/lib/presentation";
 import { ImoContact } from "@/components/ImoContact";
 import { Phone } from "lucide-react";
 import { useContacts } from "@/lib/contacts";
@@ -6,7 +6,8 @@ import { useStore } from "@/lib/store";
 export function HomeContacts() {
   const { support, socials, imoNumber } = useContacts();
   const { lang } = useStore();
-  const circle=()=>`ecory-round-icon ecory-contact-icon flex h-11 w-11 overflow-hidden items-center justify-center rounded-full bg-[#ECEDE9] text-black`;
+  const {data:ui}=usePresentation();
+  const circle=(key:string)=>`ecory-round-icon ecory-contact-icon flex h-11 w-11 overflow-hidden items-center justify-center rounded-full ${ui?.icons[key]?"bg-transparent":"bg-accent-foreground text-white"}`;
   const imo = socials.find((s) => s.key === "imo")?.href;
   const wa = (
     <svg
@@ -47,7 +48,7 @@ export function HomeContacts() {
         { key:"contact_imo", href: imo, label: "IMO", icon: imoIcon },
       ].map((x) =>
         x.label === "IMO" && imoNumber ? (
-          <ImoContact key="IMO" number={imoNumber} bn={lang === "bn"} className={circle()}><EditableIcon name="contact_imo" className="h-full w-full" fill>{imoIcon}</EditableIcon></ImoContact>
+          <ImoContact key="IMO" number={imoNumber} bn={lang === "bn"} className={circle(x.key)}><EditableIcon name="contact_imo" className="h-full w-full" fill>{imoIcon}</EditableIcon></ImoContact>
         ) : x.href ? (
           <a
             key={x.label}
@@ -55,7 +56,7 @@ export function HomeContacts() {
             target={x.href.startsWith("tel:") ? undefined : "_blank"}
             rel="noopener noreferrer"
             aria-label={x.label}
-            className={circle()}
+            className={circle(x.key)}
           >
             <EditableIcon name={x.key} className="h-full w-full" fill>{x.icon}</EditableIcon>
           </a>
