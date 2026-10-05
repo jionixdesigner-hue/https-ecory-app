@@ -188,7 +188,7 @@ function ProductPage() {
                     className={`rounded-2xl border px-2.5 py-2 text-left text-xs font-bold transition ${variant?.id === v.id ? "border-primary bg-primary text-primary-foreground" : "border-transparent bg-card shadow-pill"}`}
                   >
                     <span className="ecory-number block"><NumberText value={lang === "bn" ? v.label_bn : v.label_en} /></span>
-                    <span className="ecory-number mt-0.5 block opacity-75"><NumberText value={BDT(v.price)} /></span>
+                    <span className="ecory-number mt-0.5 block"><NumberText value={BDT(v.price)} /></span>
                   </button>
                 ))}
               </div>

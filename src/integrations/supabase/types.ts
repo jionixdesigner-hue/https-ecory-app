@@ -8,6 +8,7 @@ export type Database = {
   };
   public: {
     Tables: {
+      doctor_bookings: { Row: { id: string; user_id: string; doctor_id: string; patient_name: string; phone: string; patient_age: number | null; concern: string; preferred_date: string; preferred_time: string; fee: number | null; status: string; payment_status: string; admin_note: string; created_at: string; }; Insert: { id: string; user_id: string; doctor_id: string; patient_name: string; phone: string; patient_age: number | null; concern: string; preferred_date: string; preferred_time: string; fee: number | null; status: string; payment_status: string; admin_note: string; created_at: string; }; Update: { status?: string; payment_status?: string; admin_note?: string }; Relationships: [] };
       addresses: {
         Row: {
           address: string;
@@ -187,6 +188,7 @@ export type Database = {
       };
       doctors: {
         Row: {
+          consultation_payment_url: string;
           consultation_fee: number | null;
           consultation_free: boolean;
           name_en: string;
@@ -206,6 +208,7 @@ export type Database = {
           whatsapp: string;
         };
         Insert: {
+          consultation_payment_url?: string;
           consultation_fee?: number | null;
           consultation_free?: boolean;
           name_en?: string;
@@ -225,6 +228,7 @@ export type Database = {
           whatsapp?: string;
         };
         Update: {
+          consultation_payment_url?: string;
           consultation_fee?: number | null;
           consultation_free?: boolean;
           name_en?: string;
@@ -746,6 +750,8 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      request_doctor_booking: { Args: { p_doctor: string; p_name: string; p_phone: string; p_age: number | null; p_concern: string; p_date: string; p_time: string }; Returns: string };
+
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"];

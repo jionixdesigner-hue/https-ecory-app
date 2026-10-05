@@ -1,3 +1,4 @@
+import { AdminDoctorBookings } from "@/components/AdminDoctorBookings";
 import { AdminPresentation, OfferLinkEditor } from "@/components/AdminPresentation";
 import { loginIdentity } from "@/lib/customer-identity";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -422,7 +423,7 @@ function Panel({ email }: { email: string }) {
               {tab === "branding" && <div className="space-y-8"><AdminBranding /><AdminPresentation /></div>}
               {tab === "history" && <History />}
               {(["posts", "reviews", "certifications", "doctors", "outlets"] as const).map(
-                (t) => tab === t && <Crud key={t} table={t} />,
+                (t) => tab === t && <div key={t}><Crud table={t} />{t === "doctors" && <AdminDoctorBookings />}</div>,
               )}
             </div>
           </main>
@@ -1935,6 +1936,7 @@ const CFG: Record<CT, { title: string; sortable?: boolean; fields: F[]; note?: s
       { key: "phone", label: "ফোন" },
       { key: "whatsapp", label: "WhatsApp (8801…)" },
       { key: "consultation_free", label: "বিনামূল্যে পরামর্শ", type: "bool" },
+      { key: "consultation_payment_url", label: "Fee payment link (https://…, খালি হলে পরে ফি দেবেন)" },
       { key: "consultation_fee", label: "পরামর্শ ফি ৳ (Free চালু না থাকলে)", type: "number" },
       { key: "photo", label: "ছবি", type: "image" },
     ],

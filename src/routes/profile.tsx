@@ -328,7 +328,7 @@ function Profile() {
             </div>
           )}
         </section>
-        <AboutEcory bn={bn} />
+        <details className="ecory-section mt-4"><summary className="cursor-pointer py-2 font-bold">{bn ? "ইকোরি সম্পর্কে" : "About Ecory"}</summary><AboutEcory bn={bn} /></details>
         <SocialLinks bn={bn} />
         {user && (
           <section className="mt-4 overflow-hidden rounded-3xl bg-card shadow-pill">

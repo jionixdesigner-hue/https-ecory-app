@@ -1,3 +1,4 @@
+import { useReadableText } from "@/lib/use-readable-text";
 import { EditableIcon, FONT_CONTROLS, usePresentation } from "@/lib/presentation";
 import type { CSSProperties } from "react";
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";
@@ -93,8 +94,10 @@ export function Shell({
   const navKey:Record<string,string>={"/":"home","/cart":"cart","/products":"products","/doctor":"doctor","/profile":"profile"};
   const menuKey:Record<string,string>={"/reviews":"reviews","/track":"track","/certifications":"certificates","/outlets":"outlets","/doctor":"doctor","/about":"about","/contact":"contact"};
 
+  const readableTextRef = useReadableText();
+
   return (
-    <div style={typeStyle} className="ecory-consumer flex min-h-screen justify-center bg-background">
+    <div ref={readableTextRef} style={typeStyle} className="ecory-consumer flex min-h-screen justify-center bg-background">
       <div className="relative flex h-[100dvh] w-full max-w-md flex-col overflow-hidden bg-background md:my-6 md:h-[calc(100dvh-3rem)] md:rounded-4xl md:shadow-soft">
         <header className="relative flex min-h-16 shrink-0 items-center justify-between gap-3 px-5 pb-2 pt-4">
           {title ? (

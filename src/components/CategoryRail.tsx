@@ -1,3 +1,4 @@
+import { UploadedIcon } from "@/lib/presentation";
 import { EditableIcon } from "@/lib/presentation";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -26,16 +27,12 @@ export function CategoryRail({
           const body = (
             <>
               <span className="min-w-0 flex-1 text-left text-xs font-bold">{c[lang]}</span>
-              <img
-                src={c.icon || CATEGORY_ICONS[c.key]}
-                alt=""
-                className="h-9 w-9 shrink-0 object-contain"
-              />
+              <UploadedIcon src={c.icon || undefined} className="h-9 w-9 shrink-0"><img src={CATEGORY_ICONS[c.key]} alt="" className="h-9 w-9 shrink-0 object-contain" /></UploadedIcon>
             </>
           );
           const cls = `flex min-h-16 items-center gap-2 rounded-xl border px-3 py-2 transition-colors ${active === c.key ? "border-primary bg-primary text-ink" : "border-transparent bg-[#ECEDE9] text-foreground"}`;
           return onSelect ? (
-            <button key={c.key} type="button" onClick={() => onSelect(c.key)} className={cls}>
+            <button key={c.key} type="button" aria-pressed={active === c.key} onClick={() => onSelect(c.key)} className={cls}>
               {body}
             </button>
           ) : (
