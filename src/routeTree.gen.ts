@@ -17,6 +17,7 @@ import { Route as CertificationsRouteImport } from './routes/certifications'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DoctorRouteImport } from './routes/doctor'
+import { Route as DoctorBookingsRouteImport } from './routes/doctor-bookings'
 import { Route as FavouritesRouteImport } from './routes/favourites'
 import { Route as OffersRouteImport } from './routes/offers'
 import { Route as OutletsRouteImport } from './routes/outlets'
@@ -27,6 +28,7 @@ import { Route as ReviewsRouteImport } from './routes/reviews'
 import { Route as TipsRouteImport } from './routes/tips'
 import { Route as TrackRouteImport } from './routes/track'
 import { Route as ArticleIdRouteImport } from './routes/article.$id'
+import { Route as DoctorBookingIdRouteImport } from './routes/doctor-booking.$id'
 import { Route as ProductIdRouteImport } from './routes/product.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -67,6 +69,11 @@ const ContactRoute = ContactRouteImport.update({
 const DoctorRoute = DoctorRouteImport.update({
   id: '/doctor',
   path: '/doctor',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DoctorBookingsRoute = DoctorBookingsRouteImport.update({
+  id: '/doctor-bookings',
+  path: '/doctor-bookings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FavouritesRoute = FavouritesRouteImport.update({
@@ -119,6 +126,11 @@ const ArticleIdRoute = ArticleIdRouteImport.update({
   path: '/article/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DoctorBookingIdRoute = DoctorBookingIdRouteImport.update({
+  id: '/doctor-booking/$id',
+  path: '/doctor-booking/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProductIdRoute = ProductIdRouteImport.update({
   id: '/product/$id',
   path: '/product/$id',
@@ -134,6 +146,7 @@ export interface FileRoutesByFullPath {
   '/checkout': typeof CheckoutRoute
   '/contact': typeof ContactRoute
   '/doctor': typeof DoctorRoute
+  '/doctor-bookings': typeof DoctorBookingsRoute
   '/favourites': typeof FavouritesRoute
   '/offers': typeof OffersRoute
   '/outlets': typeof OutletsRoute
@@ -144,6 +157,7 @@ export interface FileRoutesByFullPath {
   '/tips': typeof TipsRoute
   '/track': typeof TrackRoute
   '/article/$id': typeof ArticleIdRoute
+  '/doctor-booking/$id': typeof DoctorBookingIdRoute
   '/product/$id': typeof ProductIdRoute
 }
 export interface FileRoutesByTo {
@@ -155,6 +169,7 @@ export interface FileRoutesByTo {
   '/checkout': typeof CheckoutRoute
   '/contact': typeof ContactRoute
   '/doctor': typeof DoctorRoute
+  '/doctor-bookings': typeof DoctorBookingsRoute
   '/favourites': typeof FavouritesRoute
   '/offers': typeof OffersRoute
   '/outlets': typeof OutletsRoute
@@ -165,6 +180,7 @@ export interface FileRoutesByTo {
   '/tips': typeof TipsRoute
   '/track': typeof TrackRoute
   '/article/$id': typeof ArticleIdRoute
+  '/doctor-booking/$id': typeof DoctorBookingIdRoute
   '/product/$id': typeof ProductIdRoute
 }
 export interface FileRoutesById {
@@ -177,6 +193,7 @@ export interface FileRoutesById {
   '/checkout': typeof CheckoutRoute
   '/contact': typeof ContactRoute
   '/doctor': typeof DoctorRoute
+  '/doctor-bookings': typeof DoctorBookingsRoute
   '/favourites': typeof FavouritesRoute
   '/offers': typeof OffersRoute
   '/outlets': typeof OutletsRoute
@@ -187,6 +204,7 @@ export interface FileRoutesById {
   '/tips': typeof TipsRoute
   '/track': typeof TrackRoute
   '/article/$id': typeof ArticleIdRoute
+  '/doctor-booking/$id': typeof DoctorBookingIdRoute
   '/product/$id': typeof ProductIdRoute
 }
 export interface FileRouteTypes {
@@ -200,6 +218,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/contact'
     | '/doctor'
+    | '/doctor-bookings'
     | '/favourites'
     | '/offers'
     | '/outlets'
@@ -210,6 +229,7 @@ export interface FileRouteTypes {
     | '/tips'
     | '/track'
     | '/article/$id'
+    | '/doctor-booking/$id'
     | '/product/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -221,6 +241,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/contact'
     | '/doctor'
+    | '/doctor-bookings'
     | '/favourites'
     | '/offers'
     | '/outlets'
@@ -231,6 +252,7 @@ export interface FileRouteTypes {
     | '/tips'
     | '/track'
     | '/article/$id'
+    | '/doctor-booking/$id'
     | '/product/$id'
   id:
     | '__root__'
@@ -242,6 +264,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/contact'
     | '/doctor'
+    | '/doctor-bookings'
     | '/favourites'
     | '/offers'
     | '/outlets'
@@ -252,6 +275,7 @@ export interface FileRouteTypes {
     | '/tips'
     | '/track'
     | '/article/$id'
+    | '/doctor-booking/$id'
     | '/product/$id'
   fileRoutesById: FileRoutesById
 }
@@ -264,6 +288,7 @@ export interface RootRouteChildren {
   CheckoutRoute: typeof CheckoutRoute
   ContactRoute: typeof ContactRoute
   DoctorRoute: typeof DoctorRoute
+  DoctorBookingsRoute: typeof DoctorBookingsRoute
   FavouritesRoute: typeof FavouritesRoute
   OffersRoute: typeof OffersRoute
   OutletsRoute: typeof OutletsRoute
@@ -274,6 +299,7 @@ export interface RootRouteChildren {
   TipsRoute: typeof TipsRoute
   TrackRoute: typeof TrackRoute
   ArticleIdRoute: typeof ArticleIdRoute
+  DoctorBookingIdRoute: typeof DoctorBookingIdRoute
   ProductIdRoute: typeof ProductIdRoute
 }
 
@@ -333,6 +359,13 @@ declare module '@tanstack/react-router' {
       path: '/doctor'
       fullPath: '/doctor'
       preLoaderRoute: typeof DoctorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/doctor-bookings': {
+      id: '/doctor-bookings'
+      path: '/doctor-bookings'
+      fullPath: '/doctor-bookings'
+      preLoaderRoute: typeof DoctorBookingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/favourites': {
@@ -405,6 +438,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ArticleIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/doctor-booking/$id': {
+      id: '/doctor-booking/$id'
+      path: '/doctor-booking/$id'
+      fullPath: '/doctor-booking/$id'
+      preLoaderRoute: typeof DoctorBookingIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/product/$id': {
       id: '/product/$id'
       path: '/product/$id'
@@ -424,6 +464,7 @@ const rootRouteChildren: RootRouteChildren = {
   CheckoutRoute: CheckoutRoute,
   ContactRoute: ContactRoute,
   DoctorRoute: DoctorRoute,
+  DoctorBookingsRoute: DoctorBookingsRoute,
   FavouritesRoute: FavouritesRoute,
   OffersRoute: OffersRoute,
   OutletsRoute: OutletsRoute,
@@ -434,6 +475,7 @@ const rootRouteChildren: RootRouteChildren = {
   TipsRoute: TipsRoute,
   TrackRoute: TrackRoute,
   ArticleIdRoute: ArticleIdRoute,
+  DoctorBookingIdRoute: DoctorBookingIdRoute,
   ProductIdRoute: ProductIdRoute,
 }
 export const routeTree = rootRouteImport

@@ -1,8 +1,7 @@
-import { useState } from "react";
-import { DoctorBooking, MyDoctorBookings } from "@/components/DoctorBooking";
+import { DoctorBooking } from "@/components/DoctorBooking";
 import { whatsappLink } from "@/lib/whatsapp";
 import { EditableIcon } from "@/lib/presentation";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Phone, MessageCircle, Stethoscope } from "lucide-react";
 import { Shell } from "@/components/Shell";
 import { BDT, pick, contentText, useStore, useTable } from "@/lib/store";
@@ -30,11 +29,10 @@ export const Route = createFileRoute("/doctor")({
 function Doctor() {
   const { t, lang } = useStore();
   const { data = [], isLoading, error } = useTable("doctors");
-  const [freeOnly, setFreeOnly] = useState(false);
-  const visible = data.filter(d => !freeOnly || d.consultation_free || d.consultation_fee === 0);
+  const visible = data;
   return (
     <Shell title={t("doctor")}>
-      <div className="mb-4 flex gap-2"><button className={`rounded-lg border px-4 py-2 font-bold ${!freeOnly ? "bg-primary-soft" : "bg-white"}`} onClick={() => setFreeOnly(false)}>{lang === "bn" ? "সকল Doctor" : "All doctors"}</button><button className={`rounded-lg border px-4 py-2 font-bold ${freeOnly ? "bg-primary-soft" : "bg-white"}`} onClick={() => setFreeOnly(true)}>{lang === "bn" ? "বিনামূল্যে পরামর্শ" : "Free consultations"}</button></div>
+      <div className="mb-4"><h2 className="text-base font-semibold">{lang === "bn" ? "আমাদের Doctor-গণ" : "Our doctors"}</h2><p className="mt-1 text-sm">{lang === "bn" ? "Doctor-এর পরিচিতি ও অভিজ্ঞতা দেখে বুক করুন।" : "Choose a doctor by profile and experience."}</p><Link to="/doctor-bookings" className="mt-2 inline-block rounded-lg border px-4 py-2 text-sm font-semibold">{lang === "bn" ? "আমার বুকিং" : "My bookings"}</Link></div>
       {isLoading && <p>{lang === "bn" ? "লোড হচ্ছে…" : "Loading…"}</p>}
       {error && <p>{lang === "bn" ? "Doctor তালিকা লোড হয়নি।" : "Could not load doctors."}</p>}
       {!isLoading && !error && !visible.length && <p>{lang === "bn" ? "এই মুহূর্তে কোনো Doctor তালিকাভুক্ত নেই।" : "No doctors listed for this option."}</p>}
@@ -70,10 +68,9 @@ function Doctor() {
               </div>
             </div>
             <div className="mt-4 flex items-center justify-between rounded-lg border border-primary/25 bg-primary-soft px-4 py-3">
-              <span>{lang === "bn" ? "পরামর্শ ফি" : "Consultation fee"}</span>
-              <strong>{(d.consultation_free || d.consultation_fee === 0) ? (lang === "bn" ? "বিনামূল্যে" : "Free") : d.consultation_fee != null ? BDT(d.consultation_fee) : (lang === "bn" ? "ফি জানতে কল করুন" : "Call for fee")}</strong>
+              <strong>{(d.consultation_free || d.consultation_fee === 0) ? (lang === "bn" ? "বিনামূল্যে" : "Free") : d.consultation_fee != null ? BDT(d.consultation_fee) : (lang === "bn" ? "ফি এখনো দেওয়া হয়নি" : "Fee not set yet")}</strong>
             </div>
-            <DoctorBooking doctor={d} bn={lang === "bn"} />
+            {(d.consultation_free || d.consultation_fee != null) && <DoctorBooking doctor={d} bn={lang === "bn"} />}
             <div className="mt-4 grid grid-cols-2 gap-2">
               {d.phone && (
                 <a
@@ -99,7 +96,6 @@ function Doctor() {
           </div>
         ))}
       </div>
-      <MyDoctorBookings bn={lang === "bn"} />
     </Shell>
   );
 }

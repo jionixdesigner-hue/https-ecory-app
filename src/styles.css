@@ -433,7 +433,7 @@
   color: #000 !important;
   font-weight: 700;
   text-decoration-line: line-through;
-  text-decoration-thickness: 1.5px;
+  text-decoration-thickness: 1px;
 }
 .ecory-consumer .ecory-one-line,
 .ecory-consumer .ecory-one-line * { font-weight: 700 !important; }
@@ -441,3 +441,71 @@
 /* Shared helper-copy token also covers menus/dialogs rendered in a portal. */
 :root { --muted-foreground: #000; }
 [class*="text-muted-foreground"] { color: #000 !important; }
+
+/* Alpha-mask keeps the uploaded shape; colour is controlled by interaction state. */
+.ecory-uploaded-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  background-color: #000;
+  mask-mode: alpha;
+  mask-size: contain;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  -webkit-mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  transition: background-color 160ms ease;
+}
+:is(.is-active, [aria-current="page"], [aria-pressed="true"], [aria-selected="true"], [data-state="active"]) .ecory-uploaded-icon,
+:is(button:not(:disabled), a[href], [role="button"]):active .ecory-uploaded-icon { background-color: #fff; }
+.ecory-contact-icon:active { background-color: #86BF3C; }
+a:active > span:has(.ecory-uploaded-icon) { background-color: #86BF3C; }
+
+/* Calmer hierarchy: body regular, key labels semibold; only 1/১ lines bold. */
+.ecory-consumer .font-bold,
+.ecory-consumer .font-extrabold { font-weight: 600; }
+.ecory-consumer .font-semibold { font-weight: 500; }
+.ecory-consumer .ecory-detail-text { font-weight: 400; }
+.ecory-consumer .ecory-price { font-weight: 600; }
+.ecory-consumer del {
+  font-weight: 600;
+  text-decoration-thickness: 1px;
+  text-decoration-color: rgb(0 0 0 / 32%);
+  text-decoration-style: solid;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.ecory-consumer .product-card del { font-size: 12px; }
+.ecory-consumer del.ecory-number { font-size: 16px; }
+.ecory-consumer .ecory-discount-pill {
+  background-color: #4D741C;
+  border-color: #4D741C;
+  color: #fff !important;
+  font-weight: 600;
+}
+.ecory-consumer .ecory-discount-pill * { color: inherit; }
+/* Keep explicit number-line emphasis above the calm hierarchy. */
+.ecory-consumer .ecory-one-line,
+.ecory-consumer .ecory-one-line * { font-weight: 700 !important; }
+
+/* White active icons includes uploaded masks and default SVG fallbacks. */
+:is(.is-active, [aria-current="page"], [aria-pressed="true"], [aria-selected="true"], [data-state="active"], [data-state="checked"]) .ecory-uploaded-icon,
+:is(button:not(:disabled), a[href], [role="button"]):active .ecory-uploaded-icon { background-color: #fff !important; }
+.ecory-consumer :is(.is-active, [aria-current="page"], [aria-pressed="true"], [aria-selected="true"], [data-state="active"], [data-state="checked"]) svg,
+.ecory-consumer :is(button:not(:disabled), a[href], [role="button"]):active svg { color: #fff !important; }
+.ecory-consumer :is(.is-active, [aria-current="page"], [aria-pressed="true"], [aria-selected="true"]) svg[class*="fill-"],
+.ecory-consumer :is(button:not(:disabled), a[href], [role="button"]):active svg[class*="fill-"] { fill: #fff !important; }
+.ecory-consumer .ecory-contact-icon:active { color: #fff !important; background-color: #86BF3C; }
+
+/* White press feedback stays visible on previously light icon controls. */
+.ecory-consumer :is(button:not(:disabled), a[href], [role="button"]):active:has(.ecory-uploaded-icon, svg) { background-color: #86BF3C; }
+
+.ecory-consumer :is(.is-active, [aria-current="page"], [aria-pressed="true"], [aria-selected="true"]) .ecory-icon-fallback,
+.ecory-consumer :is(button:not(:disabled), a[href], [role="button"]):active .ecory-icon-fallback { color: #fff !important; }
+.ecory-consumer :is(.is-active, [aria-current="page"], [aria-pressed="true"], [aria-selected="true"]) .ecory-icon-fallback img,
+.ecory-consumer :is(button:not(:disabled), a[href], [role="button"]):active .ecory-icon-fallback img { filter: brightness(0) invert(1); }
+
+/* Bengali prices with comfortable, consistent sizing. */
+.ecory-consumer .ecory-price, .ecory-consumer .ecory-number, .ecory-consumer del { font-family: "Hind Siliguri", sans-serif; }
+.ecory-consumer .product-card .ecory-price, .ecory-consumer .ecory-item-row .ecory-price { font-size: calc(var(--ecory-price-size,20px) * .9); }
+.ecory-consumer .ecory-detail-price { font-size: calc(var(--ecory-price-size,20px) * 1.15); }

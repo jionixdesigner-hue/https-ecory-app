@@ -8,7 +8,9 @@ export type Database = {
   };
   public: {
     Tables: {
-      doctor_bookings: { Row: { id: string; user_id: string; doctor_id: string; patient_name: string; phone: string; patient_age: number | null; concern: string; preferred_date: string; preferred_time: string; fee: number | null; status: string; payment_status: string; admin_note: string; created_at: string; }; Insert: { id: string; user_id: string; doctor_id: string; patient_name: string; phone: string; patient_age: number | null; concern: string; preferred_date: string; preferred_time: string; fee: number | null; status: string; payment_status: string; admin_note: string; created_at: string; }; Update: { status?: string; payment_status?: string; admin_note?: string }; Relationships: [] };
+      doctor_booking_events: { Row: { id: string; booking_id: string; kind: string; status: string; payment_status: string; note: string; appointment_date: string; appointment_time: string; previous_date: string | null; previous_time: string | null; created_at: string; }; Insert: never; Update: never; Relationships: [] };
+      offers: { Row: { id: string; title_bn: string; title_en: string; description_bn: string; description_en: string; image: string; product_id: string | null; link: string; price: number | null; old_price: number | null; visible: boolean; sort: number; created_at: string; }; Insert: { title_bn: string; title_en?: string; description_bn?: string; description_en?: string; image?: string; product_id?: string | null; link?: string; price?: number | null; old_price?: number | null; visible?: boolean; sort?: number }; Update: { title_bn?: string; title_en?: string; description_bn?: string; description_en?: string; image?: string; product_id?: string | null; link?: string; price?: number | null; old_price?: number | null; visible?: boolean; sort?: number }; Relationships: [] };
+      doctor_bookings: { Row: { id: string; user_id: string; doctor_id: string; patient_name: string; phone: string; address: string; patient_age: number | null; concern: string; preferred_date: string; preferred_time: string; fee: number | null; status: string; payment_status: string; admin_note: string; created_at: string; }; Insert: { id: string; user_id: string; doctor_id: string; patient_name: string; phone: string; address: string; patient_age: number | null; concern: string; preferred_date: string; preferred_time: string; fee: number | null; status: string; payment_status: string; admin_note: string; created_at: string; }; Update: { status?: string; payment_status?: string; admin_note?: string; preferred_date?: string; preferred_time?: string }; Relationships: [] };
       addresses: {
         Row: {
           address: string;
@@ -750,7 +752,8 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      request_doctor_booking: { Args: { p_doctor: string; p_name: string; p_phone: string; p_age: number | null; p_concern: string; p_date: string; p_time: string }; Returns: string };
+      cancel_doctor_booking: { Args: { p_booking: string }; Returns: boolean };
+      request_doctor_booking: { Args: { p_doctor: string; p_name: string; p_phone: string; p_age: number | null; p_concern: string; p_date: string; p_time: string; p_address: string }; Returns: string };
 
       has_role: {
         Args: {

@@ -1,3 +1,5 @@
+import { Tags, ChevronLeft } from "lucide-react";
+import { safeOfferLink } from "@/lib/presentation";
 import { AdminDoctorBookings } from "@/components/AdminDoctorBookings";
 import { AdminPresentation, OfferLinkEditor } from "@/components/AdminPresentation";
 import { loginIdentity } from "@/lib/customer-identity";
@@ -309,11 +311,13 @@ type Tab =
   | "outlets"
   | "settings"
   | "history"
-  | "branding";
+  | "branding"
+  | "offers";
 const TABS: [Tab, string][] = [
   ["dash", "ড্যাশবোর্ড"],
   ["products", "প্রোডাক্ট"],
   ["categories", "ক্যাটাগরি"],
+  ["offers", "অফার"],
   ["banners", "ব্যানার ও হোম"],
   ["orders", "অর্ডার"],
   ["customers", "গ্রাহক"],
@@ -331,6 +335,7 @@ const TAB_ICONS: Record<Tab, LucideIcon> = {
   dash: LayoutDashboard,
   products: Package,
   categories: Grid2X2,
+  offers: Tags,
   banners: PanelsTopLeft,
   orders: ShoppingBag,
   customers: Users,
@@ -352,7 +357,7 @@ function Panel({ email }: { email: string }) {
     <div className="ecory-admin">
       <div className="admin-frame">
         <header className="admin-header">
-          <div className="admin-brand">
+          <Link to="/" className="admin-brand" aria-label="ইকোরি Home">
             <span className="admin-brand-icon">
               <BrandImage
                 src={branding?.admin_logo}
@@ -364,12 +369,13 @@ function Panel({ email }: { email: string }) {
               <p className="admin-eyebrow">ECORY • ADMIN</p>
               <h1>{branding?.admin_name || "ইকোরি অ্যাডমিন"}</h1>
             </div>
-          </div>
+          </Link>
           <div className="admin-account">
             <span className="admin-email" title={email}>
               {email}
             </span>
             <div className="admin-actions">
+              <button type="button" className="admin-action" onClick={() => tab === "dash" ? window.location.assign("/") : setTab("dash")}><ChevronLeft size={16} />ফিরে যান</button>
               <Link to="/" className="admin-action">
                 <ExternalLink size={16} aria-hidden="true" />
                 অ্যাপ দেখুন
@@ -422,7 +428,7 @@ function Panel({ email }: { email: string }) {
               {tab === "settings" && <Settings />}
               {tab === "branding" && <div className="space-y-8"><AdminBranding /><AdminPresentation /></div>}
               {tab === "history" && <History />}
-              {(["posts", "reviews", "certifications", "doctors", "outlets"] as const).map(
+              {(["offers", "posts", "reviews", "certifications", "doctors", "outlets"] as const).map(
                 (t) => tab === t && <div key={t}><Crud table={t} />{t === "doctors" && <AdminDoctorBookings />}</div>,
               )}
             </div>
@@ -752,6 +758,13 @@ function Products() {
         }}
       />
     );
+  const removeProduct = async (id: string, name: string) => {
+    if (!confirm(`“${name}” প্রোডাক্ট মুছবেন?`)) return;
+    const r = await supabase.from("products").delete().eq("id", id).select("id");
+    if (r.error) return void toast.error(r.error.code === "23503" ? "অন্য record এই Product ব্যবহার করছে। Product editor থেকে Archive করুন।" : r.error.message);
+    if (!r.data?.length) return void toast.error("Product মুছে যায়নি। Admin permission পরীক্ষা করুন।");
+    toast.success("Product মুছে গেছে"); await refetch(); inv("products");
+  };
   const list = data.filter(
     (p) =>
       (filter === "all" ? p.status !== "archived" : p.status === filter) &&
@@ -826,6 +839,7 @@ function Products() {
             <button onClick={() => setEdit(p as Row)} className="text-sm font-semibold underline">
               এডিট
             </button>
+            <button onClick={() => void removeProduct(p.id, p.name_bn)} className="text-sm text-destructive underline">মুছুন</button>
           </div>
         )}
       />
@@ -1300,6 +1314,13 @@ function Categories() {
     refetch();
     inv("categories");
   };
+  const removeCategory = async (key: string) => {
+    if (!confirm(`“${key}” Category মুছবেন? এর Product-গুলো মুছবে না।`)) return;
+    const r = await supabase.from("categories").delete().eq("key", key).select("key");
+    if (r.error) return void toast.error(r.error.message);
+    if (!r.data?.length) return void toast.error("Category মুছে যায়নি। Admin permission পরীক্ষা করুন।");
+    toast.success("Category মুছে গেছে"); await refetch(); inv("categories");
+  };
   return (
     <div className="space-y-3">
       <button
@@ -1374,6 +1395,7 @@ function Categories() {
             >
               এডিট
             </button>
+            <button onClick={() => void removeCategory(c.key)} className="text-destructive underline">মুছুন</button>
           </div>
         )}
       />
@@ -1818,8 +1840,24 @@ type F = {
   type?: "text" | "area" | "number" | "select" | "bool" | "image" | "file" | "product" | "date";
   options?: [string, string][];
 };
-type CT = "posts" | "reviews" | "certifications" | "doctors" | "outlets";
+type CT = "offers" | "posts" | "reviews" | "certifications" | "doctors" | "outlets";
 const CFG: Record<CT, { title: string; sortable?: boolean; fields: F[]; note?: string }> = {
+  offers: {
+    title: "title_bn", sortable: true,
+    note: "শুধু এখানে Save করে দেখাবে চালু করা অফার Offers page-এ যাবে। Product discount থেকে automatic card হবে না।",
+    fields: [
+      { key: "title_bn", label: "অফারের নাম (বাংলা)" },
+      { key: "title_en", label: "Offer title (English)" },
+      { key: "description_bn", label: "বিবরণ (বাংলা)", type: "area" },
+      { key: "description_en", label: "Description (English)", type: "area" },
+      { key: "image", label: "Offer image — 16:9, 1200×675px", type: "image" },
+      { key: "product_id", label: "এই অফারের Product (ঐচ্ছিক)", type: "product" },
+      { key: "link", label: "Checkout/page link (ঐচ্ছিক; /checkout?buy=… অথবা https://…)" },
+      { key: "price", label: "অফার মূল্য ৳ (ঐচ্ছিক)", type: "number" },
+      { key: "old_price", label: "আগের দাম ৳ (ঐচ্ছিক)", type: "number" },
+      { key: "visible", label: "Offers page-এ দেখাবে", type: "bool" },
+    ],
+  },
   posts: {
     title: "title_bn",
     note: "নতুন কনটেন্ট ড্রাফট হিসেবে সেভ হয়; প্রকাশ করলে তবেই গ্রাহক দেখবে।",
@@ -1937,7 +1975,7 @@ const CFG: Record<CT, { title: string; sortable?: boolean; fields: F[]; note?: s
       { key: "whatsapp", label: "WhatsApp (8801…)" },
       { key: "consultation_free", label: "বিনামূল্যে পরামর্শ", type: "bool" },
       { key: "consultation_payment_url", label: "Fee payment link (https://…, খালি হলে পরে ফি দেবেন)" },
-      { key: "consultation_fee", label: "পরামর্শ ফি ৳ (Free চালু না থাকলে)", type: "number" },
+      { key: "consultation_fee", label: "পরামর্শ ফি ৳ (0 = বিনামূল্যে)", type: "number" },
       { key: "photo", label: "ছবি", type: "image" },
     ],
   },
@@ -1957,6 +1995,7 @@ const CFG: Record<CT, { title: string; sortable?: boolean; fields: F[]; note?: s
   },
 };
 const PUBLIC_KEY: Record<CT, string> = {
+  offers: "offers",
   posts: "posts",
   reviews: "reviews",
   certifications: "certifications",
@@ -1996,7 +2035,17 @@ function Crud({ table }: { table: CT }) {
       return void toast.error("রেটিং ১-৫");
     if (table === "reviews" && !str(rest["media_url"]))
       return void toast.error("ছবি/ভিডিও লিংক দিন");
-    if(table === "doctors" && rest["consultation_fee"] != null && Number(rest["consultation_fee"]) < 0) return void toast.error("ফি শূন্য বা তার বেশি দিন");
+    if (table === "offers") {
+      if (!str(rest["title_bn"]).trim() || !str(rest["image"]).trim()) return void toast.error("অফারের বাংলা নাম ও ছবি দিন");
+      if (str(rest["link"]).trim() && !safeOfferLink(str(rest["link"]))) return void toast.error("সঠিক page/HTTPS link দিন");
+      if (rest["price"] != null && (!Number.isInteger(Number(rest["price"])) || Number(rest["price"]) <= 0)) return void toast.error("সঠিক অফার মূল্য দিন");
+      if (rest["old_price"] != null && (rest["price"] == null || Number(rest["old_price"]) <= Number(rest["price"]))) return void toast.error("আগের দাম অফার মূল্যের চেয়ে বেশি দিন");
+    }
+    if (table === "doctors") {
+      if (rest["consultation_free"] === true) rest["consultation_fee"] = 0;
+      else if (rest["consultation_fee"] == null || !Number.isInteger(Number(rest["consultation_fee"])) || Number(rest["consultation_fee"]) < 0) return void toast.error("Doctor-এর পরামর্শ ফি দিন অথবা বিনামূল্যে চালু করুন");
+      rest["consultation_free"] = Number(rest["consultation_fee"]) === 0;
+    }
     const r = id
       ? await supabase
           .from(table)
@@ -2016,7 +2065,15 @@ function Crud({ table }: { table: CT }) {
   };
   if (edit) {
     const v = edit.v;
-    const set = (k: string, val: unknown) => setEdit({ ...edit, v: { ...v, [k]: val } });
+    const set = (k: string, val: unknown) => {
+      const next = { ...v, [k]: val };
+      if (table === "doctors" && k === "consultation_fee") next["consultation_free"] = val === 0;
+      if (table === "doctors" && k === "consultation_free") {
+        if (val === true) next["consultation_fee"] = 0;
+        else if (next["consultation_fee"] === 0) next["consultation_fee"] = null;
+      }
+      setEdit({ ...edit, v: next });
+    };
     return (
       <div className="grid gap-3 rounded-2xl bg-card p-4 shadow-pill sm:grid-cols-2">
         {cfg.fields.map((f) => {
@@ -2046,7 +2103,7 @@ function Crud({ table }: { table: CT }) {
               />
             );
           else if (f.type === "number")
-            el = <Text type="number" v={v[f.key]} on={(s) => set(f.key, num(s))} />;
+            el = <Text type="number" v={v[f.key]} on={(s) => set(f.key, ((table === "doctors" && f.key === "consultation_fee") || table === "offers") && !s.trim() ? null : num(s))} />;
           else if (f.type === "date")
             el = <Text type="date" v={v[f.key]} on={(s) => set(f.key, s || null)} />;
           else if (f.type === "image")
@@ -2125,7 +2182,9 @@ function Crud({ table }: { table: CT }) {
     </div>
   );
   const blank: Row =
-    table === "posts"
+    table === "offers"
+      ? { visible: false, sort: data.length + 1, price: null, old_price: null }
+      : table === "posts"
       ? { status: "draft", kind: "article" }
       : table === "outlets"
         ? { visible: true, sort: data.length + 1 }

@@ -1,3 +1,4 @@
+import { NumberText } from "@/components/NumberText";
 import { EditableIcon } from "@/lib/presentation";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -114,7 +115,7 @@ function Tips() {
                     </p>
                     <h2 className="font-bold leading-snug">{pick(p, "title", lang)}</h2>
                     <p className="mt-1 text-sm leading-7 text-muted-foreground">
-                      {pick(p, "body", lang)}
+                      <NumberText value={pick(p, "body", lang)} />
                     </p>
                   </div>
                 </div>
@@ -177,7 +178,7 @@ export function ArticleCard({
           </h2>
           {(bn ? p.excerpt_bn : p.excerpt_en) && (
             <p className="mt-1 line-clamp-2 text-sm leading-6 text-muted-foreground">
-              {bn ? p.excerpt_bn : p.excerpt_en}
+              <NumberText value={bn ? p.excerpt_bn : p.excerpt_en} />
             </p>
           )}
         </div>

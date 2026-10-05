@@ -1,4 +1,4 @@
-import { AboutEcory } from "@/components/AboutEcory";
+import { Info } from "lucide-react";
 import { uiClient } from "@/lib/presentation";
 import { EditableIcon } from "@/lib/presentation";
 import { MyOrders } from "@/components/MyOrders";
@@ -242,6 +242,7 @@ function Profile() {
           {row(<EditableIcon name="icon_package"><Package className="h-4 w-4" /></EditableIcon>, bn ? "আমার অর্ডার" : "My orders", () =>
             needLogin("orders"),
           )}
+          {row(<EditableIcon name="nav_doctor"><Info className="h-4 w-4" /></EditableIcon>, bn ? "আমার বুকিং" : "My bookings", undefined, "/doctor-bookings")}
           {row(<EditableIcon name="icon_map_pin"><MapPin className="h-4 w-4" /></EditableIcon>, bn ? "সংরক্ষিত ঠিকানা" : "Saved addresses", () =>
             needLogin("addresses"),
           )}
@@ -282,9 +283,15 @@ function Profile() {
           )}
           {row(
             <EditableIcon name="icon_badge_check"><BadgeCheck className="h-4 w-4" /></EditableIcon>,
-            bn ? "আমাদের সম্পর্কে ও সার্টিফিকেট" : "About & certificates",
+            bn ? "সার্টিফিকেট" : "Certificates",
             undefined,
             "/certifications",
+          )}
+          {row(
+            <EditableIcon name="menu_about"><Info className="h-4 w-4" /></EditableIcon>,
+            bn ? "আমাদের সম্পর্কে" : "About us",
+            undefined,
+            "/about",
           )}
           {row(
             <EditableIcon name="icon_shield_check"><ShieldCheck className="h-4 w-4" /></EditableIcon>,
@@ -328,7 +335,6 @@ function Profile() {
             </div>
           )}
         </section>
-        <details className="ecory-section mt-4"><summary className="cursor-pointer py-2 font-bold">{bn ? "ইকোরি সম্পর্কে" : "About Ecory"}</summary><AboutEcory bn={bn} /></details>
         <SocialLinks bn={bn} />
         {user && (
           <section className="mt-4 overflow-hidden rounded-3xl bg-card shadow-pill">

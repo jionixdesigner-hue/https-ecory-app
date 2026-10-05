@@ -139,32 +139,23 @@ export function usePresentation() {
  if(!value) throw new Error("PresentationProvider missing");
  return value;
 }
-export function EditableIcon({
-  name,
-  children,
-  className = "h-5 w-5",
-  fill = false,
-}: {
-  name: string;
-  children: ReactNode;
-  className?: string;
-  fill?: boolean;
+/** One transparent icon asset, recoloured by the control state. */
+export function UploadedIcon({ src, children, className = "h-5 w-5" }: {
+  src?: string | undefined; children: ReactNode; className?: string;
 }) {
-  const { data } = usePresentation();
-  const src = data?.icons[name];
   const [broken, setBroken] = useState(false);
   useEffect(() => setBroken(false), [src]);
-  return src && !broken ? (
-    <img decoding="async"
-      src={src}
-      alt=""
-      aria-hidden="true"
-      className={`${className} ${fill ? "object-cover" : "object-contain"}`}
-      onError={() => setBroken(true)}
-    />
-  ) : (
-    <>{children}</>
-  );
+  if (!src || broken) return <span aria-hidden="true" className={`ecory-icon-fallback inline-flex shrink-0 items-center justify-center ${className}`}>{children}</span>;
+  const mask = `url(${JSON.stringify(src)})`;
+  return <span aria-hidden="true" className={`ecory-uploaded-icon ${className}`} style={{ maskImage: mask, WebkitMaskImage: mask }}>
+    <img src={src} alt="" crossOrigin="anonymous" hidden onError={() => setBroken(true)} />
+  </span>;
+}
+export function EditableIcon({ name, children, className = "h-5 w-5", fill: _fill = false }: {
+  name: string; children: ReactNode; className?: string; fill?: boolean;
+}) {
+  const { data } = usePresentation();
+  return <UploadedIcon src={data?.icons[name]} className={className}>{children}</UploadedIcon>;
 }
 export function safeOfferLink(value: string) {
   const v = value.trim();

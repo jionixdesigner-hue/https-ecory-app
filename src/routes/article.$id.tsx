@@ -1,3 +1,4 @@
+import { NumberText } from "@/components/NumberText";
 import { EditableIcon } from "@/lib/presentation";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Bookmark, BookmarkCheck, Clock, ExternalLink } from "lucide-react";
@@ -92,7 +93,7 @@ function ArticlePage() {
               </h2>
             ) : (
               <p key={i} className="whitespace-pre-line">
-                {b}
+                <NumberText value={b} />
               </p>
             ),
           )}

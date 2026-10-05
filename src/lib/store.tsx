@@ -272,7 +272,7 @@ export function pick<T extends Record<string, unknown>>(row: T, field: string, l
   return v || (lang === "bn" ? (row[field] as string) || "" : "");
 }
 
-export const BDT = (n: number) => `৳ ${n.toLocaleString("en-IN")}`;
+export const BDT = (n: number) => `৳ ${n.toLocaleString("bn-BD")}`;
 
 export function productVariants(product: Product): ProductVariant[] {
   if (!Array.isArray(product.variants)) return [];

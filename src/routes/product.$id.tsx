@@ -156,7 +156,7 @@ function ProductPage() {
             </div>
             {oldPrice && (
               <>
-                <span className="ecory-discount-pill ecory-number rounded-full border border-primary/40 bg-primary-soft px-3 py-1.5 text-center text-[12px] font-semibold text-black"
+                <span className="ecory-discount-pill ecory-number rounded-full border px-3 py-1.5 text-center text-[12px] font-semibold"
                   style={{borderRadius: 9999}}>
                   <NumberText value={lang === "bn" ? `${discount}% সাশ্রয়` : `Save ${discount}%`} />
                 </span>
@@ -219,7 +219,7 @@ function ProductPage() {
               {lang === "bn" ? "প্রোডাক্ট পরিচিতি" : "Product description"}
             </h3>
             <p className="ecory-detail-text mt-2 whitespace-pre-line text-sm leading-7 text-muted-foreground">
-              {pick(p, "desc", lang)}
+              <NumberText value={pick(p, "desc", lang)} />
             </p>
           </section>
           {sections.map((s) => (
@@ -229,7 +229,7 @@ function ProductPage() {
                 {s.title}
               </h3>
               <p className="ecory-detail-text mt-2 whitespace-pre-line text-sm leading-7 text-muted-foreground">
-                {s.body}
+                <NumberText value={s.body} />
               </p>
             </section>
           ))}

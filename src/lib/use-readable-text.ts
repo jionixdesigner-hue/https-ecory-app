@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-/** Emphasize the whole label/paragraph, never just the digit 1. */
+/** Emphasize the whole label/line, never just the digit 1. */
 export function useReadableText() {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -17,7 +17,7 @@ export function useReadableText() {
       while ((node = walker.nextNode())) {
         if (!/[1১]/.test(node.textContent || "")) continue;
         const parent = node.parentElement;
-        if (!parent || parent.closest("script, style, textarea, [contenteditable=true]")) continue;
+        if (!parent || parent.closest("script, style, textarea, [contenteditable=true], [data-number-lines]")) continue;
         const block = parent.closest("p, button, a, label, h1, h2, h3, h4, h5, h6, del, li") || parent;
         if (!root.contains(block)) continue;
         block.classList.add("ecory-one-line");

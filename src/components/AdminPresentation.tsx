@@ -114,7 +114,7 @@ export function AdminPresentation() {
       <h2 className="text-lg font-semibold">অ্যাপের Button, Icon, Logo ও Font</h2>
       <p className="text-xs text-muted-foreground">
         Product, Banner, Category, Review, Certificate, Doctor ও Outlet-এর আসল ছবিগুলো তাদের নিজস্ব
-        Admin section থেকেই বদলাবেন। এখানে interface-এর icon ও logo বদলাবেন।
+        Admin section থেকেই বদলাবেন। এখানে interface-এর icon ও logo বদলাবেন। Icon-এর জন্য transparent PNG/SVG (1:1, 512×512px) দিন। একই icon সাধারণ অবস্থায় কালো, active/selected ও চাপ দেওয়ার সময় সাদা হবে; আলাদা দুই রঙের file লাগবে না। Background-সহ JPG বা পূর্ণ রঙিন circle নয়—শুধু icon shape দিন।
       </p>
       <div className="rounded-xl border bg-white p-4">
         <h3 className="mb-2 font-semibold">Home-এর চলমান অফার Link</h3>
