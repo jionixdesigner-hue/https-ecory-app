@@ -456,11 +456,6 @@
   -webkit-mask-repeat: no-repeat;
   transition: background-color 160ms ease;
 }
-:is(.is-active, [aria-current="page"], [aria-pressed="true"], [aria-selected="true"], [data-state="active"]) .ecory-uploaded-icon,
-:is(button:not(:disabled), a[href], [role="button"]):active .ecory-uploaded-icon { background-color: #fff; }
-.ecory-contact-icon:active { background-color: #86BF3C; }
-a:active > span:has(.ecory-uploaded-icon) { background-color: #86BF3C; }
-
 /* Calmer hierarchy: body regular, key labels semibold; only 1/১ lines bold. */
 .ecory-consumer .font-bold,
 .ecory-consumer .font-extrabold { font-weight: 600; }
@@ -488,24 +483,9 @@ a:active > span:has(.ecory-uploaded-icon) { background-color: #86BF3C; }
 .ecory-consumer .ecory-one-line,
 .ecory-consumer .ecory-one-line * { font-weight: 700 !important; }
 
-/* White active icons includes uploaded masks and default SVG fallbacks. */
-:is(.is-active, [aria-current="page"], [aria-pressed="true"], [aria-selected="true"], [data-state="active"], [data-state="checked"]) .ecory-uploaded-icon,
-:is(button:not(:disabled), a[href], [role="button"]):active .ecory-uploaded-icon { background-color: #fff !important; }
-.ecory-consumer :is(.is-active, [aria-current="page"], [aria-pressed="true"], [aria-selected="true"], [data-state="active"], [data-state="checked"]) svg,
-.ecory-consumer :is(button:not(:disabled), a[href], [role="button"]):active svg { color: #fff !important; }
-.ecory-consumer :is(.is-active, [aria-current="page"], [aria-pressed="true"], [aria-selected="true"]) svg[class*="fill-"],
-.ecory-consumer :is(button:not(:disabled), a[href], [role="button"]):active svg[class*="fill-"] { fill: #fff !important; }
-.ecory-consumer .ecory-contact-icon:active { color: #fff !important; background-color: #86BF3C; }
-
-/* White press feedback stays visible on previously light icon controls. */
-.ecory-consumer :is(button:not(:disabled), a[href], [role="button"]):active:has(.ecory-uploaded-icon, svg) { background-color: #86BF3C; }
-
-.ecory-consumer :is(.is-active, [aria-current="page"], [aria-pressed="true"], [aria-selected="true"]) .ecory-icon-fallback,
-.ecory-consumer :is(button:not(:disabled), a[href], [role="button"]):active .ecory-icon-fallback { color: #fff !important; }
-.ecory-consumer :is(.is-active, [aria-current="page"], [aria-pressed="true"], [aria-selected="true"]) .ecory-icon-fallback img,
-.ecory-consumer :is(button:not(:disabled), a[href], [role="button"]):active .ecory-icon-fallback img { filter: brightness(0) invert(1); }
-
-/* Bengali prices with comfortable, consistent sizing. */
-.ecory-consumer .ecory-price, .ecory-consumer .ecory-number, .ecory-consumer del { font-family: "Hind Siliguri", sans-serif; }
-.ecory-consumer .product-card .ecory-price, .ecory-consumer .ecory-item-row .ecory-price { font-size: calc(var(--ecory-price-size,20px) * .9); }
-.ecory-consumer .ecory-detail-price { font-size: calc(var(--ecory-price-size,20px) * 1.15); }
+/* Only bottom navigation recolours icons. */
+.ecory-nav-item.is-active .ecory-uploaded-icon,
+.ecory-nav-item:active .ecory-uploaded-icon { background-color: #fff; }
+.ecory-nav-item.is-active .ecory-icon-fallback,
+.ecory-nav-item.is-active svg { color: #fff !important; }
+.ecory-original-icon { background: transparent; filter: none; }

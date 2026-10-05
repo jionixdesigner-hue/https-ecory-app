@@ -1,5 +1,4 @@
 import { EditableIcon } from "@/lib/presentation";
-import { Link } from "@tanstack/react-router";
 import { safeOfferLink, usePresentation } from "@/lib/presentation";
 import { Megaphone } from "lucide-react";
 import { NumberText } from "@/components/NumberText";
@@ -12,8 +11,8 @@ export function OfferTicker() {
   const message = (lang === "bn" ? s?.ticker_bn : s?.ticker_en)?.trim();
   if (!s?.ticker_enabled || !message) return null;
   return (
-    <Link
-      to={href || "/offers"}
+    <a
+      href={href || "/offers"}
       className="offer-ticker mt-3 flex min-h-10 w-full items-center overflow-hidden border-y border-primary/15 text-black"
       aria-label={message}
     >
@@ -26,6 +25,6 @@ export function OfferTicker() {
           <NumberText value={message} />
         </div>
       </div>
-    </Link>
+    </a>
   );
 }

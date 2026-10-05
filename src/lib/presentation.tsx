@@ -140,12 +140,13 @@ export function usePresentation() {
  return value;
 }
 /** One transparent icon asset, recoloured by the control state. */
-export function UploadedIcon({ src, children, className = "h-5 w-5" }: {
-  src?: string | undefined; children: ReactNode; className?: string;
+export function UploadedIcon({ src, children, className = "h-5 w-5", monochrome = false }: {
+  src?: string | undefined; children: ReactNode; className?: string; monochrome?: boolean;
 }) {
   const [broken, setBroken] = useState(false);
   useEffect(() => setBroken(false), [src]);
   if (!src || broken) return <span aria-hidden="true" className={`ecory-icon-fallback inline-flex shrink-0 items-center justify-center ${className}`}>{children}</span>;
+  if (!monochrome) return <img src={src} alt="" className={`ecory-original-icon shrink-0 object-contain ${className}`} onError={() => setBroken(true)} />;
   const mask = `url(${JSON.stringify(src)})`;
   return <span aria-hidden="true" className={`ecory-uploaded-icon ${className}`} style={{ maskImage: mask, WebkitMaskImage: mask }}>
     <img src={src} alt="" crossOrigin="anonymous" hidden onError={() => setBroken(true)} />
@@ -155,7 +156,7 @@ export function EditableIcon({ name, children, className = "h-5 w-5", fill: _fil
   name: string; children: ReactNode; className?: string; fill?: boolean;
 }) {
   const { data } = usePresentation();
-  return <UploadedIcon src={data?.icons[name]} className={className}>{children}</UploadedIcon>;
+  return <UploadedIcon src={data?.icons[name]} className={className} monochrome={name.startsWith("nav_")}>{children}</UploadedIcon>;
 }
 export function safeOfferLink(value: string) {
   const v = value.trim();
