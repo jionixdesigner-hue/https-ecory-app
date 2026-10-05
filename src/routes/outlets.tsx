@@ -1,3 +1,4 @@
+import { EditableIcon } from "@/lib/presentation";
 import { createFileRoute } from "@tanstack/react-router";
 import { MapPin, Phone, Navigation } from "lucide-react";
 import { Shell } from "@/components/Shell";
@@ -55,7 +56,7 @@ function Outlets() {
                 <h2 className="text-lg font-extrabold">{contentText(o, "name", lang)}</h2>
                 {o.address && (
                   <p className="flex gap-2 text-sm text-muted-foreground">
-                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                    <EditableIcon name="icon_map_pin"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" /></EditableIcon>
                     {contentText(o, "address", lang)}
                   </p>
                 )}
@@ -66,7 +67,7 @@ function Outlets() {
                       aria-label={o.phone}
                       className="flex items-center justify-center gap-2 rounded-full bg-secondary py-3 text-sm font-bold"
                     >
-                      <Phone className="h-4 w-4" />
+                      <EditableIcon name="icon_phone"><Phone className="h-4 w-4" /></EditableIcon>
                       {bn ? "আউটলেটে কল করুন" : "Call outlet"}
                     </a>
                   )}
@@ -76,7 +77,7 @@ function Outlets() {
                     rel="noreferrer"
                     className="flex items-center justify-center gap-2 rounded-full bg-primary py-3 text-sm font-bold text-primary-foreground"
                   >
-                    <Navigation className="h-4 w-4" />
+                    <EditableIcon name="icon_navigation"><Navigation className="h-4 w-4" /></EditableIcon>
                     {bn ? "ম্যাপে দেখুন" : "Directions"}
                   </a>
                 </div>

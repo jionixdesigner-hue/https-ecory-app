@@ -6,10 +6,10 @@ import {
   useRouter,
   HeadContent,
   Scripts,
-  type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
+import { PresentationProvider } from "@/lib/presentation";
 import { StoreProvider } from "@/lib/store";
 import { BrandingHead } from "@/lib/branding";
 import { Toaster } from "@/components/ui/sonner";
@@ -38,7 +38,7 @@ function NotFoundComponent() {
   );
 }
 
-function ErrorComponent({ error, reset }: ErrorComponentProps) {
+function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   console.error(error);
   const router = useRouter();
   useEffect(() => {
@@ -101,19 +101,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      {
-        rel: "preconnect",
-        href: "https://fonts.googleapis.com",
-      },
-      {
-        rel: "preconnect",
-        href: "https://fonts.gstatic.com",
-        crossOrigin: "anonymous",
-      },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Archivo:wght@400;500;600;700;800&family=Roboto:wght@300;400;500;600;700&display=swap",
-      },
+      { rel: "stylesheet", href: "/fonts/ecory-fonts.css" },
       { rel: "icon", href: "/favicon.png", type: "image/png" },
     ],
   }),
@@ -143,11 +131,11 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <StoreProvider>
+      <PresentationProvider><StoreProvider>
         <BrandingHead />
         <Outlet />
         <Toaster position="top-center" />
-      </StoreProvider>
+      </StoreProvider></PresentationProvider>
     </QueryClientProvider>
   );
 }

@@ -1,3 +1,4 @@
+import { EditableIcon } from "@/lib/presentation";
 import { createFileRoute } from "@tanstack/react-router";
 import { Phone, MessageCircle, Stethoscope } from "lucide-react";
 import { Shell } from "@/components/Shell";
@@ -40,7 +41,7 @@ function Doctor() {
                 />
               ) : (
                 <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-3xl bg-primary-soft">
-                  <Stethoscope className="h-9 w-9 text-accent-foreground" />
+                  <EditableIcon name="icon_stethoscope"><Stethoscope className="h-9 w-9 text-accent-foreground" /></EditableIcon>
                 </span>
               )}
               <div className="min-w-0">
@@ -65,7 +66,7 @@ function Doctor() {
                   href={`tel:${d.phone}`}
                   className="flex items-center justify-center gap-2 rounded-full bg-ink py-3 font-semibold text-background"
                 >
-                  <Phone className="h-4 w-4" />
+                  <EditableIcon name="icon_phone"><Phone className="h-4 w-4" /></EditableIcon>
                   {t("call")}
                 </a>
               )}
@@ -76,7 +77,7 @@ function Doctor() {
                   rel="noreferrer"
                   className="flex items-center justify-center gap-2 rounded-full bg-primary py-3 font-semibold text-primary-foreground"
                 >
-                  <MessageCircle className="h-4 w-4" />
+                  <EditableIcon name="icon_message_circle"><MessageCircle className="h-4 w-4" /></EditableIcon>
                   WhatsApp
                 </a>
               )}

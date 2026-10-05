@@ -1,3 +1,4 @@
+import { EditableIcon } from "@/lib/presentation";
 import { createFileRoute } from "@tanstack/react-router";
 import { BadgeCheck } from "lucide-react";
 import { Shell } from "@/components/Shell";
@@ -38,7 +39,7 @@ function Certs() {
               </a>
             ) : (
               <div className="flex aspect-[3/4] items-center justify-center bg-primary-soft">
-                <BadgeCheck className="h-14 w-14 text-accent-foreground" />
+                <EditableIcon name="icon_badge_check"><BadgeCheck className="h-14 w-14 text-accent-foreground" /></EditableIcon>
               </div>
             )}
             <div className="p-3">

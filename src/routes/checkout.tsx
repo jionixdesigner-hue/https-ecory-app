@@ -1,292 +1,684 @@
-import { NumberText } from "@/components/NumberText";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { CheckCircle2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { CheckCircle2, CreditCard, MapPin, Banknote, Wallet, Plus } from "lucide-react";
 import { toast } from "sonner";
-import { ProductImageBox } from "@/components/ProductImageBox";
 import { Shell } from "@/components/Shell";
-import { OrderBar } from "@/components/OrderBar";
-import { Star } from "lucide-react";
-import { useReviews } from "@/components/ReviewGallery";
-import { offerPrice, reviewStats } from "@/lib/merchandising";
-import {
-  BDT,
-  deliveryFee,
-  pick,
-  productVariants,
-  useProducts,
-  useSettings,
-  useStore,
-} from "@/lib/store";
+import { OrderItemRow } from "@/components/OrderItemRow";
+import { OrderAction } from "@/components/OrderAction";
+import { BDT, deliveryFee, productVariants, useProducts, useSettings, useStore } from "@/lib/store";
 import { useSession } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
+import { uiClient, EditableIcon } from "@/lib/presentation";
+import locations from "@/data/bangladesh-locations.json";
 
+type Item = { id: string; variantId?: string | undefined; qty: number };
+type Address = {
+  id: string;
+  name: string;
+  phone: string;
+  address: string;
+  area: string;
+  district_id?: string;
+  upazila_id?: string;
+  street_address?: string;
+  local_area?: string;
+};
 type Search = { buy?: string | undefined; variant?: string | undefined; qty?: number | undefined };
-
 export const Route = createFileRoute("/checkout")({
   validateSearch: (s: Record<string, unknown>): Search => ({
     buy: typeof s["buy"] === "string" ? s["buy"] : undefined,
     variant: typeof s["variant"] === "string" ? s["variant"] : undefined,
-    qty: typeof s["qty"] === "number" ? Math.max(1, Math.min(99, s["qty"])) : undefined,
+    qty: Math.max(1, Math.min(99, Number(s["qty"]) || 1)),
   }),
-  head: () => ({
-    meta: [
-      { title: "চেকআউট — ইকোরি" },
-      { name: "description", content: "ঠিকানা ও পেমেন্ট দিয়ে ইকোরি অর্ডার সম্পন্ন করুন।" },
-      { property: "og:title", content: "চেকআউট — ইকোরি" },
-      { property: "og:description", content: "ঠিকানা ও পেমেন্ট দিয়ে ইকোরি অর্ডার সম্পন্ন করুন।" },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  head: () => ({ meta: [{ title: "চেকআউট — ইকোরি" }] }),
   component: Checkout,
 });
-
-type Pay = "cod" | "bkash" | "nagad" | "online";
-
 function Checkout() {
   const search = Route.useSearch();
-  const { t, lang, cart, clear } = useStore();
-  const { data: products = [] } = useProducts();
-  const { data: s } = useSettings();
-  const { data: reviews = [] } = useReviews();
+  const { lang, t, cart, clear, setQty, setVariant } = useStore();
+  const bn = lang === "bn";
   const { user } = useSession();
-  const [f, setF] = useState({ name: "", phone: "", address: "", note: "", trx: "" });
-  const [area, setArea] = useState<"dhaka" | "outside">("dhaka");
-  const [pay, setPay] = useState<Pay>("cod");
-  const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState<string | null>(null);
-  const lock = useRef(false);
-
-  const items = useMemo(
-    () =>
-      search.buy ? [{ id: search.buy, variantId: search.variant, qty: search.qty ?? 1 }] : cart,
-    [search, cart],
+  const { data: products = [], isLoading: productsLoading } = useProducts();
+  const { data: s, isLoading: settingsLoading } = useSettings();
+  const [buy, setBuy] = useState<Item[]>(() =>
+    search.buy ? [{ id: search.buy, variantId: search.variant, qty: search.qty ?? 1 }] : [],
   );
+  useEffect(
+    () =>
+      setBuy(
+        search.buy ? [{ id: search.buy, variantId: search.variant, qty: search.qty ?? 1 }] : [],
+      ),
+    [search.buy, search.variant, search.qty],
+  );
+  const items = search.buy ? buy : cart;
   const lines = items
     .map((c) => {
       const p = products.find((x) => x.id === c.id);
-      const variant = p ? productVariants(p).find((v) => v.id === c.variantId) : undefined;
-      return { ...c, p, variant, price: variant?.price ?? p?.price ?? 0 };
+      const vs = p ? productVariants(p) : [];
+      const variant = c.variantId ? vs.find((v) => v.id === c.variantId) : vs[0];
+      return {
+        ...c,
+        p,
+        variant,
+        price: variant?.price ?? p?.price ?? 0,
+        invalid: !!c.variantId && !variant,
+      };
     })
     .filter((l) => l.p);
   const subtotal = lines.reduce((a, l) => a + l.price * l.qty, 0);
+  const [f, setF] = useState({
+    name: "",
+    phone: "",
+    address: "",
+    note: "",
+    email: "",
+    district: "",
+    upazila: "",
+    locality: "",
+  });
+  const [addresses, setAddresses] = useState<Address[]>([]);
+  const [selectedAddress, setSelectedAddress] = useState("");
+  const [editing, setEditing] = useState(true);
+  const [saveAddress, setSaveAddress] = useState(true);
+  const [pay, setPay] = useState<"cod" | "bkash" | "online" | "nagad">("cod");
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState<string | null>(null);
+  const [pendingCode, setPendingCode] = useState("");
+  const lock = useRef(false);
+  const paymentFingerprint = useRef("");
+  const district = locations.districts.find((d) => d.id === f.district);
+  const upazilas = locations.upazilas.filter((u) => u.district_id === f.district);
+  const upazila = upazilas.find((u) => u.id === f.upazila);
+  const area = district?.name.toLowerCase() === "dhaka" ? "dhaka" : "outside";
   const fee = deliveryFee(s, area, subtotal);
-  const payNumber =
-    pay === "bkash" ? s?.bkash : pay === "nagad" ? s?.nagad : pay === "online" ? s?.bkash : "";
-
-  // Prefill from default saved address / profile
+  const loadAddress = (a: Address) => {
+    setSelectedAddress(a.id);
+    setF((cur) => ({
+      ...cur,
+      name: a.name,
+      phone: a.phone,
+      address: a.street_address || a.address,
+      district: a.district_id || "",
+      upazila: a.upazila_id || "",
+      locality: a.local_area || "",
+    }));
+    setEditing(!a.district_id || !a.upazila_id);
+  };
   useEffect(() => {
-    if (!user) return;
-    (async () => {
-      const [{ data: a }, { data: pr }] = await Promise.all([
-        supabase.from("addresses").select("*").eq("is_default", true).maybeSingle(),
-        supabase.from("profiles").select("full_name, phone").maybeSingle(),
+    let active = true;
+    setAddresses([]);
+    if (!user) {
+      try {
+        const draft = JSON.parse(localStorage.getItem("ecory-delivery-address") || "null");
+        if (draft) setF((cur) => ({ ...cur, ...draft }));
+      } catch {}
+      return;
+    }
+    void (async () => {
+      const [{ data: a }, { data: p }] = await Promise.all([
+        uiClient
+          .from("addresses")
+          .select("*")
+          .eq("user_id", user.id)
+          .order("is_default", { ascending: false })
+          .order("created_at", { ascending: false }),
+        supabase.from("profiles").select("full_name,phone").eq("id", user.id).maybeSingle(),
       ]);
-      setF((cur) => ({
-        ...cur,
-        name: cur.name || a?.name || pr?.full_name || "",
-        phone: cur.phone || a?.phone || pr?.phone || "",
-        address: cur.address || a?.address || "",
-      }));
-      if (a?.area === "outside" || a?.area === "dhaka") setArea(a.area);
+      if (!active) return;
+      setAddresses(a || []);
+      if (a?.[0]) loadAddress(a[0] as Address);
+      else
+        setF((cur) => ({
+          ...cur,
+          name: p?.full_name || cur.name,
+          phone: p?.phone || cur.phone,
+          email: user.email || cur.email,
+        }));
     })();
+    return () => {
+      active = false;
+    };
   }, [user?.id]);
-
-  const submit = async () => {
-    if (lock.current) return;
+  const changeQty = (item: Item, qty: number) => {
+    setPendingCode("");
+    if (search.buy)
+      setBuy((cur) =>
+        qty < 1
+          ? cur.filter((x) => x !== item && !(x.id === item.id && x.variantId === item.variantId))
+          : cur.map((x) =>
+              x.id === item.id && x.variantId === item.variantId ? { ...x, qty } : x,
+            ),
+      );
+    else setQty(item.id, qty, item.variantId);
+  };
+  const changeVariant = (item: Item, variantId: string) => {
+    setPendingCode("");
+    if (search.buy)
+      setBuy((cur) =>
+        cur.map((x) =>
+          x.id === item.id && x.variantId === item.variantId ? { ...x, variantId } : x,
+        ),
+      );
+    else setVariant(item.id, item.variantId, variantId);
+  };
+  const fullAddress = [
+    f.address.trim(),
+    upazila ? (bn ? upazila.bn_name : upazila.name) : f.locality.trim(),
+    district ? (bn ? district.bn_name : district.name) : "",
+  ]
+    .filter(Boolean)
+    .join(", ");
+  const validate = () => {
     if (
-      !f.name.trim() ||
-      !/^01\d{9}$/.test(f.phone.trim()) ||
-      f.address.trim().length < 5 ||
-      (pay !== "cod" && !f.trx.trim())
+      !lines.length ||
+      lines.length !== items.length ||
+      lines.some((l) => l.invalid || !l.p?.in_stock || l.variant?.in_stock === false)
     ) {
       toast.error(
-        lang === "bn"
-          ? "নাম, সঠিক ১১ সংখ্যার মোবাইল নম্বর ও ঠিকানা দিন"
-          : "Enter name, valid 11-digit mobile and address",
+        bn ? "পণ্যের সাইজ ও স্টক আবার যাচাই করুন" : "Please check product options and stock",
+      );
+      return false;
+    }
+    if (
+      !f.name.trim() ||
+      !/^01\d{9}$/.test(f.phone) ||
+      f.address.trim().length < 5 ||
+      !district ||
+      (!upazila && !f.locality.trim())
+    ) {
+      setEditing(true);
+      toast.error(
+        bn
+          ? "নাম, ১১ সংখ্যার ফোন, জেলা, উপজেলা/থানা ও পূর্ণ ঠিকানা দিন"
+          : "Enter name, mobile, district, upazila/area and full address",
+      );
+      return false;
+    }
+    return true;
+  };
+  const persistAddress = async () => {
+    const draft = {
+      name: f.name,
+      phone: f.phone,
+      address: f.address,
+      district: f.district,
+      upazila: f.upazila,
+      locality: f.locality,
+    };
+    localStorage.setItem("ecory-delivery-address", JSON.stringify(draft));
+    if (user && saveAddress) {
+      const row = {
+        user_id: user.id,
+        name: f.name.trim(),
+        phone: f.phone,
+        address: fullAddress,
+        street_address: f.address.trim(),
+        district_id: f.district,
+        upazila_id: f.upazila,
+        local_area: f.locality.trim(),
+        label: bn ? "ডেলিভারি ঠিকানা" : "Delivery address",
+        area,
+        is_default: addresses.length === 0,
+      };
+      const { error } = selectedAddress
+        ? await uiClient
+            .from("addresses")
+            .update(row)
+            .eq("id", selectedAddress)
+            .eq("user_id", user.id)
+        : await uiClient.from("addresses").insert(row);
+      if (error)
+        toast.info(
+          bn
+            ? "অর্ডার ঠিকানা পাওয়া গেছে, তবে account-এ ঠিকানা সেভ হয়নি"
+            : "Order address is available, but saving to your account failed",
+        );
+    }
+  };
+  const createOrder = async (method: string) => {
+    const { data, error } = await supabase.rpc("place_order", {
+      _name: f.name.trim(),
+      _phone: f.phone,
+      _address: fullAddress,
+      _area: area,
+      _payment: method,
+      _trx: "",
+      _note: f.note.trim(),
+      _items: lines.map((l) => ({ id: l.id, qty: l.qty, variantId: l.variant?.id })),
+    });
+    if (error || !data)
+      throw new Error(
+        bn ? "অর্ডার সম্পন্ন হয়নি। আবার চেষ্টা করুন।" : "Could not create order. Please retry.",
+      );
+    return data as string;
+  };
+  const startPayment = async (method: "bkash" | "online" | "nagad") => {
+    if (lock.current || !validate()) return;
+    // A real gateway session supplies the provider URL; never collect PIN/OTP in Ecory.
+    if (!/^\S+@\S+\.\S+$/.test(f.email)) {
+      setEditing(true);
+      toast.info(
+        bn ? "অনলাইন পেমেন্টের রসিদের জন্য Email দিন" : "Enter your email for the payment receipt",
       );
       return;
     }
     lock.current = true;
     setBusy(true);
-    const { data, error } = await supabase.rpc("place_order", {
-      _name: f.name.trim(),
-      _phone: f.phone.trim(),
-      _address: f.address.trim(),
-      _area: area,
-      _payment: pay,
-      _trx: f.trx.trim(),
-      _note: f.note.trim(),
-      _items: lines.map((l) => ({ id: l.id, qty: l.qty, variantId: l.variantId })),
-    });
-    lock.current = false;
-    setBusy(false);
-    if (error || !data) {
-      toast.error(
-        lang === "bn" ? "অর্ডার সম্পন্ন হয়নি, আবার চেষ্টা করুন" : "Order failed, please retry",
+    setPay(method);
+    const popup = window.open("about:blank", "ecory-payment", "width=460,height=720");
+    try {
+      const { data: ready, error: readyError } = await supabase.functions.invoke("payment-start", {
+        body: { action: "ready" },
+      });
+      if (readyError || !ready?.ready)
+        throw new Error(
+          bn
+            ? "পেমেন্ট গেটওয়ে এখনও সংযুক্ত হয়নি। Cash on Delivery বেছে নিন।"
+            : "Payment gateway is not connected yet. Choose Cash on Delivery.",
+        );
+      const fingerprint = JSON.stringify({
+        method,
+        name: f.name,
+        phone: f.phone,
+        address: fullAddress,
+        items: lines.map((l) => ({ id: l.id, variant: l.variant?.id, qty: l.qty, price: l.price })),
+        fee,
+      });
+      const code =
+        pendingCode && paymentFingerprint.current === fingerprint
+          ? pendingCode
+          : await createOrder(method);
+      setPendingCode(code);
+      paymentFingerprint.current = fingerprint;
+      await persistAddress();
+      const { data, error } = await supabase.functions.invoke("payment-start", {
+        body: { code, phone: f.phone, email: f.email, method },
+      });
+      if (error || !data?.url)
+        throw new Error(
+          bn ? "পেমেন্ট খোলা যায়নি। পুনরায় চেষ্টা করুন।" : "Could not open payment. Please retry.",
+        );
+      const u = new URL(data.url);
+      if (
+        u.protocol !== "https:" ||
+        !(u.hostname.endsWith(".sslcommerz.com") || u.hostname === "sslcommerz.com")
+      )
+        throw new Error("Invalid payment URL");
+      if (popup) popup.location.href = u.href;
+      else window.location.assign(u.href);
+      toast.info(
+        bn
+          ? "পেমেন্ট শেষ হলে অর্ডার ট্র্যাকিংয়ে যাচাই করুন"
+          : "Check order tracking after completing payment",
       );
+    } catch (e) {
+      popup?.close();
+      toast.error((e as Error).message);
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  };
+  const submit = async () => {
+    if (s?.payments && (s.payments as Record<string, boolean>)[pay] === false) {
+      toast.error(bn ? "এই পেমেন্ট মাধ্যম এখন বন্ধ। অন্য মাধ্যম বেছে নিন।" : "This payment method is disabled. Choose another method."); return;
+    }
+    if (pay !== "cod") {
+      await startPayment(pay);
       return;
     }
-    if (!search.buy) clear();
-    setDone(data as string);
+    if (lock.current || !validate()) return;
+    lock.current = true;
+    setBusy(true);
+    try {
+      const code = await createOrder("cod");
+      await persistAddress();
+      if (!search.buy) clear();
+      setDone(code);
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
   };
-
   if (done)
     return (
-      <Shell title={t("checkout")}>
-        <div className="mt-10 flex flex-col items-center rounded-4xl bg-card p-8 text-center shadow-soft">
-          <CheckCircle2 className="h-16 w-16 text-primary" />
-          <h2 className="mt-4 text-xl font-extrabold">{t("orderDone")}</h2>
-          <p className="mt-2 text-sm text-muted-foreground">{t("orderCode")}</p>
-          <p className="mt-1 text-2xl font-extrabold tracking-wider">{done}</p>
+      <Shell title={t("checkout")} hideNavigation>
+        <section className="ecory-section mt-8 text-center">
+          <EditableIcon name="icon_check_circle2">
+            <CheckCircle2 className="mx-auto h-14 w-14 text-primary" />
+          </EditableIcon>
+          <h2 className="mt-4 text-xl font-semibold">{t("orderDone")}</h2>
+          <p className="mt-3 font-semibold">{done}</p>
           <Link
             to="/track"
             search={{ code: done }}
-            className="mt-6 rounded-full bg-ink px-6 py-3 font-semibold text-background"
+            className="mt-5 inline-flex rounded-full bg-primary px-6 py-3 font-semibold"
           >
             {t("track")}
           </Link>
-        </div>
+        </section>
       </Shell>
     );
-
-  const input =
-    "w-full rounded-2xl bg-card px-4 py-3 text-sm shadow-pill outline-none focus:ring-2 focus:ring-ring";
-  const chip = (on: boolean) =>
-    `rounded-2xl px-3 py-3 text-sm font-semibold shadow-pill ${on ? "bg-primary text-primary-foreground" : "bg-card"}`;
-
+  const field =
+    "ecory-field w-full rounded-lg border bg-white px-3 py-3 text-sm outline-none focus:border-primary";
+  const payOptions = [
+    {
+      key: "cod" as const,
+      title: bn ? "ক্যাশ অন ডেলিভারি" : "Cash on Delivery",
+      tag: bn ? "পণ্য হাতে পেয়ে নগদে মূল্য পরিশোধ করুন" : "Pay with cash when your order arrives",
+      icon: Banknote,
+    },
+    {
+      key: "bkash" as const,
+      title: "bKash",
+      tag: bn ? "বিকাশ মোবাইল ওয়ালেট দিয়ে নিরাপদ পেমেন্ট" : "Pay securely with your bKash wallet",
+      icon: Wallet,
+    },
+    {
+      key: "online" as const,
+      title: bn ? "অনলাইন পেমেন্ট" : "Online Payment",
+      tag: bn
+        ? "Visa, MasterCard, Amex ও ব্যাংকিং অপশন"
+        : "Visa, MasterCard, Amex and banking options",
+      icon: CreditCard,
+    },
+  ];
   return (
     <Shell
       title={t("checkout")}
+      hideNavigation
       bottomBar={
-        lines.length ? <OrderBar total={subtotal + fee} onOrder={submit} busy={busy} /> : undefined
+        lines.length ? (
+          <OrderAction
+            onClick={() => void submit()}
+            busy={busy}
+            disabled={productsLoading || settingsLoading}
+          />
+        ) : undefined
       }
     >
-      {lines.length === 0 ? (
-        <p className="py-16 text-center text-muted-foreground">{t("emptyCart")}</p>
+      {productsLoading ? (
+        <p className="py-12 text-center">{bn ? "লোড হচ্ছে…" : "Loading…"}</p>
+      ) : !lines.length ? (
+        <p className="py-12 text-center">{t("emptyCart")}</p>
       ) : (
-        <div className="space-y-5">
-          <div className="space-y-2.5">
-            {lines.map((l) => (
-              <div
-                key={`${l.id}-${l.variantId ?? "base"}`}
-                className="space-y-2"
+        <div className="space-y-4 pb-4">
+          <section className="ecory-section">
+            <div className="mb-4 flex items-center justify-between gap-2">
+              <h2 className="ecory-section-title">
+                {bn ? "ডেলিভারি ঠিকানা" : "Delivery Location"}
+              </h2>
+              <button
+                className="flex items-center gap-1 text-xs text-accent-foreground"
+                onClick={() => {
+                  setSelectedAddress("");
+                  setEditing(true);
+                  setF((cur) => ({ ...cur, address: "", district: "", upazila: "", locality: "" }));
+                }}
               >
-                <ProductImageBox src={l.variant?.image || l.p!.image} alt={pick(l.p!, "name", lang)} />
-                <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-bold">{pick(l.p!, "name", lang)}</p>
-                    {l.variant && <p className="ecory-number text-[11px] text-muted-foreground"><NumberText value={lang === "bn" ? l.variant.label_bn : l.variant.label_en} /></p>}
-                  </div>
-                  <strong className="ecory-price text-sm text-accent-foreground"><NumberText value={l.qty} /> × <NumberText value={BDT(l.price)} /></strong>
+                <EditableIcon name="icon_plus">
+                  <Plus size={14} />
+                </EditableIcon>
+                {bn ? "নতুন ঠিকানা" : "Add New"}
+              </button>
+            </div>
+            {addresses.length > 0 && (
+              <label className="mb-3 block text-xs text-muted-foreground">
+                {bn ? "সংরক্ষিত ঠিকানা" : "Saved addresses"}
+                <select
+                  className={`${field} mt-1`}
+                  value={selectedAddress}
+                  onChange={(e) => {
+                    const a = addresses.find((x) => x.id === e.target.value);
+                    if (a) loadAddress(a);
+                  }}
+                >
+                  <option value="">{bn ? "ঠিকানা বেছে নিন" : "Choose address"}</option>
+                  {addresses.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.name} · {a.address}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {!editing && (
+              <button
+                className="w-full rounded-xl border border-primary bg-primary-soft p-3 text-left"
+                onClick={() => setEditing(true)}
+              >
+                <p className="font-semibold">{f.name}</p>
+                <p className="mt-1 text-sm">{f.phone}</p>
+                <p className="mt-1 text-xs leading-relaxed">{fullAddress}</p>
+                <p className="mt-2 text-xs text-accent-foreground">
+                  {bn ? "ঠিকানা পরিবর্তন" : "Change address"}
+                </p>
+              </button>
+            )}
+            {editing && (
+              <div className="space-y-3">
+                <label className="block text-xs">
+                  {t("name")}
+                  <input
+                    className={`${field} mt-1`}
+                    maxLength={100}
+                    value={f.name}
+                    onChange={(e) => setF({ ...f, name: e.target.value })}
+                  />
+                </label>
+                <label className="block text-xs">
+                  {t("phone")}
+                  <input
+                    className={`${field} mt-1`}
+                    inputMode="tel"
+                    maxLength={11}
+                    value={f.phone}
+                    onChange={(e) =>
+                      setF({
+                        ...f,
+                        phone: e.target.value
+                          .replace(/[০-৯]/g, (d) => String("০১২৩৪৫৬৭৮৯".indexOf(d)))
+                          .replace(/\D/g, ""),
+                      })
+                    }
+                  />
+                </label>
+                <label className="block text-xs">
+                  {bn ? "পূর্ণ ঠিকানা / বাড়ি / রাস্তা" : "Street / House / Full address"}
+                  <textarea
+                    className={`${field} mt-1`}
+                    rows={2}
+                    maxLength={400}
+                    value={f.address}
+                    onChange={(e) => {
+                      setPendingCode("");
+                      setF({ ...f, address: e.target.value });
+                    }}
+                  />
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  <label className="min-w-0 text-xs">
+                    {bn ? "শহর / জেলা" : "City / District"}
+                    <select
+                      className={`${field} mt-1`}
+                      value={f.district}
+                      onChange={(e) => {
+                        setPendingCode("");
+                        setF({ ...f, district: e.target.value, upazila: "", locality: "" });
+                      }}
+                    >
+                      <option value="">{bn ? "জেলা নির্বাচন" : "Select district"}</option>
+                      {[...locations.districts]
+                        .sort((a, b) => a.name.localeCompare(b.name))
+                        .map((d) => (
+                          <option key={d.id} value={d.id}>
+                            {bn ? d.bn_name : d.name}
+                          </option>
+                        ))}
+                    </select>
+                  </label>
+                  <label className="min-w-0 text-xs">
+                    {bn ? "উপজেলা / থানা" : "Upazila / Area"}
+                    <select
+                      className={`${field} mt-1`}
+                      value={f.upazila}
+                      disabled={!f.district}
+                      onChange={(e) => {
+                        setPendingCode("");
+                        setF({ ...f, upazila: e.target.value, locality: "" });
+                      }}
+                    >
+                      <option value="">{bn ? "উপজেলা নির্বাচন" : "Select upazila"}</option>
+                      {upazilas.map((u) => (
+                        <option key={u.id} value={u.id}>
+                          {bn ? u.bn_name : u.name}
+                        </option>
+                      ))}
+                      <option value="other">
+                        {bn ? "শহরের থানা / অন্যান্য" : "City area / Other"}
+                      </option>
+                    </select>
+                  </label>
                 </div>
-                <div className="flex flex-wrap items-center gap-2 px-1 text-[11px] text-muted-foreground">
-                  {offerPrice(l.p!, l.variant).oldPrice && <del><NumberText value={BDT(offerPrice(l.p!, l.variant).oldPrice!)} /></del>}
-                  {offerPrice(l.p!, l.variant).discount > 0 && <span className="font-bold text-accent-foreground">{offerPrice(l.p!, l.variant).discount}% {lang === "bn" ? "ছাড়" : "off"}</span>}
-                  <Star size={11} className="text-primary" />
-                  {reviewStats(reviews, l.id).rating?.toFixed(1) ?? "—"} · {reviewStats(reviews, l.id).count} {t("reviews")}
-                </div>
+                {f.upazila === "other" && (
+                  <label className="block text-xs">
+                    {bn ? "থানা / এলাকার নাম" : "Thana / Local area"}
+                    <input
+                      className={`${field} mt-1`}
+                      value={f.locality}
+                      onChange={(e) => setF({ ...f, locality: e.target.value })}
+                    />
+                  </label>
+                )}
+                <label className="block text-xs">
+                  {bn ? "Email (অনলাইন পেমেন্টের জন্য)" : "Email (for online payment)"}
+                  <input
+                    type="email"
+                    className={`${field} mt-1`}
+                    value={f.email}
+                    onChange={(e) => setF({ ...f, email: e.target.value })}
+                  />
+                </label>
+                {user ? (
+                  <label className="flex items-center gap-2 text-xs">
+                    <input
+                      type="checkbox"
+                      checked={saveAddress}
+                      onChange={(e) => setSaveAddress(e.target.checked)}
+                    />
+                    {bn ? "এই ঠিকানা account-এ সেভ করুন" : "Save this address to my account"}
+                  </label>
+                ) : (
+                  <p className="text-xs text-muted-foreground">
+                    {bn
+                      ? "অ্যাকাউন্টে লগইন করলে ঠিকানা ও অর্ডার সংরক্ষণ হবে।"
+                      : "Log in to keep addresses and order history."}
+                  </p>
+                )}
               </div>
-            ))}
-          </div>
-          {!user && (
-            <p className="rounded-2xl bg-primary-soft p-3 text-xs text-accent-foreground">
-              {lang === "bn" ? "লগইন ছাড়াই অর্ডার করতে পারবেন। " : "You can order as a guest. "}
-              <Link to="/profile" className="font-bold underline">
-                {lang === "bn"
-                  ? "লগইন করলে অর্ডার হিস্টরি সেভ থাকবে"
-                  : "Log in to save order history"}
-              </Link>
-            </p>
-          )}
-          <div className="space-y-2.5">
-            <input
-              className={input}
-              maxLength={100}
-              placeholder={t("name")}
-              value={f.name}
-              onChange={(e) => setF({ ...f, name: e.target.value })}
-            />
-            <input
-              className={input}
-              maxLength={11}
-              placeholder={t("phone")}
-              inputMode="tel"
-              value={f.phone}
-              onChange={(e) => setF({ ...f, phone: e.target.value.replace(/\D/g, "") })}
-            />
+            )}
+          </section>
+          <section className="ecory-section">
+            <h2 className="ecory-section-title mb-4">{bn ? "অর্ডারের পণ্য" : "Order Items"}</h2>
+            <div className="space-y-3">
+              {lines.map((l) => (
+                <OrderItemRow
+                  key={`${l.id}-${l.variantId ?? "base"}`}
+                  product={l.p!}
+                  variantId={l.variant?.id}
+                  qty={l.qty}
+                  onQty={(q) => changeQty(l, q)}
+                  onVariant={(v) => changeVariant(l, v)}
+                  onRemove={() => changeQty(l, 0)}
+                />
+              ))}
+            </div>
+          </section>
+          <section className="ecory-section">
+            <h2 className="ecory-section-title mb-3">
+              {bn ? "ডেলিভারি নির্দেশনা" : "Delivery Notes"}
+            </h2>
             <textarea
-              className={input}
-              maxLength={500}
+              className={field}
               rows={2}
-              placeholder={t("address")}
-              value={f.address}
-              onChange={(e) => setF({ ...f, address: e.target.value })}
-            />
-            <input
-              className={input}
               maxLength={500}
-              placeholder={t("note")}
+              placeholder={
+                bn
+                  ? "ডেলিভারির জন্য বিশেষ নির্দেশনা (ঐচ্ছিক)"
+                  : "Optional instructions for delivery"
+              }
               value={f.note}
               onChange={(e) => setF({ ...f, note: e.target.value })}
             />
-          </div>
-          <div>
-            <p className="mb-2 text-sm font-bold">{t("area")}</p>
-            <div className="grid grid-cols-2 gap-2">
-              <button className={chip(area === "dhaka")} onClick={() => setArea("dhaka")}>
-                {t("dhaka")}
-              </button>
-              <button className={chip(area === "outside")} onClick={() => setArea("outside")}>
-                {t("outside")}
-              </button>
+          </section>
+          <section className="ecory-section">
+            <h2 className="ecory-section-title mb-4">{bn ? "মোট বিল" : "Total Bill"}</h2>
+            <div className="space-y-3 text-sm">
+              <p className="flex justify-between">
+                <span>{bn ? "পণ্যের মোট মূল্য" : "Total Product Price"}</span>
+                <span>{BDT(subtotal)}</span>
+              </p>
+              <p className="flex justify-between">
+                <span>{t("delivery")}</span>
+                <span>
+                  {!district
+                    ? "—"
+                    : fee === 0
+                      ? bn
+                        ? "ফ্রি ডেলিভারি"
+                        : "Free Delivery"
+                      : BDT(fee)}
+                </span>
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {bn
+                  ? "ঢাকা ৳৮০ · ঢাকার বাইরে ৳১২০। প্রযোজ্য Free Delivery অফার থাকলে চার্জ বাদ যাবে।"
+                  : "Dhaka ৳80 · Outside ৳120. Eligible free delivery offers apply."}
+              </p>
+              <p className="flex justify-between border-t pt-3 text-base font-semibold">
+                <span>{t("total")}</span>
+                <span className="ecory-price">{BDT(subtotal + (district ? fee : 0))}</span>
+              </p>
             </div>
-          </div>
-          <div>
-            <p className="mb-2 text-sm font-bold">{t("payment")}</p>
-            <div className="grid grid-cols-2 gap-2">
-              {(["cod", "bkash", "nagad", "online"] as Pay[])
-                .filter((m) => {
-                  const pm = s?.payments as Record<string, boolean> | undefined;
-                  return pm
-                    ? pm[m] !== false && (m !== "online" || pm[m] === true)
-                    : m !== "online";
-                })
-                .map((m) => (
-                  <button key={m} className={chip(pay === m)} onClick={() => setPay(m)}>
-                    {t(m)}
-                  </button>
-                ))}
+          </section>
+          <section className="ecory-section">
+            <h2 className="ecory-section-title mb-4">{bn ? "পেমেন্ট পদ্ধতি" : "Payment Method"}</h2>
+            <div className="space-y-3">
+              {payOptions.map((m) => (
+                <button
+                  type="button"
+                  key={m.key}
+                  disabled={busy}
+                  onClick={() => {
+                    setPay(m.key);
+                    if (m.key !== "cod") void startPayment(m.key);
+                  }}
+                  className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left ${pay === m.key ? "border-primary bg-primary-soft" : "border-border/60 bg-white"}`}
+                >
+                  <span
+                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border bg-white ${m.key === "bkash" ? "text-[#d12053]" : "text-accent-foreground"}`}
+                  >
+                    <EditableIcon name={`payment_${m.key}`} className="h-8 w-8">
+                      <m.icon size={24} />
+                    </EditableIcon>
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-semibold">{m.title}</span>
+                    <span className="mt-1 block text-[11px] leading-relaxed text-muted-foreground">
+                      {m.tag}
+                    </span>
+                  </span>
+                  <span
+                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${pay === m.key ? "border-primary" : "border-muted-foreground/40"}`}
+                  >
+                    {pay === m.key && <span className="h-2.5 w-2.5 rounded-full bg-primary" />}
+                  </span>
+                </button>
+              ))}
             </div>
-            {pay !== "cod" && (
-              <div className="mt-3 rounded-3xl bg-primary-soft p-4">
-                <p className="text-xs text-accent-foreground">{t("sendMoney")}</p>
-                <p className="mt-1 text-lg font-extrabold text-accent-foreground">{payNumber}</p>
-                <input
-                  className={`${input} mt-3`}
-                  maxLength={50}
-                  placeholder={t("trx")}
-                  value={f.trx}
-                  onChange={(e) => setF({ ...f, trx: e.target.value })}
-                />
-              </div>
-            )}
-          </div>
-          <div className="space-y-1.5 rounded-3xl bg-card p-4 text-sm shadow-pill">
-            <div className="flex justify-between">
-              <span>{t("subtotal")}</span>
-              <span className="ecory-price"><NumberText value={BDT(subtotal)} /></span>
-            </div>
-            <div className="flex justify-between">
-              <span>{t("delivery")}</span>
-              <span className="ecory-price"><NumberText value={BDT(fee)} /></span>
-            </div>
-            <div className="flex justify-between border-t pt-2 text-base font-extrabold text-accent-foreground">
-              <span>{t("total")}</span>
-              <span className="ecory-price"><NumberText value={BDT(subtotal + fee)} /></span>
-            </div>
-          </div>
+          </section>
         </div>
       )}
     </Shell>

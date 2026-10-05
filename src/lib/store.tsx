@@ -114,6 +114,7 @@ type Ctx = {
   cart: CartItem[];
   add: (id: string, qty?: number, variantId?: string) => void;
   setQty: (id: string, qty: number, variantId?: string) => void;
+  setVariant: (id: string, oldVariantId: string | undefined, newVariantId: string | undefined) => void;
   clear: () => void;
   favourites: string[];
   toggleFavourite: (id: string) => void;
@@ -126,6 +127,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const qc = useQueryClient();
   const [lang, setLangState] = useState<Lang>("bn");
   const [cart, setCart] = useState<CartItem[]>([]);
+  const cartRef = useRef<CartItem[]>([]);
   const [favourites, setFavourites] = useState<string[]>([]);
   const favouritesRef = useRef<string[]>([]);
   const favouriteOwnerRef = useRef<string | null>(null);
@@ -141,7 +143,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (l === "en") setLangState("en");
     let guestFavourites: string[] = [];
     try {
-      setCart(JSON.parse(localStorage.getItem("ecory-cart") || "[]"));
+      cartRef.current = JSON.parse(localStorage.getItem("ecory-cart") || "[]");
+      setCart(cartRef.current);
       guestFavourites = JSON.parse(localStorage.getItem("ecory-favourites") || "[]");
       setFavouriteState(guestFavourites);
     } catch {}
@@ -185,6 +188,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     };
   }, []);
   const save = (c: CartItem[]) => {
+    cartRef.current = c;
     setCart(c);
     localStorage.setItem("ecory-cart", JSON.stringify(c));
   };
@@ -200,6 +204,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     t: (k) => DICT[k][lang === "bn" ? 0 : 1],
     cart,
     add: (id, qty = 1, variantId) => {
+      const cart = cartRef.current;
       const product = qc.getQueryData<Product[]>(["products"])?.find((p) => p.id === id);
       variantId = variantId ?? (product ? productVariants(product)[0]?.id : undefined);
       const ex = cart.find((c) => c.id === id && c.variantId === variantId);
@@ -218,6 +223,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           ? cart.filter((c) => !(c.id === id && c.variantId === variantId))
           : cart.map((c) => (c.id === id && c.variantId === variantId ? { ...c, qty } : c)),
       ),
+    setVariant: (id, oldVariantId, newVariantId) => {
+      const old = cart.find(c => c.id === id && c.variantId === oldVariantId);
+      if (!old) return;
+      const target = cart.find(c => c.id === id && c.variantId === newVariantId && c !== old);
+      const rest = cart.filter(c => c !== old && c !== target);
+      save([...rest, { id, qty: Math.min(99, old.qty + (target?.qty ?? 0)), ...(newVariantId ? { variantId: newVariantId } : {}) }]);
+    },
     clear: () => save([]),
     favourites,
     toggleFavourite: (id) => {

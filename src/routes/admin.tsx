@@ -1,3 +1,4 @@
+import { AdminPresentation, OfferLinkEditor } from "@/components/AdminPresentation";
 import { loginIdentity } from "@/lib/customer-identity";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
@@ -418,7 +419,7 @@ function Panel({ email }: { email: string }) {
               {tab === "customers" && <AdminCustomers />}
               {tab === "notifications" && <AdminNotifications />}
               {tab === "settings" && <Settings />}
-              {tab === "branding" && <AdminBranding />}
+              {tab === "branding" && <div className="space-y-8"><AdminBranding /><AdminPresentation /></div>}
               {tab === "history" && <History />}
               {(["posts", "reviews", "certifications", "doctors", "outlets"] as const).map(
                 (t) => tab === t && <Crud key={t} table={t} />,
@@ -1692,6 +1693,8 @@ function Settings() {
       <p className="text-sm font-extrabold sm:col-span-2">হোমের চলমান অফার / Message</p>
       {t("ticker_bn", "চলমান মেসেজ (বাংলা)")}
       {t("ticker_en", "Scrolling message (English)")}
+      <OfferLinkEditor />
+
       <label className="flex items-center gap-2 text-sm sm:col-span-2">
         <input
           type="checkbox"

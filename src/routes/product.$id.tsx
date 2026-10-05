@@ -1,3 +1,4 @@
+import { EditableIcon } from "@/lib/presentation";
 import { NumberText } from "@/components/NumberText";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -56,9 +57,9 @@ function ProductPage() {
     : [];
   const sections = p
     ? [
-        { title: t("benefits"), body: pick(p, "benefits", lang), icon: Sparkles },
-        { title: t("usage"), body: pick(p, "usage", lang), icon: BadgeCheck },
-        { title: t("caution"), body: pick(p, "caution", lang), icon: ShieldCheck },
+        { key: "benefits", title: t("benefits"), body: pick(p, "benefits", lang), icon: Sparkles },
+        { key: "usage", title: t("usage"), body: pick(p, "usage", lang), icon: BadgeCheck },
+        { key: "caution", title: t("caution"), body: pick(p, "caution", lang), icon: ShieldCheck },
       ].filter((x) => x.body)
     : [];
 
@@ -94,7 +95,7 @@ function ProductPage() {
       title={p ? pick(p, "name", lang) : ""}
       headerAction={p ? (
         <button type="button" onClick={() => void shareProduct()} aria-label={lang === "bn" ? "প্রোডাক্ট শেয়ার করুন" : "Share product"} className="flex h-10 w-10 items-center justify-center rounded-full bg-card">
-          <Share2 size={20} />
+          <EditableIcon name="icon_share2"><Share2 size={20} /></EditableIcon>
         </button>
       ) : undefined}
       bottomBar={
@@ -132,9 +133,9 @@ function ProductPage() {
               style={{borderRadius: "50%"}}
               aria-label={favourites.includes(p.id) ? "Remove favourite" : "Add favourite"}
             >
-              <Heart
+              <EditableIcon name="icon_heart"><Heart
                 className={`h-5 w-5 ${favourites.includes(p.id) ? "fill-primary text-primary" : ""}`}
-              />
+              /></EditableIcon>
             </Button>
           </ProductImageBox>
           <h2 className="mt-2 text-base font-extrabold leading-snug">{pick(p, "name", lang)}</h2>
@@ -144,13 +145,13 @@ function ProductPage() {
             </p>
           )}
           <div className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
-            <Star size={12} className="text-primary fill-primary" />
+            <EditableIcon name="icon_star"><Star size={12} className="text-primary fill-primary" /></EditableIcon>
             {stats.rating?.toFixed(1) ?? "—"} · {stats.count} {t("reviews")}
           </div>
           <div className={`mt-2 grid items-center gap-2 py-2 ${oldPrice ? "grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]" : "grid-cols-1"}`}>
             <div className="min-w-0 text-left">
               <p className="text-[10px] text-muted-foreground">{lang === "bn" ? oldPrice ? "অফার মূল্য" : "বর্তমান দাম" : oldPrice ? "Discounted price" : "Price"}</p>
-              <strong className="ecory-price text-xl font-bold"><NumberText value={BDT(price)} /></strong>
+              <strong className="ecory-price ecory-detail-price text-xl font-bold"><NumberText value={BDT(price)} /></strong>
             </div>
             {oldPrice && (
               <>
@@ -201,7 +202,7 @@ function ProductPage() {
 
           <section className="mt-5 border-b pb-4">
             <div className="flex gap-3">
-              <ShieldCheck className="mt-0.5 h-6 w-6 shrink-0 text-accent-foreground" />
+              <EditableIcon name="icon_shield_check"><ShieldCheck className="mt-0.5 h-6 w-6 shrink-0 text-accent-foreground" /></EditableIcon>
               <div>
                 <h3 className="font-extrabold text-accent-foreground">{t("authenticity")}</h3>
                 <p className="mt-1 text-xs leading-relaxed text-accent-foreground/80">
@@ -213,20 +214,20 @@ function ProductPage() {
             </div>
           </section>
           <section className="mt-4 border-b pb-4">
-            <h3 className="font-extrabold">
+            <h3 className="ecory-detail-heading font-semibold">
               {lang === "bn" ? "প্রোডাক্ট পরিচিতি" : "Product description"}
             </h3>
-            <p className="mt-2 whitespace-pre-line text-sm leading-7 text-muted-foreground">
+            <p className="ecory-detail-text mt-2 whitespace-pre-line text-sm leading-7 text-muted-foreground">
               {pick(p, "desc", lang)}
             </p>
           </section>
           {sections.map((s) => (
             <section key={s.title} className="mt-4 border-b pb-4">
               <h3 className="flex items-center gap-2 font-extrabold">
-                <s.icon className="h-5 w-5 text-primary" />
+                <EditableIcon name={`detail_${s.key}`}><s.icon className="h-5 w-5 text-primary" /></EditableIcon>
                 {s.title}
               </h3>
-              <p className="mt-2 whitespace-pre-line text-sm leading-7 text-muted-foreground">
+              <p className="ecory-detail-text mt-2 whitespace-pre-line text-sm leading-7 text-muted-foreground">
                 {s.body}
               </p>
             </section>

@@ -1,3 +1,4 @@
+import { EditableIcon } from "@/lib/presentation";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Bookmark, BookmarkCheck, Clock, Leaf, Search } from "lucide-react";
@@ -68,7 +69,7 @@ function Tips() {
       </div>
 
       <label className="mt-3 flex items-center gap-2 rounded-full bg-card px-4 py-2.5 shadow-pill">
-        <Search className="h-4 w-4 text-muted-foreground" />
+        <EditableIcon name="icon_search"><Search className="h-4 w-4 text-muted-foreground" /></EditableIcon>
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
@@ -105,7 +106,7 @@ function Tips() {
               <article key={p.id} className="rounded-3xl bg-card p-4 shadow-pill">
                 <div className="flex items-start gap-3">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary-soft">
-                    <Leaf className="h-5 w-5 text-accent-foreground" />
+                    <EditableIcon name="icon_leaf"><Leaf className="h-5 w-5 text-accent-foreground" /></EditableIcon>
                   </span>
                   <div className="min-w-0">
                     <p className="text-[10.5px] font-bold text-primary">
@@ -167,7 +168,7 @@ export function ArticleCard({
               {catLabel(p.category, bn)}
             </span>
             <span className="flex items-center gap-1 text-muted-foreground">
-              <Clock className="h-3 w-3" />
+              <EditableIcon name="icon_clock"><Clock className="h-3 w-3" /></EditableIcon>
               {readMinutes(bn ? p.body_bn : p.body_en)} {bn ? "মিনিট" : "min"}
             </span>
           </div>
@@ -188,9 +189,9 @@ export function ArticleCard({
         className={`absolute right-3 ${p.image ? "top-3 bg-card/90" : "top-3"} flex h-9 w-9 items-center justify-center rounded-full`}
       >
         {saved ? (
-          <BookmarkCheck className="h-5 w-5 text-primary" />
+          <EditableIcon name="icon_bookmark_check"><BookmarkCheck className="h-5 w-5 text-primary" /></EditableIcon>
         ) : (
-          <Bookmark className="h-5 w-5" />
+          <EditableIcon name="icon_bookmark"><Bookmark className="h-5 w-5" /></EditableIcon>
         )}
       </button>
     </article>

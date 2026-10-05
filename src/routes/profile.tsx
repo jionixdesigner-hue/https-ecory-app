@@ -1,3 +1,6 @@
+import { uiClient } from "@/lib/presentation";
+import { EditableIcon } from "@/lib/presentation";
+import { MyOrders } from "@/components/MyOrders";
 import { NumberText } from "@/components/NumberText";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
@@ -118,7 +121,7 @@ function Profile() {
   const needLogin = (v: View) => (user ? setView(v) : setView("auth"));
 
   let body: ReactNode;
-  if (!ready) body = <Loader2 className="mx-auto mt-10 h-6 w-6 animate-spin text-primary" />;
+  if (!ready) body = <EditableIcon name="icon_loader2"><Loader2 className="mx-auto mt-10 h-6 w-6 animate-spin text-primary" /></EditableIcon>;
   else if (view === "auth")
     body = (
       <>
@@ -142,7 +145,7 @@ function Profile() {
   else if (view === "orders" && user)
     body = (
       <>
-        <Orders userId={user.id} />
+        <MyOrders userId={user.id} />
       </>
     );
   else if (view === "addresses" && user)
@@ -174,7 +177,7 @@ function Profile() {
             {icon}
           </span>
           <span className="flex-1">{label}</span>
-          {extra ?? <ChevronRight className="h-4 w-4 text-muted-foreground" />}
+          {extra ?? <EditableIcon name="icon_chevron_right"><ChevronRight className="h-4 w-4 text-muted-foreground" /></EditableIcon>}
         </>
       );
       return to ? (
@@ -200,7 +203,7 @@ function Profile() {
                 />
               ) : (
                 <span className="flex h-16 w-16 items-center justify-center rounded-full bg-primary text-xl font-extrabold text-primary-foreground">
-                  {initials || <UserRound />}
+                  {initials || <EditableIcon name="icon_user_round"><UserRound /></EditableIcon>}
                 </span>
               )}
               <div className="min-w-0 flex-1">
@@ -210,7 +213,7 @@ function Profile() {
                   onClick={() => setView("edit")}
                   className="mt-2 inline-flex items-center gap-1 rounded-full bg-primary-soft px-3 py-1.5 text-xs font-bold text-accent-foreground"
                 >
-                  <Pencil className="h-3 w-3" />
+                  <EditableIcon name="icon_pencil"><Pencil className="h-3 w-3" /></EditableIcon>
                   {bn ? "এডিট প্রোফাইল" : "Edit profile"}
                 </button>
               </div>
@@ -218,7 +221,7 @@ function Profile() {
           ) : (
             <div className="flex items-center gap-4">
               <span className="flex h-16 w-16 items-center justify-center rounded-full bg-secondary">
-                <UserRound className="h-7 w-7 text-muted-foreground" />
+                <EditableIcon name="icon_user_round"><UserRound className="h-7 w-7 text-muted-foreground" /></EditableIcon>
               </span>
               <div className="flex-1">
                 <p className="text-sm text-muted-foreground">
@@ -235,20 +238,20 @@ function Profile() {
           )}
         </section>
         <section className="mt-4 divide-y divide-border overflow-hidden rounded-3xl bg-card shadow-pill">
-          {row(<Package className="h-4 w-4" />, bn ? "আমার অর্ডার" : "My orders", () =>
+          {row(<EditableIcon name="icon_package"><Package className="h-4 w-4" /></EditableIcon>, bn ? "আমার অর্ডার" : "My orders", () =>
             needLogin("orders"),
           )}
-          {row(<MapPin className="h-4 w-4" />, bn ? "সংরক্ষিত ঠিকানা" : "Saved addresses", () =>
+          {row(<EditableIcon name="icon_map_pin"><MapPin className="h-4 w-4" /></EditableIcon>, bn ? "সংরক্ষিত ঠিকানা" : "Saved addresses", () =>
             needLogin("addresses"),
           )}
           {row(
-            <Heart className="h-4 w-4" />,
+            <EditableIcon name="icon_heart"><Heart className="h-4 w-4" /></EditableIcon>,
             bn ? "পছন্দের পণ্য" : "Favourites",
             undefined,
             "/favourites",
           )}
           {row(
-            <Globe className="h-4 w-4" />,
+            <EditableIcon name="icon_globe"><Globe className="h-4 w-4" /></EditableIcon>,
             bn ? "ভাষা" : "Language",
             undefined,
             undefined,
@@ -267,23 +270,23 @@ function Profile() {
           )}
         </section>
         <section className="mt-4 divide-y divide-border overflow-hidden rounded-3xl bg-card shadow-pill">
-          {row(<Headset className="h-4 w-4" />, bn ? "সহায়তা" : "Support", () =>
+          {row(<EditableIcon name="icon_headset"><Headset className="h-4 w-4" /></EditableIcon>, bn ? "সহায়তা" : "Support", () =>
             setView("support"),
           )}
           {row(
-            <MapPin className="h-4 w-4" />,
+            <EditableIcon name="icon_map_pin"><MapPin className="h-4 w-4" /></EditableIcon>,
             bn ? "আমাদের আউটলেট" : "Our outlets",
             undefined,
             "/outlets",
           )}
           {row(
-            <BadgeCheck className="h-4 w-4" />,
+            <EditableIcon name="icon_badge_check"><BadgeCheck className="h-4 w-4" /></EditableIcon>,
             bn ? "আমাদের সম্পর্কে ও সার্টিফিকেট" : "About & certificates",
             undefined,
             "/certifications",
           )}
           {row(
-            <ShieldCheck className="h-4 w-4" />,
+            <EditableIcon name="icon_shield_check"><ShieldCheck className="h-4 w-4" /></EditableIcon>,
             bn ? "গোপনীয়তা নীতি ও শর্তাবলি" : "Privacy & terms",
             undefined,
             "/privacy",
@@ -304,16 +307,16 @@ function Profile() {
                 );
             }}
           >
-            <Star className="h-4 w-4 text-accent-foreground" />
+            <EditableIcon name="icon_star"><Star className="h-4 w-4 text-accent-foreground" /></EditableIcon>
             {bn ? "অ্যাপের রেটিং দিন" : "Rate Us"}
-            <ChevronRight className="ml-auto h-4 w-4" />
+            <EditableIcon name="icon_chevron_right"><ChevronRight className="ml-auto h-4 w-4" /></EditableIcon>
           </button>
         </section>
         <section className="mt-3 rounded-lg bg-card">
           <button type="button" onClick={() => void shareApp()} className="flex w-full items-center gap-3 p-4 text-left text-sm font-bold">
-            <Share2 className="h-4 w-4 text-accent-foreground" />
+            <EditableIcon name="icon_share2"><Share2 className="h-4 w-4 text-accent-foreground" /></EditableIcon>
             {bn ? "অ্যাপ শেয়ার করুন" : "Share App"}
-            <ChevronRight className="ml-auto h-4 w-4" />
+            <EditableIcon name="icon_chevron_right"><ChevronRight className="ml-auto h-4 w-4" /></EditableIcon>
           </button>
           {appShareUrl && (
             <div className="px-4 pb-4">
@@ -327,7 +330,7 @@ function Profile() {
         <SocialLinks bn={bn} />
         {user && (
           <section className="mt-4 overflow-hidden rounded-3xl bg-card shadow-pill">
-            {row(<LogOut className="h-4 w-4" />, bn ? "লগআউট" : "Log out", logout)}
+            {row(<EditableIcon name="icon_log_out"><LogOut className="h-4 w-4" /></EditableIcon>, bn ? "লগআউট" : "Log out", logout)}
           </section>
         )}
       </>
@@ -335,7 +338,7 @@ function Profile() {
   }
   return (
     <Shell
-      title={bn ? "প্রোফাইল" : "Profile"}
+      title={view === "orders" ? (bn ? "আমার অর্ডার" : "My Orders") : (bn ? "প্রোফাইল" : "Profile")}
       bottomBar={view === "auth" ? undefined : bar}
       hideNavigation={view === "auth"}
       onBack={view !== "home" ? () => setView("home") : undefined}
@@ -414,7 +417,7 @@ function EditProfile({
           <img src={f.avatar} alt="" className="h-24 w-24 rounded-full object-cover" />
         ) : (
           <span className="flex h-24 w-24 items-center justify-center rounded-full bg-secondary">
-            <UserRound className="h-10 w-10 text-muted-foreground" />
+            <EditableIcon name="icon_user_round"><UserRound className="h-10 w-10 text-muted-foreground" /></EditableIcon>
           </span>
         )}
         <span className="text-xs font-bold text-primary">
@@ -455,7 +458,7 @@ function EditProfile({
         onClick={save}
         className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-3.5 font-bold text-primary-foreground disabled:opacity-60"
       >
-        {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+        {busy && <EditableIcon name="icon_loader2"><Loader2 className="h-4 w-4 animate-spin" /></EditableIcon>}
         {bn ? "সেভ করুন" : "Save"}
       </button>
     </div>
@@ -489,7 +492,7 @@ function Orders({ userId }: { userId: string }) {
       return data;
     },
   });
-  if (q.isLoading) return <Loader2 className="mx-auto mt-10 h-6 w-6 animate-spin text-primary" />;
+  if (q.isLoading) return <EditableIcon name="icon_loader2"><Loader2 className="mx-auto mt-10 h-6 w-6 animate-spin text-primary" /></EditableIcon>;
   if (q.error)
     return (
       <p className="text-center text-sm text-destructive">
@@ -499,7 +502,7 @@ function Orders({ userId }: { userId: string }) {
   if (!q.data?.length)
     return (
       <div className="py-10 text-center">
-        <Package className="mx-auto h-10 w-10 text-muted-foreground" />
+        <EditableIcon name="icon_package"><Package className="mx-auto h-10 w-10 text-muted-foreground" /></EditableIcon>
         <p className="mt-3 text-sm text-muted-foreground">
           {bn ? "এখনও কোনো অর্ডার নেই" : "No orders yet"}
         </p>
@@ -547,7 +550,7 @@ function Orders({ userId }: { userId: string }) {
                         <span
                           className={`flex h-7 w-7 items-center justify-center rounded-full ${i <= idx ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"}`}
                         >
-                          <Check className="h-3.5 w-3.5" />
+                          <EditableIcon name="icon_check"><Check className="h-3.5 w-3.5" /></EditableIcon>
                         </span>
                         <span className="text-[10px]">{bn ? STATUS_BN[s] : s}</span>
                       </div>
@@ -580,7 +583,7 @@ function Orders({ userId }: { userId: string }) {
                   search={{ code: o.code }}
                   className="inline-flex items-center gap-1 text-xs font-bold text-primary"
                 >
-                  <PackageSearch className="h-4 w-4" />
+                  <EditableIcon name="icon_package_search"><PackageSearch className="h-4 w-4" /></EditableIcon>
                   {bn ? "ট্র্যাকিং পেজে দেখুন" : "Open tracking"}
                 </Link>
               </div>
@@ -635,6 +638,7 @@ function Addresses({ userId }: { userId: string }) {
       name: edit.name.trim().slice(0, 100),
       phone: edit.phone,
       address: edit.address.trim().slice(0, 500),
+      district_id: "", upazila_id: "", street_address: "", local_area: "",
       area: edit.area,
       user_id: userId,
       is_default: edit.is_default || !q.data?.length,
@@ -642,8 +646,8 @@ function Addresses({ userId }: { userId: string }) {
     if (row.is_default)
       await supabase.from("addresses").update({ is_default: false }).eq("user_id", userId);
     const { error } = edit.id
-      ? await supabase.from("addresses").update(row).eq("id", edit.id)
-      : await supabase.from("addresses").insert(row);
+      ? await uiClient.from("addresses").update(row).eq("id", edit.id)
+      : await uiClient.from("addresses").insert(row);
     if (error) {
       toast.error(bn ? "সেভ হয়নি" : error.message);
       return;
@@ -733,7 +737,7 @@ function Addresses({ userId }: { userId: string }) {
   return (
     <div className="space-y-3">
       {q.isLoading ? (
-        <Loader2 className="mx-auto h-6 w-6 animate-spin text-primary" />
+        <EditableIcon name="icon_loader2"><Loader2 className="mx-auto h-6 w-6 animate-spin text-primary" /></EditableIcon>
       ) : !q.data?.length ? (
         <p className="py-6 text-center text-sm text-muted-foreground">
           {bn ? "কোনো ঠিকানা সেভ করা নেই" : "No saved addresses"}
@@ -762,14 +766,14 @@ function Addresses({ userId }: { userId: string }) {
                   onClick={() => setEdit({ ...a, area: a.area as Addr["area"] })}
                   className="rounded-full bg-secondary p-2"
                 >
-                  <Pencil className="h-3.5 w-3.5" />
+                  <EditableIcon name="icon_pencil"><Pencil className="h-3.5 w-3.5" /></EditableIcon>
                 </button>
                 <button
                   aria-label="delete"
                   onClick={() => del(a.id)}
                   className="rounded-full bg-secondary p-2 text-destructive"
                 >
-                  <Trash2 className="h-3.5 w-3.5" />
+                  <EditableIcon name="icon_trash2"><Trash2 className="h-3.5 w-3.5" /></EditableIcon>
                 </button>
               </div>
             </div>
@@ -778,7 +782,7 @@ function Addresses({ userId }: { userId: string }) {
                 onClick={() => makeDefault(a.id)}
                 className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-primary"
               >
-                <Star className="h-3.5 w-3.5" />
+                <EditableIcon name="icon_star"><Star className="h-3.5 w-3.5" /></EditableIcon>
                 {bn ? "ডিফল্ট করুন" : "Set default"}
               </button>
             )}

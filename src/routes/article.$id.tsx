@@ -1,3 +1,4 @@
+import { EditableIcon } from "@/lib/presentation";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Bookmark, BookmarkCheck, Clock, ExternalLink } from "lucide-react";
 import { Shell } from "@/components/Shell";
@@ -56,7 +57,7 @@ function ArticlePage() {
             {catLabel(p.category, bn)}
           </span>
           <span className="flex items-center gap-1 text-muted-foreground">
-            <Clock className="h-3 w-3" />
+            <EditableIcon name="icon_clock"><Clock className="h-3 w-3" /></EditableIcon>
             {readMinutes(pick(p, "body", lang))} {bn ? "মিনিট পড়া" : "min read"}
           </span>
           <button
@@ -65,9 +66,9 @@ function ArticlePage() {
             className="ml-auto flex items-center gap-1 rounded-full bg-card px-3 py-1.5 shadow-pill"
           >
             {has(p.id) ? (
-              <BookmarkCheck className="h-4 w-4 text-primary" />
+              <EditableIcon name="icon_bookmark_check"><BookmarkCheck className="h-4 w-4 text-primary" /></EditableIcon>
             ) : (
-              <Bookmark className="h-4 w-4" />
+              <EditableIcon name="icon_bookmark"><Bookmark className="h-4 w-4" /></EditableIcon>
             )}
             {has(p.id) ? (bn ? "সংরক্ষিত" : "Saved") : bn ? "সংরক্ষণ" : "Save"}
           </button>
@@ -108,7 +109,7 @@ function ArticlePage() {
                     rel="noopener noreferrer"
                     className="flex items-start gap-1.5 break-all text-xs text-primary underline"
                   >
-                    <ExternalLink className="mt-0.5 h-3 w-3 shrink-0" />
+                    <EditableIcon name="icon_external_link"><ExternalLink className="mt-0.5 h-3 w-3 shrink-0" /></EditableIcon>
                     {s.replace(/^https?:\/\/(www\.)?/, "")}
                   </a>
                 </li>

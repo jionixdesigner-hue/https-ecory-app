@@ -1,6 +1,7 @@
+import { EditableIcon, usePresentation } from "@/lib/presentation";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
-import { Search, Camera, Stethoscope, BadgeCheck } from "lucide-react";
+import { Search, Camera, Stethoscope, BadgeCheck, HeartPulse } from "lucide-react";
 import { Shell } from "@/components/Shell";
 import { OfferTicker } from "@/components/OfferTicker";
 import { useBranding, BrandImage } from "@/lib/branding";
@@ -167,16 +168,18 @@ function Home() {
       (!cat || p.category === cat) &&
       (!q || `${p.name_bn} ${p.name_en}`.toLowerCase().includes(q.toLowerCase())),
   );
+  const {data:ui}=usePresentation();
   const shortcuts = [
-    { to: "/doctor", icon: Stethoscope, label: t("doctor") },
-    { to: "/reviews", icon: Camera, label: t("reviews") },
-    { to: "/certifications", icon: BadgeCheck, label: t("certs") },
+    { key:"doctor", to: "/doctor", icon: Stethoscope, label: t("doctor") },
+    { key:"reviews", to: "/reviews", icon: Camera, label: t("reviews") },
+    { key:"certificates", to: "/certifications", icon: BadgeCheck, label: t("certs") },
+    { key:"tips", to: "/tips", icon: HeartPulse, label: t("healthTips") },
   ] as const;
 
   return (
     <Shell commerceActions>
       <div className="flex items-center gap-2 rounded-full bg-card py-3 pl-5 pr-3 shadow-pill">
-        <Search className="h-5 w-5 shrink-0 text-muted-foreground" />
+        <EditableIcon name="icon_search"><Search className="h-5 w-5 shrink-0 text-muted-foreground" /></EditableIcon>
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
@@ -256,7 +259,7 @@ function Home() {
       </section>
       <OfferTicker />
 
-      <div className="mt-4 grid grid-cols-3 gap-2">
+      <div className="mt-4 grid grid-cols-2 gap-2">
         {shortcuts.map((x) => (
           <Link
             key={x.to}
@@ -264,9 +267,9 @@ function Home() {
             className="flex min-w-0 items-center justify-center gap-1.5 rounded-lg border border-primary/20 bg-white px-1 py-3 text-center"
           >
             <span className="flex h-6 w-6 shrink-0 items-center justify-center text-accent-foreground">
-              <x.icon className="h-4.5 w-4.5 text-accent-foreground" />
+              {ui?.shortcuts[x.key]?.image ? <img src={ui.shortcuts[x.key]?.image} alt="" className="h-7 w-7 object-contain"/> : <EditableIcon name={`shortcut_${x.key}`}><x.icon className="h-4.5 w-4.5 text-accent-foreground" /></EditableIcon>}
             </span>
-            <span className="line-clamp-1 text-[11px] font-bold">{x.label}</span>
+            <span className="line-clamp-1 text-[11px] font-bold">{(lang==="bn"?ui?.shortcuts[x.key]?.bn:ui?.shortcuts[x.key]?.en)||x.label}</span>
           </Link>
         ))}
       </div>

@@ -1,3 +1,6 @@
+import { EmptyShopping } from "@/components/EmptyShopping";
+import { OrderItemRow } from "@/components/OrderItemRow";
+import { OrderAction } from "@/components/OrderAction";
 import { NumberText } from "@/components/NumberText";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Minus, Plus } from "lucide-react";
@@ -27,98 +30,54 @@ export const Route = createFileRoute("/cart")({
 });
 
 function CartPage() {
-  const { t, lang, cart, setQty, add, favourites, toggleFavourite } = useStore();
-  const { data: products = [] } = useProducts();
+  const { t, lang, cart, setQty, setVariant, add, favourites, toggleFavourite } = useStore();
+  const { data: products = [], isLoading } = useProducts();
   const nav = useNavigate();
   const lines = cart
-    .map((c) => {
-      const p = products.find((p) => p.id === c.id);
-      const variant = p ? productVariants(p).find((v) => v.id === c.variantId) : undefined;
-      return { ...c, p, variant, price: variant?.price ?? p?.price ?? 0 };
-    })
+    .map((c) => ({ ...c, p: products.find((p) => p.id === c.id) }))
     .filter((l) => l.p);
-  const subtotal = lines.reduce((a, l) => a + l.price * l.qty, 0);
   return (
     <Shell
       title={t("cart")}
       bottomBar={
         lines.length ? (
-          <OrderBar total={subtotal} onOrder={() => nav({ to: "/checkout", search: {} })} />
+          <OrderAction onClick={() => nav({ to: "/checkout", search: {} })} />
         ) : undefined
       }
     >
-      {lines.length === 0 ? (
-        <div className="flex min-h-[50dvh] flex-col items-center justify-center gap-2 text-center">
-          <p className="text-lg font-bold">{t("emptyCart")}</p>
-          <p className="text-xs text-muted-foreground">
-            {lang === "bn"
-              ? "নিচে স্ক্রল করে আপনার পছন্দের পণ্য বেছে নিন"
-              : "Scroll down to choose your products"}
-          </p>
-          <span aria-hidden="true" className="mt-4 text-accent-foreground">
-            ↓
-          </span>
-        </div>
+      {isLoading ? (
+        <p className="py-10 text-center">{lang === "bn" ? "লোড হচ্ছে…" : "Loading…"}</p>
+      ) : !lines.length ? (
+        <EmptyShopping />
       ) : (
-        <div className="space-y-5">
-          <div className="space-y-2.5">
-            {lines.map((l) => (
-              <div
-                key={`${l.id}-${l.variantId ?? "base"}`}
-                className="flex items-center gap-3 rounded-3xl bg-card p-2.5 shadow-pill"
-              >
-                <img
-                  src={l.variant?.image || l.p!.image}
-                  alt=""
-                  className="h-16 w-16 rounded-2xl bg-[oklch(0.95_0.004_110)] object-contain p-1.5"
-                />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold">{pick(l.p!, "name", lang)}</p>
-                  {l.variant && (
-                    <p className="ecory-number text-[10px] text-muted-foreground">
-                      <NumberText value={lang === "bn" ? l.variant.label_bn : l.variant.label_en} />
-                    </p>
-                  )}
-                  <p className="ecory-price text-sm font-bold text-accent-foreground"><NumberText value={BDT(l.price)} /></p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => setQty(l.id, l.qty - 1, l.variantId)}
-                    className="rounded-full bg-muted p-1.5"
-                  >
-                    <Minus className="h-3.5 w-3.5" />
-                  </button>
-                  <span className="w-5 text-center text-sm font-bold">{l.qty}</span>
-                  <button
-                    onClick={() => setQty(l.id, l.qty + 1, l.variantId)}
-                    className="rounded-full bg-primary p-1.5 text-primary-foreground"
-                  >
-                    <Plus className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="space-y-1.5 rounded-3xl bg-card p-4 text-sm shadow-pill">
-            <div className="flex justify-between">
-              <span>{t("subtotal")}</span>
-              <span className="ecory-price"><NumberText value={BDT(subtotal)} /></span>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              {lang === "bn"
-                ? "ডেলিভারি চার্জ চেকআউটে যোগ হবে (ঢাকা ৳৮০, বাইরে ৳১২০)"
-                : "Delivery added at checkout (Dhaka ৳80, outside ৳120)"}
-            </p>
-          </div>
+        <div className="space-y-3">
+          {lines.map((l) => (
+            <OrderItemRow
+              key={`${l.id}-${l.variantId ?? "base"}`}
+              product={l.p!}
+              variantId={l.variantId}
+              qty={l.qty}
+              onQty={(q) => setQty(l.id, q, l.variantId)}
+              onVariant={(v) => setVariant(l.id, l.variantId, v)}
+              onRemove={() => setQty(l.id, 0, l.variantId)}
+            />
+          ))}
         </div>
       )}
-      <section className="mt-6 border-t pt-5">
-        <h2 className="mb-3 font-extrabold">{lang === "bn" ? "কেনাকাটা করুন" : "Shop products"}</h2>
-        <div className="grid grid-cols-2 gap-3">
-          {products
-            .filter((p) => !lines.some((l) => l.id === p.id))
-            .map((p) => (
+      {!isLoading && !lines.length && (
+        <section className="mt-4">
+          <div className="ecory-recommendation mb-5 rounded-2xl border p-4 text-center">
+            <h2 className="text-lg font-semibold">
+              {lang === "bn" ? "আপনার জন্য বাছাই করা" : "Just For You"}
+            </h2>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {lang === "bn"
+                ? "প্রাকৃতিক যত্নে আপনার পছন্দের পণ্য"
+                : "Discover your next natural favourite"}
+            </p>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            {products.map((p) => (
               <ProductCard
                 key={p.id}
                 product={p}
@@ -128,8 +87,9 @@ function CartPage() {
                 onAdd={() => add(p.id, 1)}
               />
             ))}
-        </div>
-      </section>
+          </div>
+        </section>
+      )}
     </Shell>
   );
 }
