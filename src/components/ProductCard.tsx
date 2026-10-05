@@ -80,8 +80,8 @@ export function ProductCard({
         className={`ecory-product-name mt-2 line-clamp-2 font-bold leading-snug ${isHome ? "h-5 text-sm" : "h-5 text-xs"}`}
       >
         {pick(product, "name", lang)}
-        {productPurpose(product, lang) && <span className="ml-1 text-[11px] font-normal">({productPurpose(product, lang)})</span>}
       </Link>
+      <p className="mt-1 h-8 text-[11px] font-normal leading-4 text-black line-clamp-2">{productPurpose(product, lang)}</p>
       <div className="mt-1 flex min-h-5 items-center gap-x-1.5 gap-y-1">
         <strong className="ecory-price text-sm text-accent-foreground">
           {isHome && variants.length > 1 && (
