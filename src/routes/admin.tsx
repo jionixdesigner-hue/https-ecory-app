@@ -1,3 +1,4 @@
+import { AdminPromoCodes } from "@/components/AdminPromoCodes";
 import { Tags, ChevronLeft } from "lucide-react";
 import { safeOfferLink } from "@/lib/presentation";
 import { AdminDoctorBookings } from "@/components/AdminDoctorBookings";
@@ -312,12 +313,14 @@ type Tab =
   | "settings"
   | "history"
   | "branding"
+  | "promos"
   | "offers";
 const TABS: [Tab, string][] = [
   ["dash", "ড্যাশবোর্ড"],
   ["products", "প্রোডাক্ট"],
   ["categories", "ক্যাটাগরি"],
   ["offers", "অফার"],
+  ["promos", "প্রোমো কোড"],
   ["banners", "ব্যানার ও হোম"],
   ["orders", "অর্ডার"],
   ["customers", "গ্রাহক"],
@@ -336,6 +339,7 @@ const TAB_ICONS: Record<Tab, LucideIcon> = {
   products: Package,
   categories: Grid2X2,
   offers: Tags,
+  promos: Tags,
   banners: PanelsTopLeft,
   orders: ShoppingBag,
   customers: Users,
@@ -426,10 +430,11 @@ function Panel({ email }: { email: string }) {
               {tab === "customers" && <AdminCustomers />}
               {tab === "notifications" && <AdminNotifications />}
               {tab === "settings" && <Settings />}
+              {tab === "promos" && <AdminPromoCodes />}
               {tab === "branding" && <div className="space-y-8"><AdminBranding /><AdminPresentation /></div>}
               {tab === "history" && <History />}
               {(["offers", "posts", "reviews", "certifications", "doctors", "outlets"] as const).map(
-                (t) => tab === t && <div key={t}><Crud table={t} />{t === "doctors" && <AdminDoctorBookings />}</div>,
+                (t) => tab === t && <div key={t}>{t === "offers" && <OfferLinkEditor />}<Crud table={t} />{t === "doctors" && <AdminDoctorBookings />}</div>,
               )}
             </div>
           </main>
@@ -1703,7 +1708,8 @@ function Settings() {
     }
     if (!(Number(v["fee_dhaka"]) >= 0) || !(Number(v["fee_outside"]) >= 0))
       return void toast.error("ডেলিভারি চার্জ ঠিক করুন");
-    const { error } = await supabase.from("site_settings").upsert({ ...v, imo: imoValue, id: 1 } as never);
+    const {ticker_bn: _bn,ticker_en: _en,ticker_enabled: _enabled,...contactSettings}=v;
+    const { error } = await supabase.from("site_settings").upsert({ ...contactSettings, imo: imoValue, id: 1 } as never);
     if (error) return void toast.error(error.message);
     toast.success("সেভ হয়েছে");
     setInit(v);
@@ -1716,19 +1722,6 @@ function Settings() {
   );
   return (
     <div className="grid gap-3 rounded-2xl bg-card p-4 shadow-pill sm:grid-cols-2">
-      <p className="text-sm font-extrabold sm:col-span-2">হোমের চলমান অফার / Message</p>
-      {t("ticker_bn", "চলমান মেসেজ (বাংলা)")}
-      {t("ticker_en", "Scrolling message (English)")}
-      <OfferLinkEditor />
-
-      <label className="flex items-center gap-2 text-sm sm:col-span-2">
-        <input
-          type="checkbox"
-          checked={v["ticker_enabled"] === true}
-          onChange={(e) => set("ticker_enabled", e.target.checked)}
-        />
-        হোমে মেসেজ দেখাবে
-      </label>
       {t(
         "play_store_url",
         "Rate Us — প্রকাশিত Play Store app link",
@@ -1844,16 +1837,15 @@ type CT = "offers" | "posts" | "reviews" | "certifications" | "doctors" | "outle
 const CFG: Record<CT, { title: string; sortable?: boolean; fields: F[]; note?: string }> = {
   offers: {
     title: "title_bn", sortable: true,
-    note: "শুধু এখানে Save করে দেখাবে চালু করা অফার Offers page-এ যাবে। Product discount থেকে automatic card হবে না।",
+    note: "প্রতিটি অফার একটি স্বতন্ত্র পণ্য। নিজের নাম, ছবি, বিবরণ, অফার মূল্য ও আগের দাম দিন। Order Now সরাসরি অ্যাপের নিজস্ব Checkout খুলবে; অর্ডারের Link লাগে না।",
     fields: [
       { key: "title_bn", label: "অফারের নাম (বাংলা)" },
       { key: "title_en", label: "Offer title (English)" },
       { key: "description_bn", label: "বিবরণ (বাংলা)", type: "area" },
       { key: "description_en", label: "Description (English)", type: "area" },
-      { key: "image", label: "Offer image — 16:9, 1200×675px", type: "image" },
+      { key: "image", label: "Offer product PNG — 1:1, 1200×1200px", type: "image" },
       { key: "product_id", label: "এই অফারের Product (ঐচ্ছিক)", type: "product" },
-      { key: "link", label: "Checkout/page link (ঐচ্ছিক; /checkout?buy=… অথবা https://…)" },
-      { key: "price", label: "অফার মূল্য ৳ (ঐচ্ছিক)", type: "number" },
+      { key: "price", label: "অফার মূল্য ৳ (অর্ডারের জন্য আবশ্যক)", type: "number" },
       { key: "old_price", label: "আগের দাম ৳ (ঐচ্ছিক)", type: "number" },
       { key: "visible", label: "Offers page-এ দেখাবে", type: "bool" },
     ],
@@ -2037,7 +2029,6 @@ function Crud({ table }: { table: CT }) {
       return void toast.error("ছবি/ভিডিও লিংক দিন");
     if (table === "offers") {
       if (!str(rest["title_bn"]).trim() || !str(rest["image"]).trim()) return void toast.error("অফারের বাংলা নাম ও ছবি দিন");
-      if (str(rest["link"]).trim() && !safeOfferLink(str(rest["link"]))) return void toast.error("সঠিক page/HTTPS link দিন");
       if (rest["price"] != null && (!Number.isInteger(Number(rest["price"])) || Number(rest["price"]) <= 0)) return void toast.error("সঠিক অফার মূল্য দিন");
       if (rest["old_price"] != null && (rest["price"] == null || Number(rest["old_price"]) <= Number(rest["price"]))) return void toast.error("আগের দাম অফার মূল্যের চেয়ে বেশি দিন");
     }

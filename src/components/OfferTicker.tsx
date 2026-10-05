@@ -1,5 +1,7 @@
 import { EditableIcon } from "@/lib/presentation";
-import { safeOfferLink, usePresentation } from "@/lib/presentation";
+import { useNavigate } from "@tanstack/react-router";
+import { appOfferTarget,useOffers } from "@/lib/offers";
+import { usePresentation } from "@/lib/presentation";
 import { Megaphone } from "lucide-react";
 import { NumberText } from "@/components/NumberText";
 import { useSettings, useStore } from "@/lib/store";
@@ -7,12 +9,14 @@ export function OfferTicker() {
   const { data: s } = useSettings();
   const { lang } = useStore();
   const {data:ui}=usePresentation();
-  const href=safeOfferLink(ui?.ticker_link||"");
+  const nav=useNavigate();const {data:offers=[]}=useOffers();
+  const target=appOfferTarget(ui?.ticker_link||"",offers);
   const message = (lang === "bn" ? s?.ticker_bn : s?.ticker_en)?.trim();
   if (!s?.ticker_enabled || !message) return null;
   return (
-    <a
-      href={href || "/offers"}
+    <button
+      type="button"
+      onClick={()=>void (target?nav({to:"/checkout",search:target}):nav({to:"/offers",search:{offer:undefined}}))}
       className="offer-ticker mt-3 flex min-h-10 w-full items-center overflow-hidden border-y border-primary/15 text-black"
       aria-label={message}
     >
@@ -25,6 +29,6 @@ export function OfferTicker() {
           <NumberText value={message} />
         </div>
       </div>
-    </a>
+    </button>
   );
 }

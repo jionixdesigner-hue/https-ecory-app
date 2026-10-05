@@ -11,7 +11,7 @@ export function OrderBar({
   disabled,
   onAdd,
 }: {
-  onAdd?: () => void;
+  onAdd?: (() => void) | undefined;
   total: number;
   onOrder: () => void;
   busy?: boolean;

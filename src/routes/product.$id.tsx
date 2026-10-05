@@ -9,7 +9,7 @@ import { OrderBar } from "@/components/OrderBar";
 import { Shell } from "@/components/Shell";
 import { ReviewGallery, useReviews } from "@/components/ReviewGallery";
 import { ProductCard } from "@/components/ProductCard";
-import { BDT, pick, productVariants, useProducts, useStore } from "@/lib/store";
+import { BDT, pick, productVariants, useProducts, useStore, type Product } from "@/lib/store";
 import { offerPrice, reviewStats } from "@/lib/merchandising";
 import { toast } from "sonner";
 import { TrustRow } from "@/components/TrustRow";
@@ -37,10 +37,13 @@ export const Route = createFileRoute("/product/$id")({
 
 function ProductPage() {
   const { id } = Route.useParams();
+  return <ProductDetails id={id} />;
+}
+export function ProductDetails({id, productOverride, offerId, linkedProduct = true}: {id:string;productOverride?:Product;offerId?:string;linkedProduct?:boolean}) {
   const { t, lang, add, favourites, toggleFavourite } = useStore();
   const nav = useNavigate();
   const { data: products = [], isLoading } = useProducts();
-  const p = products.find((x) => x.id === id);
+  const p = productOverride ?? products.find((x) => x.id === id);
   const variants = p ? productVariants(p) : [];
   const { data: reviews = [] } = useReviews();
   const stats = reviewStats(reviews, id);
@@ -66,13 +69,13 @@ function ProductPage() {
 
   const order = () => {
     if (!p) return;
-    nav({ to: "/checkout", search: { buy: p.id, variant: variant?.id, qty } });
+    nav({ to: "/checkout", search: offerId ? {offer:offerId,qty} : { buy: p.id, variant: variant?.id, qty } });
   };
 
   const shareProduct = async () => {
     if (!p) return;
-    const url = new URL(`/product/${encodeURIComponent(p.id)}`, "https://ecory.app");
-    url.search = "";
+    const url = new URL(offerId ? `/offers?offer=${encodeURIComponent(offerId)}` : `/product/${encodeURIComponent(p.id)}`, "https://https-ecory-lovable-app.lovable.app");
+    if(!offerId) url.search = "";
     url.hash = "";
     const link = url.toString();
     if (navigator.share) {
@@ -105,7 +108,7 @@ function ProductPage() {
             total={price * qty}
             onOrder={order}
             disabled={!p.in_stock || variant?.in_stock === false}
-            onAdd={() => {
+            onAdd={offerId ? undefined : () => {
               add(p.id, 1, variant?.id);
               toast.success(t("added"));
             }}
@@ -113,7 +116,7 @@ function ProductPage() {
         ) : undefined
       }
     >
-      {isLoading ? null : !p ? (
+      {isLoading && !productOverride ? null : !p ? (
         <p className="py-10 text-center text-muted-foreground">—</p>
       ) : (
         <div className="pb-4">
@@ -199,7 +202,7 @@ function ProductPage() {
               {pick(p, "offer_text", lang)}
             </p>
           )}
-          <TrustRow productId={p.id} bn={lang === "bn"} />
+          {linkedProduct && <TrustRow productId={p.id} bn={lang === "bn"} />}
 
           <section className="mt-5 border-b pb-4">
             <div className="flex gap-3">
@@ -245,7 +248,7 @@ function ProductPage() {
           )}
 
           {p && <ProductReviews id={p.id} />}
-          {related.length > 0 && (
+          {!offerId && related.length > 0 && (
             <>
               <h3 className="mt-7 font-extrabold">{t("related")}</h3>
               <div className="mt-3 grid grid-cols-2 gap-3">

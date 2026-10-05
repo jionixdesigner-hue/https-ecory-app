@@ -10,6 +10,7 @@ export function OrderItemRow({
   onVariant,
   onRemove,
   extra,
+  offerId,
 }: {
   product: Product;
   variantId?: string | undefined;
@@ -18,8 +19,10 @@ export function OrderItemRow({
   onVariant?: (variantId: string) => void;
   onRemove: () => void;
   extra?: React.ReactNode;
+  offerId?: string;
 }) {
   const { lang } = useStore();
+  const destination=offerId?{to:"/offers" as const,search:{offer:offerId}}:{to:"/product/$id" as const,params:{id:product.id}};
   const bn = lang === "bn";
   const variants = productVariants(product);
   const missingVariant = !!variantId && !variants.some(x => x.id === variantId);
@@ -27,7 +30,7 @@ export function OrderItemRow({
   const available = !missingVariant && product.in_stock && v?.in_stock !== false;
   return (
     <article className="ecory-item-row relative flex items-start gap-3 rounded-xl border border-border/50 bg-white p-3 pr-9">
-      <Link to="/product/$id" params={{id:product.id}} className="flex h-[74px] w-[74px] shrink-0 items-center justify-center rounded-lg border bg-[#F3F4EF] p-2">
+      <Link {...destination} className="flex h-[74px] w-[74px] shrink-0 items-center justify-center rounded-lg border bg-[#F3F4EF] p-2">
         {!missingVariant ? <img decoding="async"
           alt={pick(product, "name", lang)}
           src={v?.image || product.image}
@@ -36,7 +39,7 @@ export function OrderItemRow({
       </Link>
       <div className="min-w-0 flex-1">
         <h3 className="ecory-product-name pr-1 text-sm font-semibold leading-snug">
-          <Link to="/product/$id" params={{id:product.id}}>{pick(product, "name", lang)}</Link>
+          <Link {...destination}>{pick(product, "name", lang)}</Link>
         </h3>
         <p className="ecory-price mt-1 text-sm font-semibold">{BDT(v?.price ?? product.price)}</p>
         {variants.length > 0 && (

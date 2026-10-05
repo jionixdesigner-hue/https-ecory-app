@@ -1,7 +1,7 @@
 import { productPurpose } from "@/lib/product-purpose";
 import { EditableIcon } from "@/lib/presentation";
 import { NumberText } from "@/components/NumberText";
-import { Link } from "@tanstack/react-router";
+import { useNavigate, Link } from "@tanstack/react-router";
 import { Heart, ShoppingCart, Star } from "lucide-react";
 import { toast } from "sonner";
 import { BDT, pick, productVariants, type Product, type Lang } from "@/lib/store";
@@ -14,6 +14,7 @@ export function ProductCard({
   onFavourite,
   onAdd,
   appearance = "default",
+  offerId,
 }: {
   product: Product;
   lang: Lang;
@@ -21,7 +22,10 @@ export function ProductCard({
   onFavourite: () => void;
   onAdd: () => void;
   appearance?: "default" | "home";
+  offerId?: string;
 }) {
+  const navigate = useNavigate();
+  const destination = offerId ? {to:"/offers" as const,search:{offer:offerId}} : {to:"/product/$id" as const,params:{id:product.id}};
   const variants = productVariants(product),
     v = variants[0];
   const { price, oldPrice, discount } = offerPrice(product, v);
@@ -62,8 +66,7 @@ export function ProductCard({
           /></EditableIcon>
         </button>
         <Link
-          to="/product/$id"
-          params={{ id: product.id }}
+          {...destination}
           className="flex h-full w-full items-center justify-center"
         >
           <img decoding="async"
@@ -75,8 +78,7 @@ export function ProductCard({
         </Link>
       </div>
       <Link
-        to="/product/$id"
-        params={{ id: product.id }}
+        {...destination}
         className={`ecory-product-name mt-1.5 line-clamp-2 font-bold leading-snug ${isHome ? "text-sm" : "text-xs"}`}
       >
         {pick(product, "name", lang)}
@@ -102,13 +104,14 @@ export function ProductCard({
         type="button"
         disabled={!available}
         onClick={() => {
+          if(offerId) { navigate({to:"/checkout",search:{offer:offerId,qty:1}}); return; }
           onAdd();
           toast.success(lang === "bn" ? "কার্টে যোগ হয়েছে" : "Added to cart");
         }}
         className="mt-2 flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-primary-soft px-1 py-2 text-[11px] font-bold text-accent-foreground disabled:opacity-50"
       >
         <EditableIcon name="icon_shopping_cart"><ShoppingCart size={14} /></EditableIcon>
-        {available
+        {available && offerId ? (lang === "bn" ? "অর্ডার করুন" : "Order Now") : available
           ? lang === "bn"
             ? "কার্টে যোগ করুন"
             : "Add to Cart"

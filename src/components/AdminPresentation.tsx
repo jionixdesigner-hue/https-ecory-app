@@ -1,5 +1,7 @@
+import { useSettings } from "@/lib/store";
+import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { uploadMedia } from "@/lib/admin-upload";
 import {
@@ -86,12 +88,11 @@ export function AdminPresentation() {
   };
   const save = async () => {
     if (!v) return;
-    if (v.ticker_link && !safeOfferLink(v.ticker_link))
-      return void toast.error("অফারের link /checkout?... অথবা https:// দিয়ে দিন");
     const imoLink=v.shortcuts["imo_link"]?.en;
     if (imoLink) { try { const u=new URL(imoLink); if(u.protocol!=="https:" || !(u.hostname === "imo.im" || u.hostname.endsWith(".imo.im"))) throw new Error(); } catch { return void toast.error("IMO-এর আসল https://...imo.im link দিন"); } }
     setBusy("save");
-    const { error } = await uiClient.from("app_ui_settings").upsert({ ...v, id: 1 });
+    const {ticker_link: _ticker,...branding}=v;
+    const { error } = await uiClient.from("app_ui_settings").upsert({ ...branding, id: 1 });
     setBusy("");
     if (error) return void toast.error(error.message);
     qc.setQueryData(["presentation"], v);
@@ -116,18 +117,6 @@ export function AdminPresentation() {
         Product, Banner, Category, Review, Certificate, Doctor ও Outlet-এর আসল ছবিগুলো তাদের নিজস্ব
         Admin section থেকেই বদলাবেন। এখানে interface-এর icon ও logo বদলাবেন। Icon-এর জন্য transparent PNG/SVG (1:1, 512×512px) দিন। একই icon সাধারণ অবস্থায় কালো, active/selected ও চাপ দেওয়ার সময় সাদা হবে; আলাদা দুই রঙের file লাগবে না। Background-সহ JPG বা পূর্ণ রঙিন circle নয়—শুধু icon shape দিন।
       </p>
-      <div className="rounded-xl border bg-white p-4">
-        <h3 className="mb-2 font-semibold">Home-এর চলমান অফার Link</h3>
-        <p className="text-xs text-muted-foreground">
-          অফারে চাপলে এই link খুলবে। যেমন /checkout?buy=PRODUCT_ID&amp;variant=VARIANT_ID
-        </p>
-        <input
-          className={control}
-          value={v.ticker_link}
-          placeholder="/checkout?buy=..."
-          onChange={(e) => set({ ...v, ticker_link: e.target.value })}
-        />
-      </div>
       <div className="grid gap-3 sm:grid-cols-2">
         {SHORTCUTS.map(([key, bn, en]) => (
           <section key={key} className="rounded-xl border bg-white p-4">
@@ -310,7 +299,26 @@ export function AdminPresentation() {
 }
 
 export function OfferLinkEditor() {
- const q=usePresentation();const qc=useQueryClient();const [link,setLink]=useState('');const [dirty,setDirty]=useState(false);const [busy,setBusy]=useState(false);
- useEffect(()=>{if(q.data&&!dirty)setLink(q.data.ticker_link||'');},[q.data,dirty]);
- return <div className="rounded-xl border p-3 sm:col-span-2"><label className="block text-sm font-semibold">চলমান অফারের Link<input className="mt-2 w-full rounded-lg border bg-white p-2 text-sm" value={link} placeholder="/checkout?buy=PRODUCT_ID&variant=VARIANT_ID" onChange={e=>{setLink(e.target.value);setDirty(true);}}/></label><p className="mt-1 text-xs text-muted-foreground">অফারের লেখায় চাপলে এই Link খুলবে।</p><button type="button" disabled={busy||!dirty||q.isError} className="mt-2 rounded-lg bg-primary px-3 py-2 text-xs disabled:opacity-50" onClick={async()=>{if(link&&!safeOfferLink(link))return void toast.error('সঠিক /checkout অথবা https:// link দিন');setBusy(true);const {error}=await uiClient.from('app_ui_settings').upsert({id:1,ticker_link:link});setBusy(false);if(error)return void toast.error(error.message);setDirty(false);void qc.invalidateQueries({queryKey:['presentation']});toast.success('অফারের link সেভ হয়েছে');}}>অফারের Link সেভ করুন</button></div>;
+ const q=usePresentation();const settings=useSettings();const qc=useQueryClient();
+ const offers=useQuery({queryKey:["admin-ticker-offers"],queryFn:async()=>{const r=await supabase.from("offers").select("id,title_bn,visible").order("sort");if(r.error)throw r.error;return r.data;}});
+ const [v,setV]=useState({bn:"",en:"",enabled:false,offer:""});const [dirty,setDirty]=useState(false);const [busy,setBusy]=useState(false);
+ useEffect(()=>{if(q.data&&settings.data&&!dirty){let id="";try{id=new URL(q.data.ticker_link||"","https://ecory.app").searchParams.get("offer")||"";}catch{}setV({bn:settings.data.ticker_bn||"",en:settings.data.ticker_en||"",enabled:!!settings.data.ticker_enabled,offer:id});}},[q.data,settings.data,dirty]);
+ const set=(next:typeof v)=>{setV(next);setDirty(true);};
+ const save=async()=>{setBusy(true);try{
+ const a=await supabase.from("site_settings").update({ticker_bn:v.bn,ticker_en:v.en,ticker_enabled:v.enabled}).eq("id",1);if(a.error)throw a.error;
+ const b=await uiClient.from("app_ui_settings").upsert({id:1,ticker_link:v.offer?`/checkout?offer=${v.offer}`:""});if(b.error)throw b.error;
+ await Promise.all([qc.invalidateQueries({queryKey:["settings"]}),qc.invalidateQueries({queryKey:["presentation"]})]);setDirty(false);toast.success("চলমান অফার বার সেভ হয়েছে");
+ }catch(e){toast.error((e as Error).message);}finally{setBusy(false);}};
+ if(q.isError||settings.isError||offers.isError)return <p className="mb-4 rounded-xl border p-3">অফার বারের সেটিংস লোড হয়নি। আবার এই বিভাগ খুলুন।</p>;
+ if(!q.data||!settings.data||offers.isLoading)return <p>লোড হচ্ছে…</p>;
+ return <section className="mb-6 space-y-3 rounded-xl border bg-white p-4">
+ <h2 className="text-base font-semibold">হোমের চলমান অফার বার</h2>
+ <label className="block text-sm">অফারের লেখা (বাংলা)<textarea className="mt-1 w-full rounded-lg border p-2" value={v.bn} onChange={e=>set({...v,bn:e.target.value})}/></label>
+ <label className="block text-sm">Offer message (English)<textarea className="mt-1 w-full rounded-lg border p-2" value={v.en} onChange={e=>set({...v,en:e.target.value})}/></label>
+ <label className="block text-sm">বারে চাপলে যে অফারের Checkout খুলবে<select className="mt-1 w-full rounded-lg border p-2" value={v.offer} onChange={e=>set({...v,offer:e.target.value})}>
+ <option value="">সব অফারের পেজ</option>{offers.data?.map(o=><option key={o.id} value={o.id}>{o.title_bn}{!o.visible?" (লুকানো)":""}</option>)}
+ </select></label>
+ <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={v.enabled} onChange={e=>set({...v,enabled:e.target.checked})}/>হোমে অফার বার দেখাবে</label>
+ <button type="button" disabled={busy||!dirty} onClick={()=>void save()} className="rounded-lg bg-primary px-4 py-2 text-sm disabled:opacity-50">{busy?"সেভ হচ্ছে…":"অফার বার সেভ করুন"}</button>
+ </section>;
 }

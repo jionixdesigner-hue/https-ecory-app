@@ -9,6 +9,7 @@ import { BDT, deliveryFee, productVariants, useProducts, useSettings, useStore }
 import { useSession } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { uiClient, EditableIcon } from "@/lib/presentation";
+import { useOffers,offerProduct } from "@/lib/offers";
 import locations from "@/data/bangladesh-locations.json";
 
 type Item = { id: string; variantId?: string | undefined; qty: number };
@@ -23,9 +24,10 @@ type Address = {
   street_address?: string;
   local_area?: string;
 };
-type Search = { buy?: string | undefined; variant?: string | undefined; qty?: number | undefined };
+type Search = { offer?: string | undefined; buy?: string | undefined; variant?: string | undefined; qty?: number | undefined };
 export const Route = createFileRoute("/checkout")({
   validateSearch: (s: Record<string, unknown>): Search => ({
+    offer: typeof s["offer"] === "string" ? s["offer"] : undefined,
     buy: typeof s["buy"] === "string" ? s["buy"] : undefined,
     variant: typeof s["variant"] === "string" ? s["variant"] : undefined,
     qty: Math.max(1, Math.min(99, Number(s["qty"]) || 1)),
@@ -40,20 +42,24 @@ function Checkout() {
   const { user } = useSession();
   const { data: products = [], isLoading: productsLoading } = useProducts();
   const { data: s, isLoading: settingsLoading } = useSettings();
+  const {data:offers=[],isLoading:offersLoading}=useOffers();
+  const offer=offers.find(o=>o.id===search.offer);
+  const offerItem=offer?offerProduct(offer,products.find(p=>p.id===offer.product_id)):undefined;
+  const direct=!!(search.buy||search.offer);
   const [buy, setBuy] = useState<Item[]>(() =>
-    search.buy ? [{ id: search.buy, variantId: search.variant, qty: search.qty ?? 1 }] : [],
+    direct ? [{ id: search.offer||search.buy!, variantId: search.offer?undefined:search.variant, qty: search.qty ?? 1 }] : [],
   );
   useEffect(
     () =>
       setBuy(
-        search.buy ? [{ id: search.buy, variantId: search.variant, qty: search.qty ?? 1 }] : [],
+        direct ? [{ id: search.offer||search.buy!, variantId: search.offer?undefined:search.variant, qty: search.qty ?? 1 }] : [],
       ),
-    [search.buy, search.variant, search.qty],
+    [search.buy, search.offer, search.variant, search.qty],
   );
-  const items = search.buy ? buy : cart;
+  const items = direct ? buy : cart;
   const lines = items
     .map((c) => {
-      const p = products.find((x) => x.id === c.id);
+      const p = search.offer ? offerItem : products.find((x) => x.id === c.id);
       const vs = p ? productVariants(p) : [];
       const variant = c.variantId ? vs.find((v) => v.id === c.variantId) : vs[0];
       return {
@@ -66,6 +72,23 @@ function Checkout() {
     })
     .filter((l) => l.p);
   const subtotal = lines.reduce((a, l) => a + l.price * l.qty, 0);
+  const [promoInput,setPromoInput]=useState("");
+  const [promo,setPromo]=useState<{code:string;discount:number;fingerprint:string}|null>(null);
+  const [promoBusy,setPromoBusy]=useState(false);
+  const [promoMessage,setPromoMessage]=useState("");
+  const promoFingerprint=JSON.stringify({offer:search.offer,lines:lines.map(l=>({id:l.id,variant:l.variant?.id,qty:l.qty,price:l.price}))});
+  const promoApplied=promo?.fingerprint===promoFingerprint?promo:null;
+  const promoDiscount=promoApplied?.discount??0;
+  useEffect(()=>{setPromo(null);setPromoMessage("");setPendingCode("");},[promoFingerprint]);
+  const promoError=(error:unknown)=>{const message=(error as {message?:string})?.message||"";return message.includes("PROMO_MINIMUM")?(bn?"এই কোডের ন্যূনতম কেনাকাটার শর্ত পূরণ হয়নি":"Minimum purchase requirement is not met"):message.includes("PROMO_CHANGED")?(bn?"ছাড় পরিবর্তিত হয়েছে। কোড আবার Apply করুন":"Discount changed. Apply the code again"):(bn?"কোডটি ভুল, বন্ধ, মেয়াদ শেষ বা ব্যবহারসীমা পূর্ণ":"Code is invalid, disabled, expired or fully used");};
+  const applyPromo=async()=>{
+   const code=promoInput.trim().toUpperCase();if(!code){setPromoMessage(bn?"প্রোমো কোড লিখুন":"Enter a promo code");return;}
+   const fingerprint=promoFingerprint;setPromoBusy(true);setPromoMessage("");
+   try{const r=await uiClient.rpc("quote_promo",{_code:code,_subtotal:subtotal});if(r.error)throw r.error;
+   const result=r.data as {code:string;discount:number};if(!result||typeof result.discount!=="number")throw new Error("Invalid response");
+   setPromo({code:result.code,discount:result.discount,fingerprint});setPendingCode("");setPromoMessage(bn?"প্রোমো কোড প্রয়োগ হয়েছে":"Promo applied");
+   }catch(e){setPromo(null);setPromoMessage(promoError(e));}finally{setPromoBusy(false);}
+  };
   const [f, setF] = useState({
     name: "",
     phone: "",
@@ -141,7 +164,7 @@ function Checkout() {
   }, [user?.id]);
   const changeQty = (item: Item, qty: number) => {
     setPendingCode("");
-    if (search.buy)
+    if (direct)
       setBuy((cur) =>
         qty < 1
           ? cur.filter((x) => x !== item && !(x.id === item.id && x.variantId === item.variantId))
@@ -153,7 +176,7 @@ function Checkout() {
   };
   const changeVariant = (item: Item, variantId: string) => {
     setPendingCode("");
-    if (search.buy)
+    if (direct)
       setBuy((cur) =>
         cur.map((x) =>
           x.id === item.id && x.variantId === item.variantId ? { ...x, variantId } : x,
@@ -236,7 +259,7 @@ function Checkout() {
     }
   };
   const createOrder = async (method: string) => {
-    const { data, error } = await supabase.rpc("place_order", {
+    const payload = {
       _name: f.name.trim(),
       _phone: f.phone,
       _address: fullAddress,
@@ -245,7 +268,13 @@ function Checkout() {
       _trx: "",
       _note: f.note.trim(),
       _items: lines.map((l) => ({ id: l.id, qty: l.qty, variantId: l.variant?.id })),
-    });
+    };
+    const {data,error}=promoApplied
+      ? await uiClient.rpc("place_order_with_promo",{_name:payload._name,_phone:payload._phone,_address:payload._address,_area:payload._area,_payment:method,_note:payload._note,_items:payload._items,_promo:promoApplied.code,_expected_discount:promoApplied.discount,_offer_id:search.offer||null,_qty:lines[0]?.qty??1})
+      : search.offer
+      ? await uiClient.rpc("place_offer_order",{_offer_id:search.offer,_qty:lines[0]?.qty??1,_name:payload._name,_phone:payload._phone,_address:payload._address,_area:payload._area,_payment:method,_note:payload._note})
+      : await supabase.rpc("place_order",payload);
+    if(error&&promoApplied){setPromo(null);setPendingCode("");throw new Error(promoError(error));}
     if (error || !data)
       throw new Error(
         bn ? "অর্ডার সম্পন্ন হয়নি। আবার চেষ্টা করুন।" : "Could not create order. Please retry.",
@@ -283,6 +312,7 @@ function Checkout() {
         address: fullAddress,
         items: lines.map((l) => ({ id: l.id, variant: l.variant?.id, qty: l.qty, price: l.price })),
         fee,
+        promo:promoApplied?.code,discount:promoDiscount,
       });
       const code =
         pendingCode && paymentFingerprint.current === fingerprint
@@ -333,7 +363,7 @@ function Checkout() {
     try {
       const code = await createOrder("cod");
       await persistAddress();
-      if (!search.buy) clear();
+      if (!direct) clear();
       setDone(code);
     } catch (e) {
       toast.error((e as Error).message);
@@ -392,15 +422,15 @@ function Checkout() {
       bottomBar={
         lines.length ? (
           <OrderAction
-            total={subtotal + (district ? fee : 0)}
+            total={subtotal - promoDiscount + (district ? fee : 0)}
             onClick={() => void submit()}
             busy={busy}
-            disabled={productsLoading || settingsLoading}
+            disabled={promoBusy || productsLoading || settingsLoading || (search.offer ? offersLoading : false)}
           />
         ) : undefined
       }
     >
-      {productsLoading ? (
+      {productsLoading || (search.offer && offersLoading) ? (
         <p className="py-12 text-center">{bn ? "লোড হচ্ছে…" : "Loading…"}</p>
       ) : !lines.length ? (
         <p className="py-12 text-center">{t("emptyCart")}</p>
@@ -588,6 +618,7 @@ function Checkout() {
                 <OrderItemRow
                   key={`${l.id}-${l.variantId ?? "base"}`}
                   product={l.p!}
+                  offerId={search.offer}
                   variantId={l.variant?.id}
                   qty={l.qty}
                   onQty={(q) => changeQty(l, q)}
@@ -638,9 +669,10 @@ function Checkout() {
                   ? "ঢাকা ৳৮০ · ঢাকার বাইরে ৳১২০। প্রযোজ্য Free Delivery অফার থাকলে চার্জ বাদ যাবে।"
                   : "Dhaka ৳80 · Outside ৳120. Eligible free delivery offers apply."}
               </p>
+              {promoApplied&&<p className="flex justify-between"><span>{bn?"প্রোমো ছাড়":"Promo discount"} ({promoApplied.code})</span><strong className="text-accent-foreground">−{BDT(promoDiscount)}</strong></p>}
               <p className="flex justify-between border-t pt-3 text-base font-semibold">
                 <span>{t("total")}</span>
-                <span className="ecory-price">{BDT(subtotal + (district ? fee : 0))}</span>
+                <span className="ecory-price">{BDT(subtotal - promoDiscount + (district ? fee : 0))}</span>
               </p>
             </div>
           </section>
@@ -651,7 +683,7 @@ function Checkout() {
                 <button
                   type="button"
                   key={m.key}
-                  disabled={busy}
+                  disabled={busy || promoBusy}
                   onClick={() => {
                     setPay(m.key);
                     if (m.key !== "cod") void startPayment(m.key);
