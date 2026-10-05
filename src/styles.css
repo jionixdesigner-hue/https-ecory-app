@@ -38,8 +38,8 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-ink: var(--ink);
-  --font-sans: "Ecory Digit One", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Ecory Digit One", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
@@ -136,17 +136,16 @@
 @utility overscroll-soft {
   overscroll-behavior-y: contain;
   scroll-behavior: smooth;
-  perspective: 900px;
 }
 
 @keyframes card-rise {
   from {
     opacity: 0;
-    transform: translateY(12px) rotateX(2deg);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) rotateX(0);
+    transform: translateY(0);
   }
 }
 
@@ -248,10 +247,7 @@
   padding-left: 100%;
   animation: ecory-offer-slide 28s linear infinite;
 }
-.offer-ticker:hover .offer-ticker-motion,
-.offer-ticker:focus-within .offer-ticker-motion {
-  animation-play-state: paused;
-}
+
 @keyframes ecory-offer-slide {
   from {
     transform: translateX(0);
@@ -284,8 +280,8 @@
 
 /* One font for Bangla/Latin labels, taka glyphs and digits in the consumer app. */
 .ecory-consumer {
-  --font-sans: "Ecory Digit One", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Ecory Digit One", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
   font-family: var(--font-sans);
 }
 .ecory-consumer .ecory-price {
@@ -333,27 +329,18 @@
 .ecory-auth-submit { border-radius: 14px; }
 @media (max-height: 620px) { .ecory-auth-login { padding-top: 12px; } }
 
-/* Only 1 and ১ use this bundled bold face, at every surrounding weight. */
-@font-face {
-  font-family: "Ecory Digit One";
-  src: url("/fonts/ecory-digit-one-bold.ttf") format("truetype");
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-  unicode-range: U+0031, U+09E7;
-}
 /* Language-specific typography. */
 .ecory-consumer:lang(en) {
-  --font-sans: "Ecory Digit One", "Roboto", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Ecory Digit One", "Archivo", "Roboto", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Roboto", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Archivo", "Roboto", ui-sans-serif, system-ui, sans-serif;
 }
 .ecory-consumer:lang(en) h1,
 .ecory-consumer:lang(en) h2,
 .ecory-consumer:lang(en) h3,
 .ecory-consumer:lang(en) h4 { font-family: var(--font-display); }
-.ecory-consumer .ecory-one { font-weight: 700; font-synthesis: none; }
 
-.ecory-consumer:lang(bn) .ecory-one { font-family: "Ecory Digit One", "Hind Siliguri", sans-serif; font-weight: 700; }
+
+
 
 /* Light press feedback without changing layout or existing transforms. */
 :where(button, a[href], [role="button"]) {
@@ -387,3 +374,33 @@
     scale: 1;
   }
 }
+
+/* Oct 5: role sizes are editable; packaging cutouts remain shadow-free. */
+.ecory-section { border: 1px solid #e9ece4; border-radius: 18px; background: white; padding: 18px; box-shadow: 0 2px 6px rgb(30 50 20 / 3%), 0 8px 20px rgb(30 50 20 / 3%); }
+.ecory-section-title { font-size: var(--ecory-title-size,18px); font-weight: 600; color: #537c28; }
+.ecory-item-row { box-shadow: 0 2px 8px rgb(30 50 20 / 3%); }
+.ecory-consumer { font-size: var(--ecory-body-size,14px); }
+.ecory-consumer .ecory-product-name { font-size: var(--ecory-product-size,15px); height: auto; min-height: 1.4em; }
+.ecory-consumer h1 { font-size: var(--ecory-title-size,18px); }
+.ecory-consumer .ecory-detail-heading { font-size: var(--ecory-title-size,18px); }
+.ecory-consumer .ecory-detail-text { font-size: var(--ecory-detail-size,15px); line-height: 1.85; }
+.ecory-consumer .ecory-detail-price { font-size: var(--ecory-price-size,20px); }
+.ecory-consumer button:not(.ecory-nav-item), .ecory-primary-action { font-size: var(--ecory-button-size,13px); }
+.ecory-consumer .ecory-nav-label { font-size: var(--ecory-navigation-size,10px); }
+.ecory-consumer .ecory-nav-item.is-active .ecory-nav-label { left: 34px; right: 9px; padding: 0; font-size: calc(var(--ecory-navigation-size,10px) + 1px); font-weight: 600; transform: none; }
+.ecory-consumer .ecory-nav-item.is-active .ecory-nav-icon { left: 9px; width: 20px; }
+.ecory-best-selling { box-shadow: 0 2px 5px rgb(30 50 20 / 12%); }
+.ecory-contact-icon { box-shadow: 0 3px 8px rgb(25 55 20 / 15%),0 1px 3px rgb(25 55 20 / 9%); }
+.ecory-contact-icon > img { border-radius: 9999px; }
+.ecory-empty-illustration { color: #537c28; background: radial-gradient(circle at 20% 10%,#efe9cf,#d6ecc3 70%); box-shadow: 0 10px 35px rgb(160 180 90 / 10%); }
+.ecory-recommendation { background: linear-gradient(110deg,#f2eee1,#e6f2e0); }
+.offer-ticker { background: #f5f8ef; border-radius: 0; box-shadow: none; font-size: var(--ecory-offer-size,15px); }
+.offer-ticker[role="link"] { cursor: pointer; }
+.offer-ticker-motion { animation-play-state: running; }
+.offer-ticker:focus-visible { outline: 2px solid #86bf3c; outline-offset: 3px; }
+.ecory-consumer .product-card { padding-top: 10px; }
+.ecory-consumer .product-card .ecory-price { font-weight: 600; }
+
+.ecory-consumer .text-sm:not(.ecory-product-name):not(.ecory-detail-price):not(.ecory-detail-text):not(.ecory-section-title) { font-size: var(--ecory-body-size,14px); }
+.ecory-consumer .text-xs { font-size: calc(var(--ecory-body-size,14px) * 6 / 7); }
+.ecory-consumer .product-card .ecory-price, .ecory-consumer .ecory-item-row .ecory-price { font-size: calc(var(--ecory-price-size,20px) * .75); }
