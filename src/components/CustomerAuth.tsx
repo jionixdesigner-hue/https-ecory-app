@@ -4,6 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { Eye, EyeOff, Loader2, Mail, UserRound, MapPin, LockKeyhole } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { lovable } from "@/integrations/lovable/index";
 import { loginIdentity } from "@/lib/customer-identity";
 import { useSettings, useStore } from "@/lib/store";
 import { BrandImage, useBranding } from "@/lib/branding";
