@@ -1,3 +1,4 @@
+import {AdminDoctorMedia} from "@/components/AdminDoctorMedia";
 import { AdminAppMenus } from "@/components/AdminAppMenus";
 import { AdminPromoCodes } from "@/components/AdminPromoCodes";
 import { Tags, ChevronLeft } from "lucide-react";
@@ -313,6 +314,8 @@ type Tab =
   | "outlets"
   | "settings"
   | "history"
+  | "navigation"
+  | "profile_menu"
   | "branding"
   | "promos"
   | "offers";
@@ -333,6 +336,8 @@ const TABS: [Tab, string][] = [
   ["outlets", "আউটলেট"],
   ["settings", "যোগাযোগ, ডেলিভারি, পেমেন্ট"],
   ["history", "পরিবর্তনের ইতিহাস"],
+  ["navigation", "Navigation Editor"],
+  ["profile_menu", "Profile Menu Editor"],
   ["branding", "লোগো ও ব্র্যান্ডিং"],
 ];
 const TAB_ICONS: Record<Tab, LucideIcon> = {
@@ -352,6 +357,8 @@ const TAB_ICONS: Record<Tab, LucideIcon> = {
   outlets: MapPin,
   settings: Settings2,
   history: HistoryIcon,
+  navigation: PanelsTopLeft,
+  profile_menu: Users,
   branding: ImagePlus,
 };
 function Panel({ email }: { email: string }) {
@@ -432,10 +439,12 @@ function Panel({ email }: { email: string }) {
               {tab === "notifications" && <AdminNotifications />}
               {tab === "settings" && <Settings />}
               {tab === "promos" && <AdminPromoCodes />}
-              {tab === "branding" && <div className="space-y-8"><AdminBranding /><AdminAppMenus /><AdminPresentation /></div>}
+              {tab === "branding" && <div className="space-y-8"><AdminBranding /><AdminPresentation /></div>}
+              {tab === "navigation" && <AdminAppMenus key="navigation" section="nav_items" />}
+              {tab === "profile_menu" && <AdminAppMenus key="profile_menu" section="profile_items" />}
               {tab === "history" && <History />}
               {(["offers", "posts", "reviews", "certifications", "doctors", "outlets"] as const).map(
-                (t) => tab === t && <div key={t}>{t === "offers" && <OfferLinkEditor />}<Crud table={t} />{t === "doctors" && <AdminDoctorBookings />}</div>,
+                (t) => tab === t && <div key={t}>{t === "offers" && <OfferLinkEditor />}<Crud table={t} />{t === "doctors" && <><AdminDoctorMedia /><AdminDoctorBookings /></>}</div>,
               )}
             </div>
           </main>
@@ -1975,6 +1984,13 @@ const CFG: Record<CT, { title: string; sortable?: boolean; fields: F[]; note?: s
       { key: "in_person_schedule_en", label: "In-person schedule (English)", type: "area" },
       { key: "workplace", label: "কর্মস্থল / চেম্বারের ঠিকানা", type: "area" },
       { key: "workplace_en", label: "Workplace / chamber address (English)", type: "area" },
+      { key: "availability", label: "বর্তমান প্রাপ্যতা", type:"select", options:[["unknown","দেখাবেন না"],["online","অনলাইন"],["offline","অফলাইন"]] },
+      { key: "followup_fee", label: "ফলো-আপ ফি ৳ (0 = ফ্রি)", type:"number" },
+      { key: "followup_days", label: "ফলো-আপ কত দিনের মধ্যে", type:"number" },
+      { key: "patients_seen", label: "রোগী দেখেছেন (প্রকৃত সংখ্যা)", type:"number" },
+      { key: "joined_on", label: "যোগদানের তারিখ", type:"date" },
+      { key: "doctor_code", label: "Doctor কোড" },
+      { key: "consultation_minutes", label: "পরামর্শের গড় সময় (মিনিট)", type:"number" },
       { key: "bmdc_number", label: "BMDC নম্বর (যাচাই করা তথ্য দিন)" },
       { key: "bio_bn", label: "Doctor সম্পর্কে (বাংলা)", type: "area" },
       { key: "bio_en", label: "Doctor biography (English)", type: "area" },
@@ -2109,7 +2125,7 @@ function Crud({ table }: { table: CT }) {
               />
             );
           else if (f.type === "number")
-            el = <Text type="number" v={v[f.key]} on={(s) => set(f.key, ((table === "doctors" && ["consultation_fee","in_person_fee"].includes(f.key)) || table === "offers") && !s.trim() ? null : num(s))} />;
+            el = <Text type="number" v={v[f.key]} on={(s) => set(f.key, ((table === "doctors" && ["consultation_fee","in_person_fee","followup_fee","followup_days","patients_seen","consultation_minutes"].includes(f.key)) || table === "offers") && !s.trim() ? null : num(s))} />;
           else if (f.type === "date")
             el = <Text type="date" v={v[f.key]} on={(s) => set(f.key, s || null)} />;
           else if (f.type === "image")

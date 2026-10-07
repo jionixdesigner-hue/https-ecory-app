@@ -1,5 +1,5 @@
 import { bookingDate, bookingTime, bookingStatus } from "@/lib/booking-format";
-import { useState } from "react";
+import { useState,useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
@@ -8,11 +8,12 @@ import { useSession } from "@/lib/auth";
 import { BDT, useTable, contentText } from "@/lib/store";
 import { toast } from "sonner";
 
-export function DoctorBooking({ doctor, bn, mode = "phone" }: { doctor: Tables<"doctors">; bn: boolean; mode?: "phone" | "in_person" }) {
+export function DoctorBooking({ doctor, bn, mode = "phone",openRequest=0,hideTrigger=false }: { doctor: Tables<"doctors">; bn: boolean; mode?: "phone" | "in_person";openRequest?:number;hideTrigger?:boolean }) {
   const { user, ready } = useSession();
   const client = useQueryClient();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false), [busy, setBusy] = useState(false);
+  useEffect(()=>{if(openRequest>0)setOpen(true);},[openRequest]);
   const fee=mode==="phone"?doctor.consultation_fee:doctor.in_person_fee;
   const free = mode==="phone"?(doctor.consultation_free || fee===0):(doctor.in_person_free || fee===0);
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
@@ -26,7 +27,7 @@ export function DoctorBooking({ doctor, bn, mode = "phone" }: { doctor: Tables<"
       const result = await supabase.rpc("request_doctor_booking_mode", {
         p_mode: mode,
         p_doctor: doctor.id, p_name: String(f.get("name")).trim(), p_phone: phone,
-        p_age: f.get("age") ? Number(f.get("age")) : (null as unknown as number), p_concern: String(f.get("concern") || ""),
+        p_age: f.get("age") ? Number(f.get("age")) : null, p_concern: String(f.get("concern") || ""),
         p_date: String(f.get("date")), p_time: String(f.get("time")), p_address: String(f.get("address") || ""),
       });
       if (result.error) {
@@ -42,7 +43,7 @@ export function DoctorBooking({ doctor, bn, mode = "phone" }: { doctor: Tables<"
     finally { setBusy(false); }
   }
   return <div className="mt-4">
-    <div className="flex items-center justify-between gap-3"><strong className="ecory-price text-lg">{free ? (bn ? "বিনামূল্যে" : "Free") : BDT(fee!)}</strong><button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="min-w-[60%] rounded-xl bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground">{bn ? "বুক করুন" : "Book consultation"}</button></div>
+    {!hideTrigger&&<div className="flex items-center justify-between gap-3"><strong className="ecory-price text-lg">{free ? (bn ? "বিনামূল্যে" : "Free") : BDT(fee!)}</strong><button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="min-w-[60%] rounded-xl bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground">{bn ? "বুক করুন" : "Book consultation"}</button></div>}
     {open && <div className="mt-3 rounded-xl border p-4">
       {!ready ? <p>{bn ? "অপেক্ষা করুন…" : "Loading…"}</p> : !user ? <Link to="/profile" className="font-bold underline">{bn ? "Booking করতে আগে Login করুন" : "Sign in to book"}</Link> : <form onSubmit={submit} className="space-y-3">
         <label className="block text-sm">{bn ? "রোগীর নাম" : "Patient name"}<input name="name" required minLength={2} maxLength={100} defaultValue={user.user_metadata?.["name"] || ""} className="mt-1 w-full rounded-lg border bg-white p-2" /></label>

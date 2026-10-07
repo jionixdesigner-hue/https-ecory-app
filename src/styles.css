@@ -496,3 +496,5 @@
 .ecory-doctor-card { box-shadow: var(--ecory-surface-shadow); }
 
 .ecory-review-button,.ecory-review-button:hover { box-shadow: var(--ecory-surface-shadow); }
+
+.ecory-doctor-specialty { clip-path: polygon(0 0,100% 0,94% 50%,100% 100%,0 100%); }
