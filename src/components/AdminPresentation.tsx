@@ -91,11 +91,11 @@ export function AdminPresentation() {
     const imoLink=v.shortcuts["imo_link"]?.en;
     if (imoLink) { try { const u=new URL(imoLink); if(u.protocol!=="https:" || !(u.hostname === "imo.im" || u.hostname.endsWith(".imo.im"))) throw new Error(); } catch { return void toast.error("IMO-এর আসল https://...imo.im link দিন"); } }
     setBusy("save");
-    const {ticker_link: _ticker,...branding}=v;
+    const {ticker_link: _ticker,nav_items:_navItems,profile_items:_profileItems,...branding}=v;
     const { error } = await uiClient.from("app_ui_settings").upsert({ ...branding, id: 1 });
     setBusy("");
     if (error) return void toast.error(error.message);
-    qc.setQueryData(["presentation"], v);
+    await qc.invalidateQueries({queryKey:["presentation"]});
     setDirty(false);
     toast.success("UI সেটিংস সেভ হয়েছে");
   };

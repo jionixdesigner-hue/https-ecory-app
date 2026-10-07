@@ -1,6 +1,7 @@
+import {configuredMenu,PROFILE_DEFAULTS} from "@/lib/app-menus";
 import { Info } from "lucide-react";
 import { uiClient } from "@/lib/presentation";
-import { EditableIcon } from "@/lib/presentation";
+import { EditableIcon,UploadedIcon,usePresentation } from "@/lib/presentation";
 import { MyOrders } from "@/components/MyOrders";
 import { NumberText } from "@/components/NumberText";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
@@ -60,6 +61,7 @@ const input =
 function Profile() {
   const { lang, setLang, cart } = useStore();
   const bn = lang === "bn";
+  const {data:ui}=usePresentation();
   const { user, ready } = useSession();
   const { data: settings } = useSettings();
   const { data: products = [] } = useProducts();
@@ -239,103 +241,24 @@ function Profile() {
             </div>
           )}
         </section>
-        <section className="mt-4 divide-y divide-border overflow-hidden rounded-3xl bg-card shadow-pill">
-          {row(<EditableIcon name="icon_package"><Package className="h-4 w-4" /></EditableIcon>, bn ? "আমার অর্ডার" : "My orders", () =>
-            needLogin("orders"),
-          )}
-          {bookingExists.data && row(<EditableIcon name="nav_doctor"><Info className="h-4 w-4" /></EditableIcon>, bn ? "আমার বুকিং" : "My bookings", undefined, "/doctor-bookings")}
-          {row(<EditableIcon name="icon_map_pin"><MapPin className="h-4 w-4" /></EditableIcon>, bn ? "সংরক্ষিত ঠিকানা" : "Saved addresses", () =>
-            needLogin("addresses"),
-          )}
-          {row(
-            <EditableIcon name="icon_heart"><Heart className="h-4 w-4" /></EditableIcon>,
-            bn ? "পছন্দের পণ্য" : "Favourites",
-            undefined,
-            "/favourites",
-          )}
-          {row(
-            <EditableIcon name="icon_globe"><Globe className="h-4 w-4" /></EditableIcon>,
-            bn ? "ভাষা" : "Language",
-            undefined,
-            undefined,
-            <div className="flex rounded-full bg-secondary p-1 text-xs font-bold">
-              {(["bn", "en"] as const).map((l) => (
-                <span
-                  key={l}
-                  role="button"
-                  onClick={() => setLang(l)}
-                  className={`rounded-full px-3 py-1 ${lang === l ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
-                >
-                  {l === "bn" ? "বাংলা" : "English"}
-                </span>
-              ))}
-            </div>,
-          )}
+        <section className="mt-4 divide-y divide-border overflow-hidden rounded-2xl bg-card shadow-pill">
+        {configuredMenu(ui?.profile_items,PROFILE_DEFAULTS,true).filter(x=>x.visible&&(x.target!=="/doctor-bookings"||bookingExists.data)).map(x=>{
+          const fallback=({icon_package:Package,icon_map_pin:MapPin,icon_heart:Heart,icon_globe:Globe,icon_headset:Headset,icon_badge_check:BadgeCheck,menu_about:Info,icon_shield_check:ShieldCheck,icon_star:Star,icon_share2:Share2,nav_doctor:Info} as Record<string,typeof Info>)[x.icon]||Info;
+          const Icon=fallback;const icon=<UploadedIcon src={x.icon.startsWith("https:")?x.icon:ui?.icons[x.icon]}><Icon className="h-4 w-4"/></UploadedIcon>;
+          const label=bn?x.bn:x.en;
+          let action:(()=>void)|undefined;let extra:ReactNode;
+          if(x.target==="action:orders")action=()=>needLogin("orders");
+          else if(x.target==="action:addresses")action=()=>needLogin("addresses");
+          else if(x.target==="action:support")action=()=>setView("support");
+          else if(x.target==="action:share")action=()=>void shareApp();
+          else if(x.target==="action:rate")action=()=>{if(settings?.play_store_url)window.open(settings.play_store_url,"_blank","noopener,noreferrer");else toast.info(bn?"Play Store link এখনো যোগ করা হয়নি":"Play Store link has not been added yet");};
+          else if(x.target==="action:language")extra=<div className="flex rounded-full bg-secondary p-1 text-xs">{(["bn","en"] as const).map(l=><button type="button" key={l} onClick={()=>setLang(l)} className={`rounded-full px-3 py-1 ${lang===l?"bg-primary text-primary-foreground":""}`}>{l==="bn"?"বাংলা":"English"}</button>)}</div>;
+          if(x.target.startsWith("https:"))return <a key={x.id} href={x.target} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 px-4 py-3.5 text-sm font-semibold">{icon}<span className="flex-1">{label}</span><ChevronRight size={16}/></a>;
+          if(x.target==="action:language")return <div key={x.id} className="flex items-center gap-3 px-4 py-3.5 text-sm font-semibold">{icon}<span className="flex-1">{label}</span>{extra}</div>;
+          return <div key={x.id}>{row(icon,label,action,x.target.startsWith("action:")?undefined:x.target,extra)}</div>;
+        })}
         </section>
-        <section className="mt-4 divide-y divide-border overflow-hidden rounded-3xl bg-card shadow-pill">
-          {row(<EditableIcon name="icon_headset"><Headset className="h-4 w-4" /></EditableIcon>, bn ? "সহায়তা" : "Support", () =>
-            setView("support"),
-          )}
-          {row(
-            <EditableIcon name="icon_map_pin"><MapPin className="h-4 w-4" /></EditableIcon>,
-            bn ? "আমাদের আউটলেট" : "Our outlets",
-            undefined,
-            "/outlets",
-          )}
-          {row(
-            <EditableIcon name="icon_badge_check"><BadgeCheck className="h-4 w-4" /></EditableIcon>,
-            bn ? "সার্টিফিকেট" : "Certificates",
-            undefined,
-            "/certifications",
-          )}
-          {row(
-            <EditableIcon name="menu_about"><Info className="h-4 w-4" /></EditableIcon>,
-            bn ? "আমাদের সম্পর্কে" : "About us",
-            undefined,
-            "/about",
-          )}
-          {row(
-            <EditableIcon name="icon_shield_check"><ShieldCheck className="h-4 w-4" /></EditableIcon>,
-            bn ? "গোপনীয়তা নীতি ও শর্তাবলি" : "Privacy & terms",
-            undefined,
-            "/privacy",
-          )}
-        </section>
-        <section className="mt-4 rounded-lg bg-card">
-          <button
-            type="button"
-            className="flex w-full items-center gap-3 p-4 text-left text-sm font-bold"
-            onClick={() => {
-              if (settings?.play_store_url)
-                window.open(settings.play_store_url, "_blank", "noopener,noreferrer");
-              else
-                toast.info(
-                  bn
-                    ? "Play Store link এখনো যোগ করা হয়নি"
-                    : "Play Store link has not been added yet",
-                );
-            }}
-          >
-            <EditableIcon name="icon_star"><Star className="h-4 w-4 text-accent-foreground" /></EditableIcon>
-            {bn ? "অ্যাপের রেটিং দিন" : "Rate Us"}
-            <EditableIcon name="icon_chevron_right"><ChevronRight className="ml-auto h-4 w-4" /></EditableIcon>
-          </button>
-        </section>
-        <section className="mt-3 rounded-lg bg-card">
-          <button type="button" onClick={() => void shareApp()} className="flex w-full items-center gap-3 p-4 text-left text-sm font-bold">
-            <EditableIcon name="icon_share2"><Share2 className="h-4 w-4 text-accent-foreground" /></EditableIcon>
-            {bn ? "অ্যাপ শেয়ার করুন" : "Share App"}
-            <EditableIcon name="icon_chevron_right"><ChevronRight className="ml-auto h-4 w-4" /></EditableIcon>
-          </button>
-          {appShareUrl && (
-            <div className="px-4 pb-4">
-              <label className="text-xs text-muted-foreground">{bn ? "শেয়ার করতে লিংকটি কপি করুন" : "Copy this link to share"}
-                <input readOnly value={appShareUrl} onFocus={(e) => e.currentTarget.select()} className="mt-2 w-full rounded-md border p-2 text-xs" />
-              </label>
-              <button type="button" onClick={() => setAppShareUrl("")} className="mt-2 text-xs underline">{bn ? "বন্ধ করুন" : "Close"}</button>
-            </div>
-          )}
-        </section>
+        {appShareUrl&&<div className="mt-3 rounded-lg border bg-white p-3"><label className="text-xs">{bn?"শেয়ার করার লিংক":"Share link"}<input readOnly value={appShareUrl} onFocus={e=>e.currentTarget.select()} className="mt-1 w-full rounded-md border p-2 text-xs"/></label><button onClick={()=>setAppShareUrl("")} className="mt-2 text-xs underline">{bn?"বন্ধ করুন":"Close"}</button></div>}
         <SocialLinks bn={bn} />
         {user && (
           <section className="mt-4 overflow-hidden rounded-3xl bg-card shadow-pill">

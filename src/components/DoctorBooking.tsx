@@ -8,12 +8,13 @@ import { useSession } from "@/lib/auth";
 import { BDT, useTable, contentText } from "@/lib/store";
 import { toast } from "sonner";
 
-export function DoctorBooking({ doctor, bn }: { doctor: Tables<"doctors">; bn: boolean }) {
+export function DoctorBooking({ doctor, bn, mode = "phone" }: { doctor: Tables<"doctors">; bn: boolean; mode?: "phone" | "in_person" }) {
   const { user, ready } = useSession();
   const client = useQueryClient();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false), [busy, setBusy] = useState(false);
-  const free = doctor.consultation_free || doctor.consultation_fee === 0;
+  const fee=mode==="phone"?doctor.consultation_fee:doctor.in_person_fee;
+  const free = mode==="phone"?(doctor.consultation_free || fee===0):(doctor.in_person_free || fee===0);
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -22,9 +23,10 @@ export function DoctorBooking({ doctor, bn }: { doctor: Tables<"doctors">; bn: b
     setBusy(true);
     try {
       const phone = String(f.get("phone")).replace(/[০-৯]/g, c => String("০১২৩৪৫৬৭৮৯".indexOf(c))).replace(/[^+\d]/g, "");
-      const result = await supabase.rpc("request_doctor_booking", {
+      const result = await supabase.rpc("request_doctor_booking_mode", {
+        p_mode: mode,
         p_doctor: doctor.id, p_name: String(f.get("name")).trim(), p_phone: phone,
-        p_age: (f.get("age") ? Number(f.get("age")) : null) as number, p_concern: String(f.get("concern") || ""),
+        p_age: f.get("age") ? Number(f.get("age")) : null, p_concern: String(f.get("concern") || ""),
         p_date: String(f.get("date")), p_time: String(f.get("time")), p_address: String(f.get("address") || ""),
       });
       if (result.error) {
@@ -34,12 +36,13 @@ export function DoctorBooking({ doctor, bn }: { doctor: Tables<"doctors">; bn: b
       toast.success(bn ? "Booking request জমা হয়েছে। সময় নিশ্চিত করে জানানো হবে।" : "Request submitted. Your appointment time will be confirmed.");
       setOpen(false);
       await client.invalidateQueries({ queryKey: ["my-doctor-bookings"] });
+      await client.invalidateQueries({queryKey:["my-doctor-bookings-exists"]});
       await navigate({ to: "/doctor-booking/$id", params: { id: result.data } });
     } catch (error) { toast.error(error instanceof Error ? error.message : (error as { message?: string }).message || "Booking failed"); }
     finally { setBusy(false); }
   }
   return <div className="mt-4">
-    <div className="flex items-center justify-between gap-3"><strong className="ecory-price text-lg">{free ? (bn ? "বিনামূল্যে" : "Free") : BDT(doctor.consultation_fee!)}</strong><button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="min-w-[60%] rounded-xl bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground">{bn ? "বুক করুন" : "Book consultation"}</button></div>
+    <div className="flex items-center justify-between gap-3"><strong className="ecory-price text-lg">{free ? (bn ? "বিনামূল্যে" : "Free") : BDT(fee!)}</strong><button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="min-w-[60%] rounded-xl bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground">{bn ? "বুক করুন" : "Book consultation"}</button></div>
     {open && <div className="mt-3 rounded-xl border p-4">
       {!ready ? <p>{bn ? "অপেক্ষা করুন…" : "Loading…"}</p> : !user ? <Link to="/profile" className="font-bold underline">{bn ? "Booking করতে আগে Login করুন" : "Sign in to book"}</Link> : <form onSubmit={submit} className="space-y-3">
         <label className="block text-sm">{bn ? "রোগীর নাম" : "Patient name"}<input name="name" required minLength={2} maxLength={100} defaultValue={user.user_metadata?.["name"] || ""} className="mt-1 w-full rounded-lg border bg-white p-2" /></label>

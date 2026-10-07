@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { CheckCircle2, CreditCard, MapPin, Banknote, Wallet, Plus } from "lucide-react";
+import { CheckCircle2, CreditCard, MapPin, Banknote, Wallet, Plus, Tag, ChevronRight, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
 import { Shell } from "@/components/Shell";
 import { OrderItemRow } from "@/components/OrderItemRow";
@@ -39,6 +39,7 @@ function Checkout() {
   const search = Route.useSearch();
   const { lang, t, cart, clear, setQty, setVariant } = useStore();
   const bn = lang === "bn";
+  const [promoOpen,setPromoOpen]=useState(false);
   const { user } = useSession();
   const { data: products = [], isLoading: productsLoading } = useProducts();
   const { data: s, isLoading: settingsLoading } = useSettings();
@@ -612,7 +613,7 @@ function Checkout() {
             )}
           </section>
           <section className="ecory-section">
-            <h2 className="ecory-section-title mb-4">{bn ? "অর্ডারের পণ্য" : "Order Items"}</h2>
+            <div className="mb-3 flex items-center justify-between gap-2"><h2 className="ecory-section-title">{bn ? "অর্ডারের পণ্য" : "Order Items"}</h2>{direct?<button type="button" onClick={()=>{const row=document.querySelector<HTMLElement>(".ecory-item-row");row?.scrollIntoView({block:"center",behavior:"smooth"});row?.querySelector<HTMLElement>("select,button")?.focus();}} className="flex items-center gap-1 text-xs font-semibold text-accent-foreground"><ShoppingBag size={14}/>{bn?"পণ্য সম্পাদনা":"Edit item"}</button>:<Link to="/cart" className="flex items-center gap-1 text-xs font-semibold text-accent-foreground"><ShoppingBag size={14}/>{bn?"কার্ট সম্পাদনা":"Edit cart"}</Link>}</div>
             <div className="space-y-3">
               {lines.map((l) => (
                 <OrderItemRow
@@ -647,6 +648,14 @@ function Checkout() {
           </section>
           <section className="ecory-section">
             <h2 className="ecory-section-title mb-4">{bn ? "মোট বিল" : "Total Bill"}</h2>
+            <button type="button" onClick={()=>setPromoOpen(!promoOpen)} aria-expanded={promoOpen} className="mb-3 flex w-full items-center gap-3 rounded-xl border border-black/5 bg-white p-3 text-left"><span className="rounded-lg bg-primary-soft p-2 text-accent-foreground"><Tag size={22}/></span><span className="min-w-0 flex-1"><strong className="block text-sm">{bn?"প্রোমো কোড ব্যবহার করুন":"Apply a promo code"}</strong><span className="block text-xs">{promoApplied?promoApplied.code:(bn?"কোড লিখে ছাড় নিন":"Enter your code for a discount")}</span></span><ChevronRight size={19}/></button>
+            {promoOpen&&<div className="mb-4">            <div className="flex gap-2">
+              <input aria-label={bn?"প্রোমো কোড":"Promo code"} placeholder={bn?"প্রোমো কোড লিখুন":"Enter promo code"} value={promoInput} disabled={busy||promoBusy} onChange={e=>{setPromoInput(e.target.value.toUpperCase());setPromo(null);setPromoMessage("");setPendingCode("");}} className="min-w-0 flex-1 rounded-lg border bg-white px-3 py-2.5 text-sm"/>
+              <button type="button" disabled={busy||promoBusy||!promoInput.trim()} onClick={()=>void applyPromo()} className="shrink-0 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-50">{promoBusy?(bn?"যাচাই…":"Checking…"):(bn?"প্রয়োগ করুন":"Apply")}</button>
+            </div>
+            {promoMessage&&<p role="status" className="mt-2 text-sm">{promoMessage}</p>}
+            {promoApplied&&<div className="mt-3 flex items-center justify-between gap-2 rounded-lg border border-primary/30 bg-primary-soft p-3 text-sm"><span><strong>{promoApplied.code}</strong> · {BDT(promoDiscount)} {bn?"ছাড়":"discount"}</span><button type="button" disabled={busy} onClick={()=>{setPromo(null);setPromoMessage("");setPromoInput("");setPendingCode("");}} className="underline">{bn?"সরান":"Remove"}</button></div>}
+</div>}
             <div className="space-y-3 text-sm">
               <p className="flex justify-between">
                 <span>{bn ? "পণ্যের মোট মূল্য" : "Total Product Price"}</span>

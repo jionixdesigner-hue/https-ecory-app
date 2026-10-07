@@ -108,6 +108,8 @@ export type UIConfig = {
   fonts: Record<string, number>;
   shortcuts: Record<string, { bn: string; en: string; image: string }>;
   ticker_link: string;
+  nav_items?: unknown;
+  profile_items?: unknown;
 };
 export const DEFAULT_UI: UIConfig = { id: 1, icons: {}, fonts: {}, shortcuts: {}, ticker_link: "" };
 function usePresentationQuery() {

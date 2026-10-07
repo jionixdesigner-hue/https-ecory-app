@@ -1,5 +1,6 @@
+import { configuredMenu,NAV_DEFAULTS } from "@/lib/app-menus";
 import { useReadableText } from "@/lib/use-readable-text";
-import { EditableIcon, FONT_CONTROLS, usePresentation } from "@/lib/presentation";
+import { EditableIcon, FONT_CONTROLS, usePresentation, UploadedIcon } from "@/lib/presentation";
 import type { CSSProperties } from "react";
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
@@ -71,13 +72,7 @@ export function Shell({
     else void router.navigate({ to: "/products", search: { category: undefined } });
   };
   const count = cart.reduce((a, c) => a + c.qty, 0);
-  const nav = [
-    { to: "/", icon: Home, label: t("home") },
-    { to: "/cart", icon: ShoppingCart, label: t("cart") },
-    { to: "/products", icon: ShoppingBag, label: t("allProducts") },
-    { to: "/doctor", icon: Stethoscope, label: (lang === "bn" ? ui?.shortcuts["doctor"]?.bn : ui?.shortcuts["doctor"]?.en) || (lang === "bn" ? "ডাক্তার" : "Doctor") },
-    { to: "/profile", icon: UserRound, label: t("profile") },
-  ] as const;
+  const nav = configuredMenu(ui?.nav_items,NAV_DEFAULTS).filter(x=>x.visible).map(x=>({ ...x,iconSource:x.icon,to:x.target, label:lang==="bn"?x.bn:x.en,icon:({home:Home,cart:ShoppingCart,products:ShoppingBag,doctor:Stethoscope,profile:UserRound} as Record<string,typeof Home>)[x.id]||ShoppingBag }));
   const menu = [
     {to:"/",icon:Home,label:t("home")},
     {to:"/profile",icon:UserRound,label:t("profile")},
@@ -225,28 +220,29 @@ export function Shell({
 
         {!isProductPage && !hideNavigation && (
           <nav className="shrink-0 bg-background px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
-            <div className="flex items-stretch justify-between gap-1 rounded-full border border-border/60 bg-card p-1.5 shadow-soft">
+            <div className="flex items-stretch justify-between gap-1 overflow-x-auto rounded-full border border-border/60 bg-card p-1.5 shadow-soft">
               {nav.map((n) => {
-                const active = pathname === n.to;
+                const active = pathname === n.to.split(/[?#]/)[0];
+                const external=n.to.startsWith("https:");
+                const NavLink=external?"a":Link;
                 return (
-                  <Link
-                    key={n.to}
-                    to={n.to}
-                    activeOptions={{ exact: n.to === "/" }}
-                    className={`ecory-nav-item relative flex h-14 min-w-0 items-center justify-center rounded-full px-1 ${active ? "is-active flex-[1.8] bg-primary text-primary-foreground" : "flex-1"}`}
+                  <NavLink
+                    key={n.id}
+                    {...(external?{href:n.to,target:"_blank",rel:"noopener noreferrer"}:{to:n.to})}
+                    className={`ecory-nav-item relative flex h-14 min-w-[52px] items-center justify-center rounded-full px-1 ${active ? "is-active flex-[1.8] bg-primary text-primary-foreground" : "flex-1"}`}
                     aria-current={active ? "page" : undefined}
                   >
                     <span className="ecory-nav-icon absolute flex h-7 w-7 items-center justify-center">
-                      <EditableIcon name={`nav_${navKey[n.to]}`}><n.icon
+                      <UploadedIcon src={n.iconSource.startsWith("https:")?n.iconSource:ui?.icons[n.iconSource]} monochrome><n.icon
                         className={`h-5 w-5 transition-colors duration-200 ${active ? "text-primary-foreground" : "text-muted-foreground"}`}
-                      /></EditableIcon>
+                      /></UploadedIcon>
                     </span>
                     <span
                       className={`ecory-nav-label absolute max-w-full truncate text-center text-[10px] leading-none transition-colors duration-200 ${active ? "font-bold text-primary-foreground" : "px-0.5 font-medium text-muted-foreground"}`}
                     >
                       {n.label}
                     </span>
-                  </Link>
+                  </NavLink>
                 );
               })}
             </div>

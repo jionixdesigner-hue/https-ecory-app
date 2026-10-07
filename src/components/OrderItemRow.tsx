@@ -19,7 +19,7 @@ export function OrderItemRow({
   onVariant?: (variantId: string) => void;
   onRemove: () => void;
   extra?: React.ReactNode;
-  offerId?: string | undefined;
+  offerId?: string;
 }) {
   const { lang } = useStore();
   const destination=offerId?{to:"/offers" as const,search:{offer:offerId}}:{to:"/product/$id" as const,params:{id:product.id}};
@@ -29,8 +29,8 @@ export function OrderItemRow({
   const v = missingVariant ? undefined : variants.find((x) => x.id === variantId) ?? variants[0];
   const available = !missingVariant && product.in_stock && v?.in_stock !== false;
   return (
-    <article className="ecory-item-row relative flex items-start gap-3 rounded-xl border border-border/50 bg-white p-3 pr-9">
-      <Link {...destination} className="flex h-[74px] w-[74px] shrink-0 items-center justify-center rounded-lg border bg-[#F3F4EF] p-2">
+    <article className="ecory-item-row relative flex items-center gap-2.5 rounded-xl border border-border/50 bg-white p-2.5 pr-8">
+      <Link {...destination} className="flex h-[58px] w-[58px] shrink-0 items-center justify-center rounded-lg border bg-white p-1">
         {!missingVariant ? <img decoding="async"
           alt={pick(product, "name", lang)}
           src={v?.image || product.image}
@@ -41,33 +41,33 @@ export function OrderItemRow({
         <h3 className="ecory-product-name pr-1 text-sm font-semibold leading-snug">
           <Link {...destination}>{pick(product, "name", lang)}</Link>
         </h3>
-        <p className="ecory-price mt-1 text-sm font-semibold">{BDT(v?.price ?? product.price)}</p>
         {variants.length > 0 && (
-          <label className="mt-2 block text-[11px] text-muted-foreground">
+          <label className="mt-0.5 block text-[11px]">
             <span className="sr-only">{bn ? "ফাইল / সাইজ" : "File / Size"}</span>
             <select
               aria-label={bn ? "ফাইল / সাইজ নির্বাচন" : "Select file / size"}
               value={missingVariant ? "" : v?.id}
               onChange={(e) => onVariant?.(e.target.value)}
               disabled={!onVariant}
-              className="max-w-full rounded-md border bg-white px-1 py-1 text-xs"
+              className="max-w-full rounded-md border-0 bg-white px-0 py-0.5 text-xs"
             >
               {missingVariant && <option value="" disabled>{bn ? "আবার সাইজ নির্বাচন করুন" : "Select a size again"}</option>}
               {variants.map((x) => (
                 <option key={x.id} value={x.id} disabled={x.in_stock === false}>
-                  {bn ? x.label_bn : x.label_en} · {BDT(x.price)}
+                  {bn ? x.label_bn : x.label_en}
                 </option>
               ))}
             </select>
           </label>
         )}
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+        <div className="mt-1 flex items-center justify-between gap-1">
+          <p className="ecory-price text-sm font-semibold">{BDT(v?.price ?? product.price)}</p>
           {onQty && (
             <div className="inline-flex items-center rounded-lg border bg-white">
               <button
                 type="button"
                 aria-label={bn ? "একটি কমান" : "Decrease quantity"}
-                className="p-2"
+                className="p-1.5"
                 disabled={qty <= 1}
                 onClick={() => onQty(qty - 1)}
               >
@@ -79,7 +79,7 @@ export function OrderItemRow({
               <button
                 type="button"
                 aria-label={bn ? "একটি বাড়ান" : "Increase quantity"}
-                className="p-2 text-accent-foreground"
+                className="p-1.5 text-accent-foreground"
                 disabled={qty >= 99 || !available}
                 onClick={() => onQty(qty + 1)}
               >

@@ -1,3 +1,4 @@
+import { AdminAppMenus } from "@/components/AdminAppMenus";
 import { AdminPromoCodes } from "@/components/AdminPromoCodes";
 import { Tags, ChevronLeft } from "lucide-react";
 import { safeOfferLink } from "@/lib/presentation";
@@ -431,7 +432,7 @@ function Panel({ email }: { email: string }) {
               {tab === "notifications" && <AdminNotifications />}
               {tab === "settings" && <Settings />}
               {tab === "promos" && <AdminPromoCodes />}
-              {tab === "branding" && <div className="space-y-8"><AdminBranding /><AdminPresentation /></div>}
+              {tab === "branding" && <div className="space-y-8"><AdminBranding /><AdminAppMenus /><AdminPresentation /></div>}
               {tab === "history" && <History />}
               {(["offers", "posts", "reviews", "certifications", "doctors", "outlets"] as const).map(
                 (t) => tab === t && <div key={t}>{t === "offers" && <OfferLinkEditor />}<Crud table={t} />{t === "doctors" && <AdminDoctorBookings />}</div>,
@@ -1965,9 +1966,18 @@ const CFG: Record<CT, { title: string; sortable?: boolean; fields: F[]; note?: s
       { key: "schedule_en", label: "Schedule (English)" },
       { key: "phone", label: "ফোন" },
       { key: "whatsapp", label: "WhatsApp (8801…)" },
-      { key: "consultation_free", label: "বিনামূল্যে পরামর্শ", type: "bool" },
+      { key: "consultation_free", label: "ফোনে পরামর্শ বিনামূল্যে", type: "bool" },
       { key: "consultation_payment_url", label: "Fee payment link (https://…, খালি হলে পরে ফি দেবেন)" },
-      { key: "consultation_fee", label: "পরামর্শ ফি ৳ (0 = বিনামূল্যে)", type: "number" },
+      { key: "consultation_fee", label: "ফোনে পরামর্শ ফি ৳ (0 = বিনামূল্যে)", type: "number" },
+      { key: "in_person_free", label: "সরাসরি পরামর্শ বিনামূল্যে", type: "bool" },
+      { key: "in_person_fee", label: "সরাসরি ফি ৳ (0 = বিনামূল্যে)", type: "number" },
+      { key: "in_person_schedule", label: "সরাসরি দেখানোর সময়সূচি", type: "area" },
+      { key: "in_person_schedule_en", label: "In-person schedule (English)", type: "area" },
+      { key: "workplace", label: "কর্মস্থল / চেম্বারের ঠিকানা", type: "area" },
+      { key: "workplace_en", label: "Workplace / chamber address (English)", type: "area" },
+      { key: "bmdc_number", label: "BMDC নম্বর (যাচাই করা তথ্য দিন)" },
+      { key: "bio_bn", label: "Doctor সম্পর্কে (বাংলা)", type: "area" },
+      { key: "bio_en", label: "Doctor biography (English)", type: "area" },
       { key: "photo", label: "ছবি", type: "image" },
     ],
   },
@@ -2036,6 +2046,9 @@ function Crud({ table }: { table: CT }) {
       if (rest["consultation_free"] === true) rest["consultation_fee"] = 0;
       else if (rest["consultation_fee"] == null || !Number.isInteger(Number(rest["consultation_fee"])) || Number(rest["consultation_fee"]) < 0) return void toast.error("Doctor-এর পরামর্শ ফি দিন অথবা বিনামূল্যে চালু করুন");
       rest["consultation_free"] = Number(rest["consultation_fee"]) === 0;
+      if(rest["in_person_free"]===true)rest["in_person_fee"]=0;
+      if(rest["in_person_fee"]!=null&&(!Number.isInteger(Number(rest["in_person_fee"]))||Number(rest["in_person_fee"])<0))return void toast.error("সরাসরি দেখানোর সঠিক ফি দিন");
+      rest["in_person_free"]=rest["in_person_fee"]===0;
     }
     const r = id
       ? await supabase
@@ -2063,6 +2076,8 @@ function Crud({ table }: { table: CT }) {
         if (val === true) next["consultation_fee"] = 0;
         else if (next["consultation_fee"] === 0) next["consultation_fee"] = null;
       }
+      if(table==="doctors"&&k==="in_person_fee")next["in_person_free"]=val===0;
+      if(table==="doctors"&&k==="in_person_free") {if(val===true)next["in_person_fee"]=0;else if(next["in_person_fee"]===0)next["in_person_fee"]=null;}
       setEdit({ ...edit, v: next });
     };
     return (
@@ -2094,7 +2109,7 @@ function Crud({ table }: { table: CT }) {
               />
             );
           else if (f.type === "number")
-            el = <Text type="number" v={v[f.key]} on={(s) => set(f.key, ((table === "doctors" && f.key === "consultation_fee") || table === "offers") && !s.trim() ? null : num(s))} />;
+            el = <Text type="number" v={v[f.key]} on={(s) => set(f.key, ((table === "doctors" && ["consultation_fee","in_person_fee"].includes(f.key)) || table === "offers") && !s.trim() ? null : num(s))} />;
           else if (f.type === "date")
             el = <Text type="date" v={v[f.key]} on={(s) => set(f.key, s || null)} />;
           else if (f.type === "image")

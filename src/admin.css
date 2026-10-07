@@ -51,3 +51,5 @@
  .admin-section-heading h2 { font-size:22px; }
  .admin-section-body > .bg-card { padding:16px; border-radius:20px; }
 }
+
+.ecory-admin .bg-card,.ecory-admin .admin-header { box-shadow: var(--ecory-surface-shadow,0 2px 10px rgb(25 45 20 / 4%)); }

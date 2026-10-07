@@ -489,3 +489,10 @@
 .ecory-nav-item.is-active .ecory-icon-fallback,
 .ecory-nav-item.is-active svg { color: #fff !important; }
 .ecory-original-icon { background: transparent; filter: none; }
+
+/* Unified, light surface elevation; product cutouts never receive a shadow. */
+:root { --ecory-surface-shadow: 0 2px 10px rgb(25 45 20 / 4%); }
+.ecory-section,.ecory-item-row,.ecory-contact-icon,.ecory-best-selling,.ecory-auth-form,.ecory-empty-illustration,.ecory-discount-pill,.shadow-sm,.shadow-md,.shadow-lg,.shadow-xl,.shadow-2xl,.shadow-soft,.shadow-pill,.ecory-admin .bg-card,.admin-header { box-shadow: var(--ecory-surface-shadow); }
+.ecory-doctor-card { box-shadow: var(--ecory-surface-shadow); }
+
+.ecory-review-button,.ecory-review-button:hover { box-shadow: var(--ecory-surface-shadow); }
