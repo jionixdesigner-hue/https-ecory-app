@@ -112,7 +112,7 @@ export function ProductCard({
           flyToCart(productImage.current);
           toast.success(lang === "bn" ? "কার্টে যোগ হয়েছে" : "Added to cart");
         }}
-        className="mt-2 flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-primary-soft px-1 py-2 text-[11px] font-bold text-accent-foreground disabled:opacity-50"
+        className={`${offerId ? "ecory-action-primary" : "ecory-action-secondary"} ecory-card-action mt-2 flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-primary-soft px-1 py-2 text-[11px] font-bold text-accent-foreground disabled:opacity-50`}
       >
         <EditableIcon name="icon_shopping_cart"><ShoppingCart size={14} /></EditableIcon>
         {available && offerId ? (lang === "bn" ? "অর্ডার করুন" : "Order Now") : available

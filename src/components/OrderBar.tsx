@@ -30,7 +30,7 @@ export function OrderBar({
             type="button"
             disabled={busy || disabled}
             onClick={onAdd}
-            className="flex min-h-11 items-center gap-1 rounded-full bg-primary-soft px-3 text-[11px] font-bold text-accent-foreground disabled:opacity-60"
+            className="ecory-action-secondary ecory-floating-action flex min-h-11 items-center gap-1 rounded-full bg-primary-soft px-3 text-[11px] font-bold text-accent-foreground disabled:opacity-60"
           >
             <EditableIcon name="icon_shopping_cart"><ShoppingCart size={14} /></EditableIcon>
             {lang === "bn" ? "কার্টে যোগ" : "Add to Cart"}
@@ -39,7 +39,7 @@ export function OrderBar({
         <button
           onClick={onOrder}
           disabled={busy || disabled}
-          className="flex h-11 items-center gap-2 rounded-full bg-primary px-3 text-xs font-bold text-primary-foreground transition active:scale-95 disabled:opacity-60"
+          className="ecory-action-primary ecory-floating-action flex h-11 items-center gap-2 rounded-full bg-primary px-3 text-xs font-bold text-primary-foreground transition active:scale-95 disabled:opacity-60"
         >
           {busy ? (
             <EditableIcon name="icon_loader2"><Loader2 className="h-4 w-4 animate-spin" /></EditableIcon>

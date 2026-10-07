@@ -185,12 +185,14 @@ export function ProductDetails({id, productOverride, offerId, linkedProduct = tr
 
           {variants.length > 0 && (
             <section>
-              <div className="mt-2 flex flex-wrap gap-2">
+              <div className="ecory-variant-grid mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {variants.map((v) => (
                   <button
                     key={v.id}
                     onClick={() => setVariantId(v.id)}
-                    className={`rounded-2xl border px-2.5 py-2 text-left text-xs font-bold transition ${variant?.id === v.id ? "border-primary bg-primary text-primary-foreground" : "border-transparent bg-card shadow-pill"}`}
+                    type="button"
+                    aria-pressed={variant?.id === v.id}
+                    className="ecory-variant-option"
                   >
                     <span className="ecory-number block"><NumberText value={lang === "bn" ? v.label_bn : v.label_en} /></span>
                     <span className="ecory-number mt-0.5 block"><NumberText value={BDT(v.price)} /></span>
