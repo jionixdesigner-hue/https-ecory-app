@@ -130,7 +130,8 @@ function usePresentationQuery() {
   });
 }
 type PresentationState = Pick<ReturnType<typeof usePresentationQuery>, "data" | "error" | "isError" | "isLoading" | "refetch">;
-const PresentationContext = createContext<PresentationState | null>(null);
+const presentationGlobal = globalThis as typeof globalThis & { __ecoryPresentationCtx?: React.Context<PresentationState | null> };
+const PresentationContext = presentationGlobal.__ecoryPresentationCtx ??= createContext<PresentationState | null>(null);
 export function PresentationProvider({children}: {children: ReactNode}) {
  const q=usePresentationQuery();
  const value=useMemo(()=>({data:q.data,error:q.error,isError:q.isError,isLoading:q.isLoading,refetch:q.refetch}),[q.data,q.error,q.isError,q.isLoading,q.refetch]);
