@@ -185,6 +185,7 @@ export function Shell({
                 </Link>}
                 <Link
                   to="/cart"
+                  data-cart-target="header"
                   aria-label={t("cart")}
                   className="relative flex h-10 w-10 items-center justify-center rounded-full bg-card shadow-pill"
                 >

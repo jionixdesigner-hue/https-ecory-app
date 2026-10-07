@@ -1,3 +1,5 @@
+import { useRef } from "react";
+import { flyToCart } from "@/lib/cart-animation";
 import { productPurpose } from "@/lib/product-purpose";
 import { EditableIcon } from "@/lib/presentation";
 import { NumberText } from "@/components/NumberText";
@@ -25,6 +27,7 @@ export function ProductCard({
   offerId?: string;
 }) {
   const navigate = useNavigate();
+  const productImage = useRef<HTMLImageElement>(null);
   const destination = offerId ? {to:"/offers" as const,search:{offer:offerId}} : {to:"/product/$id" as const,params:{id:product.id}};
   const variants = productVariants(product),
     v = variants[0];
@@ -69,7 +72,7 @@ export function ProductCard({
           {...destination}
           className="flex h-full w-full items-center justify-center"
         >
-          <img decoding="async"
+          <img ref={productImage} decoding="async"
             src={v?.image || product.image}
             alt={pick(product, "name", lang)}
             loading="lazy"
@@ -106,6 +109,7 @@ export function ProductCard({
         onClick={() => {
           if(offerId) { navigate({to:"/checkout",search:{offer:offerId,qty:1}}); return; }
           onAdd();
+          flyToCart(productImage.current);
           toast.success(lang === "bn" ? "কার্টে যোগ হয়েছে" : "Added to cart");
         }}
         className="mt-2 flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-primary-soft px-1 py-2 text-[11px] font-bold text-accent-foreground disabled:opacity-50"

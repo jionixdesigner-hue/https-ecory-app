@@ -1,4 +1,4 @@
-Android API 36 update (version 1.6, versionCode 7)
+Android API 36 update (version 1.8, versionCode 9)
 
 Upload the included android files to their matching paths in GitHub.
 Do not delete other project files. No additional SQL is required for this Android update.

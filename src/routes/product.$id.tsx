@@ -1,3 +1,4 @@
+import { flyToCart } from "@/lib/cart-animation";
 import { productPurpose } from "@/lib/product-purpose";
 import { EditableIcon } from "@/lib/presentation";
 import { NumberText } from "@/components/NumberText";
@@ -110,6 +111,7 @@ export function ProductDetails({id, productOverride, offerId, linkedProduct = tr
             disabled={!p.in_stock || variant?.in_stock === false}
             onAdd={offerId ? undefined : () => {
               add(p.id, 1, variant?.id);
+              flyToCart(document.querySelector<HTMLImageElement>("[data-product-detail-image] img"));
               toast.success(t("added"));
             }}
           />
@@ -128,7 +130,7 @@ export function ProductDetails({id, productOverride, offerId, linkedProduct = tr
               <button type="button" onClick={() => setShareUrl("")} className="mt-2 text-xs underline">{lang === "bn" ? "বন্ধ করুন" : "Close"}</button>
             </div>
           )}
-          <ProductImageBox src={image || p.image} alt={pick(p, "name", lang)}>
+          <div data-product-detail-image><ProductImageBox src={image || p.image} alt={pick(p, "name", lang)}>
             <Button
               variant="secondary"
               size="icon"
@@ -141,7 +143,7 @@ export function ProductDetails({id, productOverride, offerId, linkedProduct = tr
                 className={`h-5 w-5 ${favourites.includes(p.id) ? "fill-primary text-primary" : ""}`}
               /></EditableIcon>
             </Button>
-          </ProductImageBox>
+          </ProductImageBox></div>
           <h2 className="mt-2 text-base font-extrabold leading-snug">{pick(p, "name", lang)}{productPurpose(p, lang) && <span className="ml-1 text-sm font-normal">({productPurpose(p, lang)})</span>}</h2>
           {variant && (
             <p className="ecory-number mt-1 text-[11px] font-semibold text-muted-foreground">
