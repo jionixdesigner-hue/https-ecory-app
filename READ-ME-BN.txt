@@ -1,0 +1,1 @@
+Extract করে src ফোল্ডারের দুটি ফাইল GitHub-এর একই জায়গায় Replace করুন। Commit করে Lovable Publish করুন। নতুন SQL লাগে না। সেভ করলে লেখা থাকবে; সফল push-এর পর খালি হবে। Ecory পূর্ণ URL অ্যাপের path হিসেবে সেভ হয়। নির্দিষ্ট অফারের নিজস্ব পেজ লিংক দিন; /offers সব অফারের তালিকা খুলবে। daily-notifications updated function deploy এখনও প্রয়োজন; দৈনিক push সীমা অপরিবর্তিত।

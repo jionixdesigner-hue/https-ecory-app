@@ -3,7 +3,15 @@ import { PushNotifications } from "@capacitor/push-notifications";
 let listening = false;
 export function notificationPath(value: unknown): string | null {
   if (typeof value !== "string") return null;
-  const path = value.trim();
+  let path = value.trim();
+  if (/^https?:\/\//i.test(path)) {
+    try {
+      const url = new URL(path);
+      const hosts = ["ecory.app", "www.ecory.app", "ecorybd.com", "www.ecorybd.com", "https-ecory-lovable-app.lovable.app"];
+      if (url.protocol !== "https:" || url.username || url.password || !hosts.includes(url.hostname)) return null;
+      path = url.pathname + url.search + url.hash;
+    } catch { return null; }
+  }
   if (!path.startsWith("/") || path.startsWith("//") || /[\\\u0000-\u0020]/.test(path)) return null;
   return path;
 }
