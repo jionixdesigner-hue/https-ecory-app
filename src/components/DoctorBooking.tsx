@@ -24,7 +24,7 @@ export function DoctorBooking({ doctor, bn }: { doctor: Tables<"doctors">; bn: b
       const phone = String(f.get("phone")).replace(/[০-৯]/g, c => String("০১২৩৪৫৬৭৮৯".indexOf(c))).replace(/[^+\d]/g, "");
       const result = await supabase.rpc("request_doctor_booking", {
         p_doctor: doctor.id, p_name: String(f.get("name")).trim(), p_phone: phone,
-        p_age: f.get("age") ? Number(f.get("age")) : null, p_concern: String(f.get("concern") || ""),
+        p_age: (f.get("age") ? Number(f.get("age")) : null) as number, p_concern: String(f.get("concern") || ""),
         p_date: String(f.get("date")), p_time: String(f.get("time")), p_address: String(f.get("address") || ""),
       });
       if (result.error) {
