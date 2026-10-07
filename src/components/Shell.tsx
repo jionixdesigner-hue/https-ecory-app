@@ -100,7 +100,7 @@ export function Shell({
               variant="secondary"
               size="icon"
               onClick={goBack}
-              className="rounded-full bg-card shadow-pill"
+              className="ecory-back-button rounded-full bg-card shadow-pill"
               aria-label={t("back")}
             >
               <EditableIcon name="header_back"><EditableIcon name="icon_chevron_left"><ChevronLeft className="h-5 w-5" /></EditableIcon></EditableIcon>

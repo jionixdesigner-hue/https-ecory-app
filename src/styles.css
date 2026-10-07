@@ -50,15 +50,15 @@
   --card-foreground: oklch(0.24 0.01 130);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.24 0.01 130);
-  --primary: oklch(0.74 0.17 130);
+  --primary: #86bf3c;
   --primary-foreground: oklch(0.99 0 0);
-  --primary-soft: oklch(0.93 0.06 130);
+  --primary-soft: #f1f7e9;
   --secondary: oklch(0.96 0.01 120);
   --secondary-foreground: oklch(0.24 0.01 130);
   --muted: oklch(0.95 0.005 110);
   --muted-foreground: oklch(0.62 0.008 110);
   --accent: oklch(0.93 0.06 130);
-  --accent-foreground: oklch(0.3 0.05 130);
+  --accent-foreground: #86bf3c;
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.984 0.003 247.858);
   --border: oklch(0.91 0.005 110);
@@ -74,7 +74,7 @@
   --card-foreground: oklch(0.96 0.005 110);
   --popover: oklch(0.24 0.012 130);
   --popover-foreground: oklch(0.96 0.005 110);
-  --primary: oklch(0.76 0.17 130);
+  --primary: #86bf3c;
   --primary-foreground: oklch(0.18 0.01 130);
   --primary-soft: oklch(0.3 0.05 130);
   --secondary: oklch(0.28 0.015 130);
@@ -473,8 +473,8 @@
 .ecory-consumer .product-card del { font-size: 12px; }
 .ecory-consumer del.ecory-number { font-size: 16px; }
 .ecory-consumer .ecory-discount-pill {
-  background-color: #4D741C;
-  border-color: #4D741C;
+  background-color: #86bf3c;
+  border-color: #86bf3c;
   color: #fff !important;
   font-weight: 600;
 }
@@ -500,7 +500,7 @@
 .ecory-doctor-specialty { clip-path: polygon(0 0,100% 0,94% 50%,100% 100%,0 100%); }
 
 /* Ecory store reference: forest green actions and quiet, structured choices. */
-.ecory-consumer { --ecory-action: #174b36; --ecory-action-hover: #0d3525; --ecory-action-border: #b8cbbc; }
+.ecory-consumer { --ecory-action: #86bf3c; --ecory-action-hover: #79ae35; --ecory-action-border: #b8cbbc; }
 .ecory-consumer .ecory-action-primary,
 .ecory-consumer .ecory-action-secondary {
   border: 1px solid var(--ecory-action-border);
@@ -511,13 +511,13 @@
   transition: background-color 180ms ease, border-color 180ms ease, transform 160ms ease;
 }
 .ecory-consumer .ecory-action-primary {
-  background: linear-gradient(135deg, #225e43, #174b36);
-  border-color: #174b36;
+  background: linear-gradient(135deg, #86bf3c, #86bf3c);
+  border-color: #86bf3c;
   color: #fff;
 }
-.ecory-consumer .ecory-action-secondary { background: #eef3ed; color: #174b36; }
-.ecory-consumer .ecory-action-primary:not(:disabled):hover { background: #0d3525; }
-.ecory-consumer .ecory-action-secondary:not(:disabled):hover { background: #e3ecd9; border-color: #668e44; }
+.ecory-consumer .ecory-action-secondary { background: #f1f7e9; color: #86bf3c; }
+.ecory-consumer .ecory-action-primary:not(:disabled):hover { background: #79ae35; }
+.ecory-consumer .ecory-action-secondary:not(:disabled):hover { background: #e3ecd9; border-color: #86bf3c; }
 .ecory-consumer .ecory-action-primary:not(:disabled):active,
 .ecory-consumer .ecory-action-secondary:not(:disabled):active { transform: scale(.98); }
 .ecory-consumer .ecory-card-action { width: 100%; gap: 7px; padding: 10px 8px; }
@@ -536,15 +536,33 @@
   transition: background-color 160ms ease, border-color 160ms ease;
 }
 .ecory-consumer .ecory-variant-option > span:first-child { font-size: 13px; font-weight: 500; line-height: 1.4; padding-right: 14px; }
-.ecory-consumer .ecory-variant-option > span:last-child { font-size: 17px; font-weight: 600; line-height: 1.4; color: #174b36; }
-.ecory-consumer .ecory-variant-option[aria-pressed="true"] { background: #f2f7eb; border-color: #668e44; box-shadow: inset 0 0 0 1px #668e44; }
+.ecory-consumer .ecory-variant-option > span:last-child { font-size: 17px; font-weight: 600; line-height: 1.4; color: #86bf3c; }
+.ecory-consumer .ecory-variant-option[aria-pressed="true"] { background: #f2f7eb; border-color: #86bf3c; box-shadow: inset 0 0 0 1px #86bf3c; }
 .ecory-consumer .ecory-variant-option[aria-pressed="true"]::after { content: "✓"; position: absolute; top: 8px; right: 9px; color: #477536; font-size: 13px; }
-.ecory-consumer .ecory-variant-option:hover { border-color: #668e44; }
+.ecory-consumer .ecory-variant-option:hover { border-color: #86bf3c; }
 .ecory-consumer .ecory-action-primary:focus-visible,
 .ecory-consumer .ecory-action-secondary:focus-visible,
-.ecory-consumer .ecory-variant-option:focus-visible { outline: 2px solid #668e44; outline-offset: 3px; }
+.ecory-consumer .ecory-variant-option:focus-visible { outline: 2px solid #86bf3c; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
   .ecory-consumer .ecory-action-primary,
   .ecory-consumer .ecory-action-secondary,
   .ecory-consumer .ecory-variant-option { transition: none; transform: none; }
 }
+
+/* Latest reference corrections: round back control and compact filled choices. */
+:root { --primary: #86bf3c; --primary-foreground: #fff; --primary-soft: #f1f7e9; --accent-foreground: #86bf3c; --ring: #86bf3c; }
+.ecory-consumer .ecory-back-button { border-radius: 9999px; width: 40px; height: 40px; min-height: 40px; padding: 0; background: #fff; color: #86bf3c; }
+.ecory-consumer .ecory-variant-option { min-height: 54px; padding: 8px 10px; }
+.ecory-consumer .ecory-variant-option > span:first-child { font-size: 12px; }
+.ecory-consumer .ecory-variant-option > span:last-child { font-size: 15px; }
+.ecory-consumer .ecory-variant-option[aria-pressed="true"] { background: #86bf3c; border-color: #86bf3c; box-shadow: none; color: #fff; }
+.ecory-consumer .ecory-variant-option[aria-pressed="true"] > span,
+.ecory-consumer .ecory-variant-option[aria-pressed="true"] > span *,
+.ecory-consumer .ecory-variant-option[aria-pressed="true"]::after { color: #fff; }
+
+/* Exact lime from the latest supplied navigation reference (#86BF3C). */
+.ecory-consumer .ecory-action-primary { background: linear-gradient(135deg, #86bf3c, #7eb537); border-color: #86bf3c; color: #fff; }
+.ecory-consumer .ecory-action-secondary { color: #4d741c; }
+.ecory-consumer .ecory-back-button { color: #000; }
+.ecory-consumer .ecory-variant-option > span:last-child { color: #4d741c; }
+.ecory-consumer .ecory-variant-option[aria-pressed="true"] > span:last-child { color: #fff; }
