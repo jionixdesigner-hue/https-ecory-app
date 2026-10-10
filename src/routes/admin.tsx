@@ -803,7 +803,7 @@ function Products() {
               sort: data.length + 1,
             })
           }
-          className={`${btn} bg-ink text-background inline-flex items-center gap-1`}
+          className={"admin-edit-button " + (`${btn} bg-ink text-background inline-flex items-center gap-1`)}
         >
           <Plus className="h-4 w-4" />
           নতুন প্রোডাক্ট
@@ -852,10 +852,10 @@ function Products() {
                 {!p.in_stock ? " · স্টক নেই" : ""}
               </p>
             </div>
-            <button onClick={() => setEdit(p as Row)} className="text-sm font-semibold underline">
+            <button onClick={() => setEdit(p as Row)} className="admin-edit-button text-sm font-semibold underline">
               এডিট
             </button>
-            <button onClick={() => void removeProduct(p.id, p.name_bn)} className="text-sm text-destructive underline">মুছুন</button>
+            <button onClick={() => void removeProduct(p.id, p.name_bn)} className="admin-delete-button text-sm text-destructive underline">মুছুন</button>
           </div>
         )}
       />
@@ -1052,7 +1052,7 @@ function ProductEditor({ initial, all, onDone }: { initial: Row; all: Row[]; onD
                 </button>
                 <button
                   aria-label="মুছুন"
-                  onClick={() =>
+                  className="admin-delete-button" onClick={() =>
                     set(
                       "gallery",
                       gallery.filter((g) => g !== x.g),
@@ -1169,7 +1169,7 @@ function ProductEditor({ initial, all, onDone }: { initial: Row; all: Row[]; onD
                     বন্ধ
                     <button
                       aria-label="মুছুন"
-                      className="ml-auto"
+                      className="admin-delete-button ml-auto"
                       onClick={() => setVariants(variants.filter((y) => y.id !== x.id))}
                     >
                       <Trash2 className="h-4 w-4 text-destructive" />
@@ -1400,8 +1400,8 @@ function Categories() {
               {c.name_bn}{" "}<span className="font-normal text-muted-foreground">({c.key}){!c.visible && " · লুকানো"}</span>
             </span>
             <div className="ml-auto flex shrink-0 items-center gap-1.5">
-              <button type="button" className="rounded-lg border px-3 py-1.5 font-medium" onClick={() => { const { id: _displayId, ...category } = c; setDraft(category as Row); }}>এডিট</button>
-              <button type="button" onClick={() => void removeCategory(c.key)} className="rounded-lg border border-destructive/25 px-3 py-1.5 text-destructive">মুছুন</button>
+              <button type="button" className="admin-edit-button rounded-lg border px-3 py-1.5 font-medium" onClick={() => { const { id: _displayId, ...category } = c; setDraft(category as Row); }}>এডিট</button>
+              <button type="button" onClick={() => void removeCategory(c.key)} className="admin-delete-button rounded-lg border border-destructive/25 px-3 py-1.5 text-destructive">মুছুন</button>
             </div>
           </div>
         )}
@@ -1526,10 +1526,10 @@ function Banners() {
               {b.alt_bn || b.link || "—"}
               {!b.visible && " · লুকানো"}
             </span>
-            <button className="underline" onClick={() => setDraft(b as Row)}>
+            <button className="admin-edit-button underline" onClick={() => setDraft(b as Row)}>
               এডিট
             </button>
-            <button aria-label="মুছুন" onClick={() => del(b.id)}>
+            <button aria-label="মুছুন" className="admin-delete-button" onClick={() => del(b.id)}>
               <Trash2 className="h-4 w-4 text-destructive" />
             </button>
           </div>
@@ -2186,10 +2186,10 @@ function Crud({ table }: { table: CT }) {
         ) : null}
       </span>
       <span className="flex shrink-0 gap-3">
-        <button onClick={() => setEdit({ init: r, v: r })} className="underline">
+        <button onClick={() => setEdit({ init: r, v: r })} className="admin-edit-button underline">
           এডিট
         </button>
-        <button onClick={() => del(r.id)} className="text-destructive underline">
+        <button onClick={() => del(r.id)} className="admin-delete-button text-destructive underline">
           মুছুন
         </button>
       </span>

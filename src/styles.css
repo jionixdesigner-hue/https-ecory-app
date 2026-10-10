@@ -574,3 +574,19 @@
 .ecory-consumer .ecory-variant-grid .ecory-variant-option > span:first-child { font-size: 11px; line-height: 1.35; padding-right: 0; overflow-wrap: anywhere; }
 .ecory-consumer .ecory-variant-grid .ecory-variant-option > span:last-child { font-size: 14px; line-height: 1.35; }
 .ecory-consumer .ecory-variant-grid .ecory-variant-option[aria-pressed="true"]::after { content: none; }
+
+/* Consistent, visible admin record actions; consumer buttons are unaffected. */
+.ecory-admin .admin-edit-button,.ecory-admin .admin-delete-button {
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;
+ min-height:36px;padding:8px 12px!important;border-radius:9px!important;
+ border:0!important;font-size:13px;font-weight:600;text-decoration:none!important;
+ color:#fff!important;box-shadow:0 1px 3px #00000012;
+}
+.ecory-admin .admin-edit-button{background:#599527!important;}
+.ecory-admin .admin-delete-button{background:#dc2626!important;}
+.ecory-admin .admin-edit-button:hover{background:#477d1e!important;}
+.ecory-admin .admin-delete-button:hover{background:#b91c1c!important;}
+.ecory-admin .admin-edit-button:focus-visible,.ecory-admin .admin-delete-button:focus-visible{outline:2px solid #111;outline-offset:3px;}
+.ecory-admin .admin-edit-button:disabled,.ecory-admin .admin-delete-button:disabled{opacity:.5;cursor:not-allowed;}
+
+.ecory-admin .admin-edit-button svg,.ecory-admin .admin-delete-button svg{color:inherit!important;}

@@ -1,20 +1,29 @@
-Ecory update — 10 October 2026
+ECORY — HEALTH TIPS & ADMIN ACTIONS UPDATE
+10 October 2026
 
-INSTALL
-1. Extract this ZIP. Upload its src, supabase, package.json and package-lock.json to your existing repository root, replacing matching files. Keep all other existing files, public fonts, images and Android files.
-2. Commit, then Publish/Update in Lovable. SQL migration is not required for this patch.
-3. For phone + password signup without OTP: Lovable > Cloud > Users > Auth settings > Phone. Keep phone signup enabled and enable Auto-confirm SMS. This hosted setting is NOT automatically applied just by uploading supabase/config.toml. Phone ownership is unverified until OTP is enabled later. The app deliberately blocks signup before sending SMS when this backend setting is missing.
-4. Rebuild and install a NEW APK to receive these changes in the installed Android app: npm install; npm run android:sync; then build APK with your existing Android project/signing setup. This ZIP does not include an APK.
+WHAT IS INCLUDED
+- Notification panel: separate Offer and Health Tips tabs.
+- Five health-tip sections: morning, noon, afternoon, evening, night.
+- Each section has Bangla/English title and message, optional internal page link, date/time, expiry, Schedule, Send Now, Edit and Delete. Times are Bangladesh time. Each saved tip is a one-time message; add a new dated tip for each next day. Recurring daily rotations and per-user slot preferences are not included.
+- Same message is attempted once per device; distinct messages may reach the same device on the same day. This replaces the old one-push-per-day gate.
+- Scheduled messages are processed every minute; stale messages older than two hours and expired messages are skipped. Screen-off delivery still depends on permissions, device registration, FCM and Android restrictions.
+- Existing Edit buttons have filled brand-green styling; Delete/Remove buttons have filled red styling and white icons. Consumer buttons are unaffected.
+- This cumulative patch includes previous startup/loading fixes, 3-second banners, compact 3-file row, phone-password setup check and restored selectable OTP/Password tabs.
 
-CHANGES
-- First Android app opening requests notification permission automatically, when permission is still available to request. Previously denied permissions require Android Settings. Installing alone cannot display a popup before the app is opened. Delivery still depends on native FCM/device registration and backend push configuration.
-- Shared network/auth timeout, public-content cache, retry notice, and old WebView device-ID fallback reduce endless loading. No private account/order content is persisted by this cache.
-- Email/phone + password form, with phone backend configuration check. OTP and Password login tabs remain visible and selectable. OTP opens its login form; sending phone OTP is blocked until the SMS OTP admin setting/provider is configured. Password login is the default.
-- Hero banner advances every 3 seconds, preserves swipe and pauses when the app is hidden or the user is interacting.
-- Admin category Edit/Delete actions aligned in a consistent action group.
-- Compact square file buttons: three visible in one row; additional choices scroll horizontally instead of wrapping.
+INSTALL — FOLLOW IN ORDER
+1. Extract the ZIP. Upload matching src, package.json, package-lock.json, supabase and setup files to the existing GitHub repository root; replace matching files. Preserve all other files, public fonts/images and the Android project.
+2. Commit. Do not remove existing code or run older SQL migrations again.
+3. In SQL Editor run ONLY supabase/migrations/20261010094500_health_tip_notifications.sql. This adds the required columns, private claim table and service-only function. Existing historical notifications stay in the inbox and are not automatically rebroadcast. Legacy health tips appear in Morning for editing.
+4. Deploy the updated daily-notifications Edge Function with JWT gateway verification disabled; it validates admin bearer tokens and the server cron secret internally. From your configured Supabase CLI: supabase functions deploy daily-notifications --no-verify-jwt . Keep existing FCM_SERVICE_ACCOUNT_JSON. Set a strong NOTIFICATION_CRON_SECRET server secret (at least 32 characters); never upload this secret to GitHub.
+5. In Supabase Vault store the SAME secret under ecory_notification_cron_secret. Run setup/notification-scheduler.sql. It creates/updates the ecory-notification-queue job to run every minute and checks the secret exists. If you already have another notification cron job, check it to avoid redundant invocations; message/device deduplication still applies.
+6. Lovable Publish/Update. Admin > Notifications > turn automatic Schedule ON. Use Health Tips > a time section > enter text/date/time > Schedule, or Send Now. Scheduled future items are visible only to admins until their start time.
+7. Test a NEW message on a registered test phone, then a scheduled message 2–3 minutes in the future. Check delivery logs. Test both app-open and screen-off states. Editing a previously sent message changes inbox content; it does not resend the same ID to devices that already received an attempt. To send another push, create a new message.
+8. Earlier client changes require rebuilding/installing a new APK. This ZIP contains source updates, not an APK.
 
-VERIFICATION
-TypeScript and Android web bundle build passed. Mocked tests passed for timeout/cancellation, cache privacy/expiry, native permission grant/deny, registration retry, old WebView device identity, phone configuration and 3-second carousel behavior. Tests do not send real SMS or push notifications. The affected physical phone still needs testing. Existing public font files must remain in your repository; they were unavailable in this recovered local checkout.
+PHONE ACCOUNT NOTE
+To permit phone+password signup without SMS OTP, enable Phone Auto-confirm SMS in Lovable Cloud > Users > Auth settings > Phone. This hosted setting is still not enabled by the patch alone. OTP and Password tabs remain visible; SMS OTP send needs its provider and admin setting enabled later.
 
-This is a matching-files source patch, not a full project backup. Uploading and publishing remain to be done. Backend phone Auto-confirm remains to be enabled manually.
+VERIFICATION AND LIMITS
+TypeScript and Android web build passed. Mock tests covered the two tabs/five sections, distinct messages to the same device, duplicate suppression, admin authentication, schedule toggle and future-message exclusion. No real push, SMS or database migration was executed. Live deployment and physical-device tests remain pending. Each message/device has one attempt; failed transport attempts are logged and are not automatically retried. Delivery is not guaranteed at the exact scheduled minute. Existing public font assets must remain in the repository.
+
+Scheduler reference: https://supabase.com/docs/guides/functions/schedule-functions
