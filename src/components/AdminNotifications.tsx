@@ -57,11 +57,10 @@ export function AdminNotifications() {
             সময় বাংলাদেশ সময় অনুযায়ী। প্রতিটি টিপসের তারিখ ও সময় দিন; পরবর্তী
             দিনের জন্য নতুন টিপস যোগ করুন। একই টিপস প্রতিদিন পুনরায় পাঠাবে না।
           </p>
-          {slots.map(([key, label, time]) => (
+          {slots.map(([key, label, time], index) => (
             <details key={key} className="rounded-xl border bg-white p-4">
               <summary className="cursor-pointer font-bold">
-                {label} · {Number(time.slice(0, 2)) % 12 || 12}:{time.slice(3)}{" "}
-                {Number(time.slice(0, 2)) < 12 ? "AM" : "PM"}
+                Health Tips {index + 1} — {label}
               </summary>
               <div className="mt-4">
                 <NotificationEditor slot={key} label={label} time={time} />
@@ -193,7 +192,7 @@ function NotificationEditor({
       toast.error("শিরোনাম ও মেসেজ দিন");
       return;
     }
-    const link = f.link.trim() ? notificationPath(f.link) : "";
+    const link = slot ? "" : f.link.trim() ? notificationPath(f.link) : "";
     if (link === null) {
       toast.error(
         "Ecory-এর product বা offer page-এর লিংক দিন, যেমন https://ecory.app/offers?offer=ID",
@@ -324,26 +323,35 @@ function NotificationEditor({
         </div>
       )}
       <div className="grid gap-3 sm:grid-cols-2">
-        {(["title_bn", "title_en", "body_bn", "body_en", "link"] as const).map(
+        {(["title_bn", "title_en", "body_bn", "body_en", "link"] as const).filter((k) => !slot || k !== "link").map(
           (k) => (
-            <label key={k} className="text-sm">
+            <label key={k} className={`text-sm ${slot && k.startsWith("body") ? "sm:col-span-2" : ""}`}>
               {
                 {
                   title_bn: "শিরোনাম (বাংলা)",
                   title_en: "Title (English)",
-                  body_bn: "মেসেজ (বাংলা)",
-                  body_en: "Message (English)",
+                  body_bn: slot ? "স্বাস্থ্য টিপস (বাংলা)" : "মেসেজ (বাংলা)",
+                  body_en: slot ? "Health Tips (English)" : "Message (English)",
                   link: "Product / Offer page-এর লিংক",
                 }[k]
               }
-              <input
+              {slot && k.startsWith("body") ? (
+                <textarea
+                  className={`${input} min-h-32 resize-y`}
+                  rows={5}
+                  maxLength={1500}
+                  placeholder={k === "body_bn" ? "সহজ ভাষায় আজকের স্বাস্থ্য টিপস লিখুন…" : "Write today's health tip in simple language…"}
+                  value={f[k]}
+                  onChange={(e) => setF({ ...f, [k]: e.target.value })}
+                />
+              ) : (<input
                 className={input}
                 maxLength={
                   k === "link" ? 2048 : k.startsWith("body") ? 1500 : 200
                 }
                 value={f[k]}
                 onChange={(e) => setF({ ...f, [k]: e.target.value })}
-              />
+              />)}
             </label>
           ),
         )}

@@ -21,7 +21,8 @@ export async function fetchWithTimeout(input: RequestInfo | URL, init?: RequestI
     return await Promise.race([
       (async () => {
         const response = await fetch(input, { ...init, signal: controller.signal });
-        if (!response.body) return response;
+        // These status codes forbid a response body, even an empty buffer.
+        if (!response.body || [101, 103, 204, 205, 304].includes(response.status)) return response;
         const bytes = await response.arrayBuffer();
         return new Response(bytes, { status: response.status, statusText: response.statusText, headers: response.headers });
       })(),
