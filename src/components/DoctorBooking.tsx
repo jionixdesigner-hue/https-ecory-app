@@ -27,7 +27,7 @@ export function DoctorBooking({ doctor, bn, mode = "phone",openRequest=0,hideTri
       const result = await supabase.rpc("request_doctor_booking_mode", {
         p_mode: mode,
         p_doctor: doctor.id, p_name: String(f.get("name")).trim(), p_phone: phone,
-        ...(f.get("age") ? { p_age: Number(f.get("age")) } : {}), p_concern: String(f.get("concern") || ""),
+        p_age: (f.get("age") ? Number(f.get("age")) : null) as number, p_concern: String(f.get("concern") || ""),
         p_date: String(f.get("date")), p_time: String(f.get("time")), p_address: String(f.get("address") || ""),
       });
       if (result.error) {
