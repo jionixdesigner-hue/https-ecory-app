@@ -10,6 +10,7 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
+import { persistPublicQueries } from "@/lib/public-query-cache";
 import { PresentationProvider } from "@/lib/presentation";
 import { StoreProvider } from "@/lib/store";
 import { BrandingHead } from "@/lib/branding";
@@ -128,6 +129,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  useEffect(() => persistPublicQueries(queryClient), [queryClient]);
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -140,3 +142,4 @@ function RootComponent() {
     </QueryClientProvider>
   );
 }
+

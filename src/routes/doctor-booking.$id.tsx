@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@/lib/query";
 import { Download, CalendarDays, Clock, CheckCircle2, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Shell } from "@/components/Shell";
@@ -40,3 +41,4 @@ function BookingDetails(){
   <div className="mt-4 space-y-3"><button disabled={busy} onClick={()=>void pdf()} className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary p-3 font-semibold text-primary-foreground"><Download size={18}/>{busy?(bn?"অপেক্ষা করুন…":"Please wait…"):bn?"PDF নিন":"Download PDF"}</button>{payable&&b.status!=="cancelled"&&<a href={payable} target="_blank" rel="noopener noreferrer" className="block rounded-xl border border-primary p-3 text-center font-semibold">{bn?"ফি দিন":"Pay fee"}</a>}{['requested','confirmed'].includes(b.status)&&new Date(`${b.preferred_date}T${b.preferred_time}+06:00`).getTime()>Date.now()&&<button disabled={busy} onClick={()=>void cancel()} className="w-full rounded-xl border border-red-200 bg-red-50 p-3 text-sm">{bn?"বুকিং বাতিল করুন":"Cancel booking"}</button>}<Link to="/doctor-bookings" className="block p-2 text-center text-sm underline">{bn?"আমার সব বুকিং":"All my bookings"}</Link></div>
  </Shell>;
 }
+

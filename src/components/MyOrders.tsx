@@ -1,7 +1,7 @@
 import { EditableIcon } from "@/lib/presentation";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery } from "@/lib/query";
 import { Copy, Package, Loader2, Check } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -334,3 +334,4 @@ export function MyOrders({ userId }: { userId: string }) {
     </div>
   );
 }
+

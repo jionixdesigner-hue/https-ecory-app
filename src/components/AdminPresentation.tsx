@@ -1,7 +1,8 @@
 import { useSettings } from "@/lib/store";
 import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@/lib/query";
 import { toast } from "sonner";
 import { uploadMedia } from "@/lib/admin-upload";
 import {
@@ -322,3 +323,4 @@ export function OfferLinkEditor() {
  <button type="button" disabled={busy||!dirty} onClick={()=>void save()} className="rounded-lg bg-primary px-4 py-2 text-sm disabled:opacity-50">{busy?"সেভ হচ্ছে…":"অফার বার সেভ করুন"}</button>
  </section>;
 }
+

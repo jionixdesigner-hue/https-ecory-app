@@ -8,7 +8,8 @@ import { AdminPresentation, OfferLinkEditor } from "@/components/AdminPresentati
 import { loginIdentity } from "@/lib/customer-identity";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@/lib/query";
 import { toast } from "sonner";
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
 import {
@@ -1394,23 +1395,14 @@ function Categories() {
           inv("categories");
         }}
         render={(c) => (
-          <div className="flex items-center justify-between gap-2 text-sm">
-            <span className="font-bold">
-              {c.name_bn}{" "}
-              <span className="font-normal text-muted-foreground">
-                ({c.key}){!c.visible && " · লুকানো"}
-              </span>
+          <div className="flex min-w-0 flex-1 items-center justify-between gap-3 text-sm">
+            <span className="min-w-0 flex-1 break-words font-bold">
+              {c.name_bn}{" "}<span className="font-normal text-muted-foreground">({c.key}){!c.visible && " · লুকানো"}</span>
             </span>
-            <button
-              className="underline"
-              onClick={() => {
-                const { id: _displayId, ...category } = c;
-                setDraft(category as Row);
-              }}
-            >
-              এডিট
-            </button>
-            <button onClick={() => void removeCategory(c.key)} className="text-destructive underline">মুছুন</button>
+            <div className="ml-auto flex shrink-0 items-center gap-1.5">
+              <button type="button" className="rounded-lg border px-3 py-1.5 font-medium" onClick={() => { const { id: _displayId, ...category } = c; setDraft(category as Row); }}>এডিট</button>
+              <button type="button" onClick={() => void removeCategory(c.key)} className="rounded-lg border border-destructive/25 px-3 py-1.5 text-destructive">মুছুন</button>
+            </div>
           </div>
         )}
       />
@@ -1743,7 +1735,7 @@ function Settings() {
           checked={v["phone_auth_enabled"] === true}
           onChange={(e) => set("phone_auth_enabled", e.target.checked)}
         />
-        ফোন দিয়ে Login/Signup চালু (Cloud phone auth ও SMS provider সেটআপ করার পর)
+        SMS OTP লগইন চালু (SMS provider ও Cloud verification সেটআপ করার পর)
       </label>
       <p className="text-sm font-extrabold sm:col-span-2">যোগাযোগ</p>
       {t("support_phone", "সাধারণ কল নম্বর")}
@@ -2449,3 +2441,4 @@ function AdminCustomers() {
     </section>
   );
 }
+

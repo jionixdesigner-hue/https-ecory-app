@@ -1,5 +1,6 @@
 import {useState} from "react";
-import {useQuery,useQueryClient} from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@/lib/query";
 import {uiClient} from "@/lib/presentation";
 import {BDT} from "@/lib/store";
 import {toast} from "sonner";
@@ -27,3 +28,4 @@ export function AdminPromoCodes(){
  {q.isLoading?<p>লোড হচ্ছে…</p>:q.data?.map(p=><article key={p.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-white p-4"><div><strong>{p.code}</strong><p className="text-sm">{p.discount_type==='percent'?`${p.value}%`:BDT(p.value)} ছাড় · {p.enabled?'চালু':'বন্ধ'} · ব্যবহৃত {p.used_count}{p.max_uses?` / ${p.max_uses}`:''}</p><p className="text-xs">ন্যূনতম {BDT(p.min_subtotal)}{p.expires_at?` · মেয়াদ ${new Date(p.expires_at).toLocaleString('bn-BD')}`:''}</p></div><div className="flex gap-3"><button onClick={()=>edit(p)} className="underline">এডিট</button><button className="text-destructive" onClick={async()=>{if(!confirm('এই প্রোমো কোড মুছবেন?'))return;const r=await uiClient.from('promo_codes').delete().eq('id',p.id);if(r.error)toast.error(r.error.message);else void qc.invalidateQueries({queryKey:['admin-promos']});}}>মুছুন</button></div></article>)}
  </section>;
 }
+

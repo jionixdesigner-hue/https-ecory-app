@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@/lib/query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 
@@ -177,10 +178,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       localStorage.removeItem("ecory-favourites");
       setFavouriteState(merged);
     };
-    supabase.auth.getSession().then(({ data }) => syncAccount(data.session?.user.id ?? null));
+    void supabase.auth.getSession().then(({ data }) => syncAccount(data.session?.user.id ?? null)).catch(() => {});
     const { data: auth } = supabase.auth.onAuthStateChange((event, session) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
-      syncAccount(session?.user.id ?? null);
+      setTimeout(() => { if (active) void syncAccount(session?.user.id ?? null).catch(() => {}); }, 0);
     });
     return () => {
       active = false;
@@ -401,3 +402,4 @@ export function useTable<T extends "posts" | "reviews" | "doctors" | "certificat
 export function contentText(row: Record<string, unknown>, field: string, lang: Lang): string {
   return String((lang === "bn" ? row[field] : row[field + "_en"]) || "");
 }
+

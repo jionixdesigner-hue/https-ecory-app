@@ -11,3 +11,9 @@ verify_jwt = false
 
 [functions.payment-callback]
 verify_jwt = false
+
+
+# Password-only phone registration for now; enable confirmations when SMS OTP is configured.
+[auth.sms]
+enable_signup = true
+enable_confirmations = false

@@ -185,7 +185,7 @@ export function ProductDetails({id, productOverride, offerId, linkedProduct = tr
 
           {variants.length > 0 && (
             <section>
-              <div className="ecory-variant-grid mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+              <div className="ecory-variant-grid mt-2">
                 {variants.map((v) => (
                   <button
                     key={v.id}
@@ -294,3 +294,4 @@ function ProductReviews({ id }: { id: string }) {
     </section>
   );
 }
+

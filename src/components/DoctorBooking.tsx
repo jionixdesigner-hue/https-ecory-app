@@ -1,6 +1,7 @@
 import { bookingDate, bookingTime, bookingStatus } from "@/lib/booking-format";
 import { useState,useEffect } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@/lib/query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
@@ -73,3 +74,4 @@ export function MyDoctorBookings({ bn }: { bn: boolean }) {
     {data.map(b => <div key={b.id} className="rounded-xl border bg-white p-3 text-sm"><strong>{b.patient_name}</strong><p>{contentText(doctors.find(d => d.id === b.doctor_id) || { name: "Doctor", name_en: "Doctor" }, "name", bn ? "bn" : "en")}</p><p>{bookingDate(b.preferred_date,bn)} · {bookingTime(b.preferred_time)}</p><p className="mt-2"><span className={`inline-block rounded-full border px-3 py-1 font-semibold ${b.status === "cancelled" ? "border-red-200 bg-red-50" : b.status === "confirmed" || b.status === "completed" ? "border-green-200 bg-green-50" : "border-amber-200 bg-amber-50"}`}>{bookingStatus(b.status,bn)}</span><span className="ml-2">{bookingStatus(b.payment_status,bn)}</span></p><Link to="/doctor-booking/$id" params={{id:b.id}} className="mt-2 inline-block font-semibold underline">{bn?"বুকিং বিস্তারিত":"Booking details"}</Link>{b.admin_note && <p>{b.admin_note}</p>}</div>)}
   </section>;
 }
+

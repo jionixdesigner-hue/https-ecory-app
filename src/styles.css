@@ -566,3 +566,11 @@
 .ecory-consumer .ecory-back-button { color: #000; }
 .ecory-consumer .ecory-variant-option > span:last-child { color: #4d741c; }
 .ecory-consumer .ecory-variant-option[aria-pressed="true"] > span:last-child { color: #fff; }
+
+
+/* Three compact square choices per visible row; further sizes stay on this row. */
+.ecory-consumer .ecory-variant-grid { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 12px)/3); gap: 6px; overflow-x: auto; padding: 3px 1px 7px; scroll-snap-type: x proximity; overscroll-behavior-x: contain; }
+.ecory-consumer .ecory-variant-grid .ecory-variant-option { min-height: 48px; padding: 6px; border-radius: 8px; text-align: center; scroll-snap-align: start; }
+.ecory-consumer .ecory-variant-grid .ecory-variant-option > span:first-child { font-size: 11px; line-height: 1.35; padding-right: 0; overflow-wrap: anywhere; }
+.ecory-consumer .ecory-variant-grid .ecory-variant-option > span:last-child { font-size: 14px; line-height: 1.35; }
+.ecory-consumer .ecory-variant-grid .ecory-variant-option[aria-pressed="true"]::after { content: none; }

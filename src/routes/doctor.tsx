@@ -2,7 +2,7 @@ import {DoctorProfileMedia} from "@/components/DoctorProfileMedia";
 import {bookingDate} from "@/lib/booking-format";
 import { useState,useEffect } from "react";
 import { toast } from "sonner";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery } from "@/lib/query";
 import { useSession } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { DoctorBooking } from "@/components/DoctorBooking";
@@ -64,3 +64,4 @@ function Doctor(){
  {bookings.data&&<Link to="/doctor-bookings" className="mt-6 block rounded-xl border bg-white px-4 py-3 text-center text-sm font-semibold">{bn?"আমার বুকিং":"My bookings"}</Link>}
  </Shell>;
 }
+

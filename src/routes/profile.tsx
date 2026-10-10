@@ -6,7 +6,8 @@ import { MyOrders } from "@/components/MyOrders";
 import { NumberText } from "@/components/NumberText";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@/lib/query";
 import {
   BadgeCheck,
   ChevronRight,
@@ -833,3 +834,4 @@ function usePendingProfile() {
       });
   }, [user?.id]);
 }
+

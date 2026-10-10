@@ -1,5 +1,5 @@
 import { createContext, useContext, useMemo, useEffect, useState, type ReactNode } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery } from "@/lib/query";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 export const uiClient = supabase as SupabaseClient;
@@ -170,3 +170,4 @@ export function safeOfferLink(value: string) {
     return "";
   }
 }
+

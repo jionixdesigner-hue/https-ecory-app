@@ -1,3 +1,4 @@
+import { DataConnectionNotice } from "./DataConnectionNotice";
 import { configuredMenu,NAV_DEFAULTS } from "@/lib/app-menus";
 import { useReadableText } from "@/lib/use-readable-text";
 import { EditableIcon, FONT_CONTROLS, usePresentation, UploadedIcon } from "@/lib/presentation";
@@ -202,6 +203,7 @@ export function Shell({
         </header>
 
         <main className="overscroll-soft min-h-0 flex-1 overflow-y-auto px-5 pb-6 pt-2">
+          <DataConnectionNotice />
           {children}
         </main>
 
@@ -253,3 +255,4 @@ export function Shell({
     </div>
   );
 }
+

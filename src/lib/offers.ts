@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery } from "@/lib/query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import type { Product } from "@/lib/store";
@@ -39,3 +39,4 @@ export function appOfferTarget(value:string, offers:Offer[]) {
  const match=offers.find(o=>o.link===value||o.id===value||o.product_id===u.pathname.match(/^\/product\/([^/]+)$/)?.[1]);
  return match?{offer:match.id}:null;
 }
+

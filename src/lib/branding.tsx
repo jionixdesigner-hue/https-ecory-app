@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery } from "@/lib/query";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import logo from "@/assets/ecory-logo.png.asset.json";
@@ -52,3 +52,4 @@ export function BrandingHead() {
   }, [data?.favicon]);
   return null;
 }
+

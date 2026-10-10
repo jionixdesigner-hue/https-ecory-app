@@ -2,7 +2,7 @@ import { EditableIcon } from "@/lib/presentation";
 import { createFileRoute } from "@tanstack/react-router";
 import { MapPin, Phone, Navigation } from "lucide-react";
 import { Shell } from "@/components/Shell";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery } from "@/lib/query";
 import { supabase } from "@/integrations/supabase/client";
 import { contentText, useStore } from "@/lib/store";
 import photo from "@/assets/outlet-jashore.png.asset.json";
@@ -89,3 +89,4 @@ function Outlets() {
     </Shell>
   );
 }
+

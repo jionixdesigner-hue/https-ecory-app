@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
+import { initializePushOnFirstOpen } from "./lib/push-notifications";
 import { createRoot } from "react-dom/client";
 import { RouterProvider } from "@tanstack/react-router";
 import { App } from "@capacitor/app";
@@ -20,4 +21,17 @@ if (Capacitor.isNativePlatform()) {
     else void App.exitApp();
   });
 }
-createRoot(document.getElementById("root")!).render(<RouterProvider router={router} />);
+function MobileApp() {
+ useEffect(() => {
+  const attempt=()=>void initializePushOnFirstOpen().catch(error=>console.warn("Push registration pending; use the notification bell to retry",error));
+  const timer=setTimeout(attempt,1000);
+  window.addEventListener("online",attempt);
+  let active=true;
+  let dispose: (()=>void)|undefined;
+  if(Capacitor.isNativePlatform()) void App.addListener("appStateChange",({isActive})=>{if(isActive)attempt();}).then(handle=>{if(active)dispose=()=>void handle.remove();else void handle.remove();});
+  return()=>{active=false;clearTimeout(timer);window.removeEventListener("online",attempt);dispose?.();};
+ },[]);
+ return <RouterProvider router={router} />;
+}
+createRoot(document.getElementById("root")!).render(<MobileApp />);
+

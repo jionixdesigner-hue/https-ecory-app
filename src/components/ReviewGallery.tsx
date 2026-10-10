@@ -1,7 +1,7 @@
 import { EditableIcon } from "@/lib/presentation";
 import { createPortal } from "react-dom";
 import { useEffect, useRef, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery } from "@/lib/query";
 import { Play, X } from "lucide-react";
 import { useStore, pick, contentText } from "@/lib/store";
 import { supabase } from "@/integrations/supabase/client";
@@ -187,3 +187,4 @@ export function ReviewGallery({
     </div>
   );
 }
+

@@ -1,6 +1,6 @@
 import { UploadedIcon, EditableIcon, usePresentation } from "@/lib/presentation";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Search, Camera, Stethoscope, BadgeCheck, HeartPulse, Tags } from "lucide-react";
 import { Shell } from "@/components/Shell";
 import { OfferTicker } from "@/components/OfferTicker";
@@ -140,7 +140,21 @@ function Home() {
     moved: false,
   });
 
+  const lastInteraction = useRef(0);
+  useEffect(() => {
+    setSlide(v => Math.min(v, Math.max(0, BANNERS.length - 1)));
+    if (BANNERS.length < 2) return;
+    const reset = () => { lastInteraction.current = Date.now(); };
+    const timer = setInterval(() => {
+      if (!document.hidden && !drag.current.active && Date.now() - lastInteraction.current >= 3000)
+        setSlide(v => (v + 1) % BANNERS.length);
+    }, 3000);
+    document.addEventListener("visibilitychange", reset);
+    return () => { clearInterval(timer); document.removeEventListener("visibilitychange", reset); };
+  }, [BANNERS.length]);
+
   const onPointerDown = (e: React.PointerEvent) => {
+    lastInteraction.current = Date.now();
     drag.current = { startX: e.clientX, startY: e.clientY, active: true, moved: false };
     (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
   };
@@ -159,6 +173,7 @@ function Home() {
   const onPointerUp = () => {
     if (!drag.current.active) return;
     drag.current.active = false;
+    lastInteraction.current = Date.now();
     if (dragX < -60) setSlide((v) => Math.min(v + 1, BANNERS.length - 1));
     else if (dragX > 60) setSlide((v) => Math.max(v - 1, 0));
     setDragX(0);
@@ -250,7 +265,7 @@ function Home() {
             <button
               key={i}
               aria-label={`Slide ${i + 1}`}
-              onClick={() => setSlide(i)}
+              onClick={() => { lastInteraction.current = Date.now(); setSlide(i); }}
               className={`pointer-events-auto h-1.5 rounded-full transition-all duration-300 ${i === slide ? "w-4 bg-primary" : "w-1.5 bg-muted-foreground/30"}`}
             />
           ))}
@@ -327,3 +342,4 @@ function Home() {
     </Shell>
   );
 }
+

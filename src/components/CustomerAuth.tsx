@@ -5,6 +5,7 @@ import { Link } from "@tanstack/react-router";
 import { Eye, EyeOff, Loader2, Mail, UserRound, MapPin, LockKeyhole } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { requirePhonePasswordSetup } from "@/lib/phone-password-auth";
 import { loginIdentity } from "@/lib/customer-identity";
 import { useSettings, useStore } from "@/lib/store";
 import { BrandImage, useBranding } from "@/lib/branding";
@@ -50,7 +51,7 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
       data: { user },
     } = await supabase.auth.getUser();
     if (user && mode === "up") {
-      const phone = (user.phone || f.phone).replace(/^\+88/, "");
+      const phone = (user.phone || user.user_metadata?.["phone"] || f.phone).replace(/^\+88/, "");
       const { error } = await supabase
         .from("profiles")
         .upsert({
@@ -81,11 +82,11 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
           ? "সঠিক ইমেইল অথবা বাংলাদেশের ফোন নম্বর দিন"
           : "Enter a valid email or Bangladesh phone number",
       );
-    if ("phone" in identity && !settings?.phone_auth_enabled)
+    if ("phone" in identity && method === "otp" && mode === "in" && !settings?.phone_auth_enabled)
       return void toast.error(
         bn
-          ? "ফোন দিয়ে লগইন এখনো চালু হয়নি। ইমেইল ব্যবহার করুন।"
-          : "Phone login is not enabled yet. Please use email.",
+          ? "SMS OTP এখনো চালু হয়নি। নম্বর ও পাসওয়ার্ড দিয়ে লগইন করুন।"
+          : "SMS OTP is not enabled yet. Use your phone number and password.",
       );
     if (sent && !/^\d{6,10}$/.test(token))
       return void toast.error(bn ? "পাঠানো OTP লিখুন" : "Enter the OTP you received");
@@ -107,6 +108,7 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
       return void toast.error(bn ? "সঠিক মোবাইল নম্বর দিন" : "Enter a valid mobile number");
     setBusy(true);
     try {
+      if (!sent && "phone" in identity && mode === "up" && !settings?.phone_auth_enabled) await requirePhonePasswordSetup();
       if (sent) {
         const { error } = await supabase.auth.verifyOtp(
           "phone" in identity
@@ -119,6 +121,7 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
         setDestination(identity);
         const options = {
           data: {
+            phone_verification_mode: "phone" in identity ? (settings?.phone_auth_enabled ? "otp_requested" : "password_only_unverified") : "not_applicable",
             full_name: f.name.trim(),
             phone: "phone" in identity ? identity.phone : f.phone,
             address: f.address.trim(),
@@ -206,7 +209,7 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
           void submit();
         }}
       >
-        {mode === "in" && !sent && (
+        {mode === "in" && !sent && settings?.phone_auth_enabled && (
           <div
             className="ecory-auth-tabs grid grid-cols-2 gap-1 bg-muted p-1"
             role="tablist"
@@ -430,3 +433,4 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
     </div>
   );
 }
+
