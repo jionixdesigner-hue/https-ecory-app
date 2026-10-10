@@ -209,7 +209,7 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
           void submit();
         }}
       >
-        {mode === "in" && !sent && settings?.phone_auth_enabled && (
+        {mode === "in" && !sent && (
           <div
             className="ecory-auth-tabs grid grid-cols-2 gap-1 bg-muted p-1"
             role="tablist"
@@ -221,10 +221,16 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
                 type="button"
                 role="tab"
                 aria-selected={method === m}
-                onClick={() => setMethod(m)}
+                onClick={() => {
+                  if (m === "otp" && !settings?.phone_auth_enabled) {
+                    toast.info(bn ? "OTP পরে চালু হবে। এখন নম্বর ও পাসওয়ার্ড ব্যবহার করুন।" : "OTP will be enabled later. Use your number and password for now.");
+                    return;
+                  }
+                  setMethod(m);
+                }}
                 className={`ecory-auth-tab py-2.5 text-sm font-bold ${method === m ? "bg-primary text-ink" : ""}`}
               >
-                {m === "otp" ? "OTP" : bn ? "পাসওয়ার্ড" : "Password"}
+                {m === "otp" ? (settings?.phone_auth_enabled ? "OTP" : bn ? "OTP · পরে চালু হবে" : "OTP · Coming soon") : bn ? "পাসওয়ার্ড" : "Password"}
               </button>
             ))}
           </div>
