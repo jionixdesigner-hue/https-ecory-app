@@ -9,7 +9,7 @@ INSTALL
 CHANGES
 - First Android app opening requests notification permission automatically, when permission is still available to request. Previously denied permissions require Android Settings. Installing alone cannot display a popup before the app is opened. Delivery still depends on native FCM/device registration and backend push configuration.
 - Shared network/auth timeout, public-content cache, retry notice, and old WebView device-ID fallback reduce endless loading. No private account/order content is persisted by this cache.
-- Email/phone + password form, with phone backend configuration check. OTP tab remains visible as Coming soon until its admin setting is enabled. Password login is the default.
+- Email/phone + password form, with phone backend configuration check. OTP and Password login tabs remain visible and selectable. OTP opens its login form; sending phone OTP is blocked until the SMS OTP admin setting/provider is configured. Password login is the default.
 - Hero banner advances every 3 seconds, preserves swipe and pauses when the app is hidden or the user is interacting.
 - Admin category Edit/Delete actions aligned in a consistent action group.
 - Compact square file buttons: three visible in one row; additional choices scroll horizontally instead of wrapping.
