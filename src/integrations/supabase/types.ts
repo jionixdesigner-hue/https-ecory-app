@@ -580,12 +580,14 @@ export type Database = {
           body_bn: string
           body_en: string
           created_at: string
+          dispatched_at: string | null
           expires_at: string | null
           id: string
           kind: string
           link: string
           published: boolean
           starts_at: string
+          tip_slot: string | null
           title_bn: string
           title_en: string
         }
@@ -593,12 +595,14 @@ export type Database = {
           body_bn: string
           body_en?: string
           created_at?: string
+          dispatched_at?: string | null
           expires_at?: string | null
           id?: string
           kind: string
           link?: string
           published?: boolean
           starts_at?: string
+          tip_slot?: string | null
           title_bn: string
           title_en?: string
         }
@@ -606,16 +610,51 @@ export type Database = {
           body_bn?: string
           body_en?: string
           created_at?: string
+          dispatched_at?: string | null
           expires_at?: string | null
           id?: string
           kind?: string
           link?: string
           published?: boolean
           starts_at?: string
+          tip_slot?: string | null
           title_bn?: string
           title_en?: string
         }
         Relationships: []
+      }
+      notification_push_claims: {
+        Row: {
+          claimed_at: string
+          device_id: string
+          message_id: string
+        }
+        Insert: {
+          claimed_at?: string
+          device_id: string
+          message_id: string
+        }
+        Update: {
+          claimed_at?: string
+          device_id?: string
+          message_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_push_claims_device_id_fkey"
+            columns: ["device_id"]
+            isOneToOne: false
+            referencedRelation: "push_devices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notification_push_claims_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "notification_messages"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       notification_settings: {
         Row: {
@@ -1321,6 +1360,13 @@ export type Database = {
       cancel_doctor_booking: { Args: { p_booking: string }; Returns: boolean }
       claim_daily_push_devices: {
         Args: never
+        Returns: {
+          id: string
+          token: string
+        }[]
+      }
+      claim_message_push_devices: {
+        Args: { _message_id: string }
         Returns: {
           id: string
           token: string
