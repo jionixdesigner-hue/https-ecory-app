@@ -19,7 +19,7 @@ export function OrderItemRow({
   onVariant?: (variantId: string) => void;
   onRemove: () => void;
   extra?: React.ReactNode;
-  offerId?: string;
+  offerId?: string | undefined;
 }) {
   const { lang } = useStore();
   const destination=offerId?{to:"/offers" as const,search:{offer:offerId}}:{to:"/product/$id" as const,params:{id:product.id}};
