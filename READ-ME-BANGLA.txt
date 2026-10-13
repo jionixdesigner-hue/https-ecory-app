@@ -1,0 +1,48 @@
+Ecory — Daily Repeat Notification Update
+
+এই ZIP সম্পূর্ণ project নয়; নিচের matching files replace/add করবেন।
+
+১. GitHub
+ZIP Extract করুন। src/components/AdminNotifications.tsx এবং
+supabase/functions/daily-notifications/index.ts matching path-এ replace করুন।
+supabase/migrations/20261010180000_daily_repeat_notifications.sql ও setup/daily-repeat-notifications.sql add করুন।
+পুরোনো অন্য ফাইল বা folder মুছবেন না। Commit করুন।
+
+২. Database
+Lovable project → Cloud → SQL Editor খুলুন। setup/daily-repeat-notifications.sql-এর সম্পূর্ণ code নতুন query-তে paste করে Run করুন।
+আগের query text delete করে database tables মুছবেন না। এই SQL পুনরায় Run করা নিরাপদ; পুরোনো messages একবারের schedule হিসেবেই থাকবে।
+
+৩. Server function (আলাদা deployment প্রয়োজন)
+GitHub sync হওয়ার পরে updated daily-notifications function deploy করতে হবে।
+Lovable Cloud backend-এর ক্ষেত্রে নিজের Supabase CLI account দিয়ে deployment 403 হলে সেটি দিয়ে চেষ্টা চালিয়ে যাবেন না।
+Lovable-তে DEPLOY-PROMPT.txt-এর নির্দেশনা দিন। Agent deployment credit চাইতে পারে; credit না থাকলে backend deployment বাকি থাকবে।
+FCM_SERVICE_ACCOUNT_JSON এবং NOTIFICATION_CRON_SECRET একই রাখবেন। verify_jwt=false রাখবেন; function নিজেই admin/cron authorization যাচাই করে।
+বর্তমান ecory-notification-check প্রতি মিনিটের cron চালু রাখবেন। নতুন duplicate cron প্রয়োজন নেই।
+
+৪. Admin UI
+Lovable Publish/Update করুন। ecory.app/admin refresh করুন।
+Notification → Health Tips অথবা Offer → পাঠানোর নিয়ম → প্রতিদিন পাঠান।
+সময় বাংলাদেশ সময় অনুযায়ী দিন। চাইলে শেষের সময় দিন; খালি থাকলে প্রতিদিন চলবে।
+সেভ / Schedule করুন চাপুন। স্বয়ংক্রিয় Schedule চালু checkbox ON রাখুন।
+আগের মেসেজে Edit → প্রতিদিন পাঠান বেছে Save করলেও recurring করা যাবে।
+
+নিয়ম
+- Daily: একই message একই registered device-এ বাংলাদেশ তারিখ অনুযায়ী দিনে একবার।
+- একবার পাঠান: আগের মতো একই message একই registered device-এ মোট একবার।
+- এখনই পাঠান: manual push; Daily হলে আজকের occurrence হিসেবেই ধরা হয়। পরে আজ আর automatic দ্বিতীয়বার যাবে না।
+- Edit করে Save: পরের push-এ নতুন লেখা; আজ আগে পাওয়া ফোনে আবার যাবে না।
+- বন্ধ করুন/Delete: ভবিষ্যতের পাঠানো বন্ধ। ইতিমধ্যে পাঠানো push ফেরত আসে না।
+- Daily সময় পেরিয়ে গেলে নতুন template আগামী দিন থেকে পাঠাবে।
+- Cron প্রতি মিনিটে একটি due message পাঠানোর চেষ্টা করে; একসঙ্গে কয়েকটি হলে পরের মিনিটগুলোতে যায়। নির্ধারিত সময়ের সঙ্গে সামান্য দেরি হতে পারে।
+- ২ ঘণ্টার বেশি পুরোনো occurrence বাদ যায়; সার্ভার দীর্ঘ সময় বন্ধ থাকলে পুরোনো tips পরে পাঠানো হয় না।
+- নতুন APK প্রয়োজন নেই; বর্তমান APK-এর push registration/permission অবশ্যই কার্যকর হতে হবে।
+- sent মানে Firebase accepted; ফোনে banner প্রদর্শনের receipt নয়। এই update আলাদা ফোনের delivery সমস্যা সমাধানের নিশ্চয়তা দেয় না।
+
+Verification
+SQL engine-এ migration twice, daily due, same-day duplicate, next-day occurrence, pause, expiry, future time, once compatibility ও RPC permissions পরীক্ষা সফল।
+Mock server tests, TypeScript check ও Android web build সফল। Live server deployment ও বাস্তব ফোন delivery পরীক্ষা করা হয়নি।
+
+প্রথম live test
+Admin থেকে নতুন test message Daily mode-এ ৫ মিনিট পরের সময় দিয়ে Save করুন।
+Automatic Schedule ON রেখে নির্ধারিত সময়ের পরে সাম্প্রতিক push delivery → ফলাফল Refresh করুন দেখুন।
+আগে এখনই পাঠান চাপলে ওই Daily message আজ আর automatic যাবে না।
