@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.17"
   }
   public: {
     Tables: {
@@ -580,12 +580,15 @@ export type Database = {
           body_bn: string
           body_en: string
           created_at: string
+          daily_time: string | null
           dispatched_at: string | null
           expires_at: string | null
           id: string
           kind: string
+          last_daily_dispatch: string | null
           link: string
           published: boolean
+          schedule_mode: string
           starts_at: string
           tip_slot: string | null
           title_bn: string
@@ -595,12 +598,15 @@ export type Database = {
           body_bn: string
           body_en?: string
           created_at?: string
+          daily_time?: string | null
           dispatched_at?: string | null
           expires_at?: string | null
           id?: string
           kind: string
+          last_daily_dispatch?: string | null
           link?: string
           published?: boolean
+          schedule_mode?: string
           starts_at?: string
           tip_slot?: string | null
           title_bn: string
@@ -610,18 +616,57 @@ export type Database = {
           body_bn?: string
           body_en?: string
           created_at?: string
+          daily_time?: string | null
           dispatched_at?: string | null
           expires_at?: string | null
           id?: string
           kind?: string
+          last_daily_dispatch?: string | null
           link?: string
           published?: boolean
+          schedule_mode?: string
           starts_at?: string
           tip_slot?: string | null
           title_bn?: string
           title_en?: string
         }
         Relationships: []
+      }
+      notification_occurrence_claims: {
+        Row: {
+          claimed_at: string
+          device_id: string
+          message_id: string
+          occurrence_date: string
+        }
+        Insert: {
+          claimed_at?: string
+          device_id: string
+          message_id: string
+          occurrence_date: string
+        }
+        Update: {
+          claimed_at?: string
+          device_id?: string
+          message_id?: string
+          occurrence_date?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_occurrence_claims_device_id_fkey"
+            columns: ["device_id"]
+            isOneToOne: false
+            referencedRelation: "push_devices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notification_occurrence_claims_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "notification_messages"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       notification_push_claims: {
         Row: {
@@ -1372,6 +1417,13 @@ export type Database = {
           token: string
         }[]
       }
+      claim_notification_occurrence_devices: {
+        Args: { _message_id: string; _occurrence_key: string }
+        Returns: {
+          id: string
+          token: string
+        }[]
+      }
       complete_gateway_payment: {
         Args: { _session_id: string; _transaction_id: string }
         Returns: undefined
@@ -1386,6 +1438,14 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      next_due_notification_push: {
+        Args: never
+        Returns: {
+          message_id: string
+          occurrence_key: string
+          scheduled_for: string
+        }[]
       }
       place_offer_order: {
         Args: {
