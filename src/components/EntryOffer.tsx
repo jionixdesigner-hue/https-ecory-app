@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { X, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useOffers } from "@/lib/offers";
 import { usePresentation } from "@/lib/presentation";
 import { useStore, BDT } from "@/lib/store";
@@ -25,48 +26,25 @@ export function EntryOffer() {
   }, [cfg?.enabled, key, !!offer]);
   const close = () => {
     setOpen(false);
-    try {
-      sessionStorage.setItem(key, "seen");
-    } catch {}
+    try { sessionStorage.setItem(key, "seen"); } catch {}
   };
   if (!open || !offer || !cfg?.enabled) return null;
   return (
-    <aside
-      role="dialog"
-      aria-label={bn ? "বিশেষ অফার" : "Special offer"}
-      className="ecory-entry-offer"
-    >
-      <button
-        onClick={close}
-        aria-label={bn ? "বন্ধ করুন" : "Close"}
-        className="absolute right-2 top-2 rounded-full bg-black/5 p-1.5"
-      >
-        <X size={15} />
-      </button>
-      <Link
-        to="/offers"
-        search={{ offer: offer.id }}
-        onClick={close}
-        className="flex items-center gap-3 pr-5"
-      >
-        <img
-          src={offer.image}
-          alt=""
-          className="h-24 w-20 shrink-0 rounded-2xl bg-white/70 object-contain"
-        />
-        <div className="min-w-0">
-          <p className="text-[10px] font-semibold uppercase tracking-wider">
-            {bn ? "আপনার জন্য বিশেষ অফার" : "A special offer for you"}
-          </p>
-          <h2 className="mt-1 text-sm font-semibold leading-snug">
-            {bn ? offer.title_bn : offer.title_en || offer.title_bn}
-          </h2>
-          <p className="mt-2 flex items-center gap-2">
-            <strong className="text-lg text-primary">{BDT(offer.price ?? 0)}</strong>
-            <ArrowUpRight size={18} />
-          </p>
+    <Dialog open={open} onOpenChange={(value) => { if (!value) close(); }}>
+      <DialogContent aria-describedby={undefined} className="ecory-entry-offer">
+        <p className="pr-8 text-sm font-semibold text-primary">{bn ? "আপনার জন্য বিশেষ অফার" : "A special offer for you"}</p>
+        <Link to="/offers" search={{ offer: offer.id }} onClick={close} className="block aspect-square w-full overflow-hidden rounded-2xl bg-white">
+          <img src={offer.image} alt={bn ? offer.title_bn : offer.title_en || offer.title_bn} className="h-full w-full object-contain p-3" />
+        </Link>
+        <DialogTitle className="text-xl font-semibold leading-snug">{bn ? offer.title_bn : offer.title_en || offer.title_bn}</DialogTitle>
+        <div className="flex flex-wrap items-baseline gap-3">
+          <strong className="text-3xl font-bold text-primary">{BDT(offer.price ?? 0)}</strong>
+          {offer.old_price != null && offer.price != null && offer.old_price > offer.price && <del className="text-lg text-black">{BDT(offer.old_price)}</del>}
         </div>
-      </Link>
-    </aside>
+        <Link to="/offers" search={{ offer: offer.id }} onClick={close} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-base font-semibold text-white">
+          {bn ? "অফার দেখুন ও অর্ডার করুন" : "View offer & order"}<ArrowUpRight size={20} />
+        </Link>
+      </DialogContent>
+    </Dialog>
   );
 }
