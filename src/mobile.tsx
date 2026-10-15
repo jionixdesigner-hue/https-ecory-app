@@ -14,24 +14,57 @@ Object.assign(RootRoute.options, {
   shellComponent: ({ children }: { children: ReactNode }) => <>{children}</>,
 });
 const router = getRouter();
-void initializeNotificationLinks(path => { void router.navigate({ to: path }).catch(error => console.error("Notification navigation failed", error)); });
+void initializeNotificationLinks((path) => {
+  void router
+    .navigate({ to: path })
+    .catch((error) => console.error("Notification navigation failed", error));
+});
+function openAppLink(raw: string) {
+  try {
+    const u = new URL(raw);
+    if (
+      u.protocol !== "https:" ||
+      u.hostname !== "ecory.app" ||
+      !/^\/(track|doctor-booking\/[^/]+|doctor-bookings|offers|product\/[^/]+)\/?$/.test(u.pathname)
+    )
+      return;
+    void router.navigate({ to: u.pathname + u.search });
+  } catch {}
+}
 if (Capacitor.isNativePlatform()) {
+  void App.addListener("appUrlOpen", ({ url }) => openAppLink(url));
+  void App.getLaunchUrl().then((value) => {
+    if (value?.url) openAppLink(value.url);
+  });
   void App.addListener("backButton", ({ canGoBack }) => {
-    if (canGoBack) router.history.back();
+    if (router.history.canGoBack()) router.history.back();
     else void App.exitApp();
   });
 }
 function MobileApp() {
- useEffect(() => {
-  const attempt=()=>void initializePushOnFirstOpen().catch(error=>console.warn("Push registration pending; use the notification bell to retry",error));
-  const timer=setTimeout(attempt,1000);
-  window.addEventListener("online",attempt);
-  let active=true;
-  let dispose: (()=>void)|undefined;
-  if(Capacitor.isNativePlatform()) void App.addListener("appStateChange",({isActive})=>{if(isActive)attempt();}).then(handle=>{if(active)dispose=()=>void handle.remove();else void handle.remove();});
-  return()=>{active=false;clearTimeout(timer);window.removeEventListener("online",attempt);dispose?.();};
- },[]);
- return <RouterProvider router={router} />;
+  useEffect(() => {
+    const attempt = () =>
+      void initializePushOnFirstOpen().catch((error) =>
+        console.warn("Push registration pending; use the notification bell to retry", error),
+      );
+    const timer = setTimeout(attempt, 1000);
+    window.addEventListener("online", attempt);
+    let active = true;
+    let dispose: (() => void) | undefined;
+    if (Capacitor.isNativePlatform())
+      void App.addListener("appStateChange", ({ isActive }) => {
+        if (isActive) attempt();
+      }).then((handle) => {
+        if (active) dispose = () => void handle.remove();
+        else void handle.remove();
+      });
+    return () => {
+      active = false;
+      clearTimeout(timer);
+      window.removeEventListener("online", attempt);
+      dispose?.();
+    };
+  }, []);
+  return <RouterProvider router={router} />;
 }
 createRoot(document.getElementById("root")!).render(<MobileApp />);
-

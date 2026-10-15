@@ -280,6 +280,7 @@ function Checkout() {
       throw new Error(
         bn ? "অর্ডার সম্পন্ন হয়নি। আবার চেষ্টা করুন।" : "Could not create order. Please retry.",
       );
+    void supabase.functions.invoke("customer-sms", {body:{order_code:data,phone:payload._phone}}).catch(()=>{});
     return data as string;
   };
   const startPayment = async (method: "bkash" | "online" | "nagad") => {
@@ -726,3 +727,4 @@ function Checkout() {
     </Shell>
   );
 }
+

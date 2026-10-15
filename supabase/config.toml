@@ -18,6 +18,12 @@ verify_jwt = false
 enable_signup = true
 enable_confirmations = false
 
-[functions.daily-notifications]
-# Function validates admin bearer or server-only cron secret itself.
+
+[functions.doctor-payment-start]
+verify_jwt = false
+
+[functions.doctor-payment-callback]
+verify_jwt = false
+
+[functions.customer-sms]
 verify_jwt = false

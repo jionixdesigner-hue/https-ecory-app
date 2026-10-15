@@ -70,7 +70,7 @@ export function Shell({
   const goBack = () => {
     if (onBack) return onBack();
     if (router.history.canGoBack()) router.history.back();
-    else void router.navigate({ to: "/products", search: { category: undefined } });
+    else void router.navigate({ to: "/", replace: true });
   };
   const count = cart.reduce((a, c) => a + c.qty, 0);
   const nav = configuredMenu(ui?.nav_items,NAV_DEFAULTS).filter(x=>x.visible).map(x=>({ ...x,iconSource:x.icon,to:x.target, label:lang==="bn"?x.bn:x.en,icon:({home:Home,cart:ShoppingCart,products:ShoppingBag,doctor:Stethoscope,profile:UserRound} as Record<string,typeof Home>)[x.id]||ShoppingBag }));
@@ -155,7 +155,7 @@ export function Shell({
             </Sheet>
           )}
           {title ? (
-            <h1 className="min-w-0 flex-1 truncate text-center text-base font-bold">{title}</h1>
+            <span className="min-w-0 flex-1" aria-hidden="true" />
           ) : (
             <Link to="/" className="flex min-w-0 flex-1 justify-center">
               <BrandImage
@@ -255,4 +255,5 @@ export function Shell({
     </div>
   );
 }
+
 

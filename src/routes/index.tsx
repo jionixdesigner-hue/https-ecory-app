@@ -1,3 +1,4 @@
+import {EntryOffer} from "@/components/EntryOffer";
 import { UploadedIcon, EditableIcon, usePresentation } from "@/lib/presentation";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
@@ -271,7 +272,7 @@ function Home() {
           ))}
         </div>
       </section>
-      <OfferTicker />
+      <EntryOffer /><OfferTicker />
 
       <div className="mt-4 grid grid-cols-2 gap-2">
         {shortcuts.map((x) => (
@@ -342,4 +343,5 @@ function Home() {
     </Shell>
   );
 }
+
 

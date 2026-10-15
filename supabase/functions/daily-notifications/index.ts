@@ -72,6 +72,19 @@ Deno.serve(async (request) => {
       });
       if (roleError || !admin) return json({ error: "Admin access required" }, 403);
     }
+    // The existing minute cron also drains the customer SMS outbox. No duplicate job needed.
+    if (cron && cronSecret) {
+      try {
+        await fetch(`${url}/functions/v1/customer-sms`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-cron-secret": cronSecret },
+          body: "{}",
+          signal: AbortSignal.timeout(20000),
+        });
+      } catch {
+        /* SMS records stay in the private outbox for inspection. */
+      }
+    }
     const input = await request.json().catch(() => ({}));
     const requestedId = input.message_id;
     if (

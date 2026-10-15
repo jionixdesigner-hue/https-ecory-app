@@ -1,14 +1,178 @@
 import { bookingDate, bookingTime, bookingTimestamp, bookingStatus } from "@/lib/booking-format";
 import { useQueryClient } from "@tanstack/react-query";
 import { useQuery } from "@/lib/query";
-import { supabase } from "@/integrations/supabase/client";
+import { uiClient } from "@/lib/presentation";
 import { BDT, useTable } from "@/lib/store";
 import { toast } from "sonner";
+import { useState } from "react";
+type Booking = {
+  id: string;
+  doctor_id: string;
+  patient_name: string;
+  phone: string;
+  patient_age: number | null;
+  concern: string;
+  address: string;
+  consultation_mode: string;
+  preferred_date: string | null;
+  preferred_time: string | null;
+  status: string;
+  payment_status: string;
+  admin_note: string;
+  serial_number: string;
+  sms_note: string;
+  fee: number | null;
+  created_at: string;
+};
 export function AdminDoctorBookings() {
- const client=useQueryClient();
- const {data:doctors=[]}=useTable("doctors");
- const {data=[],error,isLoading}=useQuery({queryKey:["admin-doctor-bookings"],queryFn:async()=>{const r=await supabase.from("doctor_bookings").select("*").order("created_at",{ascending:false});if(r.error)throw r.error;return r.data;}});
- async function save(e:React.FormEvent<HTMLFormElement>,id:string){e.preventDefault();const f=new FormData(e.currentTarget);const r=await supabase.from("doctor_bookings").update({status:String(f.get("status")),payment_status:String(f.get("payment")),admin_note:String(f.get("note")||""),preferred_date:String(f.get("date")),preferred_time:String(f.get("time"))}).eq("id",id);if(r.error)return void toast.error(r.error.message);toast.success("Booking updated");await client.invalidateQueries({queryKey:["admin-doctor-bookings"]});}
- return <section className="mt-8 space-y-3"><h3 className="text-lg font-bold">Doctor Booking Requests</h3>{isLoading&&<p>Loading…</p>}{error&&<p>Booking table লোড হয়নি। নতুন SQL চালিয়ে Refresh করুন।</p>}{!isLoading&&!error&&!data.length&&<p>কোনো Booking request নেই।</p>}{data.map(b=><details key={b.id} className="rounded-xl border bg-white text-sm"><summary className="cursor-pointer p-3"><span className="font-semibold">{b.patient_name}</span><span className="ml-2 inline-block rounded-full bg-primary-soft px-2 py-0.5 text-xs">{bookingStatus(b.status,true)}</span><span className="mt-1 block text-xs">{doctors.find(d=>d.id===b.doctor_id)?.name} · {b.consultation_mode==="in_person"?"সরাসরি":"ফোনে"} · {bookingDate(b.preferred_date,true)} · {bookingTime(b.preferred_time)} · {b.fee===0?"বিনামূল্যে":b.fee==null?"—":BDT(b.fee)}</span></summary><form onSubmit={e=>save(e,b.id)} className="space-y-2 border-t p-3"><strong>{b.patient_name} · {b.phone}</strong><p>{b.consultation_mode==="in_person"?"সরাসরি দেখানো":"ফোনে পরামর্শ"}</p><p>Doctor: {doctors.find(d=>d.id===b.doctor_id)?.name || b.doctor_id}</p><p>{bookingDate(b.preferred_date,true)} · {bookingTime(b.preferred_time)} · {b.fee==null?"Fee to confirm":BDT(b.fee)}</p>{b.patient_age!=null&&<p>Age: {b.patient_age}</p>}<p className="whitespace-pre-line">ঠিকানা: {b.address||"—"}</p><p className="whitespace-pre-line">{b.concern}</p><p className="text-xs">Booking: {bookingTimestamp(b.created_at,true)}</p><div className="grid grid-cols-2 gap-3"><label>তারিখ<input name="date" type="date" required defaultValue={b.preferred_date} className="mt-1 w-full border p-2" /></label><label>সময়<input name="time" type="time" required defaultValue={b.preferred_time.slice(0,5)} className="mt-1 w-full border p-2" /></label></div><div className="flex flex-wrap gap-3"><label>Status <select name="status" defaultValue={b.status} className="border p-2">{['requested','confirmed','completed','cancelled'].map(x=><option key={x} value={x}>{{requested:'অনুরোধ জমা',confirmed:'গ্রহণ করা হয়েছে',completed:'সম্পন্ন',cancelled:'বাতিল'}[x]}</option>)}</select></label><label>Verified payment <select name="payment" defaultValue={b.payment_status} className="border p-2">{['unpaid','paid','free'].map(x=><option key={x}>{x}</option>)}</select></label></div><label className="block">Customer-কে দেখানোর note<textarea name="note" maxLength={2000} defaultValue={b.admin_note} className="mt-1 w-full border p-2" /></label><button className="rounded-lg bg-primary px-4 py-2 font-bold">Save</button></form></details>)}</section>;
+  const qc = useQueryClient();
+  const { data: doctors = [] } = useTable("doctors");
+  const [busy, setBusy] = useState<string | null>(null);
+  const {
+    data = [],
+    error,
+    isLoading,
+  } = useQuery({
+    queryKey: ["admin-doctor-bookings"],
+    queryFn: async () => {
+      const r = await uiClient
+        .from("doctor_bookings")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (r.error) throw r.error;
+      return r.data as Booking[];
+    },
+  });
+  async function save(e: React.FormEvent<HTMLFormElement>, id: string) {
+    e.preventDefault();
+    if (busy) return;
+    const f = new FormData(e.currentTarget);
+    const date = String(f.get("date") || ""),
+      time = String(f.get("time") || ""),
+      status = String(f.get("status"));
+    if (["confirmed", "completed"].includes(status) && (!date || !time))
+      return void toast.error("নিশ্চিত করতে তারিখ ও সময় দিন");
+    setBusy(id);
+    try {
+      const r = await uiClient
+        .from("doctor_bookings")
+        .update({
+          status,
+          preferred_date: date || null,
+          preferred_time: time || null,
+          serial_number: String(f.get("serial") || "").trim(),
+          admin_note: String(f.get("note") || ""),
+          sms_note: String(f.get("sms_note") || ""),
+        })
+        .eq("id", id)
+        .select("id");
+      if (r.error || !r.data?.length) throw Error(r.error?.message || "সেভ হয়নি");
+      await qc.invalidateQueries({ queryKey: ["admin-doctor-bookings"] });
+      await qc.invalidateQueries({ queryKey: ["doctor-booking", id] });
+      toast.success("Booking সেভ হয়েছে। SMS চালু থাকলে queue থেকে পাঠানো হবে।");
+      void uiClient.functions.invoke("customer-sms", { body: {} });
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setBusy(null);
+    }
+  }
+  const input = "mt-1 w-full rounded-lg border p-2";
+  return (
+    <section className="mt-6 space-y-3">
+      <h3 className="font-semibold">Doctor booking / Serial ও Schedule</h3>
+      {isLoading && <p>Loading…</p>}
+      {error && <p>Booking লোড হয়নি। SQL update পরীক্ষা করুন।</p>}
+      {data.map((b) => (
+        <details key={b.id} className="rounded-xl border bg-white text-sm">
+          <summary className="cursor-pointer p-3">
+            <span className="font-semibold">{b.patient_name}</span>
+            <span className="ml-2 rounded-full bg-primary-soft px-2 py-1 text-xs">
+              {bookingStatus(b.status, true)}
+            </span>
+            <p className="mt-1 text-xs">
+              {doctors.find((d) => d.id === b.doctor_id)?.name} ·{" "}
+              {b.consultation_mode === "phone" ? "ফোনে" : "সরাসরি"} ·{" "}
+              {b.fee === 0 ? "বিনামূল্যে" : BDT(b.fee || 0)} ·{" "}
+              {bookingStatus(b.payment_status, true)}
+            </p>
+            <p className="mt-1 text-xs">
+              Serial: {b.serial_number || "—"} · {bookingDate(b.preferred_date, true)}{" "}
+              {bookingTime(b.preferred_time)}
+            </p>
+          </summary>
+          <form onSubmit={(e) => void save(e, b.id)} className="space-y-3 border-t p-3">
+            <p>
+              {b.phone} · {b.address}
+            </p>
+            <p>{b.concern}</p>
+            <p className="text-xs">{bookingTimestamp(b.created_at, true)}</p>
+            <div className="grid grid-cols-2 gap-3">
+              <label>
+                Serial
+                <input
+                  name="serial"
+                  maxLength={50}
+                  defaultValue={b.serial_number}
+                  className={input}
+                />
+              </label>
+              <label>
+                অবস্থা
+                <select name="status" defaultValue={b.status} className={input}>
+                  {["requested", "confirmed", "completed", "cancelled"].map((s) => (
+                    <option key={s} value={s}>
+                      {bookingStatus(s, true)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                তারিখ
+                <input
+                  name="date"
+                  type="date"
+                  defaultValue={b.preferred_date || ""}
+                  className={input}
+                />
+              </label>
+              <label>
+                সময় (১২ ঘণ্টায় দেখাবে)
+                <input
+                  name="time"
+                  type="time"
+                  defaultValue={b.preferred_time?.slice(0, 5) || ""}
+                  className={input}
+                />
+              </label>
+            </div>
+            <label className="block">
+              রোগীকে দেখানোর নোট
+              <textarea
+                name="note"
+                maxLength={2000}
+                defaultValue={b.admin_note}
+                className={input}
+              />
+            </label>
+            <label className="block">
+              SMS note / reason (English)
+              <textarea
+                name="sms_note"
+                maxLength={250}
+                defaultValue={b.sms_note}
+                className={input}
+              />
+            </label>
+            <p className="text-xs">
+              Payment: {bookingStatus(b.payment_status, true)} — online payment server-এ যাচাই হয়।
+            </p>
+            <button disabled={!!busy} className="rounded-lg bg-primary px-4 py-2 text-white">
+              {busy === b.id ? "সেভ হচ্ছে…" : "Schedule / Status সেভ করুন"}
+            </button>
+          </form>
+        </details>
+      ))}
+    </section>
+  );
 }
-

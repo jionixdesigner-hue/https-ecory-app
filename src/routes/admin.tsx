@@ -1,4 +1,7 @@
-import {AdminDoctorMedia} from "@/components/AdminDoctorMedia";
+import { AdminCustomerSms } from "@/components/AdminCustomerSms";
+import { AdminUiNames } from "@/components/AdminUiNames";
+import { AdminEntryOffer } from "@/components/AdminEntryOffer";
+import { AdminDoctorMedia } from "@/components/AdminDoctorMedia";
 import { AdminAppMenus } from "@/components/AdminAppMenus";
 import { AdminPromoCodes } from "@/components/AdminPromoCodes";
 import { Tags, ChevronLeft } from "lucide-react";
@@ -369,9 +372,23 @@ function Panel({ email }: { email: string }) {
   return (
     <div className="ecory-admin">
       <div className="admin-frame">
-        <button type="button" className="admin-action mb-3 self-start" onClick={() => setTab("dash")} aria-label="অ্যাডমিনে ফিরে যান"><ChevronLeft size={18} />ফিরে যান</button>
+        <AdminUiNames />
+        <button
+          type="button"
+          className="admin-action mb-3 self-start"
+          onClick={() => setTab("dash")}
+          aria-label="অ্যাডমিনে ফিরে যান"
+        >
+          <ChevronLeft size={18} />
+          ফিরে যান
+        </button>
         <header className="admin-header">
-          <button type="button" onClick={() => setTab("dash")} className="admin-brand text-left" aria-label="অ্যাডমিন ড্যাশবোর্ড">
+          <button
+            type="button"
+            onClick={() => setTab("dash")}
+            className="admin-brand text-left"
+            aria-label="অ্যাডমিন ড্যাশবোর্ড"
+          >
             <span className="admin-brand-icon">
               <BrandImage
                 src={branding?.admin_logo}
@@ -425,7 +442,7 @@ function Panel({ email }: { email: string }) {
               })}
             </div>
           </nav>
-          <main className="admin-content" aria-label={activeLabel}>
+          <main className="admin-content" data-admin-scope={tab} aria-label={activeLabel}>
             <div className="admin-section-heading">
               <p className="admin-eyebrow">ইকোরি স্টোর</p>
               <h2>{activeLabel}</h2>
@@ -438,14 +455,44 @@ function Panel({ email }: { email: string }) {
               {tab === "orders" && <Orders />}
               {tab === "customers" && <AdminCustomers />}
               {tab === "notifications" && <AdminNotifications />}
-              {tab === "settings" && <Settings />}
+              {tab === "settings" && (
+                <>
+                  <AdminCustomerSms />
+                  <Settings />
+                </>
+              )}
               {tab === "promos" && <AdminPromoCodes />}
-              {tab === "branding" && <div className="space-y-8"><AdminBranding /><AdminPresentation /></div>}
+              {tab === "branding" && (
+                <div className="space-y-8">
+                  <AdminBranding />
+                  <AdminPresentation />
+                </div>
+              )}
               {tab === "navigation" && <AdminAppMenus key="navigation" section="nav_items" />}
-              {tab === "profile_menu" && <AdminAppMenus key="profile_menu" section="profile_items" />}
+              {tab === "profile_menu" && (
+                <AdminAppMenus key="profile_menu" section="profile_items" />
+              )}
               {tab === "history" && <History />}
-              {(["offers", "posts", "reviews", "certifications", "doctors", "outlets"] as const).map(
-                (t) => tab === t && <div key={t}>{t === "offers" && <OfferLinkEditor />}<Crud table={t} />{t === "doctors" && <><AdminDoctorMedia /><AdminDoctorBookings /></>}</div>,
+              {(
+                ["offers", "posts", "reviews", "certifications", "doctors", "outlets"] as const
+              ).map(
+                (t) =>
+                  tab === t && (
+                    <div key={t}>
+                      {t === "offers" && (
+                        <>
+                          <AdminEntryOffer />
+                          <OfferLinkEditor />
+                        </>
+                      )}
+                      <Crud table={t} />
+                      {t === "doctors" && (
+                        <>
+                          <AdminDoctorBookings />
+                        </>
+                      )}
+                    </div>
+                  ),
               )}
             </div>
           </main>
@@ -597,7 +644,21 @@ function Upload({
           value={value}
           onChange={(e) => onChange(e.target.value)}
         />
-        <p className="text-xs text-black">{(folder.startsWith("products") || folder === "variants") ? "১:১ • ১২০০×১২০০px transparent PNG; label অক্ষত রাখুন" : folder.startsWith("banners") ? "২.১৫:১ • ১২৯০×৬০০px; মূল লেখা মাঝের নিরাপদ অংশে রাখুন" : folder === "certifications" ? "মূল document ratio • অন্তত ১৬০০px লম্বা দিক; PDF-ও দেওয়া যাবে" : folder === "posts" ? "১৬:৯ • ১২০০×৬৭৫px cover" : folder === "outlets" ? "৪:৩ • ১২০০×৯০০px" : folder === "reviews" ? "মূল ছবি/ভিডিও ratio অক্ষত; ছবি অন্তত ১২০০px" : "১:১ • ৮০০×৮০০px PNG/JPG"}</p>
+        <p className="text-xs text-black">
+          {folder.startsWith("products") || folder === "variants"
+            ? "১:১ • ১২০০×১২০০px transparent PNG; label অক্ষত রাখুন"
+            : folder.startsWith("banners")
+              ? "২.১৫:১ • ১২৯০×৬০০px; মূল লেখা মাঝের নিরাপদ অংশে রাখুন"
+              : folder === "certifications"
+                ? "মূল document ratio • অন্তত ১৬০০px লম্বা দিক; PDF-ও দেওয়া যাবে"
+                : folder === "posts"
+                  ? "১৬:৯ • ১২০০×৬৭৫px cover"
+                  : folder === "outlets"
+                    ? "৪:৩ • ১২০০×৯০০px"
+                    : folder === "reviews"
+                      ? "মূল ছবি/ভিডিও ratio অক্ষত; ছবি অন্তত ১২০০px"
+                      : "১:১ • ৮০০×৮০০px PNG/JPG"}
+        </p>
         {warn && <p className="text-xs font-semibold text-destructive">{warn}</p>}
       </div>
     </div>
@@ -777,9 +838,17 @@ function Products() {
   const removeProduct = async (id: string, name: string) => {
     if (!confirm(`“${name}” প্রোডাক্ট মুছবেন?`)) return;
     const r = await supabase.from("products").delete().eq("id", id).select("id");
-    if (r.error) return void toast.error(r.error.code === "23503" ? "অন্য record এই Product ব্যবহার করছে। Product editor থেকে Archive করুন।" : r.error.message);
-    if (!r.data?.length) return void toast.error("Product মুছে যায়নি। Admin permission পরীক্ষা করুন।");
-    toast.success("Product মুছে গেছে"); await refetch(); inv("products");
+    if (r.error)
+      return void toast.error(
+        r.error.code === "23503"
+          ? "অন্য record এই Product ব্যবহার করছে। Product editor থেকে Archive করুন।"
+          : r.error.message,
+      );
+    if (!r.data?.length)
+      return void toast.error("Product মুছে যায়নি। Admin permission পরীক্ষা করুন।");
+    toast.success("Product মুছে গেছে");
+    await refetch();
+    inv("products");
   };
   const list = data.filter(
     (p) =>
@@ -803,7 +872,9 @@ function Products() {
               sort: data.length + 1,
             })
           }
-          className={"admin-edit-button " + (`${btn} bg-ink text-background inline-flex items-center gap-1`)}
+          className={
+            "admin-edit-button " + `${btn} bg-ink text-background inline-flex items-center gap-1`
+          }
         >
           <Plus className="h-4 w-4" />
           নতুন প্রোডাক্ট
@@ -852,10 +923,18 @@ function Products() {
                 {!p.in_stock ? " · স্টক নেই" : ""}
               </p>
             </div>
-            <button onClick={() => setEdit(p as Row)} className="admin-edit-button text-sm font-semibold underline">
+            <button
+              onClick={() => setEdit(p as Row)}
+              className="admin-edit-button text-sm font-semibold underline"
+            >
               এডিট
             </button>
-            <button onClick={() => void removeProduct(p.id, p.name_bn)} className="admin-delete-button text-sm text-destructive underline">মুছুন</button>
+            <button
+              onClick={() => void removeProduct(p.id, p.name_bn)}
+              className="admin-delete-button text-sm text-destructive underline"
+            >
+              মুছুন
+            </button>
           </div>
         )}
       />
@@ -951,8 +1030,12 @@ function ProductEditor({ initial, all, onDone }: { initial: Row; all: Row[]; onD
         <Field label="Name (English)">
           <Text v={v["name_en"]} on={(s) => set("name_en", s)} />
         </Field>
-        <Field label="নামের পাশে ছোট ব্যবহার (বাংলা)"><Text v={v["purpose_bn"]} on={(s) => set("purpose_bn", s)} ph="যেমন: হজমের যত্ন" /></Field>
-        <Field label="Short use (English)"><Text v={v["purpose_en"]} on={(s) => set("purpose_en", s)} ph="e.g. Digestive care" /></Field>
+        <Field label="নামের পাশে ছোট ব্যবহার (বাংলা)">
+          <Text v={v["purpose_bn"]} on={(s) => set("purpose_bn", s)} ph="যেমন: হজমের যত্ন" />
+        </Field>
+        <Field label="Short use (English)">
+          <Text v={v["purpose_en"]} on={(s) => set("purpose_en", s)} ph="e.g. Digestive care" />
+        </Field>
         <label className="flex items-center gap-2 text-sm sm:col-span-2">
           <input
             type="checkbox"
@@ -1052,7 +1135,8 @@ function ProductEditor({ initial, all, onDone }: { initial: Row; all: Row[]; onD
                 </button>
                 <button
                   aria-label="মুছুন"
-                  className="admin-delete-button" onClick={() =>
+                  className="admin-delete-button"
+                  onClick={() =>
                     set(
                       "gallery",
                       gallery.filter((g) => g !== x.g),
@@ -1334,8 +1418,11 @@ function Categories() {
     if (!confirm(`“${key}” Category মুছবেন? এর Product-গুলো মুছবে না।`)) return;
     const r = await supabase.from("categories").delete().eq("key", key).select("key");
     if (r.error) return void toast.error(r.error.message);
-    if (!r.data?.length) return void toast.error("Category মুছে যায়নি। Admin permission পরীক্ষা করুন।");
-    toast.success("Category মুছে গেছে"); await refetch(); inv("categories");
+    if (!r.data?.length)
+      return void toast.error("Category মুছে যায়নি। Admin permission পরীক্ষা করুন।");
+    toast.success("Category মুছে গেছে");
+    await refetch();
+    inv("categories");
   };
   return (
     <div className="space-y-3">
@@ -1397,11 +1484,29 @@ function Categories() {
         render={(c) => (
           <div className="flex min-w-0 flex-1 items-center justify-between gap-3 text-sm">
             <span className="min-w-0 flex-1 break-words font-bold">
-              {c.name_bn}{" "}<span className="font-normal text-muted-foreground">({c.key}){!c.visible && " · লুকানো"}</span>
+              {c.name_bn}{" "}
+              <span className="font-normal text-muted-foreground">
+                ({c.key}){!c.visible && " · লুকানো"}
+              </span>
             </span>
             <div className="ml-auto flex shrink-0 items-center gap-1.5">
-              <button type="button" className="admin-edit-button rounded-lg border px-3 py-1.5 font-medium" onClick={() => { const { id: _displayId, ...category } = c; setDraft(category as Row); }}>এডিট</button>
-              <button type="button" onClick={() => void removeCategory(c.key)} className="admin-delete-button rounded-lg border border-destructive/25 px-3 py-1.5 text-destructive">মুছুন</button>
+              <button
+                type="button"
+                className="admin-edit-button rounded-lg border px-3 py-1.5 font-medium"
+                onClick={() => {
+                  const { id: _displayId, ...category } = c;
+                  setDraft(category as Row);
+                }}
+              >
+                এডিট
+              </button>
+              <button
+                type="button"
+                onClick={() => void removeCategory(c.key)}
+                className="admin-delete-button rounded-lg border border-destructive/25 px-3 py-1.5 text-destructive"
+              >
+                মুছুন
+              </button>
             </div>
           </div>
         )}
@@ -1710,8 +1815,10 @@ function Settings() {
     }
     if (!(Number(v["fee_dhaka"]) >= 0) || !(Number(v["fee_outside"]) >= 0))
       return void toast.error("ডেলিভারি চার্জ ঠিক করুন");
-    const {ticker_bn: _bn,ticker_en: _en,ticker_enabled: _enabled,...contactSettings}=v;
-    const { error } = await supabase.from("site_settings").upsert({ ...contactSettings, imo: imoValue, id: 1 } as never);
+    const { ticker_bn: _bn, ticker_en: _en, ticker_enabled: _enabled, ...contactSettings } = v;
+    const { error } = await supabase
+      .from("site_settings")
+      .upsert({ ...contactSettings, imo: imoValue, id: 1 } as never);
     if (error) return void toast.error(error.message);
     toast.success("সেভ হয়েছে");
     setInit(v);
@@ -1838,7 +1945,8 @@ type F = {
 type CT = "offers" | "posts" | "reviews" | "certifications" | "doctors" | "outlets";
 const CFG: Record<CT, { title: string; sortable?: boolean; fields: F[]; note?: string }> = {
   offers: {
-    title: "title_bn", sortable: true,
+    title: "title_bn",
+    sortable: true,
     note: "প্রতিটি অফার একটি স্বতন্ত্র পণ্য। নিজের নাম, ছবি, বিবরণ, অফার মূল্য ও আগের দাম দিন। Order Now সরাসরি অ্যাপের নিজস্ব Checkout খুলবে; অর্ডারের Link লাগে না।",
     fields: [
       { key: "title_bn", label: "অফারের নাম (বাংলা)" },
@@ -1968,7 +2076,10 @@ const CFG: Record<CT, { title: string; sortable?: boolean; fields: F[]; note?: s
       { key: "phone", label: "ফোন" },
       { key: "whatsapp", label: "WhatsApp (8801…)" },
       { key: "consultation_free", label: "ফোনে পরামর্শ বিনামূল্যে", type: "bool" },
-      { key: "consultation_payment_url", label: "Fee payment link (https://…, খালি হলে পরে ফি দেবেন)" },
+      {
+        key: "consultation_payment_url",
+        label: "Fee payment link (https://…, খালি হলে পরে ফি দেবেন)",
+      },
       { key: "consultation_fee", label: "ফোনে পরামর্শ ফি ৳ (0 = বিনামূল্যে)", type: "number" },
       { key: "in_person_free", label: "সরাসরি পরামর্শ বিনামূল্যে", type: "bool" },
       { key: "in_person_fee", label: "সরাসরি ফি ৳ (0 = বিনামূল্যে)", type: "number" },
@@ -1976,14 +2087,31 @@ const CFG: Record<CT, { title: string; sortable?: boolean; fields: F[]; note?: s
       { key: "in_person_schedule_en", label: "In-person schedule (English)", type: "area" },
       { key: "workplace", label: "কর্মস্থল / চেম্বারের ঠিকানা", type: "area" },
       { key: "workplace_en", label: "Workplace / chamber address (English)", type: "area" },
-      { key: "availability", label: "বর্তমান প্রাপ্যতা", type:"select", options:[["unknown","দেখাবেন না"],["online","অনলাইন"],["offline","অফলাইন"]] },
-      { key: "followup_fee", label: "ফলো-আপ ফি ৳ (0 = ফ্রি)", type:"number" },
-      { key: "followup_days", label: "ফলো-আপ কত দিনের মধ্যে", type:"number" },
-      { key: "patients_seen", label: "রোগী দেখেছেন (প্রকৃত সংখ্যা)", type:"number" },
-      { key: "joined_on", label: "যোগদানের তারিখ", type:"date" },
+      {
+        key: "availability",
+        label: "বর্তমান প্রাপ্যতা",
+        type: "select",
+        options: [
+          ["unknown", "দেখাবেন না"],
+          ["online", "অনলাইন"],
+          ["offline", "অফলাইন"],
+        ],
+      },
+      { key: "followup_fee", label: "ফলো-আপ ফি ৳ (0 = ফ্রি)", type: "number" },
+      { key: "followup_days", label: "ফলো-আপ কত দিনের মধ্যে", type: "number" },
+      { key: "patients_seen", label: "রোগী দেখেছেন (প্রকৃত সংখ্যা)", type: "number" },
+      { key: "joined_on", label: "যোগদানের তারিখ", type: "date" },
       { key: "doctor_code", label: "Doctor কোড" },
-      { key: "consultation_minutes", label: "পরামর্শের গড় সময় (মিনিট)", type:"number" },
-      { key: "bmdc_number", label: "BMDC নম্বর (যাচাই করা তথ্য দিন)" },
+      { key: "consultation_minutes", label: "পরামর্শের গড় সময় (মিনিট)", type: "number" },
+      { key: "certification", label: "Certification / পেশাগত সনদ (যাচাই করা)" },
+      { key: "certification_en", label: "Certification (English)" },
+      { key: "certification_image", label: "সনদের ছবি", type: "image" },
+      { key: "training_bn", label: "প্রশিক্ষণ ও পেশাগত অভিজ্ঞতা", type: "area" },
+      { key: "training_en", label: "Training / professional experience (English)", type: "area" },
+      { key: "services_bn", label: "সেবার বিষয়সমূহ", type: "area" },
+      { key: "services_en", label: "Services (English)", type: "area" },
+      { key: "languages_bn", label: "যোগাযোগের ভাষা" },
+      { key: "languages_en", label: "Languages (English)" },
       { key: "bio_bn", label: "Doctor সম্পর্কে (বাংলা)", type: "area" },
       { key: "bio_en", label: "Doctor biography (English)", type: "area" },
       { key: "photo", label: "ছবি", type: "image" },
@@ -2046,17 +2174,35 @@ function Crud({ table }: { table: CT }) {
     if (table === "reviews" && !str(rest["media_url"]))
       return void toast.error("ছবি/ভিডিও লিংক দিন");
     if (table === "offers") {
-      if (!str(rest["title_bn"]).trim() || !str(rest["image"]).trim()) return void toast.error("অফারের বাংলা নাম ও ছবি দিন");
-      if (rest["price"] != null && (!Number.isInteger(Number(rest["price"])) || Number(rest["price"]) <= 0)) return void toast.error("সঠিক অফার মূল্য দিন");
-      if (rest["old_price"] != null && (rest["price"] == null || Number(rest["old_price"]) <= Number(rest["price"]))) return void toast.error("আগের দাম অফার মূল্যের চেয়ে বেশি দিন");
+      if (!str(rest["title_bn"]).trim() || !str(rest["image"]).trim())
+        return void toast.error("অফারের বাংলা নাম ও ছবি দিন");
+      if (
+        rest["price"] != null &&
+        (!Number.isInteger(Number(rest["price"])) || Number(rest["price"]) <= 0)
+      )
+        return void toast.error("সঠিক অফার মূল্য দিন");
+      if (
+        rest["old_price"] != null &&
+        (rest["price"] == null || Number(rest["old_price"]) <= Number(rest["price"]))
+      )
+        return void toast.error("আগের দাম অফার মূল্যের চেয়ে বেশি দিন");
     }
     if (table === "doctors") {
       if (rest["consultation_free"] === true) rest["consultation_fee"] = 0;
-      else if (rest["consultation_fee"] == null || !Number.isInteger(Number(rest["consultation_fee"])) || Number(rest["consultation_fee"]) < 0) return void toast.error("Doctor-এর পরামর্শ ফি দিন অথবা বিনামূল্যে চালু করুন");
+      else if (
+        rest["consultation_fee"] == null ||
+        !Number.isInteger(Number(rest["consultation_fee"])) ||
+        Number(rest["consultation_fee"]) < 0
+      )
+        return void toast.error("Doctor-এর পরামর্শ ফি দিন অথবা বিনামূল্যে চালু করুন");
       rest["consultation_free"] = Number(rest["consultation_fee"]) === 0;
-      if(rest["in_person_free"]===true)rest["in_person_fee"]=0;
-      if(rest["in_person_fee"]!=null&&(!Number.isInteger(Number(rest["in_person_fee"]))||Number(rest["in_person_fee"])<0))return void toast.error("সরাসরি দেখানোর সঠিক ফি দিন");
-      rest["in_person_free"]=rest["in_person_fee"]===0;
+      if (rest["in_person_free"] === true) rest["in_person_fee"] = 0;
+      if (
+        rest["in_person_fee"] != null &&
+        (!Number.isInteger(Number(rest["in_person_fee"])) || Number(rest["in_person_fee"]) < 0)
+      )
+        return void toast.error("সরাসরি দেখানোর সঠিক ফি দিন");
+      rest["in_person_free"] = rest["in_person_fee"] === 0;
     }
     const r = id
       ? await supabase
@@ -2084,8 +2230,11 @@ function Crud({ table }: { table: CT }) {
         if (val === true) next["consultation_fee"] = 0;
         else if (next["consultation_fee"] === 0) next["consultation_fee"] = null;
       }
-      if(table==="doctors"&&k==="in_person_fee")next["in_person_free"]=val===0;
-      if(table==="doctors"&&k==="in_person_free") {if(val===true)next["in_person_fee"]=0;else if(next["in_person_fee"]===0)next["in_person_fee"]=null;}
+      if (table === "doctors" && k === "in_person_fee") next["in_person_free"] = val === 0;
+      if (table === "doctors" && k === "in_person_free") {
+        if (val === true) next["in_person_fee"] = 0;
+        else if (next["in_person_fee"] === 0) next["in_person_fee"] = null;
+      }
       setEdit({ ...edit, v: next });
     };
     return (
@@ -2117,7 +2266,30 @@ function Crud({ table }: { table: CT }) {
               />
             );
           else if (f.type === "number")
-            el = <Text type="number" v={v[f.key]} on={(s) => set(f.key, ((table === "doctors" && ["consultation_fee","in_person_fee","followup_fee","followup_days","patients_seen","consultation_minutes"].includes(f.key)) || table === "offers") && !s.trim() ? null : num(s))} />;
+            el = (
+              <Text
+                type="number"
+                v={v[f.key]}
+                on={(s) =>
+                  set(
+                    f.key,
+                    ((table === "doctors" &&
+                      [
+                        "consultation_fee",
+                        "in_person_fee",
+                        "followup_fee",
+                        "followup_days",
+                        "patients_seen",
+                        "consultation_minutes",
+                      ].includes(f.key)) ||
+                      table === "offers") &&
+                      !s.trim()
+                      ? null
+                      : num(s),
+                  )
+                }
+              />
+            );
           else if (f.type === "date")
             el = <Text type="date" v={v[f.key]} on={(s) => set(f.key, s || null)} />;
           else if (f.type === "image")
@@ -2189,7 +2361,10 @@ function Crud({ table }: { table: CT }) {
         <button onClick={() => setEdit({ init: r, v: r })} className="admin-edit-button underline">
           এডিট
         </button>
-        <button onClick={() => del(r.id)} className="admin-delete-button text-destructive underline">
+        <button
+          onClick={() => del(r.id)}
+          className="admin-delete-button text-destructive underline"
+        >
           মুছুন
         </button>
       </span>
@@ -2199,12 +2374,12 @@ function Crud({ table }: { table: CT }) {
     table === "offers"
       ? { visible: false, sort: data.length + 1, price: null, old_price: null }
       : table === "posts"
-      ? { status: "draft", kind: "article" }
-      : table === "outlets"
-        ? { visible: true, sort: data.length + 1 }
-        : cfg.sortable
-          ? { sort: data.length + 1 }
-          : {};
+        ? { status: "draft", kind: "article" }
+        : table === "outlets"
+          ? { visible: true, sort: data.length + 1 }
+          : cfg.sortable
+            ? { sort: data.length + 1 }
+            : {};
   return (
     <div className="space-y-2">
       {cfg.note && <p className="text-xs text-muted-foreground">{cfg.note}</p>}
@@ -2441,4 +2616,3 @@ function AdminCustomers() {
     </section>
   );
 }
-
