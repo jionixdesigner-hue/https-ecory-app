@@ -1,0 +1,64 @@
+import { uiClient } from "./presentation";
+export type SpinPrize = {
+  id: string;
+  name_bn: string;
+  name_en: string;
+  details_bn: string;
+  details_en: string;
+  image: string;
+  link: string;
+  kind: "offer" | "gift" | "fixed" | "percent" | "delivery";
+  value: number;
+  minimum: number;
+  weight: number;
+};
+export type SpinConfig = {
+  enabled: boolean;
+  campaign: string;
+  title_bn: string;
+  title_en: string;
+  subtitle_bn: string;
+  subtitle_en: string;
+  logo: string;
+  prizes: SpinPrize[];
+};
+export type SpinAward = {
+  id: string;
+  prize: SpinPrize;
+  expires_at: string;
+  order_code: string | null;
+};
+export const EMPTY_SPIN: SpinConfig = {
+  enabled: false,
+  campaign: "launch",
+  title_bn: "স্পিন করুন, উপহার জিতুন",
+  title_en: "Spin & Win",
+  subtitle_bn: "আপনার জন্য ইকোরির বিশেষ আয়োজন",
+  subtitle_en: "Something special from Ecory",
+  logo: "",
+  prizes: [],
+};
+export function spinTarget(value: string): string | null {
+  try {
+    const u = new URL(value, "https://ecory.app");
+    if (
+      u.protocol !== "https:" ||
+      ![
+        "ecory.app",
+        "www.ecory.app",
+        "https-ecory-app.lovable.app",
+        "https-ecory-lovable-app.lovable.app",
+      ].includes(u.hostname)
+    )
+      return null;
+    if (!/^\/(products|offers|product\/[^/]+|checkout)\/?$/.test(u.pathname)) return null;
+    return u.pathname + u.search;
+  } catch {
+    return null;
+  }
+}
+export async function spinCampaign() {
+  const r = await uiClient.rpc("get_spin_campaign");
+  if (r.error) throw r.error;
+  return { ...EMPTY_SPIN, ...r.data } as SpinConfig;
+}

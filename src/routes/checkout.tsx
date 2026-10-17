@@ -1,6 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { CheckCircle2, CreditCard, MapPin, Banknote, Wallet, Plus, Tag, ChevronRight, ShoppingBag } from "lucide-react";
+import {
+  CheckCircle2,
+  CreditCard,
+  MapPin,
+  Banknote,
+  Wallet,
+  Plus,
+  Tag,
+  ChevronRight,
+  ShoppingBag,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Shell } from "@/components/Shell";
 import { OrderItemRow } from "@/components/OrderItemRow";
@@ -9,7 +19,7 @@ import { BDT, deliveryFee, productVariants, useProducts, useSettings, useStore }
 import { useSession } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { uiClient, EditableIcon } from "@/lib/presentation";
-import { useOffers,offerProduct } from "@/lib/offers";
+import { useOffers, offerProduct } from "@/lib/offers";
 import locations from "@/data/bangladesh-locations.json";
 
 type Item = { id: string; variantId?: string | undefined; qty: number };
@@ -24,7 +34,12 @@ type Address = {
   street_address?: string;
   local_area?: string;
 };
-type Search = { offer?: string | undefined; buy?: string | undefined; variant?: string | undefined; qty?: number | undefined };
+type Search = {
+  offer?: string | undefined;
+  buy?: string | undefined;
+  variant?: string | undefined;
+  qty?: number | undefined;
+};
 export const Route = createFileRoute("/checkout")({
   validateSearch: (s: Record<string, unknown>): Search => ({
     offer: typeof s["offer"] === "string" ? s["offer"] : undefined,
@@ -39,21 +54,42 @@ function Checkout() {
   const search = Route.useSearch();
   const { lang, t, cart, clear, setQty, setVariant } = useStore();
   const bn = lang === "bn";
-  const [promoOpen,setPromoOpen]=useState(false);
+  const [promoOpen, setPromoOpen] = useState(false);
   const { user } = useSession();
   const { data: products = [], isLoading: productsLoading } = useProducts();
   const { data: s, isLoading: settingsLoading } = useSettings();
-  const {data:offers=[],isLoading:offersLoading}=useOffers();
-  const offer=offers.find(o=>o.id===search.offer);
-  const offerItem=offer?offerProduct(offer,products.find(p=>p.id===offer.product_id)):undefined;
-  const direct=!!(search.buy||search.offer);
+  const { data: offers = [], isLoading: offersLoading } = useOffers();
+  const offer = offers.find((o) => o.id === search.offer);
+  const offerItem = offer
+    ? offerProduct(
+        offer,
+        products.find((p) => p.id === offer.product_id),
+      )
+    : undefined;
+  const direct = !!(search.buy || search.offer);
   const [buy, setBuy] = useState<Item[]>(() =>
-    direct ? [{ id: search.offer||search.buy!, variantId: search.offer?undefined:search.variant, qty: search.qty ?? 1 }] : [],
+    direct
+      ? [
+          {
+            id: search.offer || search.buy!,
+            variantId: search.offer ? undefined : search.variant,
+            qty: search.qty ?? 1,
+          },
+        ]
+      : [],
   );
   useEffect(
     () =>
       setBuy(
-        direct ? [{ id: search.offer||search.buy!, variantId: search.offer?undefined:search.variant, qty: search.qty ?? 1 }] : [],
+        direct
+          ? [
+              {
+                id: search.offer || search.buy!,
+                variantId: search.offer ? undefined : search.variant,
+                qty: search.qty ?? 1,
+              },
+            ]
+          : [],
       ),
     [search.buy, search.offer, search.variant, search.qty],
   );
@@ -73,22 +109,72 @@ function Checkout() {
     })
     .filter((l) => l.p);
   const subtotal = lines.reduce((a, l) => a + l.price * l.qty, 0);
-  const [promoInput,setPromoInput]=useState("");
-  const [promo,setPromo]=useState<{code:string;discount:number;fingerprint:string}|null>(null);
-  const [promoBusy,setPromoBusy]=useState(false);
-  const [promoMessage,setPromoMessage]=useState("");
-  const promoFingerprint=JSON.stringify({offer:search.offer,lines:lines.map(l=>({id:l.id,variant:l.variant?.id,qty:l.qty,price:l.price}))});
-  const promoApplied=promo?.fingerprint===promoFingerprint?promo:null;
-  const promoDiscount=promoApplied?.discount??0;
-  useEffect(()=>{setPromo(null);setPromoMessage("");setPendingCode("");},[promoFingerprint]);
-  const promoError=(error:unknown)=>{const message=(error as {message?:string})?.message||"";return message.includes("PROMO_MINIMUM")?(bn?"এই কোডের ন্যূনতম কেনাকাটার শর্ত পূরণ হয়নি":"Minimum purchase requirement is not met"):message.includes("PROMO_CHANGED")?(bn?"ছাড় পরিবর্তিত হয়েছে। কোড আবার Apply করুন":"Discount changed. Apply the code again"):(bn?"কোডটি ভুল, বন্ধ, মেয়াদ শেষ বা ব্যবহারসীমা পূর্ণ":"Code is invalid, disabled, expired or fully used");};
-  const applyPromo=async()=>{
-   const code=promoInput.trim().toUpperCase();if(!code){setPromoMessage(bn?"প্রোমো কোড লিখুন":"Enter a promo code");return;}
-   const fingerprint=promoFingerprint;setPromoBusy(true);setPromoMessage("");
-   try{const r=await uiClient.rpc("quote_promo",{_code:code,_subtotal:subtotal});if(r.error)throw r.error;
-   const result=r.data as {code:string;discount:number};if(!result||typeof result.discount!=="number")throw new Error("Invalid response");
-   setPromo({code:result.code,discount:result.discount,fingerprint});setPendingCode("");setPromoMessage(bn?"প্রোমো কোড প্রয়োগ হয়েছে":"Promo applied");
-   }catch(e){setPromo(null);setPromoMessage(promoError(e));}finally{setPromoBusy(false);}
+  const [promoInput, setPromoInput] = useState("");
+  const [promo, setPromo] = useState<{
+    code: string;
+    discount: number;
+    fingerprint: string;
+  } | null>(null);
+  const [promoBusy, setPromoBusy] = useState(false);
+  const [promoMessage, setPromoMessage] = useState("");
+  const promoFingerprint = JSON.stringify({
+    offer: search.offer,
+    lines: lines.map((l) => ({ id: l.id, variant: l.variant?.id, qty: l.qty, price: l.price })),
+  });
+  const promoApplied = promo?.fingerprint === promoFingerprint ? promo : null;
+  const [spinReward, setSpinReward] = useState<{
+    id: string;
+    discount: number;
+    name: string;
+    fingerprint: string;
+    area: string;
+    fee: number;
+  } | null>(null);
+  const [spinChecking, setSpinChecking] = useState(false);
+  const [spinMessage, setSpinMessage] = useState("");
+
+  useEffect(() => {
+    setPromo(null);
+    setPromoMessage("");
+    setPendingCode("");
+  }, [promoFingerprint]);
+  const promoError = (error: unknown) => {
+    const message = (error as { message?: string })?.message || "";
+    return message.includes("PROMO_MINIMUM")
+      ? bn
+        ? "এই কোডের ন্যূনতম কেনাকাটার শর্ত পূরণ হয়নি"
+        : "Minimum purchase requirement is not met"
+      : message.includes("PROMO_CHANGED")
+        ? bn
+          ? "ছাড় পরিবর্তিত হয়েছে। কোড আবার Apply করুন"
+          : "Discount changed. Apply the code again"
+        : bn
+          ? "কোডটি ভুল, বন্ধ, মেয়াদ শেষ বা ব্যবহারসীমা পূর্ণ"
+          : "Code is invalid, disabled, expired or fully used";
+  };
+  const applyPromo = async () => {
+    const code = promoInput.trim().toUpperCase();
+    if (!code) {
+      setPromoMessage(bn ? "প্রোমো কোড লিখুন" : "Enter a promo code");
+      return;
+    }
+    const fingerprint = promoFingerprint;
+    setPromoBusy(true);
+    setPromoMessage("");
+    try {
+      const r = await uiClient.rpc("quote_promo", { _code: code, _subtotal: subtotal });
+      if (r.error) throw r.error;
+      const result = r.data as { code: string; discount: number };
+      if (!result || typeof result.discount !== "number") throw new Error("Invalid response");
+      setPromo({ code: result.code, discount: result.discount, fingerprint });
+      setPendingCode("");
+      setPromoMessage(bn ? "প্রোমো কোড প্রয়োগ হয়েছে" : "Promo applied");
+    } catch (e) {
+      setPromo(null);
+      setPromoMessage(promoError(e));
+    } finally {
+      setPromoBusy(false);
+    }
   };
   const [f, setF] = useState({
     name: "",
@@ -115,6 +201,73 @@ function Checkout() {
   const upazila = upazilas.find((u) => u.id === f.upazila);
   const area = district?.name.toLowerCase() === "dhaka" ? "dhaka" : "outside";
   const fee = deliveryFee(s, area, subtotal);
+  const spinApplied =
+    !promoApplied &&
+    spinReward?.fingerprint === promoFingerprint &&
+    spinReward.area === f.district &&
+    spinReward.fee === fee
+      ? spinReward
+      : null;
+  const promoDiscount = promoApplied?.discount ?? spinApplied?.discount ?? 0;
+  useEffect(() => {
+    let active = true;
+    setSpinReward(null);
+    setSpinMessage("");
+    if (!user || promoApplied || !district || subtotal <= 0) {
+      setSpinChecking(false);
+      return;
+    }
+    setSpinChecking(true);
+    void (async () => {
+      try {
+        const r = await uiClient
+          .from("spin_awards")
+          .select("id,prize")
+          .eq("user_id", user.id)
+          .is("order_code", null)
+          .gt("expires_at", new Date().toISOString())
+          .order("created_at", { ascending: false })
+          .limit(20);
+        if (r.error) throw r.error;
+        const a = r.data?.find((x) => ["fixed", "percent", "delivery"].includes(x.prize?.kind));
+        if (!a) return;
+        const q = await uiClient.rpc("quote_spin", {
+          _award: a.id,
+          _subtotal: subtotal,
+          _delivery: fee,
+        });
+        if (q.error) {
+          if (active)
+            setSpinMessage(
+              q.error.message.includes("SPIN_MINIMUM")
+                ? bn
+                  ? "স্পিনের পুরস্কার ব্যবহারের ন্যূনতম কেনাকাটার শর্ত পূরণ হয়নি।"
+                  : "Your spin reward minimum purchase requirement is not met."
+                : bn
+                  ? "স্পিনের ছাড় যাচাই হয়নি। অর্ডারের আগে আবার চেষ্টা করুন।"
+                  : "Spin discount could not be verified. Retry before ordering.",
+            );
+          return;
+        }
+        if (active)
+          setSpinReward({
+            id: a.id,
+            discount: q.data.discount,
+            name: bn ? a.prize.name_bn : a.prize.name_en || a.prize.name_bn,
+            fingerprint: promoFingerprint,
+            area: f.district,
+            fee,
+          });
+      } catch {
+      } finally {
+        if (active) setSpinChecking(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [user?.id, promoApplied?.code, promoFingerprint, fee, district?.id, bn]);
+
   const loadAddress = (a: Address) => {
     setSelectedAddress(a.id);
     setF((cur) => ({
@@ -270,17 +423,58 @@ function Checkout() {
       _note: f.note.trim(),
       _items: lines.map((l) => ({ id: l.id, qty: l.qty, variantId: l.variant?.id })),
     };
-    const {data,error}=promoApplied
-      ? await uiClient.rpc("place_order_with_promo",{_name:payload._name,_phone:payload._phone,_address:payload._address,_area:payload._area,_payment:method,_note:payload._note,_items:payload._items,_promo:promoApplied.code,_expected_discount:promoApplied.discount,_offer_id:search.offer||null,_qty:lines[0]?.qty??1})
-      : search.offer
-      ? await uiClient.rpc("place_offer_order",{_offer_id:search.offer,_qty:lines[0]?.qty??1,_name:payload._name,_phone:payload._phone,_address:payload._address,_area:payload._area,_payment:method,_note:payload._note})
-      : await supabase.rpc("place_order",payload);
-    if(error&&promoApplied){setPromo(null);setPendingCode("");throw new Error(promoError(error));}
+    const { data, error } = spinApplied
+      ? await uiClient.rpc("place_spin_order", {
+          _award: spinApplied.id,
+          _expected_discount: spinApplied.discount,
+          _name: payload._name,
+          _phone: payload._phone,
+          _address: payload._address,
+          _area: payload._area,
+          _payment: method,
+          _note: payload._note,
+          _items: payload._items,
+          _offer_id: search.offer || null,
+          _qty: lines[0]?.qty ?? 1,
+        })
+      : promoApplied
+        ? await uiClient.rpc("place_order_with_promo", {
+            _name: payload._name,
+            _phone: payload._phone,
+            _address: payload._address,
+            _area: payload._area,
+            _payment: method,
+            _note: payload._note,
+            _items: payload._items,
+            _promo: promoApplied.code,
+            _expected_discount: promoApplied.discount,
+            _offer_id: search.offer || null,
+            _qty: lines[0]?.qty ?? 1,
+          })
+        : search.offer
+          ? await uiClient.rpc("place_offer_order", {
+              _offer_id: search.offer,
+              _qty: lines[0]?.qty ?? 1,
+              _name: payload._name,
+              _phone: payload._phone,
+              _address: payload._address,
+              _area: payload._area,
+              _payment: method,
+              _note: payload._note,
+            })
+          : await supabase.rpc("place_order", payload);
+    if (error && promoApplied) {
+      setPromo(null);
+      setPendingCode("");
+      throw new Error(promoError(error));
+    }
     if (error || !data)
       throw new Error(
         bn ? "অর্ডার সম্পন্ন হয়নি। আবার চেষ্টা করুন।" : "Could not create order. Please retry.",
       );
-    void supabase.functions.invoke("customer-sms", {body:{order_code:data,phone:payload._phone}}).catch(()=>{});
+    void supabase.functions
+      .invoke("customer-sms", { body: { order_code: data, phone: payload._phone } })
+      .catch(() => {});
     return data as string;
   };
   const startPayment = async (method: "bkash" | "online" | "nagad") => {
@@ -314,7 +508,8 @@ function Checkout() {
         address: fullAddress,
         items: lines.map((l) => ({ id: l.id, variant: l.variant?.id, qty: l.qty, price: l.price })),
         fee,
-        promo:promoApplied?.code,discount:promoDiscount,
+        promo: promoApplied?.code || (spinApplied ? "SPIN" : undefined),
+        discount: promoDiscount,
       });
       const code =
         pendingCode && paymentFingerprint.current === fingerprint
@@ -353,7 +548,12 @@ function Checkout() {
   };
   const submit = async () => {
     if (s?.payments && (s.payments as Record<string, boolean>)[pay] === false) {
-      toast.error(bn ? "এই পেমেন্ট মাধ্যম এখন বন্ধ। অন্য মাধ্যম বেছে নিন।" : "This payment method is disabled. Choose another method."); return;
+      toast.error(
+        bn
+          ? "এই পেমেন্ট মাধ্যম এখন বন্ধ। অন্য মাধ্যম বেছে নিন।"
+          : "This payment method is disabled. Choose another method.",
+      );
+      return;
     }
     if (pay !== "cod") {
       await startPayment(pay);
@@ -427,7 +627,13 @@ function Checkout() {
             total={subtotal - promoDiscount + (district ? fee : 0)}
             onClick={() => void submit()}
             busy={busy}
-            disabled={promoBusy || productsLoading || settingsLoading || (search.offer ? offersLoading : false)}
+            disabled={
+              spinChecking ||
+              promoBusy ||
+              productsLoading ||
+              settingsLoading ||
+              (search.offer ? offersLoading : false)
+            }
           />
         ) : undefined
       }
@@ -614,7 +820,31 @@ function Checkout() {
             )}
           </section>
           <section className="ecory-section">
-            <div className="mb-3 flex items-center justify-between gap-2"><h2 className="ecory-section-title">{bn ? "অর্ডারের পণ্য" : "Order Items"}</h2>{direct?<button type="button" onClick={()=>{const row=document.querySelector<HTMLElement>(".ecory-item-row");row?.scrollIntoView({block:"center",behavior:"smooth"});row?.querySelector<HTMLElement>("select,button")?.focus();}} className="flex items-center gap-1 text-xs font-semibold text-accent-foreground"><ShoppingBag size={14}/>{bn?"পণ্য সম্পাদনা":"Edit item"}</button>:<Link to="/cart" className="flex items-center gap-1 text-xs font-semibold text-accent-foreground"><ShoppingBag size={14}/>{bn?"কার্ট সম্পাদনা":"Edit cart"}</Link>}</div>
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <h2 className="ecory-section-title">{bn ? "অর্ডারের পণ্য" : "Order Items"}</h2>
+              {direct ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const row = document.querySelector<HTMLElement>(".ecory-item-row");
+                    row?.scrollIntoView({ block: "center", behavior: "smooth" });
+                    row?.querySelector<HTMLElement>("select,button")?.focus();
+                  }}
+                  className="flex items-center gap-1 text-xs font-semibold text-accent-foreground"
+                >
+                  <ShoppingBag size={14} />
+                  {bn ? "পণ্য সম্পাদনা" : "Edit item"}
+                </button>
+              ) : (
+                <Link
+                  to="/cart"
+                  className="flex items-center gap-1 text-xs font-semibold text-accent-foreground"
+                >
+                  <ShoppingBag size={14} />
+                  {bn ? "কার্ট সম্পাদনা" : "Edit cart"}
+                </Link>
+              )}
+            </div>
             <div className="space-y-3">
               {lines.map((l) => (
                 <OrderItemRow
@@ -649,14 +879,99 @@ function Checkout() {
           </section>
           <section className="ecory-section">
             <h2 className="ecory-section-title mb-4">{bn ? "মোট বিল" : "Total Bill"}</h2>
-            <button type="button" onClick={()=>setPromoOpen(!promoOpen)} aria-expanded={promoOpen} className="mb-3 flex w-full items-center gap-3 rounded-xl border border-black/5 bg-white p-3 text-left"><span className="rounded-lg bg-primary-soft p-2 text-accent-foreground"><Tag size={22}/></span><span className="min-w-0 flex-1"><strong className="block text-sm">{bn?"প্রোমো কোড ব্যবহার করুন":"Apply a promo code"}</strong><span className="block text-xs">{promoApplied?promoApplied.code:(bn?"কোড লিখে ছাড় নিন":"Enter your code for a discount")}</span></span><ChevronRight size={19}/></button>
-            {promoOpen&&<div className="mb-4">            <div className="flex gap-2">
-              <input aria-label={bn?"প্রোমো কোড":"Promo code"} placeholder={bn?"প্রোমো কোড লিখুন":"Enter promo code"} value={promoInput} disabled={busy||promoBusy} onChange={e=>{setPromoInput(e.target.value.toUpperCase());setPromo(null);setPromoMessage("");setPendingCode("");}} className="min-w-0 flex-1 rounded-lg border bg-white px-3 py-2.5 text-sm"/>
-              <button type="button" disabled={busy||promoBusy||!promoInput.trim()} onClick={()=>void applyPromo()} className="shrink-0 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-50">{promoBusy?(bn?"যাচাই…":"Checking…"):(bn?"প্রয়োগ করুন":"Apply")}</button>
-            </div>
-            {promoMessage&&<p role="status" className="mt-2 text-sm">{promoMessage}</p>}
-            {promoApplied&&<div className="mt-3 flex items-center justify-between gap-2 rounded-lg border border-primary/30 bg-primary-soft p-3 text-sm"><span><strong>{promoApplied.code}</strong> · {BDT(promoDiscount)} {bn?"ছাড়":"discount"}</span><button type="button" disabled={busy} onClick={()=>{setPromo(null);setPromoMessage("");setPromoInput("");setPendingCode("");}} className="underline">{bn?"সরান":"Remove"}</button></div>}
-</div>}
+            {spinMessage && (
+              <p role="status" className="mb-3 text-sm">
+                {spinMessage}
+              </p>
+            )}
+            {spinApplied && (
+              <div className="mb-3 rounded-xl border border-primary/25 bg-primary-soft p-3 text-sm">
+                <strong>🎁 {spinApplied.name}</strong>
+                <p>
+                  {BDT(spinApplied.discount)}{" "}
+                  {bn
+                    ? "স্পিন ছাড় যুক্ত হয়েছে। অন্য Promo দিলে এই ছাড় প্রযোজ্য হবে না।"
+                    : "Spin discount applied. Cannot be combined with another promo."}
+                </p>
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={() => setPromoOpen(!promoOpen)}
+              aria-expanded={promoOpen}
+              className="mb-3 flex w-full items-center gap-3 rounded-xl border border-black/5 bg-white p-3 text-left"
+            >
+              <span className="rounded-lg bg-primary-soft p-2 text-accent-foreground">
+                <Tag size={22} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <strong className="block text-sm">
+                  {bn ? "প্রোমো কোড ব্যবহার করুন" : "Apply a promo code"}
+                </strong>
+                <span className="block text-xs">
+                  {promoApplied
+                    ? promoApplied.code
+                    : bn
+                      ? "কোড লিখে ছাড় নিন"
+                      : "Enter your code for a discount"}
+                </span>
+              </span>
+              <ChevronRight size={19} />
+            </button>
+            {promoOpen && (
+              <div className="mb-4">
+                {" "}
+                <div className="flex gap-2">
+                  <input
+                    aria-label={bn ? "প্রোমো কোড" : "Promo code"}
+                    placeholder={bn ? "প্রোমো কোড লিখুন" : "Enter promo code"}
+                    value={promoInput}
+                    disabled={busy || promoBusy}
+                    onChange={(e) => {
+                      setPromoInput(e.target.value.toUpperCase());
+                      setPromo(null);
+                      setPromoMessage("");
+                      setPendingCode("");
+                    }}
+                    className="min-w-0 flex-1 rounded-lg border bg-white px-3 py-2.5 text-sm"
+                  />
+                  <button
+                    type="button"
+                    disabled={busy || promoBusy || !promoInput.trim()}
+                    onClick={() => void applyPromo()}
+                    className="shrink-0 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+                  >
+                    {promoBusy ? (bn ? "যাচাই…" : "Checking…") : bn ? "প্রয়োগ করুন" : "Apply"}
+                  </button>
+                </div>
+                {promoMessage && (
+                  <p role="status" className="mt-2 text-sm">
+                    {promoMessage}
+                  </p>
+                )}
+                {promoApplied && (
+                  <div className="mt-3 flex items-center justify-between gap-2 rounded-lg border border-primary/30 bg-primary-soft p-3 text-sm">
+                    <span>
+                      <strong>{promoApplied.code}</strong> · {BDT(promoDiscount)}{" "}
+                      {bn ? "ছাড়" : "discount"}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => {
+                        setPromo(null);
+                        setPromoMessage("");
+                        setPromoInput("");
+                        setPendingCode("");
+                      }}
+                      className="underline"
+                    >
+                      {bn ? "সরান" : "Remove"}
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
             <div className="space-y-3 text-sm">
               <p className="flex justify-between">
                 <span>{bn ? "পণ্যের মোট মূল্য" : "Total Product Price"}</span>
@@ -679,10 +994,25 @@ function Checkout() {
                   ? "ঢাকা ৳৮০ · ঢাকার বাইরে ৳১২০। প্রযোজ্য Free Delivery অফার থাকলে চার্জ বাদ যাবে।"
                   : "Dhaka ৳80 · Outside ৳120. Eligible free delivery offers apply."}
               </p>
-              {promoApplied&&<p className="flex justify-between"><span>{bn?"প্রোমো ছাড়":"Promo discount"} ({promoApplied.code})</span><strong className="text-accent-foreground">−{BDT(promoDiscount)}</strong></p>}
+              {spinApplied && (
+                <p className="flex justify-between">
+                  <span>{bn ? "স্পিন পুরস্কারের ছাড়" : "Spin reward discount"}</span>
+                  <strong>−{BDT(spinApplied.discount)}</strong>
+                </p>
+              )}
+              {promoApplied && (
+                <p className="flex justify-between">
+                  <span>
+                    {bn ? "প্রোমো ছাড়" : "Promo discount"} ({promoApplied.code})
+                  </span>
+                  <strong className="text-accent-foreground">−{BDT(promoDiscount)}</strong>
+                </p>
+              )}
               <p className="flex justify-between border-t pt-3 text-base font-semibold">
                 <span>{t("total")}</span>
-                <span className="ecory-price">{BDT(subtotal - promoDiscount + (district ? fee : 0))}</span>
+                <span className="ecory-price">
+                  {BDT(subtotal - promoDiscount + (district ? fee : 0))}
+                </span>
               </p>
             </div>
           </section>
@@ -693,7 +1023,7 @@ function Checkout() {
                 <button
                   type="button"
                   key={m.key}
-                  disabled={busy || promoBusy}
+                  disabled={busy || promoBusy || spinChecking}
                   onClick={() => {
                     setPay(m.key);
                     if (m.key !== "cod") void startPayment(m.key);
@@ -727,4 +1057,3 @@ function Checkout() {
     </Shell>
   );
 }
-
