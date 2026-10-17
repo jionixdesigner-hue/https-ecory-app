@@ -61,7 +61,7 @@ function Doctor() {
       : v == null
         ? bn
           ? "নির্ধারিত নয়"
-          : "Not configured"
+          : "Currently unavailable"
         : BDT(v);
   function start() {
     setTab("info");

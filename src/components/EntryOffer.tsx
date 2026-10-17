@@ -115,7 +115,7 @@ export function EntryOffer() {
     let active = true;
     void spinCampaign()
       .then((cfg) => {
-        if (!active || !cfg.enabled || cfg.prizes.length !== 8) return;
+        if (!active || !cfg.enabled || cfg.prizes.length < 3 || cfg.prizes.length > 12) return;
         setC(cfg);
         const saved = readGuestClaim();
         if (saved?.campaign === cfg.campaign) {
@@ -197,7 +197,7 @@ export function EntryOffer() {
         lock.current = false;
         return;
       }
-      setAngle(1800 + 360 - (index + 0.5) * 45);
+      setAngle(1800 + 360 - (index + 0.5) * (360 / c!.prizes.length));
       timer.current = setTimeout(() => {
         if (mounted.current) {
           setWon(a);
@@ -212,8 +212,8 @@ export function EntryOffer() {
       setFormError(
         m.includes("PHONE_ALREADY_SPUN")
           ? bn
-            ? "এই নম্বরে এই ক্যাম্পেইনে ইতিমধ্যে স্পিন হয়েছে।"
-            : "This number has already spun in this campaign."
+            ? "এই নম্বর দিয়ে ইতিমধ্যে স্পিন করা হয়েছে।"
+            : "This number has already been used to spin."
           : bn
             ? "স্পিন হয়নি। আবার চেষ্টা করুন।"
             : "Unable to spin. Please retry.",
@@ -367,9 +367,7 @@ export function EntryOffer() {
               </button>
             </form>
             <p className="text-center text-xs">
-              {bn
-                ? "নম্বরপ্রতি একবার · লগইন লাগে না · সক্রিয় ৩টি পুরস্কারের মধ্য থেকে ফল নির্ধারিত হয়"
-                : "Once per phone · No login required · Result drawn from 3 active promotional prizes"}
+              {bn ? "প্রতি নম্বরে একবার · শর্ত প্রযোজ্য" : "Once per phone · Terms apply"}
             </p>
           </>
         )}

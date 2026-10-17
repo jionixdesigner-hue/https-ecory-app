@@ -90,8 +90,11 @@ export function saveGuestClaim(c: GuestClaim) {
     return false;
   }
 }
-export function eightSlots(rows: SpinPrize[]): SpinPrize[] {
-  return Array.from({ length: 8 }, (_, i) => ({
+export function eightSlots(
+  rows: SpinPrize[],
+  count = Math.max(3, Math.min(12, rows.length || 8)),
+): SpinPrize[] {
+  return Array.from({ length: count }, (_, i) => ({
     ...{
       id: crypto.randomUUID(),
       name_bn: "",

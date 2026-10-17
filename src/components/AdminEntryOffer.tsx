@@ -56,7 +56,7 @@ export function AdminEntryOffer() {
           (p.eligible && !/^[A-Z0-9_-]{3,32}$/.test(p.coupon)),
       )
     )
-      return void toast.error("নাম, App link, বৈধ পরিমাণ ও ৩টি জেতার কুপন দিন");
+      return void toast.error("নাম, App link, বৈধ পরিমাণ ও চালু পুরস্কারের কুপন দিন");
     setBusy(true);
     try {
       const r = await uiClient.rpc("save_spin_campaign", {
@@ -64,7 +64,7 @@ export function AdminEntryOffer() {
       });
       if (r.error) throw r.error;
       setC({ ...c, version: "guest-v2", prizes });
-      toast.success("৮টি Spin slot ও ৩টি winning prize সেভ হয়েছে");
+      toast.success("Spin Portal সেভ হয়েছে");
     } catch (e) {
       const m = (e as Error).message;
       toast.error(
@@ -82,7 +82,7 @@ export function AdminEntryOffer() {
   return (
     <section className="mb-5 space-y-4 rounded-2xl border bg-white p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-lg font-semibold">Spin Portal — ৮টি পুরস্কার</h3>
+        <h3 className="text-lg font-semibold">Spin Portal — পুরস্কারের ঘর</h3>
         <span className="rounded-full bg-primary px-3 py-1 text-sm text-white">
           জেতার জন্য নির্বাচিত {count}/৩
         </span>
@@ -108,6 +108,25 @@ export function AdminEntryOffer() {
           প্রতি নম্বরে একবার। নতুন Campaign ID দিলে নতুন সুযোগ। Spin করতে login/OTP লাগবে না;
           অর্ডারের সময় login লাগবে।
         </p>
+        <label className="block text-sm">
+          চাকায় মোট ঘর
+          <select
+            className={input}
+            value={c.prizes.length}
+            onChange={(e) => {
+              const n = Number(e.target.value);
+              if (n < c.prizes.length && c.prizes.slice(n).some((p) => p.eligible))
+                return void toast.error("শেষের বাদ পড়া ঘর থেকে আগে জিতবে টিক সরান");
+              setC({ ...c, prizes: eightSlots(c.prizes, n) });
+            }}
+          >
+            {Array.from({ length: 10 }, (_, i) => i + 3).map((n) => (
+              <option key={n} value={n}>
+                {n}টি ঘর
+              </option>
+            ))}
+          </select>
+        </label>
         <div className="grid gap-3 sm:grid-cols-2">
           {(["title_bn", "title_en", "subtitle_bn", "subtitle_en"] as const).map((k) => (
             <label className="block text-sm" key={k}>
@@ -150,7 +169,7 @@ export function AdminEntryOffer() {
                   checked={p.eligible}
                   onChange={(e) => {
                     if (e.target.checked && count >= 3)
-                      return void toast.error("আগে একটি টিক সরান; সর্বোচ্চ ৩টি জিতবে");
+                      return void toast.error("আগে একটি জিতবে টিক সরান; ঠিক ৩টি থাকবে");
                     edit(i, { eligible: e.target.checked });
                   }}
                 />
@@ -277,9 +296,10 @@ export function AdminEntryOffer() {
           ))}
         </div>
         <p className="text-xs leading-relaxed">
-          চাকায় ৮টি দেখাবে, ফল শুধু টিক দেওয়া ৩টির মধ্যে সমান সম্ভাবনায় আসবে। Gift/Offer-এর link হবে
-          আগে তৈরি করা উপহারসহ প্রকাশিত Combo/Offer: /offers?offer=ID। উপহারটি সেই প্যাকেজে
-          অন্তর্ভুক্ত রাখুন। কুপন অন্য সাধারণ Promo-এর সঙ্গে একসঙ্গে চলবে না। কুপন ৭ দিন বৈধ।
+          চাকার ঘর ৩–১২টি রাখতে পারবেন। ঠিক ৩টি পুরস্কারে জিতবে টিক দিন; ফল ওই ৩টির যেকোনো একটিতে
+          আসবে। Gift/Offer-এর link হবে আগে তৈরি করা উপহারসহ প্রকাশিত Combo/Offer: /offers?offer=ID।
+          উপহারটি সেই প্যাকেজে অন্তর্ভুক্ত রাখুন। কুপন অন্য সাধারণ Promo-এর সঙ্গে একসঙ্গে চলবে না।
+          কুপন ৭ দিন বৈধ।
         </p>
         <button
           type="button"

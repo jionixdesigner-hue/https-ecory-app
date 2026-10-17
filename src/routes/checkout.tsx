@@ -111,7 +111,13 @@ function Checkout() {
     })
     .filter((l) => l.p);
   const subtotal = lines.reduce((a, l) => a + l.price * l.qty, 0);
-  const [promoInput, setPromoInput] = useState("");
+  const [promoInput, setPromoInput] = useState(() => {
+    try {
+      return sessionStorage.getItem("ecory-spin-selected-coupon") || "";
+    } catch {
+      return "";
+    }
+  });
   const [promo, setPromo] = useState<{
     code: string;
     discount: number;
@@ -168,7 +174,25 @@ function Checkout() {
     try {
       setSpinReward(null);
       const claim = readGuestClaim();
-      if (claim?.award?.prize.coupon === code) {
+      let savedAward:
+        | { id: string; prize: { coupon: string }; order_code: string | null; expires_at: string }
+        | undefined;
+      if (user) {
+        if (claim?.token) await uiClient.rpc("attach_guest_spin", { _token: claim.token });
+        const mine = await uiClient.rpc("my_spin_wins");
+        if (!mine.error)
+          savedAward = (
+            mine.data as {
+              id: string;
+              prize: { coupon: string };
+              order_code: string | null;
+              expires_at: string;
+            }[]
+          ).find(
+            (w) => w.prize.coupon === code && !w.order_code && new Date(w.expires_at) > new Date(),
+          );
+      }
+      if (savedAward || claim?.award?.prize.coupon === code) {
         if (!user) {
           setPromoMessage(
             bn
@@ -181,9 +205,10 @@ function Checkout() {
           setPromoMessage(bn ? "আগে ঠিকানার জেলা বাছুন।" : "Select your delivery district first.");
           return;
         }
-        const r = await uiClient.rpc("quote_guest_spin_coupon", {
+        const r = await uiClient.rpc("quote_saved_spin_coupon", {
+          _award_id: savedAward?.id || claim!.award!.id,
           _code: code,
-          _token: claim.token,
+          _token: savedAward ? "" : claim!.token,
           _phone: f.phone,
           _subtotal: subtotal,
           _delivery: fee,
@@ -194,7 +219,7 @@ function Checkout() {
         setSpinReward({
           id: r.data.id,
           code,
-          token: claim.token,
+          token: savedAward ? "" : claim!.token,
           phone: f.phone,
           discount: r.data.discount,
           name: bn ? r.data.prize.name_bn : r.data.prize.name_en || r.data.prize.name_bn,
@@ -440,7 +465,8 @@ function Checkout() {
       _items: lines.map((l) => ({ id: l.id, qty: l.qty, variantId: l.variant?.id })),
     };
     const { data, error } = spinApplied
-      ? await uiClient.rpc("place_guest_spin_order", {
+      ? await uiClient.rpc("place_saved_spin_order", {
+          _award_id: spinApplied.id,
           _code: spinApplied.code,
           _token: spinApplied.token,
           _expected_discount: spinApplied.discount,
@@ -520,8 +546,8 @@ function Checkout() {
       if (readyError || !ready?.ready)
         throw new Error(
           bn
-            ? "পেমেন্ট গেটওয়ে এখনও সংযুক্ত হয়নি। Cash on Delivery বেছে নিন।"
-            : "Payment gateway is not connected yet. Choose Cash on Delivery.",
+            ? "এই পেমেন্ট পদ্ধতি এখন চালু নেই। ক্যাশ অন ডেলিভারি বেছে নিন।"
+            : "This payment method is currently unavailable. Choose Cash on Delivery.",
         );
       const fingerprint = JSON.stringify({
         method,

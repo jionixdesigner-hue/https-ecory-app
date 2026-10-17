@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 export const uiClient = supabase as SupabaseClient;
 export const UI_ICON_KEYS = [
+  "icon_gift",
   "nav_home",
   "nav_cart",
   "nav_products",
@@ -45,7 +46,14 @@ export const UI_ICON_KEYS = [
   "payment_cod",
   "payment_bkash",
   "payment_online",
-  "payment_nagad", "trust_iso", "trust_gmp", "trust_authentic", "trust_bsti", "detail_benefits", "detail_usage", "detail_caution",
+  "payment_nagad",
+  "trust_iso",
+  "trust_gmp",
+  "trust_authentic",
+  "trust_bsti",
+  "detail_benefits",
+  "detail_usage",
+  "detail_caution",
   "icon_badge_check",
   "icon_bell",
   "icon_bookmark",
@@ -129,36 +137,94 @@ function usePresentationQuery() {
     retry: 1,
   });
 }
-type PresentationState = Pick<ReturnType<typeof usePresentationQuery>, "data" | "error" | "isError" | "isLoading" | "refetch">;
+type PresentationState = Pick<
+  ReturnType<typeof usePresentationQuery>,
+  "data" | "error" | "isError" | "isLoading" | "refetch"
+>;
 const PresentationContext = createContext<PresentationState | null>(null);
-export function PresentationProvider({children}: {children: ReactNode}) {
- const q=usePresentationQuery();
- const value=useMemo(()=>({data:q.data,error:q.error,isError:q.isError,isLoading:q.isLoading,refetch:q.refetch}),[q.data,q.error,q.isError,q.isLoading,q.refetch]);
- return <PresentationContext.Provider value={value}>{children}</PresentationContext.Provider>;
+export function PresentationProvider({ children }: { children: ReactNode }) {
+  const q = usePresentationQuery();
+  const value = useMemo(
+    () => ({
+      data: q.data,
+      error: q.error,
+      isError: q.isError,
+      isLoading: q.isLoading,
+      refetch: q.refetch,
+    }),
+    [q.data, q.error, q.isError, q.isLoading, q.refetch],
+  );
+  return <PresentationContext.Provider value={value}>{children}</PresentationContext.Provider>;
 }
 export function usePresentation() {
- const value=useContext(PresentationContext);
- if(!value) throw new Error("PresentationProvider missing");
- return value;
+  const value = useContext(PresentationContext);
+  if (!value) throw new Error("PresentationProvider missing");
+  return value;
 }
 /** One transparent icon asset, recoloured by the control state. */
-export function UploadedIcon({ src, children, className = "h-5 w-5", monochrome = false }: {
-  src?: string | undefined; children: ReactNode; className?: string; monochrome?: boolean;
+export function UploadedIcon({
+  src,
+  children,
+  className = "h-5 w-5",
+  monochrome = false,
+}: {
+  src?: string | undefined;
+  children: ReactNode;
+  className?: string;
+  monochrome?: boolean;
 }) {
   const [broken, setBroken] = useState(false);
   useEffect(() => setBroken(false), [src]);
-  if (!src || broken) return <span aria-hidden="true" className={`ecory-icon-fallback inline-flex shrink-0 items-center justify-center ${className}`}>{children}</span>;
-  if (!monochrome) return <img src={src} alt="" className={`ecory-original-icon shrink-0 object-contain ${className}`} onError={() => setBroken(true)} />;
+  if (!src || broken)
+    return (
+      <span
+        aria-hidden="true"
+        className={`ecory-icon-fallback inline-flex shrink-0 items-center justify-center ${className}`}
+      >
+        {children}
+      </span>
+    );
+  if (!monochrome)
+    return (
+      <img
+        src={src}
+        alt=""
+        className={`ecory-original-icon shrink-0 object-contain ${className}`}
+        onError={() => setBroken(true)}
+      />
+    );
   const mask = `url(${JSON.stringify(src)})`;
-  return <span aria-hidden="true" className={`ecory-uploaded-icon ${className}`} style={{ maskImage: mask, WebkitMaskImage: mask }}>
-    <img src={src} alt="" crossOrigin="anonymous" hidden onError={() => setBroken(true)} />
-  </span>;
+  return (
+    <span
+      aria-hidden="true"
+      className={`ecory-uploaded-icon ${className}`}
+      style={{ maskImage: mask, WebkitMaskImage: mask }}
+    >
+      <img src={src} alt="" crossOrigin="anonymous" hidden onError={() => setBroken(true)} />
+    </span>
+  );
 }
-export function EditableIcon({ name, children, className = "h-5 w-5", fill: _fill = false }: {
-  name: string; children: ReactNode; className?: string; fill?: boolean;
+export function EditableIcon({
+  name,
+  children,
+  className = "h-5 w-5",
+  fill: _fill = false,
+}: {
+  name: string;
+  children: ReactNode;
+  className?: string;
+  fill?: boolean;
 }) {
   const { data } = usePresentation();
-  return <UploadedIcon src={data?.icons[name]} className={className} monochrome={name.startsWith("nav_")}>{children}</UploadedIcon>;
+  return (
+    <UploadedIcon
+      src={data?.icons[name]}
+      className={className}
+      monochrome={name.startsWith("nav_")}
+    >
+      {children}
+    </UploadedIcon>
+  );
 }
 export function safeOfferLink(value: string) {
   const v = value.trim();
@@ -170,4 +236,3 @@ export function safeOfferLink(value: string) {
     return "";
   }
 }
-

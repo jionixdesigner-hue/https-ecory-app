@@ -1,3 +1,4 @@
+import { AdminSpinParticipants } from "@/components/AdminSpinParticipants";
 import { AdminBusinessDashboard } from "@/components/AdminBusinessDashboard";
 import { AdminCustomerSms } from "@/components/AdminCustomerSms";
 import { AdminUiNames } from "@/components/AdminUiNames";
@@ -307,6 +308,8 @@ function AdminPasswordReset({ hasSession, onDone }: { hasSession: boolean; onDon
 type Tab =
   | "dash"
   | "order_summary"
+  | "spin_portal"
+  | "spin_participants"
   | "products"
   | "categories"
   | "banners"
@@ -331,6 +334,8 @@ const TABS: [Tab, string][] = [
   ["products", "প্রোডাক্ট"],
   ["categories", "ক্যাটাগরি"],
   ["offers", "অফার"],
+  ["spin_portal", "স্পিন পোর্টাল"],
+  ["spin_participants", "স্পিন অংশগ্রহণকারী"],
   ["promos", "প্রোমো কোড"],
   ["banners", "ব্যানার ও হোম"],
   ["orders", "অর্ডার"],
@@ -353,6 +358,8 @@ const TAB_ICONS: Record<Tab, LucideIcon> = {
   products: Package,
   categories: Grid2X2,
   offers: Tags,
+  spin_portal: Tags,
+  spin_participants: Users,
   promos: Tags,
   banners: PanelsTopLeft,
   orders: ShoppingBag,
@@ -454,6 +461,8 @@ function Panel({ email }: { email: string }) {
             <div className="admin-section-body">
               {tab === "dash" && <Dashboard go={setTab} />}
               {tab === "order_summary" && <AdminBusinessDashboard />}
+              {tab === "spin_portal" && <AdminEntryOffer />}
+              {tab === "spin_participants" && <AdminSpinParticipants />}
               {tab === "products" && <Products />}
               {tab === "categories" && <Categories />}
               {tab === "banners" && <Banners />}
@@ -486,7 +495,6 @@ function Panel({ email }: { email: string }) {
                     <div key={t}>
                       {t === "offers" && (
                         <>
-                          <AdminEntryOffer />
                           <OfferLinkEditor />
                         </>
                       )}
@@ -523,6 +531,8 @@ function Dashboard({ go }: { go: (t: Tab) => void }) {
     },
   });
   const cards: [Tab, string, string][] = [
+    ["spin_portal", "স্পিন পোর্টাল", "চাকা, পুরস্কার ও কুপন সম্পাদনা"],
+    ["spin_participants", "স্পিন অংশগ্রহণকারী", "নাম, নম্বর ও জেতা পুরস্কারের তালিকা"],
     ["order_summary", "অর্ডার সামারি", "অর্ডার, ডেলিভারি, বাতিল ও টাকার হিসাব"],
     ["products", "প্রোডাক্ট", `${data?.products ?? "…"} টি`],
     ["orders", "অর্ডার", `${data?.orders ?? "…"} টি · অপেক্ষমাণ ${data?.pending ?? "…"}`],

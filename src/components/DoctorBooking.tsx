@@ -68,7 +68,7 @@ export function DoctorBooking({
         });
         if (check.error || !check.data?.ready)
           throw Error(
-            bn ? "পেমেন্ট গেটওয়ে এখনো সংযুক্ত হয়নি" : "Payment gateway is not configured",
+            bn ? "এই পেমেন্ট পদ্ধতি এখন চালু নেই" : "This payment method is currently unavailable",
           );
         popup = window.open("about:blank", "ecory-doctor-payment", "width=460,height=720");
       }

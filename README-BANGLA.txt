@@ -1,37 +1,30 @@
-ECORY — GUEST SPIN / 8 SLOTS / 3 WINNERS / COUPONS / ORDER SUMMARY
+ECORY — SEPARATE SPIN PORTAL / PARTICIPANTS / PROFILE SPIN WIN
 
-এই প্যাচ আগের Oct17 Spin update-এর ওপর বসাবেন। নতুন request-এর ফাইলগুলোই আছে; আগের offer ticker logic বদলানো হয়নি। admin.tsx-এ Dashboard থেকে রিপোর্ট সরিয়ে আলাদা ‘অর্ডার সামারি’ menu ও Dashboard shortcut যুক্ত।
+এই প্যাচ আগের Guest Spin Coupons + Order Summary আপডেটের ওপর বসাবেন। আগের আপডেট আবার দেওয়া লাগবে না। Source GitHub matching-files patch, APK নয়।
 
-বসানোর ধাপ
-১. Extract করে src ও supabase-এর matching files GitHub-এ Replace/Add → Commit করুন। ফোল্ডার মুছবেন না।
-২. setup/oct17-guest-spin-coupons.sql পুরোটা Cloud SQL Editor-এ Run করুন। আগের Spin SQL দিয়ে spin_campaigns/spin_awards তৈরি থাকা প্রয়োজন। নতুন SQL পুরোনো draw বন্ধ করে দেয় এবং Spin প্রথমে OFF করে, যাতে ঠিক ৮ slot ও ৩ winner দিয়ে নতুন করে configure করতে পারেন।
-৩. Dashboard-এর SQL আগে Run করা থাকলে আবার লাগে না। না করে থাকলে setup/oct17-business-dashboard.sql Run করুন। setup ও migration একই কপি; একটি কপিই চালাবেন।
-৪. Lovable Publish/Update করুন। নতুন Edge Function/Secret লাগে না।
-৫. Admin → Offers → Spin Portal-এ ৮ slot পূরণ করুন; ঠিক ৩টিতে ‘জিতবে’ tick দিন। প্রত্যেক winning slot-এর আলাদা coupon দিন। চালু করে Save করুন।
-৬. নতুন browser session-এ Home খুলে নাম/ফোন দিয়ে পরীক্ষা করুন। ইনস্টল করা bundled APK-তে নতুন UI পেতে নতুন APK build লাগে; এটি APK নয়।
+ধাপ
+১. ZIP Extract করুন। src ও supabase-এর matching files GitHub-এ Replace/Add → Commit করুন। ফোল্ডার মুছবেন না।
+২. setup/oct17-spin-profile-portals.sql পুরোটা Lovable Cloud SQL Editor-এ Run করুন। আগের Guest Spin SQL থাকা প্রয়োজন। এটি আগে Save করা পুরস্কার বা অংশগ্রহণকারীর তথ্য মুছবে না, Spin OFF-ও করবে না। Migration কপি একই SQL; এক কপিই Run করুন।
+৩. Lovable Publish/Update করুন। Admin মেনুতে ‘স্পিন পোর্টাল’ ও ‘স্পিন অংশগ্রহণকারী’ পাবেন। Offers-এর ভিতরে Spin আর থাকবে না। Dashboard-এ দুইটির শর্টকাট থাকবে।
+৪. Profile-এ ‘স্পিন উইন’ পাবেন। আগের Profile Menu কাস্টমাইজ করা থাকলেও SQL একটি নতুন item যোগ করবে; অন্য item মুছবে না। Profile Menu Editor থেকে নতুন option-এর নাম/icon/ক্রম/visibility বদলাতে পারবেন; target action:spin।
+৫. ফোনে ইনস্টল করা bundled APK-তে নতুন UI পেতে নতুন APK build লাগবে। এই ZIP শুধু web/source update।
 
-৮ SLOT ADMIN
-সবসময় ৮টি compact box। প্রতিটিতে checkbox, ছোট image/নাম এবং details expand করার ব্যবস্থা। নাম বাংলা/English, শর্ত/বিস্তারিত, image upload, offer/product link, coupon, discount type, amount/percent, minimum order amount বদলানো যায়।
-ঠিক ৩টি tick না হলে Save হয় না। ফল কেবল ঐ ৩টির মধ্যে সমান সম্ভাবনায় আসে। ৩টি winning slot-এ আলাদা coupon বাধ্যতামূলক; অন্য ৫টিতে coupon optional।
-Fixed / Percent / Delivery Free-এর জন্য আপনার product page বা /products link দিন। Fixed/Percent winning reward-এ ছাড় >0 রাখুন। কোনো minimum না হলে 0।
-Gift/Offer-এর জন্য আগে আসল উপহারসহ offer/কম্বো তৈরি করুন। প্রকাশিত /offers?offer=ID link দিন। Coupon কেবল সেই offer checkout-এ প্রযোজ্য; প্যাকেজে gift নিজে তৈরি বা নতুন stock invent করে না। তার বর্তমান offer price-ই bill-এ থাকে; gift coupon ওই প্যাকেজ claim করে, আলাদা নগদ discount যোগ করে না।
-Spin coupon সাধারণ Promo Codes-এর কোডের সঙ্গে মেলাবেন না; server Save-এর সময় conflict আটকায়। একই generic promo পরে নতুন করে ঐ spin code দিয়ে তৈরি করবেন না।
-ছবি 800×800 1:1 PNG; মাঝের logo 512×512। ছবি crop/stretch হয় না।
+SPIN-এর চূড়ান্ত নিয়ম
+Admin-এ ‘চাকায় মোট ঘর’ থেকে ৩–১২টি ঘর বেছে নিন। নাম ও ছবি দিয়ে সাজান। জিতবে tick থাকবে ঠিক ৩টি পুরস্কারে। গ্রাহক একটি পুরস্কার জিতবেন—টিক দেওয়া ঐ ৩টির যেকোনো একটি। ঘর কমানোর সময় বাদ পড়া শেষের ঘরগুলোতে winning tick থাকলে আগে tick সরাতে হবে। ৩টি tick না হলে Save বন্ধ।
+বন্ধ Slot-এর Gift/Offer link বাস্তব offer না হলেও Save আটকাবে না; winning Gift/Offer-এ অবশ্যই আগে তৈরি করা প্রকাশিত /offers?offer=ID link লাগবে। টাকা/শতাংশ/ফ্রি ডেলিভারি winning slot-এর আগের minimum/coupon নিয়ম বজায় আছে।
+গ্রাহকের spin footer থেকে active winners/ভেতরের নির্বাচন পদ্ধতি বোঝানো লেখা সরানো হয়েছে। public response-এ coupon ও admin-only eligibility/weight flags নেই; জেতার পর নিজের coupon পাওয়া যায়। মূল্য, কেনাকাটার শর্ত, expiry ও ব্যবহার নির্দেশনা রাখা হয়েছে। Payment/Notifications-এর কয়েকটি technical setup বাক্য customer-friendly করা হয়েছে। Admin-এ operational details ও validation errors থাকবে।
 
-CUSTOMER FLOW
-নাম ও বাংলাদেশি mobile number দিয়ে Spin; login/OTP লাগে না। বাংলা digits / +880 / 01 format normalize হয়। প্রতি phone/campaign একবার; একই browser retry নতুন ফল দেয় না। Server ফল ঠিক করে।
-জেতার screen-এ customer name, বড় reward image/name/details, dashed coupon box, Copy button, minimum purchase, phone এবং falling confetti। Close/Claim চাপলে configured internal offer/product page খুলবে।
-একটি customer-কে একটিই পুরস্কার দেওয়া হয়; ‘৩ winner’ মানে যে ৩টি slot tick আছে, ফল সেগুলোর একটি। ৩টি পুরস্কার একসঙ্গে নয়।
-Phone ownership OTP দিয়ে যাচাই করা হচ্ছে না; এটি আপনার চাওয়া name+phone entry। এক নম্বরে সীমা আছে, কিন্তু একই ব্যক্তি ভিন্ন নম্বর দিলে শনাক্ত করার নিশ্চয়তা নয়।
-Winning claim একটি random private token দিয়ে browser-এ থাকে; শুধু coupon string জানলেই অন্যের reward নেওয়া যায় না। ফোন নম্বর/কুপন public campaign data-তে ফেরত আসে না।
-অর্ডার করতে app UI login চায়। Winning coupon redeem করার server RPC-ও login বাধ্যতামূলক। Profile-এ login করে checkout-এ ফিরুন; Spin করা একই browser/app, একই phone এবং coupon ব্যবহার করুন। Browser storage মুছে গেলে বা অন্য browser/device-এ শুধু code লিখলে token পাওয়া যাবে না; তা দিয়ে reward claim হবে না।
-Checkout → Promo code section-এ winning coupon লিখে Apply করুন। আর auto discount নয়। Minimum/phone/offer/expiry server-এ যাচাই হয়। অন্য promo একসঙ্গে নয়।
-কুপন ৭ দিন বৈধ এবং এক order-এ ব্যবহার হয়। Free delivery বর্তমান অর্ডারের প্রকৃত delivery fee বাদ দেয়। Paid order তৈরি হলে কুপন ব্যবহৃত হয়; failed/cancelled payment-এ automatic restoration নেই। বিদ্যমান same-order payment retry ব্যবহার করুন।
-পুরোনো account-based spin_awards মুছে ফেলা হয়নি; নতুন guest coupon flow নতুন guest spins-এর জন্য।
+SPIN PARTICIPANTS
+শুধু Admin নাম, নম্বর, campaign, পুরস্কার, coupon, ব্যবহৃত/অব্যবহৃত/মেয়াদ শেষ, account-এ save হয়েছে কি না, order code ও তারিখ দেখবেন। নাম/নম্বর/campaign search ও status filter আছে। প্রতি পৃষ্ঠায় ২৫টি row; pagination। Customer-এর private claim token দেখানো হয় না।
 
-ORDER SUMMARY
-Admin menu-তে ‘অর্ডার সামারি’ আলাদা option; Dashboard-এ shortcut। ভিতরে মোট/Delivered/Cancelled/Pending মূল্য, date filter ও CSV থাকে। এটি saved orders-এর report, profit বা bank settlement নয়। Doctor booking এতে ধরা হয় না।
+PROFILE — SPIN WIN
+অতিথি হিসেবে আগের নিয়মেই নাম/নম্বর দিয়ে Spin। এরপর প্রথমবার সেই একই browser/app-এ লগইন করলে browser-এর private claim server-এ account-এর সঙ্গে bind হয়। অন্যের account-এ একই claim পরে নেওয়া যাবে না।
+একবার account-এ যুক্ত হলে অন্য device-এ একই account দিয়ে Profile → Spin Win খুললেও পুরস্কার দেখা ও redeem করা যাবে। Account-এ যুক্ত করার আগে browser storage মুছে গেলে শুধু ফোন নম্বর লিখে উদ্ধার করার ব্যবস্থা নেই; নম্বরকে OTP-verified ধরে নেওয়া হয়নি।
+Profile-এ reward image/name/details, coupon copy, minimum purchase, phone, expiry, used/available state ও offer নেওয়ার button থাকবে। Used/Expired পুরস্কারে নেওয়ার button থাকবে না।
+Offer button-এর পর product/offer পেজ খুলবে; Checkout-এর promo field-এ coupon prefill হবে, Apply করতে হবে। Spin-এর একই phone, minimum purchase ও নির্দিষ্ট offer-এর শর্ত server-এ যাচাই হবে। সাধারণ promo-এর সঙ্গে stacking নয়। কুপন single-use; মেয়াদ আগের মতো ৭ দিন।
+একটি অর্ডার তৈরি হলে coupon used হয়; failed/cancelled payment-এ automatic restoration নেই। Existing same-order retry বজায় আছে।
+এই patch account-এ bind করা exact award ID দিয়ে order তৈরি করে, ফলে আলাদা campaign-এ একই code থাকলেও একই award replay-এ দ্বিতীয় order তৈরি হয় না।
 
-যাচাই
-TypeScript এবং Android web build পাস। PostgreSQL-compatible local tests: migration rerun, ৮ slot/৩ tick validation, anonymous spin, eligible-only ফল, retry no reroll, hidden coupon/private customer rows, phone normalization, login-required redemption, token/phone/minimum/gift-target/expiry checks, tampered discount rollback ও single-use order পরীক্ষা পাস। Order Summary-এর date/admin/totals পরীক্ষাও পাস। Existing real catalogue/payment functions tests-এ stub করা হয়েছে; live payment/customer-phone visual test এখনও বাকি।
-এই ZIP assistant লাইভ GitHub/Cloud-এ deploy করেনি।
+পরীক্ষা
+TypeScript noEmit ও Android web production build পাস। PostgreSQL-compatible local test-এ migration rerun, custom Profile menu preservation, guest draw, account binding, অন্য account-এর token দিয়ে দখল block, account থেকে অন্য browser-এ own award read/redeem, exact-award order replay, discount mismatch rollback, admin-only participants search/filter/pagination, private token exclusion, ৩/৮/১২ wheel slots ও exactly-3 eligible winner পরীক্ষা পাস। Test-এ existing catalogue/order functions stub করা হয়েছে; live payment ও physical phone visual test এখনও বাকি।
+Assistant live GitHub/Cloud-এ deploy করেনি। SQL Run, Publish ও live পরীক্ষা আপনার deployment-এর পর হবে।

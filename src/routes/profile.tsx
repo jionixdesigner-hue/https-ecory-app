@@ -1,7 +1,8 @@
-import {configuredMenu,PROFILE_DEFAULTS} from "@/lib/app-menus";
+import { ProfileSpinWins, useAttachSpinClaim } from "@/components/ProfileSpinWins";
+import { configuredMenu, PROFILE_DEFAULTS } from "@/lib/app-menus";
 import { Info } from "lucide-react";
 import { uiClient } from "@/lib/presentation";
-import { EditableIcon,UploadedIcon,usePresentation } from "@/lib/presentation";
+import { EditableIcon, UploadedIcon, usePresentation } from "@/lib/presentation";
 import { MyOrders } from "@/components/MyOrders";
 import { NumberText } from "@/components/NumberText";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
@@ -9,6 +10,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useQuery } from "@/lib/query";
 import {
+  Gift,
   BadgeCheck,
   ChevronRight,
   Globe,
@@ -55,22 +57,37 @@ export const Route = createFileRoute("/profile")({
   component: Profile,
 });
 
-type View = "home" | "auth" | "edit" | "orders" | "addresses" | "support";
+type View = "spin" | "home" | "auth" | "edit" | "orders" | "addresses" | "support";
 const input =
   "w-full rounded-2xl bg-card px-4 py-3 text-sm shadow-pill outline-none focus:ring-2 focus:ring-ring";
 
 function Profile() {
   const { lang, setLang, cart } = useStore();
   const bn = lang === "bn";
-  const {data:ui}=usePresentation();
+  const { data: ui } = usePresentation();
   const { user, ready } = useSession();
   const { data: settings } = useSettings();
   const { data: products = [] } = useProducts();
   const [view, setView] = useState<View>("home");
+  const [afterAuth, setAfterAuth] = useState<View>("home");
+  useAttachSpinClaim(user?.id);
   const [appShareUrl, setAppShareUrl] = useState("");
   usePendingProfile();
   const nav = useNavigate();
-  const bookingExists=useQuery({queryKey:["my-doctor-bookings-exists",user?.id],enabled:!!user,refetchInterval:15000,queryFn:async()=>{const r=await supabase.from("doctor_bookings").select("id").eq("user_id",user!.id).limit(1);if(r.error)throw r.error;return !!r.data.length;}});
+  const bookingExists = useQuery({
+    queryKey: ["my-doctor-bookings-exists", user?.id],
+    enabled: !!user,
+    refetchInterval: 15000,
+    queryFn: async () => {
+      const r = await supabase
+        .from("doctor_bookings")
+        .select("id")
+        .eq("user_id", user!.id)
+        .limit(1);
+      if (r.error) throw r.error;
+      return !!r.data.length;
+    },
+  });
   const qc = useQueryClient();
   const profile = useQuery({
     queryKey: ["profile", user?.id],
@@ -123,14 +140,25 @@ function Profile() {
     }
   };
 
-  const needLogin = (v: View) => (user ? setView(v) : setView("auth"));
+  const needLogin = (v: View) => {
+    if (user) setView(v);
+    else {
+      setAfterAuth(v);
+      setView("auth");
+    }
+  };
 
   let body: ReactNode;
-  if (!ready) body = <EditableIcon name="icon_loader2"><Loader2 className="mx-auto mt-10 h-6 w-6 animate-spin text-primary" /></EditableIcon>;
+  if (!ready)
+    body = (
+      <EditableIcon name="icon_loader2">
+        <Loader2 className="mx-auto mt-10 h-6 w-6 animate-spin text-primary" />
+      </EditableIcon>
+    );
   else if (view === "auth")
     body = (
       <>
-        <CustomerAuth onDone={() => setView("home")} />
+        <CustomerAuth onDone={() => setView(afterAuth)} />
       </>
     );
   else if (view === "edit" && user)
@@ -147,6 +175,7 @@ function Profile() {
         />
       </>
     );
+  else if (view === "spin" && user) body = <ProfileSpinWins userId={user.id} bn={bn} />;
   else if (view === "orders" && user)
     body = (
       <>
@@ -182,7 +211,11 @@ function Profile() {
             {icon}
           </span>
           <span className="flex-1">{label}</span>
-          {extra ?? <EditableIcon name="icon_chevron_right"><ChevronRight className="h-4 w-4 text-muted-foreground" /></EditableIcon>}
+          {extra ?? (
+            <EditableIcon name="icon_chevron_right">
+              <ChevronRight className="h-4 w-4 text-muted-foreground" />
+            </EditableIcon>
+          )}
         </>
       );
       return to ? (
@@ -208,7 +241,11 @@ function Profile() {
                 />
               ) : (
                 <span className="flex h-16 w-16 items-center justify-center rounded-full bg-primary text-xl font-extrabold text-primary-foreground">
-                  {initials || <EditableIcon name="icon_user_round"><UserRound /></EditableIcon>}
+                  {initials || (
+                    <EditableIcon name="icon_user_round">
+                      <UserRound />
+                    </EditableIcon>
+                  )}
                 </span>
               )}
               <div className="min-w-0 flex-1">
@@ -218,7 +255,9 @@ function Profile() {
                   onClick={() => setView("edit")}
                   className="mt-2 inline-flex items-center gap-1 rounded-full bg-primary-soft px-3 py-1.5 text-xs font-bold text-accent-foreground"
                 >
-                  <EditableIcon name="icon_pencil"><Pencil className="h-3 w-3" /></EditableIcon>
+                  <EditableIcon name="icon_pencil">
+                    <Pencil className="h-3 w-3" />
+                  </EditableIcon>
                   {bn ? "এডিট প্রোফাইল" : "Edit profile"}
                 </button>
               </div>
@@ -226,11 +265,15 @@ function Profile() {
           ) : (
             <div className="flex items-center gap-4">
               <span className="flex h-16 w-16 items-center justify-center rounded-full bg-secondary">
-                <EditableIcon name="icon_user_round"><UserRound className="h-7 w-7 text-muted-foreground" /></EditableIcon>
+                <EditableIcon name="icon_user_round">
+                  <UserRound className="h-7 w-7 text-muted-foreground" />
+                </EditableIcon>
               </span>
               <div className="flex-1">
                 <p className="text-sm text-muted-foreground">
-                  {bn ? "অতিথি হিসেবে অর্ডার করতে পারবেন" : "You can order as a guest"}
+                  {bn
+                    ? "অর্ডার ও জেতা পুরস্কার দেখতে লগইন করুন"
+                    : "Sign in to order and view your rewards"}
                 </p>
                 <button
                   onClick={() => setView("auth")}
@@ -243,27 +286,130 @@ function Profile() {
           )}
         </section>
         <section className="mt-4 divide-y divide-border overflow-hidden rounded-2xl bg-card shadow-pill">
-        {configuredMenu(ui?.profile_items,PROFILE_DEFAULTS,true).filter(x=>x.visible&&(x.target!=="/doctor-bookings"||bookingExists.data)).map(x=>{
-          const fallback=({icon_package:Package,icon_map_pin:MapPin,icon_heart:Heart,icon_globe:Globe,icon_headset:Headset,icon_badge_check:BadgeCheck,menu_about:Info,icon_shield_check:ShieldCheck,icon_star:Star,icon_share2:Share2,nav_doctor:Info} as Record<string,typeof Info>)[x.icon]||Info;
-          const Icon=fallback;const icon=<UploadedIcon src={x.icon.startsWith("https:")?x.icon:ui?.icons[x.icon]}><Icon className="h-4 w-4"/></UploadedIcon>;
-          const label=bn?x.bn:x.en;
-          let action:(()=>void)|undefined;let extra:ReactNode;
-          if(x.target==="action:orders")action=()=>needLogin("orders");
-          else if(x.target==="action:addresses")action=()=>needLogin("addresses");
-          else if(x.target==="action:support")action=()=>setView("support");
-          else if(x.target==="action:share")action=()=>void shareApp();
-          else if(x.target==="action:rate")action=()=>{if(settings?.play_store_url)window.open(settings.play_store_url,"_blank","noopener,noreferrer");else toast.info(bn?"Play Store link এখনো যোগ করা হয়নি":"Play Store link has not been added yet");};
-          else if(x.target==="action:language")extra=<div className="flex rounded-full bg-secondary p-1 text-xs">{(["bn","en"] as const).map(l=><button type="button" key={l} onClick={()=>setLang(l)} className={`rounded-full px-3 py-1 ${lang===l?"bg-primary text-primary-foreground":""}`}>{l==="bn"?"বাংলা":"English"}</button>)}</div>;
-          if(x.target.startsWith("https:"))return <a key={x.id} href={x.target} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 px-4 py-3.5 text-sm font-semibold">{icon}<span className="flex-1">{label}</span><ChevronRight size={16}/></a>;
-          if(x.target==="action:language")return <div key={x.id} className="flex items-center gap-3 px-4 py-3.5 text-sm font-semibold">{icon}<span className="flex-1">{label}</span>{extra}</div>;
-          return <div key={x.id}>{row(icon,label,action,x.target.startsWith("action:")?undefined:x.target,extra)}</div>;
-        })}
+          {configuredMenu(ui?.profile_items, PROFILE_DEFAULTS, true)
+            .filter((x) => x.visible && (x.target !== "/doctor-bookings" || bookingExists.data))
+            .map((x) => {
+              const fallback =
+                (
+                  {
+                    icon_gift: Gift,
+                    icon_package: Package,
+                    icon_map_pin: MapPin,
+                    icon_heart: Heart,
+                    icon_globe: Globe,
+                    icon_headset: Headset,
+                    icon_badge_check: BadgeCheck,
+                    menu_about: Info,
+                    icon_shield_check: ShieldCheck,
+                    icon_star: Star,
+                    icon_share2: Share2,
+                    nav_doctor: Info,
+                  } as Record<string, typeof Info>
+                )[x.icon] || Info;
+              const Icon = fallback;
+              const icon = (
+                <UploadedIcon src={x.icon.startsWith("https:") ? x.icon : ui?.icons[x.icon]}>
+                  <Icon className="h-4 w-4" />
+                </UploadedIcon>
+              );
+              const label = bn ? x.bn : x.en;
+              let action: (() => void) | undefined;
+              let extra: ReactNode;
+              if (x.target === "action:spin") action = () => needLogin("spin");
+              else if (x.target === "action:orders") action = () => needLogin("orders");
+              else if (x.target === "action:addresses") action = () => needLogin("addresses");
+              else if (x.target === "action:support") action = () => setView("support");
+              else if (x.target === "action:share") action = () => void shareApp();
+              else if (x.target === "action:rate")
+                action = () => {
+                  if (settings?.play_store_url)
+                    window.open(settings.play_store_url, "_blank", "noopener,noreferrer");
+                  else
+                    toast.info(
+                      bn
+                        ? "Play Store link এখনো যোগ করা হয়নি"
+                        : "Play Store link has not been added yet",
+                    );
+                };
+              else if (x.target === "action:language")
+                extra = (
+                  <div className="flex rounded-full bg-secondary p-1 text-xs">
+                    {(["bn", "en"] as const).map((l) => (
+                      <button
+                        type="button"
+                        key={l}
+                        onClick={() => setLang(l)}
+                        className={`rounded-full px-3 py-1 ${lang === l ? "bg-primary text-primary-foreground" : ""}`}
+                      >
+                        {l === "bn" ? "বাংলা" : "English"}
+                      </button>
+                    ))}
+                  </div>
+                );
+              if (x.target.startsWith("https:"))
+                return (
+                  <a
+                    key={x.id}
+                    href={x.target}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-3 px-4 py-3.5 text-sm font-semibold"
+                  >
+                    {icon}
+                    <span className="flex-1">{label}</span>
+                    <ChevronRight size={16} />
+                  </a>
+                );
+              if (x.target === "action:language")
+                return (
+                  <div
+                    key={x.id}
+                    className="flex items-center gap-3 px-4 py-3.5 text-sm font-semibold"
+                  >
+                    {icon}
+                    <span className="flex-1">{label}</span>
+                    {extra}
+                  </div>
+                );
+              return (
+                <div key={x.id}>
+                  {row(
+                    icon,
+                    label,
+                    action,
+                    x.target.startsWith("action:") ? undefined : x.target,
+                    extra,
+                  )}
+                </div>
+              );
+            })}
         </section>
-        {appShareUrl&&<div className="mt-3 rounded-lg border bg-white p-3"><label className="text-xs">{bn?"শেয়ার করার লিংক":"Share link"}<input readOnly value={appShareUrl} onFocus={e=>e.currentTarget.select()} className="mt-1 w-full rounded-md border p-2 text-xs"/></label><button onClick={()=>setAppShareUrl("")} className="mt-2 text-xs underline">{bn?"বন্ধ করুন":"Close"}</button></div>}
+        {appShareUrl && (
+          <div className="mt-3 rounded-lg border bg-white p-3">
+            <label className="text-xs">
+              {bn ? "শেয়ার করার লিংক" : "Share link"}
+              <input
+                readOnly
+                value={appShareUrl}
+                onFocus={(e) => e.currentTarget.select()}
+                className="mt-1 w-full rounded-md border p-2 text-xs"
+              />
+            </label>
+            <button onClick={() => setAppShareUrl("")} className="mt-2 text-xs underline">
+              {bn ? "বন্ধ করুন" : "Close"}
+            </button>
+          </div>
+        )}
         <SocialLinks bn={bn} />
         {user && (
           <section className="mt-4 overflow-hidden rounded-3xl bg-card shadow-pill">
-            {row(<EditableIcon name="icon_log_out"><LogOut className="h-4 w-4" /></EditableIcon>, bn ? "লগআউট" : "Log out", logout)}
+            {row(
+              <EditableIcon name="icon_log_out">
+                <LogOut className="h-4 w-4" />
+              </EditableIcon>,
+              bn ? "লগআউট" : "Log out",
+              logout,
+            )}
           </section>
         )}
       </>
@@ -271,7 +417,19 @@ function Profile() {
   }
   return (
     <Shell
-      title={view === "orders" ? (bn ? "আমার অর্ডার" : "My Orders") : (bn ? "প্রোফাইল" : "Profile")}
+      title={
+        view === "spin"
+          ? bn
+            ? "স্পিন উইন"
+            : "Spin Win"
+          : view === "orders"
+            ? bn
+              ? "আমার অর্ডার"
+              : "My Orders"
+            : bn
+              ? "প্রোফাইল"
+              : "Profile"
+      }
       bottomBar={view === "auth" ? undefined : bar}
       hideNavigation={view === "auth"}
       onBack={view !== "home" ? () => setView("home") : undefined}
@@ -325,16 +483,14 @@ function EditProfile({
       return;
     }
     setBusy(true);
-    const { error } = await supabase
-      .from("profiles")
-      .upsert({
-        id: userId,
-        full_name: f.full_name.trim().slice(0, 100),
-        phone: f.phone,
-        email: f.email.trim().slice(0, 255),
-        avatar: f.avatar,
-        updated_at: new Date().toISOString(),
-      });
+    const { error } = await supabase.from("profiles").upsert({
+      id: userId,
+      full_name: f.full_name.trim().slice(0, 100),
+      phone: f.phone,
+      email: f.email.trim().slice(0, 255),
+      avatar: f.avatar,
+      updated_at: new Date().toISOString(),
+    });
     setBusy(false);
     if (error) {
       toast.error(bn ? "সেভ হয়নি" : error.message);
@@ -350,7 +506,9 @@ function EditProfile({
           <img src={f.avatar} alt="" className="h-24 w-24 rounded-full object-cover" />
         ) : (
           <span className="flex h-24 w-24 items-center justify-center rounded-full bg-secondary">
-            <EditableIcon name="icon_user_round"><UserRound className="h-10 w-10 text-muted-foreground" /></EditableIcon>
+            <EditableIcon name="icon_user_round">
+              <UserRound className="h-10 w-10 text-muted-foreground" />
+            </EditableIcon>
           </span>
         )}
         <span className="text-xs font-bold text-primary">
@@ -391,7 +549,11 @@ function EditProfile({
         onClick={save}
         className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-3.5 font-bold text-primary-foreground disabled:opacity-60"
       >
-        {busy && <EditableIcon name="icon_loader2"><Loader2 className="h-4 w-4 animate-spin" /></EditableIcon>}
+        {busy && (
+          <EditableIcon name="icon_loader2">
+            <Loader2 className="h-4 w-4 animate-spin" />
+          </EditableIcon>
+        )}
         {bn ? "সেভ করুন" : "Save"}
       </button>
     </div>
@@ -425,7 +587,12 @@ function Orders({ userId }: { userId: string }) {
       return data;
     },
   });
-  if (q.isLoading) return <EditableIcon name="icon_loader2"><Loader2 className="mx-auto mt-10 h-6 w-6 animate-spin text-primary" /></EditableIcon>;
+  if (q.isLoading)
+    return (
+      <EditableIcon name="icon_loader2">
+        <Loader2 className="mx-auto mt-10 h-6 w-6 animate-spin text-primary" />
+      </EditableIcon>
+    );
   if (q.error)
     return (
       <p className="text-center text-sm text-destructive">
@@ -435,7 +602,9 @@ function Orders({ userId }: { userId: string }) {
   if (!q.data?.length)
     return (
       <div className="py-10 text-center">
-        <EditableIcon name="icon_package"><Package className="mx-auto h-10 w-10 text-muted-foreground" /></EditableIcon>
+        <EditableIcon name="icon_package">
+          <Package className="mx-auto h-10 w-10 text-muted-foreground" />
+        </EditableIcon>
         <p className="mt-3 text-sm text-muted-foreground">
           {bn ? "এখনও কোনো অর্ডার নেই" : "No orders yet"}
         </p>
@@ -471,7 +640,9 @@ function Orders({ userId }: { userId: string }) {
                 >
                   {bn ? (STATUS_BN[o.status] ?? o.status) : o.status}
                 </span>
-                <p className="mt-1 ecory-price text-sm font-bold text-accent-foreground"><NumberText value={BDT(o.total)} /></p>
+                <p className="mt-1 ecory-price text-sm font-bold text-accent-foreground">
+                  <NumberText value={BDT(o.total)} />
+                </p>
               </div>
             </button>
             {open === o.id && (
@@ -483,7 +654,9 @@ function Orders({ userId }: { userId: string }) {
                         <span
                           className={`flex h-7 w-7 items-center justify-center rounded-full ${i <= idx ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"}`}
                         >
-                          <EditableIcon name="icon_check"><Check className="h-3.5 w-3.5" /></EditableIcon>
+                          <EditableIcon name="icon_check">
+                            <Check className="h-3.5 w-3.5" />
+                          </EditableIcon>
                         </span>
                         <span className="text-[10px]">{bn ? STATUS_BN[s] : s}</span>
                       </div>
@@ -504,19 +677,24 @@ function Orders({ userId }: { userId: string }) {
                       {it.variant ? ` · ${it.variant}` : ""} × {it.qty}
                     </span>
                     <span className="font-bold text-accent-foreground">
-                      <span className="ecory-price"><NumberText value={BDT(it.price * it.qty)} /></span>
+                      <span className="ecory-price">
+                        <NumberText value={BDT(it.price * it.qty)} />
+                      </span>
                     </span>
                   </div>
                 ))}
                 <div className="text-xs text-muted-foreground">
-                  {bn ? "ডেলিভারি" : "Delivery"}: <NumberText value={BDT(o.delivery_fee)} /> · {o.address}
+                  {bn ? "ডেলিভারি" : "Delivery"}: <NumberText value={BDT(o.delivery_fee)} /> ·{" "}
+                  {o.address}
                 </div>
                 <Link
                   to="/track"
                   search={{ code: o.code }}
                   className="inline-flex items-center gap-1 text-xs font-bold text-primary"
                 >
-                  <EditableIcon name="icon_package_search"><PackageSearch className="h-4 w-4" /></EditableIcon>
+                  <EditableIcon name="icon_package_search">
+                    <PackageSearch className="h-4 w-4" />
+                  </EditableIcon>
                   {bn ? "ট্র্যাকিং পেজে দেখুন" : "Open tracking"}
                 </Link>
               </div>
@@ -571,7 +749,10 @@ function Addresses({ userId }: { userId: string }) {
       name: edit.name.trim().slice(0, 100),
       phone: edit.phone,
       address: edit.address.trim().slice(0, 500),
-      district_id: "", upazila_id: "", street_address: "", local_area: "",
+      district_id: "",
+      upazila_id: "",
+      street_address: "",
+      local_area: "",
       area: edit.area,
       user_id: userId,
       is_default: edit.is_default || !q.data?.length,
@@ -670,7 +851,9 @@ function Addresses({ userId }: { userId: string }) {
   return (
     <div className="space-y-3">
       {q.isLoading ? (
-        <EditableIcon name="icon_loader2"><Loader2 className="mx-auto h-6 w-6 animate-spin text-primary" /></EditableIcon>
+        <EditableIcon name="icon_loader2">
+          <Loader2 className="mx-auto h-6 w-6 animate-spin text-primary" />
+        </EditableIcon>
       ) : !q.data?.length ? (
         <p className="py-6 text-center text-sm text-muted-foreground">
           {bn ? "কোনো ঠিকানা সেভ করা নেই" : "No saved addresses"}
@@ -699,14 +882,18 @@ function Addresses({ userId }: { userId: string }) {
                   onClick={() => setEdit({ ...a, area: a.area as Addr["area"] })}
                   className="rounded-full bg-secondary p-2"
                 >
-                  <EditableIcon name="icon_pencil"><Pencil className="h-3.5 w-3.5" /></EditableIcon>
+                  <EditableIcon name="icon_pencil">
+                    <Pencil className="h-3.5 w-3.5" />
+                  </EditableIcon>
                 </button>
                 <button
                   aria-label="delete"
                   onClick={() => del(a.id)}
                   className="rounded-full bg-secondary p-2 text-destructive"
                 >
-                  <EditableIcon name="icon_trash2"><Trash2 className="h-3.5 w-3.5" /></EditableIcon>
+                  <EditableIcon name="icon_trash2">
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </EditableIcon>
                 </button>
               </div>
             </div>
@@ -715,7 +902,9 @@ function Addresses({ userId }: { userId: string }) {
                 onClick={() => makeDefault(a.id)}
                 className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-primary"
               >
-                <EditableIcon name="icon_star"><Star className="h-3.5 w-3.5" /></EditableIcon>
+                <EditableIcon name="icon_star">
+                  <Star className="h-3.5 w-3.5" />
+                </EditableIcon>
                 {bn ? "ডিফল্ট করুন" : "Set default"}
               </button>
             )}
@@ -774,7 +963,7 @@ function Support() {
       <p className="rounded-2xl bg-primary-soft p-3 text-xs text-accent-foreground">
         {bn
           ? "ইমেইল সহায়তার ঠিকানা এখনো যোগ করা হয়নি।"
-          : "Support email has not been configured yet."}
+          : "Email support is currently unavailable."}
       </p>
     </div>
   );
@@ -803,14 +992,12 @@ function usePendingProfile() {
       .maybeSingle()
       .then(async ({ data }) => {
         if (!data)
-          await supabase
-            .from("profiles")
-            .insert({
-              id: user.id,
-              full_name: p.full_name ?? "",
-              phone: (p.phone ?? user.phone ?? "").replace(/^\+88/, ""),
-              email: user.email ?? "",
-            });
+          await supabase.from("profiles").insert({
+            id: user.id,
+            full_name: p.full_name ?? "",
+            phone: (p.phone ?? user.phone ?? "").replace(/^\+88/, ""),
+            email: user.email ?? "",
+          });
         if (meta.address?.trim()) {
           const { data: addresses } = await supabase
             .from("addresses")
@@ -818,20 +1005,17 @@ function usePendingProfile() {
             .eq("user_id", user.id)
             .limit(1);
           if (!addresses?.length)
-            await supabase
-              .from("addresses")
-              .insert({
-                user_id: user.id,
-                name: meta.full_name ?? "",
-                phone: (meta.phone ?? user.phone ?? "").replace(/^\+88/, ""),
-                address: meta.address.trim().slice(0, 500),
-                label: "Home",
-                area: "outside",
-                is_default: true,
-              });
+            await supabase.from("addresses").insert({
+              user_id: user.id,
+              name: meta.full_name ?? "",
+              phone: (meta.phone ?? user.phone ?? "").replace(/^\+88/, ""),
+              address: meta.address.trim().slice(0, 500),
+              label: "Home",
+              area: "outside",
+              is_default: true,
+            });
         }
         localStorage.removeItem("ecory-pending-profile");
       });
   }, [user?.id]);
 }
-
