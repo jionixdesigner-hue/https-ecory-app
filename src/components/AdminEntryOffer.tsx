@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { uiClient } from "@/lib/presentation";
-import { EMPTY_SPIN, spinTarget, type SpinConfig, type SpinPrize } from "@/lib/spin";
+import { EMPTY_SPIN, eightSlots, spinTarget, type SpinConfig, type SpinPrize } from "@/lib/spin";
 import { uploadMedia } from "@/lib/admin-upload";
 import { toast } from "sonner";
 export function AdminEntryOffer() {
-  const [c, setC] = useState<SpinConfig>(EMPTY_SPIN),
+  const [c, setC] = useState<SpinConfig>({ ...EMPTY_SPIN, prizes: [] }),
     [busy, setBusy] = useState(false),
     [loaded, setLoaded] = useState(false);
   useEffect(() => {
@@ -18,12 +18,13 @@ export function AdminEntryOffer() {
           toast.error("Spin SQL আগে Run করুন: " + r.error.message);
           return;
         }
-        setC({ ...EMPTY_SPIN, ...r.data.config });
+        setC({ ...EMPTY_SPIN, ...r.data.config, prizes: eightSlots(r.data.config.prizes || []) });
         setLoaded(true);
       });
   }, []);
   const edit = (i: number, p: Partial<SpinPrize>) =>
     setC((v) => ({ ...v, prizes: v.prizes.map((x, j) => (i === j ? { ...x, ...p } : x)) }));
+  const count = c.prizes.filter((p) => p.eligible).length;
   async function upload(f: File, index?: number) {
     setBusy(true);
     try {
@@ -37,44 +38,55 @@ export function AdminEntryOffer() {
     }
   }
   async function save() {
+    const prizes = c.prizes.map((p) => ({
+      ...p,
+      link: spinTarget(p.link) || "",
+      coupon: p.coupon.trim().toUpperCase(),
+    }));
+    if (count !== 3) return void toast.error("ঠিক ৩টি জেতার পুরস্কারে টিক দিন");
     if (
       !c.campaign.trim() ||
-      c.prizes.length < 2 ||
-      c.prizes.length > 8 ||
-      c.prizes.some(
+      prizes.some(
         (p) =>
           !p.name_bn.trim() ||
-          !spinTarget(p.link) ||
-          p.weight <= 0 ||
-          p.value < 0 ||
+          !p.link ||
           p.minimum < 0 ||
-          (p.kind === "percent" && p.value > 100),
+          p.value < 0 ||
+          (p.kind === "percent" && p.value > 100) ||
+          (p.eligible && !/^[A-Z0-9_-]{3,32}$/.test(p.coupon)),
       )
     )
-      return void toast.error("২–৮টি পুরস্কার, নাম, সঠিক App link ও বৈধ পরিমাণ দিন");
+      return void toast.error("নাম, App link, বৈধ পরিমাণ ও ৩টি জেতার কুপন দিন");
     setBusy(true);
     try {
-      const r = await uiClient
-        .from("spin_campaigns")
-        .update({ config: c })
-        .eq("id", 1)
-        .select("id");
-      if (r.error || !r.data?.length) throw r.error || Error("সেভ হয়নি");
-      await uiClient
-        .from("app_ui_settings")
-        .update({ entry_offer: { enabled: false } })
-        .eq("id", 1);
-      toast.success("Spin সেভ হয়েছে");
+      const r = await uiClient.rpc("save_spin_campaign", {
+        _config: { ...c, version: "guest-v2", prizes },
+      });
+      if (r.error) throw r.error;
+      setC({ ...c, version: "guest-v2", prizes });
+      toast.success("৮টি Spin slot ও ৩টি winning prize সেভ হয়েছে");
     } catch (e) {
-      toast.error((e as Error).message);
+      const m = (e as Error).message;
+      toast.error(
+        m.includes("COUPON_ALREADY")
+          ? "এই কোড সাধারণ Promo-তে আছে। Spin-এর জন্য আলাদা কোড দিন।"
+          : m.includes("GIFT_OFFER") || m.includes("OFFER_NOT")
+            ? "Gift/Offer-এর জন্য প্রকাশিত /offers?offer=ID link দিন।"
+            : m,
+      );
     } finally {
       setBusy(false);
     }
   }
-  const input = "w-full rounded-lg border p-2 text-sm";
+  const input = "mt-1 w-full rounded-lg border bg-white p-2 text-sm";
   return (
     <section className="mb-5 space-y-4 rounded-2xl border bg-white p-4">
-      <h3 className="text-lg font-semibold">Spin & Win — App খোলার পুরস্কার</h3>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-lg font-semibold">Spin Portal — ৮টি পুরস্কার</h3>
+        <span className="rounded-full bg-primary px-3 py-1 text-sm text-white">
+          জেতার জন্য নির্বাচিত {count}/৩
+        </span>
+      </div>
       <fieldset disabled={busy || !loaded} className="space-y-4">
         <label className="flex gap-2">
           <input
@@ -82,9 +94,9 @@ export function AdminEntryOffer() {
             checked={c.enabled}
             onChange={(e) => setC({ ...c, enabled: e.target.checked })}
           />
-          Spin চালু
+          নাম ও নম্বর দিয়ে Spin চালু
         </label>
-        <label className="block">
+        <label className="block text-sm">
           Campaign ID
           <input
             className={input}
@@ -93,27 +105,30 @@ export function AdminEntryOffer() {
           />
         </label>
         <p className="text-xs">
-          এক অ্যাকাউন্টে প্রতি Campaign-এ একবার। নতুন আয়োজনের জন্য নতুন ID দিন। পুরস্কার ৭ দিন বৈধ।
+          প্রতি নম্বরে একবার। নতুন Campaign ID দিলে নতুন সুযোগ। Spin করতে login/OTP লাগবে না;
+          অর্ডারের সময় login লাগবে।
         </p>
-        {(["title_bn", "title_en", "subtitle_bn", "subtitle_en"] as const).map((k) => (
-          <label className="block" key={k}>
-            {
+        <div className="grid gap-3 sm:grid-cols-2">
+          {(["title_bn", "title_en", "subtitle_bn", "subtitle_en"] as const).map((k) => (
+            <label className="block text-sm" key={k}>
               {
-                title_bn: "শিরোনাম বাংলা",
-                title_en: "Title English",
-                subtitle_bn: "বিস্তারিত বাংলা",
-                subtitle_en: "Details English",
-              }[k]
-            }
-            <input
-              className={input}
-              value={c[k] || ""}
-              onChange={(e) => setC({ ...c, [k]: e.target.value })}
-            />
-          </label>
-        ))}
-        <label className="block">
-          চাকার মাঝের Logo — 1:1, PNG 512×512
+                {
+                  title_bn: "শিরোনাম বাংলা",
+                  title_en: "Title English",
+                  subtitle_bn: "উপশিরোনাম বাংলা",
+                  subtitle_en: "Subtitle English",
+                }[k]
+              }
+              <input
+                className={input}
+                value={c[k] || ""}
+                onChange={(e) => setC({ ...c, [k]: e.target.value })}
+              />
+            </label>
+          ))}
+        </div>
+        <label className="block text-sm">
+          মাঝের Logo — PNG 512×512, 1:1
           <input
             type="file"
             accept="image/png,image/jpeg,image/webp"
@@ -122,120 +137,157 @@ export function AdminEntryOffer() {
             }}
           />
         </label>
-        {c.logo && <img src={c.logo} alt="Logo" className="h-14 w-14 object-contain" />}
-        {c.prizes.map((p, i) => (
-          <div key={p.id} className="space-y-3 rounded-xl border bg-stone-50 p-3">
-            <div className="flex items-center justify-between">
-              <strong>পুরস্কার {i + 1}</strong>
-              <button
-                className="admin-delete-button"
-                onClick={() => setC({ ...c, prizes: c.prizes.filter((_, j) => j !== i) })}
-              >
-                মুছুন
-              </button>
-            </div>
-            {(["name_bn", "name_en", "details_bn", "details_en", "link"] as const).map((k) => (
-              <label key={k} className="block text-sm">
-                {
-                  {
-                    name_bn: "অফার নাম বাংলা",
-                    name_en: "Offer name English",
-                    details_bn: "শর্ত ও বিস্তারিত বাংলা",
-                    details_en: "Terms English",
-                    link: "App-এর Offer / Product / Checkout link",
-                  }[k]
-                }
-                <input
-                  className={input}
-                  value={p[k]}
-                  onChange={(e) => edit(i, { [k]: e.target.value })}
-                />
-              </label>
-            ))}
-            <label className="block text-sm">
-              ছবি — 1:1 PNG, 800×800
-              <input
-                type="file"
-                accept="image/png,image/jpeg,image/webp"
-                onChange={(e) => {
-                  if (e.target.files?.[0]) void upload(e.target.files[0], i);
-                }}
-              />
-            </label>
-            {p.image && <img src={p.image} alt="Prize" className="h-20 w-20 object-contain" />}
-            <select
-              className={input}
-              value={p.kind}
-              onChange={(e) => edit(i, { kind: e.target.value as SpinPrize["kind"] })}
+        {c.logo && <img src={c.logo} alt="Logo" className="h-12 w-12 object-contain" />}
+        <div className="grid items-start gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {c.prizes.map((p, i) => (
+            <div
+              key={p.id}
+              className={`min-w-0 rounded-xl border p-3 ${p.eligible ? "border-primary bg-primary/5" : "bg-stone-50"}`}
             >
-              <option value="offer">Offer product</option>
-              <option value="gift">Gift / Combo offer</option>
-              <option value="fixed">টাকা ছাড়</option>
-              <option value="percent">শতকরা ছাড়</option>
-              <option value="delivery">ডেলিভারি চার্জ ফ্রি</option>
-            </select>
-            <div className="grid grid-cols-3 gap-2">
-              {(["value", "minimum", "weight"] as const).map((k) => (
-                <label key={k} className="text-xs">
-                  {
-                    { value: "টাকা / শতাংশ", minimum: "ন্যূনতম কেনাকাটা", weight: "জেতার Weight" }[
-                      k
-                    ]
-                  }
-                  <input
-                    className={input}
-                    type="number"
-                    min={k === "weight" ? 1 : 0}
-                    max={k === "value" && p.kind === "percent" ? 100 : undefined}
-                    value={p[k]}
-                    onChange={(e) =>
-                      edit(i, { [k]: Math.max(0, Math.floor(Number(e.target.value) || 0)) })
-                    }
-                  />
-                </label>
-              ))}
+              <label className="mb-2 flex cursor-pointer items-center gap-2 text-sm font-medium">
+                <input
+                  type="checkbox"
+                  checked={p.eligible}
+                  onChange={(e) => {
+                    if (e.target.checked && count >= 3)
+                      return void toast.error("আগে একটি টিক সরান; সর্বোচ্চ ৩টি জিতবে");
+                    edit(i, { eligible: e.target.checked });
+                  }}
+                />
+                Slot {i + 1} · জিতবে
+              </label>
+              <details>
+                <summary className="cursor-pointer list-none">
+                  <div className="flex items-center gap-2">
+                    {p.image ? (
+                      <img
+                        src={p.image}
+                        alt=""
+                        className="h-12 w-12 shrink-0 rounded-lg bg-white object-contain"
+                      />
+                    ) : (
+                      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-lg bg-white">
+                        🎁
+                      </span>
+                    )}
+                    <div className="min-w-0">
+                      <strong className="block break-words text-sm">
+                        {p.name_bn || "পুরস্কারের নাম দিন"}
+                      </strong>
+                      <span className="text-xs underline">তথ্য / ছবি সম্পাদনা</span>
+                    </div>
+                  </div>
+                </summary>
+                <div className="mt-3 space-y-3">
+                  {(
+                    ["name_bn", "name_en", "details_bn", "details_en", "link", "coupon"] as const
+                  ).map((k) => (
+                    <label key={k} className="block text-xs">
+                      {
+                        {
+                          name_bn: "নাম বাংলা",
+                          name_en: "Name English",
+                          details_bn: "বিস্তারিত / শর্ত বাংলা",
+                          details_en: "Details / Terms English",
+                          link: "অফার / Product App link",
+                          coupon: "জেতার কুপন কোড",
+                        }[k]
+                      }
+                      {k.startsWith("details") ? (
+                        <textarea
+                          className={input}
+                          rows={3}
+                          value={p[k]}
+                          onChange={(e) => edit(i, { [k]: e.target.value })}
+                        />
+                      ) : (
+                        <input
+                          className={input}
+                          value={p[k] || ""}
+                          onChange={(e) =>
+                            edit(i, {
+                              [k]: k === "coupon" ? e.target.value.toUpperCase() : e.target.value,
+                            })
+                          }
+                        />
+                      )}
+                    </label>
+                  ))}
+                  <label className="block text-xs">
+                    ছবি — PNG 800×800, 1:1
+                    <input
+                      className="mt-1 w-full text-xs"
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      onChange={(e) => {
+                        if (e.target.files?.[0]) void upload(e.target.files[0], i);
+                      }}
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    className="text-xs underline"
+                    onClick={() => edit(i, { image: "" })}
+                  >
+                    ছবি সরান
+                  </button>
+                  <label className="block text-xs">
+                    পুরস্কারের ধরন
+                    <select
+                      className={input}
+                      value={p.kind}
+                      onChange={(e) => edit(i, { kind: e.target.value as SpinPrize["kind"] })}
+                    >
+                      <option value="fixed">নির্দিষ্ট টাকা ছাড়</option>
+                      <option value="percent">শতকরা ছাড়</option>
+                      <option value="delivery">ডেলিভারি চার্জ ফ্রি</option>
+                      <option value="offer">Offer Product</option>
+                      <option value="gift">Gift / Combo</option>
+                    </select>
+                  </label>
+                  <label className="block text-xs">
+                    ছাড়ের টাকা / শতাংশ
+                    <input
+                      className={input}
+                      type="number"
+                      min="0"
+                      max={p.kind === "percent" ? 100 : undefined}
+                      disabled={p.kind === "delivery" || p.kind === "gift" || p.kind === "offer"}
+                      value={p.value}
+                      onChange={(e) =>
+                        edit(i, { value: Math.max(0, Math.floor(Number(e.target.value) || 0)) })
+                      }
+                    />
+                  </label>
+                  <label className="block text-xs">
+                    সর্বনিম্ন কত টাকার কেনাকাটা
+                    <input
+                      className={input}
+                      type="number"
+                      min="0"
+                      value={p.minimum}
+                      onChange={(e) =>
+                        edit(i, { minimum: Math.max(0, Math.floor(Number(e.target.value) || 0)) })
+                      }
+                    />
+                  </label>
+                </div>
+              </details>
             </div>
-            <p className="text-xs">
-              Gift-এর জন্য আগে তৈরি Offer/Combo-এর link দিন; তার প্যাকেজেই উপহার অন্তর্ভুক্ত থাকতে
-              হবে। টাকা/ডেলিভারি ছাড় Checkout-এ স্বয়ংক্রিয়ভাবে প্রযোজ্য; অন্য Promo একসঙ্গে নয়।
-            </p>
-          </div>
-        ))}
-        <div className="flex flex-wrap gap-3">
-          <button
-            disabled={c.prizes.length >= 8}
-            className="admin-edit-button"
-            onClick={() =>
-              setC({
-                ...c,
-                prizes: [
-                  ...c.prizes,
-                  {
-                    id: crypto.randomUUID(),
-                    name_bn: "",
-                    name_en: "",
-                    details_bn: "",
-                    details_en: "",
-                    image: "",
-                    link: "/products",
-                    kind: "offer",
-                    value: 0,
-                    minimum: 0,
-                    weight: 1,
-                  },
-                ],
-              })
-            }
-          >
-            পুরস্কার যোগ করুন
-          </button>
-          <button
-            onClick={() => void save()}
-            className="rounded-xl bg-primary px-5 py-3 text-white"
-          >
-            {busy ? "সেভ হচ্ছে…" : "Spin সেভ করুন"}
-          </button>
+          ))}
         </div>
+        <p className="text-xs leading-relaxed">
+          চাকায় ৮টি দেখাবে, ফল শুধু টিক দেওয়া ৩টির মধ্যে সমান সম্ভাবনায় আসবে। Gift/Offer-এর link হবে
+          আগে তৈরি করা উপহারসহ প্রকাশিত Combo/Offer: /offers?offer=ID। উপহারটি সেই প্যাকেজে
+          অন্তর্ভুক্ত রাখুন। কুপন অন্য সাধারণ Promo-এর সঙ্গে একসঙ্গে চলবে না। কুপন ৭ দিন বৈধ।
+        </p>
+        <button
+          type="button"
+          onClick={() => void save()}
+          className="rounded-xl bg-primary px-5 py-3 text-white"
+        >
+          {busy ? "সেভ হচ্ছে…" : "Spin Portal সেভ করুন"}
+        </button>
       </fieldset>
     </section>
   );

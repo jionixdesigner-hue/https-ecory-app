@@ -619,3 +619,5 @@
 @keyframes ecory-confetti-fall{0%{top:-5%;rotate:0deg;translate:-10px 0}100%{top:110%;rotate:720deg;translate:24px 0}}
 @media(max-height:680px){.ecory-spin-wheel-wrap{max-width:240px}.ecory-spin-modal{padding:18px;gap:9px}}
 @media(prefers-reduced-motion:reduce){.ecory-spin-wheel{transition-duration:.01ms}.ecory-spin-confetti{display:none}}
+.ecory-spin-coupon{margin-top:18px;border:1px dashed var(--primary);border-radius:16px;padding:18px;text-align:center;background:var(--primary-soft);color:#173c29;}
+.ecory-spin-modal.is-winner{background:linear-gradient(145deg,#f4fbef,#e3f1df);}

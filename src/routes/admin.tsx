@@ -306,6 +306,7 @@ function AdminPasswordReset({ hasSession, onDone }: { hasSession: boolean; onDon
 /* ---------------- shell ---------------- */
 type Tab =
   | "dash"
+  | "order_summary"
   | "products"
   | "categories"
   | "banners"
@@ -326,6 +327,7 @@ type Tab =
   | "offers";
 const TABS: [Tab, string][] = [
   ["dash", "ড্যাশবোর্ড"],
+  ["order_summary", "অর্ডার সামারি"],
   ["products", "প্রোডাক্ট"],
   ["categories", "ক্যাটাগরি"],
   ["offers", "অফার"],
@@ -347,6 +349,7 @@ const TABS: [Tab, string][] = [
 ];
 const TAB_ICONS: Record<Tab, LucideIcon> = {
   dash: LayoutDashboard,
+  order_summary: LayoutDashboard,
   products: Package,
   categories: Grid2X2,
   offers: Tags,
@@ -449,12 +452,8 @@ function Panel({ email }: { email: string }) {
               <h2>{activeLabel}</h2>
             </div>
             <div className="admin-section-body">
-              {tab === "dash" && (
-                <>
-                  <AdminBusinessDashboard />
-                  <Dashboard go={setTab} />
-                </>
-              )}
+              {tab === "dash" && <Dashboard go={setTab} />}
+              {tab === "order_summary" && <AdminBusinessDashboard />}
               {tab === "products" && <Products />}
               {tab === "categories" && <Categories />}
               {tab === "banners" && <Banners />}
@@ -524,6 +523,7 @@ function Dashboard({ go }: { go: (t: Tab) => void }) {
     },
   });
   const cards: [Tab, string, string][] = [
+    ["order_summary", "অর্ডার সামারি", "অর্ডার, ডেলিভারি, বাতিল ও টাকার হিসাব"],
     ["products", "প্রোডাক্ট", `${data?.products ?? "…"} টি`],
     ["orders", "অর্ডার", `${data?.orders ?? "…"} টি · অপেক্ষমাণ ${data?.pending ?? "…"}`],
     ["categories", "ক্যাটাগরি", "নাম, আইকন, ক্রম"],

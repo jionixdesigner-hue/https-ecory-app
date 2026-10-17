@@ -1,4 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { readGuestClaim, saveGuestClaim } from "@/lib/spin";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import {
   CheckCircle2,
@@ -52,6 +53,7 @@ export const Route = createFileRoute("/checkout")({
 });
 function Checkout() {
   const search = Route.useSearch();
+  const navigate = useNavigate();
   const { lang, t, cart, clear, setQty, setVariant } = useStore();
   const bn = lang === "bn";
   const [promoOpen, setPromoOpen] = useState(false);
@@ -124,13 +126,15 @@ function Checkout() {
   const promoApplied = promo?.fingerprint === promoFingerprint ? promo : null;
   const [spinReward, setSpinReward] = useState<{
     id: string;
+    code: string;
+    token: string;
+    phone: string;
     discount: number;
     name: string;
     fingerprint: string;
     area: string;
     fee: number;
   } | null>(null);
-  const [spinChecking, setSpinChecking] = useState(false);
   const [spinMessage, setSpinMessage] = useState("");
 
   useEffect(() => {
@@ -162,6 +166,46 @@ function Checkout() {
     setPromoBusy(true);
     setPromoMessage("");
     try {
+      setSpinReward(null);
+      const claim = readGuestClaim();
+      if (claim?.award?.prize.coupon === code) {
+        if (!user) {
+          setPromoMessage(
+            bn
+              ? "কুপন ব্যবহার ও অর্ডার করতে লগইন করুন।"
+              : "Sign in to redeem your coupon and order.",
+          );
+          return;
+        }
+        if (!district) {
+          setPromoMessage(bn ? "আগে ঠিকানার জেলা বাছুন।" : "Select your delivery district first.");
+          return;
+        }
+        const r = await uiClient.rpc("quote_guest_spin_coupon", {
+          _code: code,
+          _token: claim.token,
+          _phone: f.phone,
+          _subtotal: subtotal,
+          _delivery: fee,
+          _offer_id: search.offer || null,
+        });
+        if (r.error) throw r.error;
+        setPromo(null);
+        setSpinReward({
+          id: r.data.id,
+          code,
+          token: claim.token,
+          phone: f.phone,
+          discount: r.data.discount,
+          name: bn ? r.data.prize.name_bn : r.data.prize.name_en || r.data.prize.name_bn,
+          fingerprint,
+          area: f.district,
+          fee,
+        });
+        setPendingCode("");
+        setPromoMessage(bn ? "জেতার কুপন প্রয়োগ হয়েছে।" : "Winning coupon applied.");
+        return;
+      }
       const r = await uiClient.rpc("quote_promo", { _code: code, _subtotal: subtotal });
       if (r.error) throw r.error;
       const result = r.data as { code: string; discount: number };
@@ -171,7 +215,26 @@ function Checkout() {
       setPromoMessage(bn ? "প্রোমো কোড প্রয়োগ হয়েছে" : "Promo applied");
     } catch (e) {
       setPromo(null);
-      setPromoMessage(promoError(e));
+      const m = (e as { message?: string }).message || "";
+      setPromoMessage(
+        m.includes("SPIN_MINIMUM")
+          ? bn
+            ? "কুপনের ন্যূনতম কেনাকাটার শর্ত পূরণ হয়নি।"
+            : "Minimum purchase requirement is not met."
+          : m.includes("SPIN_PHONE_MISMATCH")
+            ? bn
+              ? "স্পিনে দেওয়া একই ফোন নম্বর ব্যবহার করুন।"
+              : "Use the same phone number entered for the spin."
+            : m.includes("SPIN_OFFER_MISMATCH")
+              ? bn
+                ? "এই কুপনটি আপনার জেতা নির্দিষ্ট Offer-এ ব্যবহার করুন।"
+                : "Use this coupon on your winning offer."
+              : m.includes("SPIN_COUPON")
+                ? bn
+                  ? "কুপনটি ব্যবহার হয়েছে, মেয়াদ শেষ বা এই ব্রাউজারে জেতা হয়নি।"
+                  : "Coupon used, expired, or not won in this browser."
+                : promoError(e),
+      );
     } finally {
       setPromoBusy(false);
     }
@@ -205,68 +268,15 @@ function Checkout() {
     !promoApplied &&
     spinReward?.fingerprint === promoFingerprint &&
     spinReward.area === f.district &&
-    spinReward.fee === fee
+    spinReward.fee === fee &&
+    spinReward.phone === f.phone
       ? spinReward
       : null;
   const promoDiscount = promoApplied?.discount ?? spinApplied?.discount ?? 0;
   useEffect(() => {
-    let active = true;
     setSpinReward(null);
     setSpinMessage("");
-    if (!user || promoApplied || !district || subtotal <= 0) {
-      setSpinChecking(false);
-      return;
-    }
-    setSpinChecking(true);
-    void (async () => {
-      try {
-        const r = await uiClient
-          .from("spin_awards")
-          .select("id,prize")
-          .eq("user_id", user.id)
-          .is("order_code", null)
-          .gt("expires_at", new Date().toISOString())
-          .order("created_at", { ascending: false })
-          .limit(20);
-        if (r.error) throw r.error;
-        const a = r.data?.find((x) => ["fixed", "percent", "delivery"].includes(x.prize?.kind));
-        if (!a) return;
-        const q = await uiClient.rpc("quote_spin", {
-          _award: a.id,
-          _subtotal: subtotal,
-          _delivery: fee,
-        });
-        if (q.error) {
-          if (active)
-            setSpinMessage(
-              q.error.message.includes("SPIN_MINIMUM")
-                ? bn
-                  ? "স্পিনের পুরস্কার ব্যবহারের ন্যূনতম কেনাকাটার শর্ত পূরণ হয়নি।"
-                  : "Your spin reward minimum purchase requirement is not met."
-                : bn
-                  ? "স্পিনের ছাড় যাচাই হয়নি। অর্ডারের আগে আবার চেষ্টা করুন।"
-                  : "Spin discount could not be verified. Retry before ordering.",
-            );
-          return;
-        }
-        if (active)
-          setSpinReward({
-            id: a.id,
-            discount: q.data.discount,
-            name: bn ? a.prize.name_bn : a.prize.name_en || a.prize.name_bn,
-            fingerprint: promoFingerprint,
-            area: f.district,
-            fee,
-          });
-      } catch {
-      } finally {
-        if (active) setSpinChecking(false);
-      }
-    })();
-    return () => {
-      active = false;
-    };
-  }, [user?.id, promoApplied?.code, promoFingerprint, fee, district?.id, bn]);
+  }, [promoFingerprint, f.district, f.phone]);
 
   const loadAddress = (a: Address) => {
     setSelectedAddress(a.id);
@@ -346,6 +356,11 @@ function Checkout() {
     .filter(Boolean)
     .join(", ");
   const validate = () => {
+    if (!user) {
+      toast.info(bn ? "অর্ডার করতে লগইন করুন" : "Sign in to place your order");
+      void navigate({ to: "/profile" });
+      return false;
+    }
     if (
       !lines.length ||
       lines.length !== items.length ||
@@ -413,6 +428,7 @@ function Checkout() {
     }
   };
   const createOrder = async (method: string) => {
+    if (!user) throw new Error(bn ? "অর্ডার করতে লগইন করুন" : "Sign in to order");
     const payload = {
       _name: f.name.trim(),
       _phone: f.phone,
@@ -424,8 +440,9 @@ function Checkout() {
       _items: lines.map((l) => ({ id: l.id, qty: l.qty, variantId: l.variant?.id })),
     };
     const { data, error } = spinApplied
-      ? await uiClient.rpc("place_spin_order", {
-          _award: spinApplied.id,
+      ? await uiClient.rpc("place_guest_spin_order", {
+          _code: spinApplied.code,
+          _token: spinApplied.token,
           _expected_discount: spinApplied.discount,
           _name: payload._name,
           _phone: payload._phone,
@@ -472,6 +489,11 @@ function Checkout() {
       throw new Error(
         bn ? "অর্ডার সম্পন্ন হয়নি। আবার চেষ্টা করুন।" : "Could not create order. Please retry.",
       );
+    if (spinApplied) {
+      const claim = readGuestClaim();
+      if (claim?.award)
+        saveGuestClaim({ ...claim, award: { ...claim.award, order_code: data as string } });
+    }
     void supabase.functions
       .invoke("customer-sms", { body: { order_code: data, phone: payload._phone } })
       .catch(() => {});
@@ -508,7 +530,7 @@ function Checkout() {
         address: fullAddress,
         items: lines.map((l) => ({ id: l.id, variant: l.variant?.id, qty: l.qty, price: l.price })),
         fee,
-        promo: promoApplied?.code || (spinApplied ? "SPIN" : undefined),
+        promo: promoApplied?.code || spinApplied?.code,
         discount: promoDiscount,
       });
       const code =
@@ -628,7 +650,6 @@ function Checkout() {
             onClick={() => void submit()}
             busy={busy}
             disabled={
-              spinChecking ||
               promoBusy ||
               productsLoading ||
               settingsLoading ||
@@ -879,6 +900,16 @@ function Checkout() {
           </section>
           <section className="ecory-section">
             <h2 className="ecory-section-title mb-4">{bn ? "মোট বিল" : "Total Bill"}</h2>
+            {!user && (
+              <div className="mb-3 rounded-xl border p-3 text-sm">
+                {bn
+                  ? "অর্ডার করতে লগইন করুন। স্পিন করতে লগইন লাগে না।"
+                  : "Sign in to place an order. Spinning does not require login."}{" "}
+                <Link to="/profile" className="font-semibold underline">
+                  {bn ? "লগইন" : "Sign in"}
+                </Link>
+              </div>
+            )}
             {spinMessage && (
               <p role="status" className="mb-3 text-sm">
                 {spinMessage}
@@ -890,8 +921,8 @@ function Checkout() {
                 <p>
                   {BDT(spinApplied.discount)}{" "}
                   {bn
-                    ? "স্পিন ছাড় যুক্ত হয়েছে। অন্য Promo দিলে এই ছাড় প্রযোজ্য হবে না।"
-                    : "Spin discount applied. Cannot be combined with another promo."}
+                    ? "জেতার কুপন প্রয়োগ হয়েছে। অন্য Promo দিলে এটি প্রযোজ্য হবে না।"
+                    : "Winning coupon applied. Cannot be combined with another promo."}
                 </p>
               </div>
             )}
@@ -929,6 +960,7 @@ function Checkout() {
                     disabled={busy || promoBusy}
                     onChange={(e) => {
                       setPromoInput(e.target.value.toUpperCase());
+                      setSpinReward(null);
                       setPromo(null);
                       setPromoMessage("");
                       setPendingCode("");
@@ -1023,7 +1055,7 @@ function Checkout() {
                 <button
                   type="button"
                   key={m.key}
-                  disabled={busy || promoBusy || spinChecking}
+                  disabled={busy || promoBusy}
                   onClick={() => {
                     setPay(m.key);
                     if (m.key !== "cod") void startPayment(m.key);

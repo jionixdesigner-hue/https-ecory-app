@@ -179,7 +179,7 @@ export function AdminBusinessDashboard() {
         <div>
           <div className="flex items-center gap-2">
             <BarChart3 size={22} className="text-primary" />
-            <h2 className="text-xl font-semibold">ব্যবসার হিসাব</h2>
+            <h2 className="text-xl font-semibold">অর্ডার সামারি</h2>
           </div>
           <p className="mt-1 text-sm text-black">অর্ডারের বর্তমান অবস্থা ও টাকার রিপোর্ট</p>
         </div>
