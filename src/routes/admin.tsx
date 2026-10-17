@@ -1,3 +1,4 @@
+import { AdminBusinessDashboard } from "@/components/AdminBusinessDashboard";
 import { AdminCustomerSms } from "@/components/AdminCustomerSms";
 import { AdminUiNames } from "@/components/AdminUiNames";
 import { AdminEntryOffer } from "@/components/AdminEntryOffer";
@@ -448,7 +449,12 @@ function Panel({ email }: { email: string }) {
               <h2>{activeLabel}</h2>
             </div>
             <div className="admin-section-body">
-              {tab === "dash" && <Dashboard go={setTab} />}
+              {tab === "dash" && (
+                <>
+                  <AdminBusinessDashboard />
+                  <Dashboard go={setTab} />
+                </>
+              )}
               {tab === "products" && <Products />}
               {tab === "categories" && <Categories />}
               {tab === "banners" && <Banners />}
