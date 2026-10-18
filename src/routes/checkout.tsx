@@ -193,14 +193,6 @@ function Checkout() {
           );
       }
       if (savedAward || claim?.award?.prize.coupon === code) {
-        if (!user) {
-          setPromoMessage(
-            bn
-              ? "কুপন ব্যবহার ও অর্ডার করতে লগইন করুন।"
-              : "Sign in to redeem your coupon and order.",
-          );
-          return;
-        }
         if (!district) {
           setPromoMessage(bn ? "আগে ঠিকানার জেলা বাছুন।" : "Select your delivery district first.");
           return;
@@ -381,11 +373,6 @@ function Checkout() {
     .filter(Boolean)
     .join(", ");
   const validate = () => {
-    if (!user) {
-      toast.info(bn ? "অর্ডার করতে লগইন করুন" : "Sign in to place your order");
-      void navigate({ to: "/profile" });
-      return false;
-    }
     if (
       !lines.length ||
       lines.length !== items.length ||
@@ -453,7 +440,6 @@ function Checkout() {
     }
   };
   const createOrder = async (method: string) => {
-    if (!user) throw new Error(bn ? "অর্ডার করতে লগইন করুন" : "Sign in to order");
     const payload = {
       _name: f.name.trim(),
       _phone: f.phone,
@@ -929,8 +915,8 @@ function Checkout() {
             {!user && (
               <div className="mb-3 rounded-xl border p-3 text-sm">
                 {bn
-                  ? "অর্ডার করতে লগইন করুন। স্পিন করতে লগইন লাগে না।"
-                  : "Sign in to place an order. Spinning does not require login."}{" "}
+                  ? "লগইন ছাড়াই অর্ডার করতে পারবেন। ঠিকানা account-এ রাখতে চাইলে লগইন করুন।"
+                  : "You can order without signing in. Sign in if you want to save addresses to your account."}{" "}
                 <Link to="/profile" className="font-semibold underline">
                   {bn ? "লগইন" : "Sign in"}
                 </Link>
