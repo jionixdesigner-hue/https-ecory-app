@@ -49,10 +49,6 @@ export function NotificationBell() {
     refetchInterval: 60000,
     refetchOnWindowFocus: true,
   });
-  useEffect(() => {
-    if (Capacitor.isNativePlatform() && localStorage.getItem("ecory-push-enabled") === "1")
-      void registerPush().catch(() => {});
-  }, []);
   const unread = (q.data ?? []).filter((m) => m.starts_at > seen).length;
   return (
     <Sheet

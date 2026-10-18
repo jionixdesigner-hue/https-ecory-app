@@ -285,7 +285,7 @@
   font-family: var(--font-sans);
 }
 .ecory-consumer .ecory-price {
-  color: #86BF3C;
+  color: #86bf3c;
   font-family: var(--font-sans);
   font-weight: 700;
   font-synthesis: none;
@@ -314,20 +314,56 @@
   inset: -32px -20px -24px;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(ellipse at 100% 0%, #eaf3db 0%, transparent 44%), radial-gradient(ellipse at 0% 100%, #e5f8ee 0%, transparent 50%);
+  background:
+    radial-gradient(ellipse at 100% 0%, #eaf3db 0%, transparent 44%),
+    radial-gradient(ellipse at 0% 100%, #e5f8ee 0%, transparent 50%);
 }
-.ecory-auth-login { padding-top: clamp(24px, 7vh, 64px); }
-.ecory-auth-signup { padding-top: 12px; }
-.ecory-auth-logo { background: #f7f7f5; border-radius: 20px; }
-.ecory-auth-form { border-radius: 24px; box-shadow: 0 8px 32px #23351a06; }
-.ecory-auth-tabs { border-radius: 14px; }
-.ecory-auth-tab { border-radius: 11px; transition: background-color 180ms ease; }
-.ecory-auth-field { border-radius: 14px; background: #f7f7f7; border-color: #d7d7d7; }
-.ecory-auth-field > svg { flex-shrink: 0; color: #86BF3C; }
-.ecory-auth-field:focus-within { border-color: #86BF3C; box-shadow: 0 0 0 2px #86bf3c20; }
-.ecory-auth-field input, .ecory-auth-field textarea { line-height: 1.65; }
-.ecory-auth-submit { border-radius: 14px; }
-@media (max-height: 620px) { .ecory-auth-login { padding-top: 12px; } }
+.ecory-auth-login {
+  padding-top: clamp(24px, 7vh, 64px);
+}
+.ecory-auth-signup {
+  padding-top: 12px;
+}
+.ecory-auth-logo {
+  background: #f7f7f5;
+  border-radius: 20px;
+}
+.ecory-auth-form {
+  border-radius: 24px;
+  box-shadow: 0 8px 32px #23351a06;
+}
+.ecory-auth-tabs {
+  border-radius: 14px;
+}
+.ecory-auth-tab {
+  border-radius: 11px;
+  transition: background-color 180ms ease;
+}
+.ecory-auth-field {
+  border-radius: 14px;
+  background: #f7f7f7;
+  border-color: #d7d7d7;
+}
+.ecory-auth-field > svg {
+  flex-shrink: 0;
+  color: #86bf3c;
+}
+.ecory-auth-field:focus-within {
+  border-color: #86bf3c;
+  box-shadow: 0 0 0 2px #86bf3c20;
+}
+.ecory-auth-field input,
+.ecory-auth-field textarea {
+  line-height: 1.65;
+}
+.ecory-auth-submit {
+  border-radius: 14px;
+}
+@media (max-height: 620px) {
+  .ecory-auth-login {
+    padding-top: 12px;
+  }
+}
 
 /* Language-specific typography. */
 .ecory-consumer:lang(en) {
@@ -337,24 +373,29 @@
 .ecory-consumer:lang(en) h1,
 .ecory-consumer:lang(en) h2,
 .ecory-consumer:lang(en) h3,
-.ecory-consumer:lang(en) h4 { font-family: var(--font-display); }
-
-
-
+.ecory-consumer:lang(en) h4 {
+  font-family: var(--font-display);
+}
 
 /* Light press feedback without changing layout or existing transforms. */
 :where(button, a[href], [role="button"]) {
   -webkit-tap-highlight-color: transparent;
-  transition: scale 160ms cubic-bezier(.22, 1, .36, 1),
-    background-color 200ms ease, color 200ms ease, border-color 200ms ease,
-    box-shadow 200ms ease, opacity 160ms ease;
+  transition:
+    scale 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 200ms ease,
+    color 200ms ease,
+    border-color 200ms ease,
+    box-shadow 200ms ease,
+    opacity 160ms ease;
 }
 :where(button, a[href], [role="button"]):not(:disabled):not([aria-disabled="true"]):active {
-  scale: .975;
+  scale: 0.975;
 }
 .ecory-consumer .ecory-nav-item {
-  transition: flex 320ms cubic-bezier(.22, 1, .36, 1),
-    background-color 240ms ease, scale 160ms cubic-bezier(.22, 1, .36, 1);
+  transition:
+    flex 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 240ms ease,
+    scale 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .ecory-review-button {
   background: linear-gradient(115deg, #caec94, #b9df7d);
@@ -376,47 +417,173 @@
 }
 
 /* Oct 5: role sizes are editable; packaging cutouts remain shadow-free. */
-.ecory-section { border: 1px solid #e9ece4; border-radius: 18px; background: white; padding: 18px; box-shadow: 0 2px 6px rgb(30 50 20 / 3%), 0 8px 20px rgb(30 50 20 / 3%); }
-.ecory-section-title { font-size: var(--ecory-title-size,18px); font-weight: 600; color: #537c28; }
-.ecory-item-row { box-shadow: 0 2px 8px rgb(30 50 20 / 3%); }
-.ecory-consumer { font-size: var(--ecory-body-size,14px); }
-.ecory-consumer .ecory-product-name { font-size: var(--ecory-product-size,15px); height: auto; min-height: 1.4em; }
-.ecory-consumer h1 { font-size: var(--ecory-title-size,18px); }
-.ecory-consumer .ecory-detail-heading { font-size: var(--ecory-title-size,18px); }
-.ecory-consumer .ecory-detail-text { font-size: var(--ecory-detail-size,15px); line-height: 1.85; }
-.ecory-consumer .ecory-detail-price { font-size: var(--ecory-price-size,20px); }
-.ecory-consumer button:not(.ecory-nav-item), .ecory-primary-action { font-size: var(--ecory-button-size,13px); }
-.ecory-consumer .ecory-nav-label { font-size: var(--ecory-navigation-size,10px); }
-.ecory-consumer .ecory-nav-item.is-active .ecory-nav-label { left: 34px; right: 9px; padding: 0; font-size: calc(var(--ecory-navigation-size,10px) + 1px); font-weight: 600; transform: none; }
-.ecory-consumer .ecory-nav-item.is-active .ecory-nav-icon { left: 9px; width: 20px; }
-.ecory-best-selling { box-shadow: 0 2px 5px rgb(30 50 20 / 12%); }
-.ecory-contact-icon { box-shadow: 0 3px 8px rgb(25 55 20 / 15%),0 1px 3px rgb(25 55 20 / 9%); }
-.ecory-contact-icon > img { border-radius: 9999px; }
-.ecory-empty-illustration { color: #537c28; background: radial-gradient(circle at 20% 10%,#efe9cf,#d6ecc3 70%); box-shadow: 0 10px 35px rgb(160 180 90 / 10%); }
-.ecory-recommendation { background: linear-gradient(110deg,#f2eee1,#e6f2e0); }
-.offer-ticker { background: #f5f8ef; border-radius: 0; box-shadow: none; font-size: var(--ecory-offer-size,15px); }
-.offer-ticker[role="link"] { cursor: pointer; }
-.offer-ticker-motion { animation-play-state: running; }
-.offer-ticker:focus-visible { outline: 2px solid #86bf3c; outline-offset: 3px; }
-.ecory-consumer .product-card { padding-top: 10px; }
-.ecory-consumer .product-card .ecory-price { font-weight: 600; }
+.ecory-section {
+  border: 1px solid #e9ece4;
+  border-radius: 18px;
+  background: white;
+  padding: 18px;
+  box-shadow:
+    0 2px 6px rgb(30 50 20 / 3%),
+    0 8px 20px rgb(30 50 20 / 3%);
+}
+.ecory-section-title {
+  font-size: var(--ecory-title-size, 18px);
+  font-weight: 600;
+  color: #537c28;
+}
+.ecory-item-row {
+  box-shadow: 0 2px 8px rgb(30 50 20 / 3%);
+}
+.ecory-consumer {
+  font-size: var(--ecory-body-size, 14px);
+}
+.ecory-consumer .ecory-product-name {
+  font-size: var(--ecory-product-size, 15px);
+  height: auto;
+  min-height: 1.4em;
+}
+.ecory-consumer h1 {
+  font-size: var(--ecory-title-size, 18px);
+}
+.ecory-consumer .ecory-detail-heading {
+  font-size: var(--ecory-title-size, 18px);
+}
+.ecory-consumer .ecory-detail-text {
+  font-size: var(--ecory-detail-size, 15px);
+  line-height: 1.85;
+}
+.ecory-consumer .ecory-detail-price {
+  font-size: var(--ecory-price-size, 20px);
+}
+.ecory-consumer button:not(.ecory-nav-item),
+.ecory-primary-action {
+  font-size: var(--ecory-button-size, 13px);
+}
+.ecory-consumer .ecory-nav-label {
+  font-size: var(--ecory-navigation-size, 10px);
+}
+.ecory-consumer .ecory-nav-item.is-active .ecory-nav-label {
+  left: 34px;
+  right: 9px;
+  padding: 0;
+  font-size: calc(var(--ecory-navigation-size, 10px) + 1px);
+  font-weight: 600;
+  transform: none;
+}
+.ecory-consumer .ecory-nav-item.is-active .ecory-nav-icon {
+  left: 9px;
+  width: 20px;
+}
+.ecory-best-selling {
+  box-shadow: 0 2px 5px rgb(30 50 20 / 12%);
+}
+.ecory-contact-icon {
+  box-shadow:
+    0 3px 8px rgb(25 55 20 / 15%),
+    0 1px 3px rgb(25 55 20 / 9%);
+}
+.ecory-contact-icon > img {
+  border-radius: 9999px;
+}
+.ecory-empty-illustration {
+  color: #537c28;
+  background: radial-gradient(circle at 20% 10%, #efe9cf, #d6ecc3 70%);
+  box-shadow: 0 10px 35px rgb(160 180 90 / 10%);
+}
+.ecory-recommendation {
+  background: linear-gradient(110deg, #f2eee1, #e6f2e0);
+}
+.offer-ticker {
+  background: #f5f8ef;
+  border-radius: 0;
+  box-shadow: none;
+  font-size: var(--ecory-offer-size, 15px);
+}
+.offer-ticker[role="link"] {
+  cursor: pointer;
+}
+.offer-ticker-motion {
+  animation-play-state: running;
+}
+.offer-ticker:focus-visible {
+  outline: 2px solid #86bf3c;
+  outline-offset: 3px;
+}
+.ecory-consumer .product-card {
+  padding-top: 10px;
+}
+.ecory-consumer .product-card .ecory-price {
+  font-weight: 600;
+}
 
-.ecory-consumer .text-sm:not(.ecory-product-name):not(.ecory-detail-price):not(.ecory-detail-text):not(.ecory-section-title) { font-size: var(--ecory-body-size,14px); }
-.ecory-consumer .text-xs { font-size: calc(var(--ecory-body-size,14px) * 6 / 7); }
-.ecory-consumer .product-card .ecory-price, .ecory-consumer .ecory-item-row .ecory-price { font-size: calc(var(--ecory-price-size,20px) * .75); }
+.ecory-consumer
+  .text-sm:not(.ecory-product-name):not(.ecory-detail-price):not(.ecory-detail-text):not(
+    .ecory-section-title
+  ) {
+  font-size: var(--ecory-body-size, 14px);
+}
+.ecory-consumer .text-xs {
+  font-size: calc(var(--ecory-body-size, 14px) * 6 / 7);
+}
+.ecory-consumer .product-card .ecory-price,
+.ecory-consumer .ecory-item-row .ecory-price {
+  font-size: calc(var(--ecory-price-size, 20px) * 0.75);
+}
 
 /* Oct 5 follow-up: inset navigation, readable text and consistent contact logos. */
-.ecory-consumer { --foreground: #000; --muted-foreground: #000; color: #000; }
-.ecory-consumer [class*="text-muted-foreground"], .ecory-consumer [class*="text-gray-"], .ecory-consumer [class*="text-slate-"], .ecory-consumer [class*="text-zinc-"], .ecory-consumer [class*="text-neutral-"], .ecory-consumer [class*="text-stone-"], .ecory-consumer [class*="text-black/"] { color: #000; }
-.ecory-consumer ::placeholder { color: #000; opacity: 1; }
-.ecory-consumer .ecory-nav-item.is-active .ecory-nav-icon { left: 14px; width: 18px; }
-.ecory-consumer .ecory-nav-item.is-active .ecory-nav-label { left: 37px; right: 12px; text-align: left; }
-.ecory-consumer .ecory-contact-icon { width: 44px; height: 44px; flex-shrink: 0; }
-.ecory-contact-icon > svg { width: 22px; height: 22px; }
-.ecory-consumer .product-card .ecory-product-name { height: auto; min-height: 0; margin-bottom: 0; line-height: 1.3; }
-.offer-ticker { cursor: pointer; text-decoration: none; }
-.offer-ticker-motion { pointer-events: none; }
-.ecory-discount-pill { box-shadow: 0 1px 3px rgb(40 70 20 / 8%); letter-spacing: .01em; }
+.ecory-consumer {
+  --foreground: #000;
+  --muted-foreground: #000;
+  color: #000;
+}
+.ecory-consumer [class*="text-muted-foreground"],
+.ecory-consumer [class*="text-gray-"],
+.ecory-consumer [class*="text-slate-"],
+.ecory-consumer [class*="text-zinc-"],
+.ecory-consumer [class*="text-neutral-"],
+.ecory-consumer [class*="text-stone-"],
+.ecory-consumer [class*="text-black/"] {
+  color: #000;
+}
+.ecory-consumer ::placeholder {
+  color: #000;
+  opacity: 1;
+}
+.ecory-consumer .ecory-nav-item.is-active .ecory-nav-icon {
+  left: 14px;
+  width: 18px;
+}
+.ecory-consumer .ecory-nav-item.is-active .ecory-nav-label {
+  left: 37px;
+  right: 12px;
+  text-align: left;
+}
+.ecory-consumer .ecory-contact-icon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+}
+.ecory-contact-icon > svg {
+  width: 22px;
+  height: 22px;
+}
+.ecory-consumer .product-card .ecory-product-name {
+  height: auto;
+  min-height: 0;
+  margin-bottom: 0;
+  line-height: 1.3;
+}
+.offer-ticker {
+  cursor: pointer;
+  text-decoration: none;
+}
+.offer-ticker-motion {
+  pointer-events: none;
+}
+.ecory-discount-pill {
+  box-shadow: 0 1px 3px rgb(40 70 20 / 8%);
+  letter-spacing: 0.01em;
+}
 
 /* Readable descriptions/helper copy; preserve brand prices and contrast actions. */
 .ecory-consumer .ecory-detail-text,
@@ -436,11 +603,17 @@
   text-decoration-thickness: 1px;
 }
 .ecory-consumer .ecory-one-line,
-.ecory-consumer .ecory-one-line * { font-weight: 700 !important; }
+.ecory-consumer .ecory-one-line * {
+  font-weight: 700 !important;
+}
 
 /* Shared helper-copy token also covers menus/dialogs rendered in a portal. */
-:root { --muted-foreground: #000; }
-[class*="text-muted-foreground"] { color: #000 !important; }
+:root {
+  --muted-foreground: #000;
+}
+[class*="text-muted-foreground"] {
+  color: #000 !important;
+}
 
 /* Alpha-mask keeps the uploaded shape; colour is controlled by interaction state. */
 .ecory-uploaded-icon {
@@ -458,10 +631,18 @@
 }
 /* Calmer hierarchy: body regular, key labels semibold; only 1/১ lines bold. */
 .ecory-consumer .font-bold,
-.ecory-consumer .font-extrabold { font-weight: 600; }
-.ecory-consumer .font-semibold { font-weight: 500; }
-.ecory-consumer .ecory-detail-text { font-weight: 400; }
-.ecory-consumer .ecory-price { font-weight: 600; }
+.ecory-consumer .font-extrabold {
+  font-weight: 600;
+}
+.ecory-consumer .font-semibold {
+  font-weight: 500;
+}
+.ecory-consumer .ecory-detail-text {
+  font-weight: 400;
+}
+.ecory-consumer .ecory-price {
+  font-weight: 600;
+}
 .ecory-consumer del {
   font-weight: 600;
   text-decoration-thickness: 1px;
@@ -470,37 +651,82 @@
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-.ecory-consumer .product-card del { font-size: 12px; }
-.ecory-consumer del.ecory-number { font-size: 16px; }
+.ecory-consumer .product-card del {
+  font-size: 12px;
+}
+.ecory-consumer del.ecory-number {
+  font-size: 16px;
+}
 .ecory-consumer .ecory-discount-pill {
   background-color: #86bf3c;
   border-color: #86bf3c;
   color: #fff !important;
   font-weight: 600;
 }
-.ecory-consumer .ecory-discount-pill * { color: inherit; }
+.ecory-consumer .ecory-discount-pill * {
+  color: inherit;
+}
 /* Keep explicit number-line emphasis above the calm hierarchy. */
 .ecory-consumer .ecory-one-line,
-.ecory-consumer .ecory-one-line * { font-weight: 700 !important; }
+.ecory-consumer .ecory-one-line * {
+  font-weight: 700 !important;
+}
 
 /* Only bottom navigation recolours icons. */
 .ecory-nav-item.is-active .ecory-uploaded-icon,
-.ecory-nav-item:active .ecory-uploaded-icon { background-color: #fff; }
+.ecory-nav-item:active .ecory-uploaded-icon {
+  background-color: #fff;
+}
 .ecory-nav-item.is-active .ecory-icon-fallback,
-.ecory-nav-item.is-active svg { color: #fff !important; }
-.ecory-original-icon { background: transparent; filter: none; }
+.ecory-nav-item.is-active svg {
+  color: #fff !important;
+}
+.ecory-original-icon {
+  background: transparent;
+  filter: none;
+}
 
 /* Unified, light surface elevation; product cutouts never receive a shadow. */
-:root { --ecory-surface-shadow: 0 2px 10px rgb(25 45 20 / 4%); }
-.ecory-section,.ecory-item-row,.ecory-contact-icon,.ecory-best-selling,.ecory-auth-form,.ecory-empty-illustration,.ecory-discount-pill,.shadow-sm,.shadow-md,.shadow-lg,.shadow-xl,.shadow-2xl,.shadow-soft,.shadow-pill,.ecory-admin .bg-card,.admin-header { box-shadow: var(--ecory-surface-shadow); }
-.ecory-doctor-card { box-shadow: var(--ecory-surface-shadow); }
+:root {
+  --ecory-surface-shadow: 0 2px 10px rgb(25 45 20 / 4%);
+}
+.ecory-section,
+.ecory-item-row,
+.ecory-contact-icon,
+.ecory-best-selling,
+.ecory-auth-form,
+.ecory-empty-illustration,
+.ecory-discount-pill,
+.shadow-sm,
+.shadow-md,
+.shadow-lg,
+.shadow-xl,
+.shadow-2xl,
+.shadow-soft,
+.shadow-pill,
+.ecory-admin .bg-card,
+.admin-header {
+  box-shadow: var(--ecory-surface-shadow);
+}
+.ecory-doctor-card {
+  box-shadow: var(--ecory-surface-shadow);
+}
 
-.ecory-review-button,.ecory-review-button:hover { box-shadow: var(--ecory-surface-shadow); }
+.ecory-review-button,
+.ecory-review-button:hover {
+  box-shadow: var(--ecory-surface-shadow);
+}
 
-.ecory-doctor-specialty { clip-path: polygon(0 0,100% 0,94% 50%,100% 100%,0 100%); }
+.ecory-doctor-specialty {
+  clip-path: polygon(0 0, 100% 0, 94% 50%, 100% 100%, 0 100%);
+}
 
 /* Ecory store reference: forest green actions and quiet, structured choices. */
-.ecory-consumer { --ecory-action: #86bf3c; --ecory-action-hover: #79ae35; --ecory-action-border: #b8cbbc; }
+.ecory-consumer {
+  --ecory-action: #86bf3c;
+  --ecory-action-hover: #79ae35;
+  --ecory-action-border: #b8cbbc;
+}
 .ecory-consumer .ecory-action-primary,
 .ecory-consumer .ecory-action-secondary {
   border: 1px solid var(--ecory-action-border);
@@ -508,20 +734,40 @@
   min-height: 44px;
   font-weight: 600;
   line-height: 1.35;
-  transition: background-color 180ms ease, border-color 180ms ease, transform 160ms ease;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    transform 160ms ease;
 }
 .ecory-consumer .ecory-action-primary {
   background: linear-gradient(135deg, #86bf3c, #86bf3c);
   border-color: #86bf3c;
   color: #fff;
 }
-.ecory-consumer .ecory-action-secondary { background: #f1f7e9; color: #86bf3c; }
-.ecory-consumer .ecory-action-primary:not(:disabled):hover { background: #79ae35; }
-.ecory-consumer .ecory-action-secondary:not(:disabled):hover { background: #e3ecd9; border-color: #86bf3c; }
+.ecory-consumer .ecory-action-secondary {
+  background: #f1f7e9;
+  color: #86bf3c;
+}
+.ecory-consumer .ecory-action-primary:not(:disabled):hover {
+  background: #79ae35;
+}
+.ecory-consumer .ecory-action-secondary:not(:disabled):hover {
+  background: #e3ecd9;
+  border-color: #86bf3c;
+}
 .ecory-consumer .ecory-action-primary:not(:disabled):active,
-.ecory-consumer .ecory-action-secondary:not(:disabled):active { transform: scale(.98); }
-.ecory-consumer .ecory-card-action { width: 100%; gap: 7px; padding: 10px 8px; }
-.ecory-consumer .ecory-floating-action { border-radius: 9999px; padding-inline: 13px; }
+.ecory-consumer .ecory-action-secondary:not(:disabled):active {
+  transform: scale(0.98);
+}
+.ecory-consumer .ecory-card-action {
+  width: 100%;
+  gap: 7px;
+  padding: 10px 8px;
+}
+.ecory-consumer .ecory-floating-action {
+  border-radius: 9999px;
+  padding-inline: 13px;
+}
 .ecory-consumer .ecory-variant-option {
   position: relative;
   min-width: 0;
@@ -533,91 +779,473 @@
   background: #fff;
   color: #000;
   box-shadow: none;
-  transition: background-color 160ms ease, border-color 160ms ease;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
 }
-.ecory-consumer .ecory-variant-option > span:first-child { font-size: 13px; font-weight: 500; line-height: 1.4; padding-right: 14px; }
-.ecory-consumer .ecory-variant-option > span:last-child { font-size: 17px; font-weight: 600; line-height: 1.4; color: #86bf3c; }
-.ecory-consumer .ecory-variant-option[aria-pressed="true"] { background: #f2f7eb; border-color: #86bf3c; box-shadow: inset 0 0 0 1px #86bf3c; }
-.ecory-consumer .ecory-variant-option[aria-pressed="true"]::after { content: "✓"; position: absolute; top: 8px; right: 9px; color: #477536; font-size: 13px; }
-.ecory-consumer .ecory-variant-option:hover { border-color: #86bf3c; }
+.ecory-consumer .ecory-variant-option > span:first-child {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  padding-right: 14px;
+}
+.ecory-consumer .ecory-variant-option > span:last-child {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #86bf3c;
+}
+.ecory-consumer .ecory-variant-option[aria-pressed="true"] {
+  background: #f2f7eb;
+  border-color: #86bf3c;
+  box-shadow: inset 0 0 0 1px #86bf3c;
+}
+.ecory-consumer .ecory-variant-option[aria-pressed="true"]::after {
+  content: "✓";
+  position: absolute;
+  top: 8px;
+  right: 9px;
+  color: #477536;
+  font-size: 13px;
+}
+.ecory-consumer .ecory-variant-option:hover {
+  border-color: #86bf3c;
+}
 .ecory-consumer .ecory-action-primary:focus-visible,
 .ecory-consumer .ecory-action-secondary:focus-visible,
-.ecory-consumer .ecory-variant-option:focus-visible { outline: 2px solid #86bf3c; outline-offset: 3px; }
+.ecory-consumer .ecory-variant-option:focus-visible {
+  outline: 2px solid #86bf3c;
+  outline-offset: 3px;
+}
 @media (prefers-reduced-motion: reduce) {
   .ecory-consumer .ecory-action-primary,
   .ecory-consumer .ecory-action-secondary,
-  .ecory-consumer .ecory-variant-option { transition: none; transform: none; }
+  .ecory-consumer .ecory-variant-option {
+    transition: none;
+    transform: none;
+  }
 }
 
 /* Latest reference corrections: round back control and compact filled choices. */
-:root { --primary: #86bf3c; --primary-foreground: #fff; --primary-soft: #f1f7e9; --accent-foreground: #86bf3c; --ring: #86bf3c; }
-.ecory-consumer .ecory-back-button { border-radius: 9999px; width: 40px; height: 40px; min-height: 40px; padding: 0; background: #fff; color: #86bf3c; }
-.ecory-consumer .ecory-variant-option { min-height: 54px; padding: 8px 10px; }
-.ecory-consumer .ecory-variant-option > span:first-child { font-size: 12px; }
-.ecory-consumer .ecory-variant-option > span:last-child { font-size: 15px; }
-.ecory-consumer .ecory-variant-option[aria-pressed="true"] { background: #86bf3c; border-color: #86bf3c; box-shadow: none; color: #fff; }
+:root {
+  --primary: #86bf3c;
+  --primary-foreground: #fff;
+  --primary-soft: #f1f7e9;
+  --accent-foreground: #86bf3c;
+  --ring: #86bf3c;
+}
+.ecory-consumer .ecory-back-button {
+  border-radius: 9999px;
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  background: #fff;
+  color: #86bf3c;
+}
+.ecory-consumer .ecory-variant-option {
+  min-height: 54px;
+  padding: 8px 10px;
+}
+.ecory-consumer .ecory-variant-option > span:first-child {
+  font-size: 12px;
+}
+.ecory-consumer .ecory-variant-option > span:last-child {
+  font-size: 15px;
+}
+.ecory-consumer .ecory-variant-option[aria-pressed="true"] {
+  background: #86bf3c;
+  border-color: #86bf3c;
+  box-shadow: none;
+  color: #fff;
+}
 .ecory-consumer .ecory-variant-option[aria-pressed="true"] > span,
 .ecory-consumer .ecory-variant-option[aria-pressed="true"] > span *,
-.ecory-consumer .ecory-variant-option[aria-pressed="true"]::after { color: #fff; }
+.ecory-consumer .ecory-variant-option[aria-pressed="true"]::after {
+  color: #fff;
+}
 
 /* Exact lime from the latest supplied navigation reference (#86BF3C). */
-.ecory-consumer .ecory-action-primary { background: linear-gradient(135deg, #86bf3c, #7eb537); border-color: #86bf3c; color: #fff; }
-.ecory-consumer .ecory-action-secondary { color: #4d741c; }
-.ecory-consumer .ecory-back-button { color: #000; }
-.ecory-consumer .ecory-variant-option > span:last-child { color: #4d741c; }
-.ecory-consumer .ecory-variant-option[aria-pressed="true"] > span:last-child { color: #fff; }
-
+.ecory-consumer .ecory-action-primary {
+  background: linear-gradient(135deg, #86bf3c, #7eb537);
+  border-color: #86bf3c;
+  color: #fff;
+}
+.ecory-consumer .ecory-action-secondary {
+  color: #4d741c;
+}
+.ecory-consumer .ecory-back-button {
+  color: #000;
+}
+.ecory-consumer .ecory-variant-option > span:last-child {
+  color: #4d741c;
+}
+.ecory-consumer .ecory-variant-option[aria-pressed="true"] > span:last-child {
+  color: #fff;
+}
 
 /* Three compact square choices per visible row; further sizes stay on this row. */
-.ecory-consumer .ecory-variant-grid { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 12px)/3); gap: 6px; overflow-x: auto; padding: 3px 1px 7px; scroll-snap-type: x proximity; overscroll-behavior-x: contain; }
-.ecory-consumer .ecory-variant-grid .ecory-variant-option { min-height: 48px; padding: 6px; border-radius: 8px; text-align: center; scroll-snap-align: start; }
-.ecory-consumer .ecory-variant-grid .ecory-variant-option > span:first-child { font-size: 11px; line-height: 1.35; padding-right: 0; overflow-wrap: anywhere; }
-.ecory-consumer .ecory-variant-grid .ecory-variant-option > span:last-child { font-size: 14px; line-height: 1.35; }
-.ecory-consumer .ecory-variant-grid .ecory-variant-option[aria-pressed="true"]::after { content: none; }
+.ecory-consumer .ecory-variant-grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 12px) / 3);
+  gap: 6px;
+  overflow-x: auto;
+  padding: 3px 1px 7px;
+  scroll-snap-type: x proximity;
+  overscroll-behavior-x: contain;
+}
+.ecory-consumer .ecory-variant-grid .ecory-variant-option {
+  min-height: 48px;
+  padding: 6px;
+  border-radius: 8px;
+  text-align: center;
+  scroll-snap-align: start;
+}
+.ecory-consumer .ecory-variant-grid .ecory-variant-option > span:first-child {
+  font-size: 11px;
+  line-height: 1.35;
+  padding-right: 0;
+  overflow-wrap: anywhere;
+}
+.ecory-consumer .ecory-variant-grid .ecory-variant-option > span:last-child {
+  font-size: 14px;
+  line-height: 1.35;
+}
+.ecory-consumer .ecory-variant-grid .ecory-variant-option[aria-pressed="true"]::after {
+  content: none;
+}
 
 /* Consistent, visible admin record actions; consumer buttons are unaffected. */
-.ecory-admin .admin-edit-button,.ecory-admin .admin-delete-button {
- display:inline-flex;align-items:center;justify-content:center;gap:6px;
- min-height:36px;padding:8px 12px!important;border-radius:9px!important;
- border:0!important;font-size:13px;font-weight:600;text-decoration:none!important;
- color:#fff!important;box-shadow:0 1px 3px #00000012;
+.ecory-admin .admin-edit-button,
+.ecory-admin .admin-delete-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 8px 12px !important;
+  border-radius: 9px !important;
+  border: 0 !important;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none !important;
+  color: #fff !important;
+  box-shadow: 0 1px 3px #00000012;
 }
-.ecory-admin .admin-edit-button{background:#599527!important;}
-.ecory-admin .admin-delete-button{background:#dc2626!important;}
-.ecory-admin .admin-edit-button:hover{background:#477d1e!important;}
-.ecory-admin .admin-delete-button:hover{background:#b91c1c!important;}
-.ecory-admin .admin-edit-button:focus-visible,.ecory-admin .admin-delete-button:focus-visible{outline:2px solid #111;outline-offset:3px;}
-.ecory-admin .admin-edit-button:disabled,.ecory-admin .admin-delete-button:disabled{opacity:.5;cursor:not-allowed;}
+.ecory-admin .admin-edit-button {
+  background: #599527 !important;
+}
+.ecory-admin .admin-delete-button {
+  background: #dc2626 !important;
+}
+.ecory-admin .admin-edit-button:hover {
+  background: #477d1e !important;
+}
+.ecory-admin .admin-delete-button:hover {
+  background: #b91c1c !important;
+}
+.ecory-admin .admin-edit-button:focus-visible,
+.ecory-admin .admin-delete-button:focus-visible {
+  outline: 2px solid #111;
+  outline-offset: 3px;
+}
+.ecory-admin .admin-edit-button:disabled,
+.ecory-admin .admin-delete-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 
-.ecory-admin .admin-edit-button svg,.ecory-admin .admin-delete-button svg{color:inherit!important;}
+.ecory-admin .admin-edit-button svg,
+.ecory-admin .admin-delete-button svg {
+  color: inherit !important;
+}
 
 /* Compact glass feedback sits below header actions, not over them. */
-[data-sonner-toaster].ecory-toaster { --width: min(228px, calc(100vw - 64px)); width:var(--width)!important; left:50%!important; right:auto!important; transform:translateX(-50%)!important; }
-[data-sonner-toaster].ecory-toaster [data-sonner-toast] { min-height:38px!important; padding:9px 13px!important; gap:8px!important; font-size:12px!important; border-radius:18px!important; border:1px solid rgba(255,255,255,.8)!important; background:rgba(255,255,255,.88)!important; color:#172514!important; box-shadow:0 5px 20px #1b32121a!important; backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); }
-.ecory-entry-offer { width:calc(100vw - 32px); max-width:420px; max-height:calc(100dvh - 48px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow-y:auto; overscroll-behavior:contain; gap:14px; padding:20px; border:1px solid #ffffffdb; border-radius:24px; background:#fff; box-shadow:0 18px 60px #14220f30; }
-.ecory-entry-offer > button:last-child { display:flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:999px; background:#f1f4ee; color:#172514; opacity:1; }
-@media(max-height:650px){.ecory-entry-offer{max-width:350px;gap:10px;padding:16px;}.ecory-entry-offer > a.aspect-square{max-height:38dvh;aspect-ratio:auto;height:260px;}}
+[data-sonner-toaster].ecory-toaster {
+  --width: min(228px, calc(100vw - 64px));
+  width: var(--width) !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+}
+[data-sonner-toaster].ecory-toaster [data-sonner-toast] {
+  min-height: 38px !important;
+  padding: 9px 13px !important;
+  gap: 8px !important;
+  font-size: 12px !important;
+  border-radius: 18px !important;
+  border: 1px solid rgba(255, 255, 255, 0.8) !important;
+  background: rgba(255, 255, 255, 0.88) !important;
+  color: #172514 !important;
+  box-shadow: 0 5px 20px #1b32121a !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.ecory-entry-offer {
+  width: calc(100vw - 32px);
+  max-width: 420px;
+  max-height: calc(100dvh - 48px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid #ffffffdb;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 18px 60px #14220f30;
+}
+.ecory-entry-offer > button:last-child {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: #f1f4ee;
+  color: #172514;
+  opacity: 1;
+}
+@media (max-height: 650px) {
+  .ecory-entry-offer {
+    max-width: 350px;
+    gap: 10px;
+    padding: 16px;
+  }
+  .ecory-entry-offer > a.aspect-square {
+    max-height: 38dvh;
+    aspect-ratio: auto;
+    height: 260px;
+  }
+}
 
-@media(min-width:768px){[data-sonner-toaster].ecory-toaster{top:104px!important;}}
+@media (min-width: 768px) {
+  [data-sonner-toaster].ecory-toaster {
+    top: 104px !important;
+  }
+}
 
 /* Oct17: brand-filled ticker and centered Spin & Win. */
-.offer-ticker { background:var(--primary)!important; color:#fff!important; border-color:transparent!important; }
-.offer-ticker .offer-ticker-icon,.offer-ticker .offer-ticker-motion,.offer-ticker span,.offer-ticker svg {color:#fff!important;}
-.offer-ticker-icon {background:transparent!important;}
-.ecory-spin-modal {--spin-green:var(--primary);width:calc(100vw - 28px);max-width:480px;max-height:calc(100dvh - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;gap:12px;padding:24px;border-radius:28px;border:1px solid #e7eadd;background:linear-gradient(145deg,#fbfdf6,#edf7ef);color:#152e20;box-shadow:0 24px 80px #112c2440;}
-.ecory-spin-modal > button:last-child{position:absolute;right:12px;top:12px;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:white;color:#173c29;opacity:1;z-index:4;}
-.ecory-spin-modal.is-spinning > button:last-child{visibility:hidden;}
-.ecory-spin-kicker{text-align:center;font-size:10px;font-weight:600;letter-spacing:.2em;color:#386747;padding:0 20px;}
-.ecory-spin-wheel-wrap{position:relative;width:100%;max-width:340px;margin:4px auto 0;aspect-ratio:1;}
-.ecory-spin-wheel{width:100%;height:100%;filter:drop-shadow(0 8px 14px #173c2926);transition:transform 5.2s cubic-bezier(.12,.75,.14,1);}
-.ecory-spin-pointer{position:absolute;z-index:2;left:50%;top:-4px;transform:translateX(-50%);width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:30px solid #b78627;filter:drop-shadow(0 2px 1px #fff);}
-.ecory-spin-cta{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;padding:12px 20px;border-radius:999px;background:var(--primary);color:white;font-size:17px;font-weight:600;box-shadow:0 5px 14px #174b3020;}
-.ecory-spin-cta:disabled{opacity:.7;}
-.ecory-spin-reward{position:relative;z-index:1;background:#ffffffef;border:1px solid #e0e9d9;border-radius:22px;padding:22px;}
-.ecory-spin-confetti{pointer-events:none;position:absolute;inset:0;overflow:hidden;border-radius:28px;z-index:3;}
-.ecory-spin-confetti i{position:absolute;top:-25px;width:7px;height:13px;animation:ecory-confetti-fall linear 3 both;}
-@keyframes ecory-confetti-fall{0%{top:-5%;rotate:0deg;translate:-10px 0}100%{top:110%;rotate:720deg;translate:24px 0}}
-@media(max-height:680px){.ecory-spin-wheel-wrap{max-width:240px}.ecory-spin-modal{padding:18px;gap:9px}}
-@media(prefers-reduced-motion:reduce){.ecory-spin-wheel{transition-duration:.01ms}.ecory-spin-confetti{display:none}}
-.ecory-spin-coupon{margin-top:18px;border:1px dashed var(--primary);border-radius:16px;padding:18px;text-align:center;background:var(--primary-soft);color:#173c29;}
-.ecory-spin-modal.is-winner{background:linear-gradient(145deg,#f4fbef,#e3f1df);}
+.offer-ticker {
+  background: var(--primary) !important;
+  color: #fff !important;
+  border-color: transparent !important;
+}
+.offer-ticker .offer-ticker-icon,
+.offer-ticker .offer-ticker-motion,
+.offer-ticker span,
+.offer-ticker svg {
+  color: #fff !important;
+}
+.offer-ticker-icon {
+  background: transparent !important;
+}
+.ecory-spin-modal {
+  --spin-green: var(--primary);
+  width: calc(100vw - 28px);
+  max-width: 480px;
+  max-height: calc(100dvh - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  gap: 12px;
+  padding: 24px;
+  border-radius: 28px;
+  border: 1px solid #e7eadd;
+  background: linear-gradient(145deg, #fbfdf6, #edf7ef);
+  color: #152e20;
+  box-shadow: 0 24px 80px #112c2440;
+}
+.ecory-spin-modal > button:last-child {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: white;
+  color: #173c29;
+  opacity: 1;
+  z-index: 4;
+}
+.ecory-spin-modal.is-spinning > button:last-child {
+  visibility: hidden;
+}
+.ecory-spin-kicker {
+  text-align: center;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: #386747;
+  padding: 0 20px;
+}
+.ecory-spin-wheel-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+  margin: 4px auto 0;
+  aspect-ratio: 1;
+}
+.ecory-spin-wheel {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 8px 14px #173c2926);
+  transition: transform 5.2s cubic-bezier(0.12, 0.75, 0.14, 1);
+}
+.ecory-spin-pointer {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: -4px;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 13px solid transparent;
+  border-right: 13px solid transparent;
+  border-top: 30px solid #b78627;
+  filter: drop-shadow(0 2px 1px #fff);
+}
+.ecory-spin-cta {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: white;
+  font-size: 17px;
+  font-weight: 600;
+  box-shadow: 0 5px 14px #174b3020;
+}
+.ecory-spin-cta:disabled {
+  opacity: 0.7;
+}
+.ecory-spin-reward {
+  position: relative;
+  z-index: 1;
+  background: #ffffffef;
+  border: 1px solid #e0e9d9;
+  border-radius: 22px;
+  padding: 22px;
+}
+.ecory-spin-confetti {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 28px;
+  z-index: 3;
+}
+.ecory-spin-confetti i {
+  position: absolute;
+  top: -25px;
+  width: 7px;
+  height: 13px;
+  animation: ecory-confetti-fall linear 3 both;
+}
+@keyframes ecory-confetti-fall {
+  0% {
+    top: -5%;
+    rotate: 0deg;
+    translate: -10px 0;
+  }
+  100% {
+    top: 110%;
+    rotate: 720deg;
+    translate: 24px 0;
+  }
+}
+@media (max-height: 680px) {
+  .ecory-spin-wheel-wrap {
+    max-width: 240px;
+  }
+  .ecory-spin-modal {
+    padding: 18px;
+    gap: 9px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ecory-spin-wheel {
+    transition-duration: 0.01ms;
+  }
+  .ecory-spin-confetti {
+    display: none;
+  }
+}
+.ecory-spin-coupon {
+  margin-top: 18px;
+  border: 1px dashed var(--primary);
+  border-radius: 16px;
+  padding: 18px;
+  text-align: center;
+  background: var(--primary-soft);
+  color: #173c29;
+}
+.ecory-spin-modal.is-winner {
+  background: linear-gradient(145deg, #f4fbef, #e3f1df);
+}
+
+/* Current Ecory logo arrives inside a lightly rounded square; no replacement artwork. */
+.ecory-startup {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--background, #fff);
+}
+.ecory-startup-box {
+  width: 108px;
+  height: 108px;
+  padding: 16px;
+  border-radius: 20px;
+  border: 1px solid color-mix(in srgb, var(--primary) 16%, transparent);
+  background: #fff;
+  box-shadow: 0 8px 28px #133d2310;
+  display: grid;
+  place-items: center;
+}
+.ecory-startup-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.ecory-startup-ready .ecory-startup-logo {
+  animation: ecory-logo-arrive 0.8s cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+@keyframes ecory-logo-arrive {
+  from {
+    transform: translate(-60px, -65px) rotate(-18deg) scale(0.65);
+    opacity: 0;
+  }
+  to {
+    transform: translate(0, 0) rotate(0) scale(1);
+    opacity: 1;
+  }
+}
+.ecory-startup-spinner {
+  width: 26px;
+  height: 26px;
+  border: 2px solid #e3e9e4;
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: ecory-startup-turn 0.8s linear infinite;
+}
+@keyframes ecory-startup-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ecory-startup-logo,
+  .ecory-startup-spinner {
+    animation: none !important;
+  }
+}

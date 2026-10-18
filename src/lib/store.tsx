@@ -115,7 +115,11 @@ type Ctx = {
   cart: CartItem[];
   add: (id: string, qty?: number, variantId?: string) => void;
   setQty: (id: string, qty: number, variantId?: string) => void;
-  setVariant: (id: string, oldVariantId: string | undefined, newVariantId: string | undefined) => void;
+  setVariant: (
+    id: string,
+    oldVariantId: string | undefined,
+    newVariantId: string | undefined,
+  ) => void;
   clear: () => void;
   favourites: string[];
   toggleFavourite: (id: string) => void;
@@ -178,10 +182,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       localStorage.removeItem("ecory-favourites");
       setFavouriteState(merged);
     };
-    void supabase.auth.getSession().then(({ data }) => syncAccount(data.session?.user.id ?? null)).catch(() => {});
+    void supabase.auth
+      .getSession()
+      .then(({ data }) => syncAccount(data.session?.user.id ?? null))
+      .catch(() => {});
     const { data: auth } = supabase.auth.onAuthStateChange((event, session) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
-      setTimeout(() => { if (active) void syncAccount(session?.user.id ?? null).catch(() => {}); }, 0);
+      setTimeout(() => {
+        if (active) void syncAccount(session?.user.id ?? null).catch(() => {});
+      }, 0);
     });
     return () => {
       active = false;
@@ -225,11 +234,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           : cart.map((c) => (c.id === id && c.variantId === variantId ? { ...c, qty } : c)),
       ),
     setVariant: (id, oldVariantId, newVariantId) => {
-      const old = cart.find(c => c.id === id && c.variantId === oldVariantId);
+      const old = cart.find((c) => c.id === id && c.variantId === oldVariantId);
       if (!old) return;
-      const target = cart.find(c => c.id === id && c.variantId === newVariantId && c !== old);
-      const rest = cart.filter(c => c !== old && c !== target);
-      save([...rest, { id, qty: Math.min(99, old.qty + (target?.qty ?? 0)), ...(newVariantId ? { variantId: newVariantId } : {}) }]);
+      const target = cart.find((c) => c.id === id && c.variantId === newVariantId && c !== old);
+      const rest = cart.filter((c) => c !== old && c !== target);
+      save([
+        ...rest,
+        {
+          id,
+          qty: Math.min(99, old.qty + (target?.qty ?? 0)),
+          ...(newVariantId ? { variantId: newVariantId } : {}),
+        },
+      ]);
     },
     clear: () => save([]),
     favourites,
@@ -333,7 +349,7 @@ export function useSettings() {
 export function useCategories() {
   return useQuery({
     queryKey: ["categories"],
-    refetchInterval: 60000,
+    refetchInterval: 300000,
     refetchOnWindowFocus: true,
     queryFn: async () => {
       const { data, error } = await supabase
@@ -349,7 +365,6 @@ export function useCategories() {
         icon: c.icon,
       }));
     },
-    placeholderData: CATEGORIES.map((c) => ({ ...c, icon: "" })),
   });
 }
 export function useBanners() {
@@ -382,13 +397,12 @@ export function deliveryFee(
 export function useTable<T extends "posts" | "reviews" | "doctors" | "certifications">(table: T) {
   return useQuery({
     queryKey: [table],
-    refetchInterval: 60000,
+    refetchInterval: 300000,
     refetchOnWindowFocus: true,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from(table)
-        .select("*")
-        .order("created_at", { ascending: false });
+      let request = supabase.from(table).select("*");
+      if (table === "posts") request = (request as any).eq("status", "published");
+      const { data, error } = await request.order("created_at", { ascending: false });
       if (error) throw error;
       return (
         table === "posts"
@@ -402,4 +416,3 @@ export function useTable<T extends "posts" | "reviews" | "doctors" | "certificat
 export function contentText(row: Record<string, unknown>, field: string, lang: Lang): string {
   return String((lang === "bn" ? row[field] : row[field + "_en"]) || "");
 }
-

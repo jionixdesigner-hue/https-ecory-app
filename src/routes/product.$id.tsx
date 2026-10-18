@@ -8,7 +8,7 @@ import { BadgeCheck, Heart, ShieldCheck, Sparkles, Star, Share2 } from "lucide-r
 import { ProductImageBox } from "@/components/ProductImageBox";
 import { OrderBar } from "@/components/OrderBar";
 import { Shell } from "@/components/Shell";
-import { ReviewGallery, useReviews } from "@/components/ReviewGallery";
+import { ReviewGallery, useReviews, useReviewRatings } from "@/components/ReviewGallery";
 import { ProductCard } from "@/components/ProductCard";
 import { BDT, pick, productVariants, useProducts, useStore, type Product } from "@/lib/store";
 import { offerPrice, reviewStats } from "@/lib/merchandising";
@@ -40,14 +40,24 @@ function ProductPage() {
   const { id } = Route.useParams();
   return <ProductDetails id={id} />;
 }
-export function ProductDetails({id, productOverride, offerId, linkedProduct = true}: {id:string;productOverride?:Product;offerId?:string;linkedProduct?:boolean}) {
+export function ProductDetails({
+  id,
+  productOverride,
+  offerId,
+  linkedProduct = true,
+}: {
+  id: string;
+  productOverride?: Product;
+  offerId?: string;
+  linkedProduct?: boolean;
+}) {
   const { t, lang, add, favourites, toggleFavourite } = useStore();
   const nav = useNavigate();
   const { data: products = [], isLoading } = useProducts();
   const p = productOverride ?? products.find((x) => x.id === id);
   const variants = p ? productVariants(p) : [];
-  const { data: reviews = [] } = useReviews();
-  const stats = reviewStats(reviews, id);
+  const { data: ratings } = useReviewRatings();
+  const stats = ratings?.[id] || { rating: null, count: 0 };
   const [variantId, setVariantId] = useState<string | undefined>();
   const qty = 1;
   const [shareUrl, setShareUrl] = useState("");
@@ -70,13 +80,21 @@ export function ProductDetails({id, productOverride, offerId, linkedProduct = tr
 
   const order = () => {
     if (!p) return;
-    nav({ to: "/checkout", search: offerId ? {offer:offerId,qty} : { buy: p.id, variant: variant?.id, qty } });
+    nav({
+      to: "/checkout",
+      search: offerId ? { offer: offerId, qty } : { buy: p.id, variant: variant?.id, qty },
+    });
   };
 
   const shareProduct = async () => {
     if (!p) return;
-    const url = new URL(offerId ? `/offers?offer=${encodeURIComponent(offerId)}` : `/product/${encodeURIComponent(p.id)}`, "https://https-ecory-lovable-app.lovable.app");
-    if(!offerId) url.search = "";
+    const url = new URL(
+      offerId
+        ? `/offers?offer=${encodeURIComponent(offerId)}`
+        : `/product/${encodeURIComponent(p.id)}`,
+      "https://https-ecory-lovable-app.lovable.app",
+    );
+    if (!offerId) url.search = "";
     url.hash = "";
     const link = url.toString();
     if (navigator.share) {
@@ -98,22 +116,37 @@ export function ProductDetails({id, productOverride, offerId, linkedProduct = tr
   return (
     <Shell
       title={p ? pick(p, "name", lang) : ""}
-      headerAction={p ? (
-        <button type="button" onClick={() => void shareProduct()} aria-label={lang === "bn" ? "প্রোডাক্ট শেয়ার করুন" : "Share product"} className="flex h-10 w-10 items-center justify-center rounded-full bg-card">
-          <EditableIcon name="icon_share2"><Share2 size={20} /></EditableIcon>
-        </button>
-      ) : undefined}
+      headerAction={
+        p ? (
+          <button
+            type="button"
+            onClick={() => void shareProduct()}
+            aria-label={lang === "bn" ? "প্রোডাক্ট শেয়ার করুন" : "Share product"}
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-card"
+          >
+            <EditableIcon name="icon_share2">
+              <Share2 size={20} />
+            </EditableIcon>
+          </button>
+        ) : undefined
+      }
       bottomBar={
         p ? (
           <OrderBar
             total={price * qty}
             onOrder={order}
             disabled={!p.in_stock || variant?.in_stock === false}
-            onAdd={offerId ? undefined : () => {
-              add(p.id, 1, variant?.id);
-              flyToCart(document.querySelector<HTMLImageElement>("[data-product-detail-image] img"));
-              toast.success(t("added"));
-            }}
+            onAdd={
+              offerId
+                ? undefined
+                : () => {
+                    add(p.id, 1, variant?.id);
+                    flyToCart(
+                      document.querySelector<HTMLImageElement>("[data-product-detail-image] img"),
+                    );
+                    toast.success(t("added"));
+                  }
+            }
           />
         ) : undefined
       }
@@ -124,59 +157,108 @@ export function ProductDetails({id, productOverride, offerId, linkedProduct = tr
         <div className="pb-4">
           {shareUrl && (
             <div className="mb-3 rounded-lg border bg-white p-3">
-              <label className="text-xs font-bold">{lang === "bn" ? "শেয়ার করতে লিংকটি কপি করুন" : "Copy this link to share"}
-                <input readOnly value={shareUrl} onFocus={(e) => e.currentTarget.select()} className="mt-2 w-full rounded-md border p-2 text-xs" />
+              <label className="text-xs font-bold">
+                {lang === "bn" ? "শেয়ার করতে লিংকটি কপি করুন" : "Copy this link to share"}
+                <input
+                  readOnly
+                  value={shareUrl}
+                  onFocus={(e) => e.currentTarget.select()}
+                  className="mt-2 w-full rounded-md border p-2 text-xs"
+                />
               </label>
-              <button type="button" onClick={() => setShareUrl("")} className="mt-2 text-xs underline">{lang === "bn" ? "বন্ধ করুন" : "Close"}</button>
+              <button
+                type="button"
+                onClick={() => setShareUrl("")}
+                className="mt-2 text-xs underline"
+              >
+                {lang === "bn" ? "বন্ধ করুন" : "Close"}
+              </button>
             </div>
           )}
-          <div data-product-detail-image><ProductImageBox src={image || p.image} alt={pick(p, "name", lang)}>
-            <Button
-              variant="secondary"
-              size="icon"
-              onClick={() => toggleFavourite(p.id)}
-              className="absolute right-3 top-3 bg-white shadow-none"
-              style={{borderRadius: "50%"}}
-              aria-label={favourites.includes(p.id) ? "Remove favourite" : "Add favourite"}
-            >
-              <EditableIcon name="icon_heart"><Heart
-                className={`h-5 w-5 ${favourites.includes(p.id) ? "fill-primary text-primary" : ""}`}
-              /></EditableIcon>
-            </Button>
-          </ProductImageBox></div>
-          <h2 className="mt-2 text-base font-extrabold leading-snug">{pick(p, "name", lang)}{productPurpose(p, lang) && <span className="ml-1 text-sm font-normal">({productPurpose(p, lang)})</span>}</h2>
+          <div data-product-detail-image>
+            <ProductImageBox src={image || p.image} alt={pick(p, "name", lang)}>
+              <Button
+                variant="secondary"
+                size="icon"
+                onClick={() => toggleFavourite(p.id)}
+                className="absolute right-3 top-3 bg-white shadow-none"
+                style={{ borderRadius: "50%" }}
+                aria-label={favourites.includes(p.id) ? "Remove favourite" : "Add favourite"}
+              >
+                <EditableIcon name="icon_heart">
+                  <Heart
+                    className={`h-5 w-5 ${favourites.includes(p.id) ? "fill-primary text-primary" : ""}`}
+                  />
+                </EditableIcon>
+              </Button>
+            </ProductImageBox>
+          </div>
+          <h2 className="mt-2 text-base font-extrabold leading-snug">
+            {pick(p, "name", lang)}
+            {productPurpose(p, lang) && (
+              <span className="ml-1 text-sm font-normal">({productPurpose(p, lang)})</span>
+            )}
+          </h2>
           {variant && (
             <p className="ecory-number mt-1 text-[11px] font-semibold text-muted-foreground">
               <NumberText value={lang === "bn" ? variant.label_bn : variant.label_en} />
             </p>
           )}
           <div className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
-            <EditableIcon name="icon_star"><Star size={12} className="text-primary fill-primary" /></EditableIcon>
+            <EditableIcon name="icon_star">
+              <Star size={12} className="text-primary fill-primary" />
+            </EditableIcon>
             {stats.rating?.toFixed(1) ?? "—"} · {stats.count} {t("reviews")}
           </div>
-          <div className={`mt-2 grid items-center gap-2 py-2 ${oldPrice ? "grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]" : "grid-cols-1"}`}>
+          <div
+            className={`mt-2 grid items-center gap-2 py-2 ${oldPrice ? "grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]" : "grid-cols-1"}`}
+          >
             <div className="min-w-0 text-left">
-              <p className="text-[10px] text-muted-foreground">{lang === "bn" ? oldPrice ? "অফার মূল্য" : "বর্তমান দাম" : oldPrice ? "Discounted price" : "Price"}</p>
-              <strong className="ecory-price ecory-detail-price text-xl font-bold"><NumberText value={BDT(price)} /></strong>
+              <p className="text-[10px] text-muted-foreground">
+                {lang === "bn"
+                  ? oldPrice
+                    ? "অফার মূল্য"
+                    : "বর্তমান দাম"
+                  : oldPrice
+                    ? "Discounted price"
+                    : "Price"}
+              </p>
+              <strong className="ecory-price ecory-detail-price text-xl font-bold">
+                <NumberText value={BDT(price)} />
+              </strong>
             </div>
             {oldPrice && (
               <>
-                <span className="ecory-discount-pill ecory-number rounded-full border px-3 py-1.5 text-center text-[12px] font-semibold"
-                  style={{borderRadius: 9999}}>
+                <span
+                  className="ecory-discount-pill ecory-number rounded-full border px-3 py-1.5 text-center text-[12px] font-semibold"
+                  style={{ borderRadius: 9999 }}
+                >
                   <NumberText value={lang === "bn" ? `${discount}% সাশ্রয়` : `Save ${discount}%`} />
                 </span>
                 <div className="min-w-0 text-right">
-                  <p className="text-[10px] text-muted-foreground">{lang === "bn" ? "আগের দাম" : "Original price"}</p>
-                  <del className="ecory-number text-sm text-muted-foreground"><NumberText value={BDT(oldPrice)} /></del>
+                  <p className="text-[10px] text-muted-foreground">
+                    {lang === "bn" ? "আগের দাম" : "Original price"}
+                  </p>
+                  <del className="ecory-number text-sm text-muted-foreground">
+                    <NumberText value={BDT(oldPrice)} />
+                  </del>
                 </div>
               </>
             )}
           </div>
           <div className="mt-3 flex items-center justify-between gap-2">
-            {variants.length > 0 ? <h3 className="text-sm font-bold">{t("selectPack")}</h3> : <span />}
+            {variants.length > 0 ? (
+              <h3 className="text-sm font-bold">{t("selectPack")}</h3>
+            ) : (
+              <span />
+            )}
             <button
               type="button"
-              onClick={() => document.getElementById("product-reviews")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+              onClick={() =>
+                document
+                  .getElementById("product-reviews")
+                  ?.scrollIntoView({ behavior: "smooth", block: "start" })
+              }
               className="ecory-review-button min-h-10 min-w-[130px] shrink-0 rounded-lg border border-primary px-4 py-2 text-[13px] font-bold text-accent-foreground"
             >
               {lang === "bn" ? "কাস্টমার রিভিউ" : "Customer Review"}
@@ -194,8 +276,12 @@ export function ProductDetails({id, productOverride, offerId, linkedProduct = tr
                     aria-pressed={variant?.id === v.id}
                     className="ecory-variant-option"
                   >
-                    <span className="ecory-number block"><NumberText value={lang === "bn" ? v.label_bn : v.label_en} /></span>
-                    <span className="ecory-number mt-0.5 block"><NumberText value={BDT(v.price)} /></span>
+                    <span className="ecory-number block">
+                      <NumberText value={lang === "bn" ? v.label_bn : v.label_en} />
+                    </span>
+                    <span className="ecory-number mt-0.5 block">
+                      <NumberText value={BDT(v.price)} />
+                    </span>
                   </button>
                 ))}
               </div>
@@ -210,7 +296,9 @@ export function ProductDetails({id, productOverride, offerId, linkedProduct = tr
 
           <section className="mt-5 border-b pb-4">
             <div className="flex gap-3">
-              <EditableIcon name="icon_shield_check"><ShieldCheck className="mt-0.5 h-6 w-6 shrink-0 text-accent-foreground" /></EditableIcon>
+              <EditableIcon name="icon_shield_check">
+                <ShieldCheck className="mt-0.5 h-6 w-6 shrink-0 text-accent-foreground" />
+              </EditableIcon>
               <div>
                 <h3 className="font-extrabold text-accent-foreground">{t("authenticity")}</h3>
                 <p className="mt-1 text-xs leading-relaxed text-accent-foreground/80">
@@ -232,7 +320,9 @@ export function ProductDetails({id, productOverride, offerId, linkedProduct = tr
           {sections.map((s) => (
             <section key={s.title} className="mt-4 border-b pb-4">
               <h3 className="flex items-center gap-2 font-extrabold">
-                <EditableIcon name={`detail_${s.key}`}><s.icon className="h-5 w-5 text-primary" /></EditableIcon>
+                <EditableIcon name={`detail_${s.key}`}>
+                  <s.icon className="h-5 w-5 text-primary" />
+                </EditableIcon>
                 {s.title}
               </h3>
               <p className="ecory-detail-text mt-2 whitespace-pre-line text-sm leading-7 text-muted-foreground">
@@ -275,14 +365,14 @@ export function ProductDetails({id, productOverride, offerId, linkedProduct = tr
   );
 }
 function ProductReviews({ id }: { id: string }) {
-  const { data = [] } = useReviews();
+  const { data = [], isLoading, isError } = useReviews(id);
   const { lang } = useStore();
   return (
     <section id="product-reviews" className="mt-7 scroll-mt-3">
       <h3 className="mb-3 font-extrabold">
         {lang === "bn" ? "গ্রাহকদের অভিজ্ঞতা" : "Customer reviews"}
       </h3>
-      {data.some((r) => r.product_id === id) ? (
+      {isLoading || isError || data.length > 0 ? (
         <ReviewGallery productId={id} />
       ) : (
         <p className="text-xs text-muted-foreground">
@@ -294,4 +384,3 @@ function ProductReviews({ id }: { id: string }) {
     </section>
   );
 }
-

@@ -26,23 +26,28 @@ type Booking = {
 };
 export function AdminDoctorBookings() {
   const qc = useQueryClient();
+  const [page, setPage] = useState(0);
+  const pageSize = 25;
   const { data: doctors = [] } = useTable("doctors");
   const [busy, setBusy] = useState<string | null>(null);
   const {
-    data = [],
+    data: result,
     error,
     isLoading,
   } = useQuery({
-    queryKey: ["admin-doctor-bookings"],
+    queryKey: ["admin-doctor-bookings", page],
     queryFn: async () => {
       const r = await uiClient
         .from("doctor_bookings")
-        .select("*")
-        .order("created_at", { ascending: false });
+        .select("*", { count: "exact" })
+        .order("created_at", { ascending: false })
+        .order("id")
+        .range(page * pageSize, (page + 1) * pageSize - 1);
       if (r.error) throw r.error;
-      return r.data as Booking[];
+      return { rows: r.data as Booking[], count: r.count || 0 };
     },
   });
+  const data = result?.rows || [];
   async function save(e: React.FormEvent<HTMLFormElement>, id: string) {
     e.preventDefault();
     if (busy) return;
@@ -83,6 +88,25 @@ export function AdminDoctorBookings() {
       <h3 className="font-semibold">Doctor booking / Serial ও Schedule</h3>
       {isLoading && <p>Loading…</p>}
       {error && <p>Booking লোড হয়নি। SQL update পরীক্ষা করুন।</p>}
+      <div className="flex items-center gap-3 text-sm">
+        <button
+          className="rounded-lg border px-3 py-2 disabled:opacity-40"
+          disabled={!page || isLoading}
+          onClick={() => setPage((p) => p - 1)}
+        >
+          আগের পাতা
+        </button>
+        <span>
+          {page + 1} / {Math.max(1, Math.ceil((result?.count || 0) / pageSize))}
+        </span>
+        <button
+          className="rounded-lg border px-3 py-2 disabled:opacity-40"
+          disabled={isLoading || (page + 1) * pageSize >= (result?.count || 0)}
+          onClick={() => setPage((p) => p + 1)}
+        >
+          পরের পাতা
+        </button>
+      </div>
       {data.map((b) => (
         <details key={b.id} className="rounded-xl border bg-white text-sm">
           <summary className="cursor-pointer p-3">

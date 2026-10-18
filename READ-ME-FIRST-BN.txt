@@ -1,0 +1,27 @@
+Ecory — Bugs, Performance ও Existing Logo Animation Update
+
+কী পরিবর্তন হয়েছে
+১. Online startup-এ পুরোনো cached logo/banner/category/settings আগে দেখাবে না। Network ব্যর্থ হলে সর্বোচ্চ ১২ ঘণ্টার last-good public content ব্যবহার হবে এবং connection notice দেখাবে। Offline content-কে নতুন content হিসেবে আবার save করে মেয়াদ বাড়ানো হবে না।
+২. Default পুরোনো promotional banner সরানো হয়েছে। Admin সব banner বন্ধ করলে banner section লুকাবে। Link ছাড়া banner ভুল Methimix page-এ যাবে না। App-এর banner link router দিয়ে খুলবে; বাইরের HTTPS link আলাদা tab-এ খুলবে।
+৩. বর্তমান Admin app_logo-ই হালকা rounded square-এর ভেতরে উড়ে আসবে। নতুন artwork বানানো হয়নি। Startup wait সীমিত; catalogue request সমান্তরালে শুরু হয়। Reduced-motion preference মানা হয়।
+৪. Android hardware Back প্রথমে খোলা sheet/dialog বন্ধ করবে; তারপর page-এর Back action অনুসরণ করবে। Profile-এর ভেতরের view এবং Admin scope মানবে। Product editor-এ unsaved change থাকলে confirmation থাকবে।
+৫. Admin-এর product/category/banner/certificate/history query error আর নিঃশব্দে empty data হবে না। Retry notice আছে। Offer settings row না থাকলে Loading আটকে থাকবে না।
+৬. Server সাধারণ order-এ product/variant stock, required variant এবং quantity যাচাই করবে। Server price ও delivery calculation আগের মতো authoritative। Guest checkout বজায় আছে।
+৭. Rating এখন aggregated ছোট data থেকে আসে। SQL আপডেটের আগ পর্যন্ত শুধু product_id/rating নিয়ে fallback চলে। Review gallery একবারে ২৪টি, doctor booking ২৫টি এবং Admin order ৩০টি দেখাবে; আগের/পরের পাতা আছে।
+৮. নিচের video preview দৃশ্যমান হওয়ার আগে metadata download করবে না। Banner-এর সব ছবি একসঙ্গে eager load হবে না। PNG-এর transparency ও contain layout বজায় আছে।
+৯. ১/1-এর line styling এখন বদলানো অংশ পরীক্ষা করে; পুরো page বারবার scan করে না। Admin label update-ও batch ও subtree অনুযায়ী হয়।
+১০. Page পরিবর্তনে notification device registration আর বারবার চলে না। Startup/resume/online retry আছে; successful registration এক ঘণ্টা reuse হয়।
+১১. নতুন বড় upload-এ ratio রেখে সর্বোচ্চ ২০৪৮px image optimization হবে, কেবল file ছোট হলে optimized version ব্যবহার হবে। PNG PNG-ই থাকবে; PDF অপরিবর্তিত। আগে upload করা ছবিগুলো এই update নিজে থেকে বদলাবে না।
+
+১২. Tracking search-এ token optional রাখা হয়েছে; checkout/আমার অর্ডার থেকে code-only tracking link-এর type validation ঠিক হয়েছে।
+
+বসানোর নিয়ম
+১. GitHub project-এর backup রাখুন। ZIP extract করুন।
+২. ভেতরের src ও supabase ফোল্ডারের ফাইল GitHub project-এর একই path-এ upload/replace করে Commit করুন। আগের পুরো src folder মুছবেন না। নতুন ফাইলগুলোও দিন।
+৩. setup/oct18-performance-stock.sql খুলুন। নিজের Supabase SQL Editor → New query-তে পুরো code paste করে Run করুন। Script আবার চালালেও নিরাপদ; অন্য SQL মুছবেন না। Migration আগে apply হয়ে থাকলে পুনরায় চালানো বাধ্যতামূলক নয়।
+৪. Lovable-এ Publish/Update করুন। Web-এ Home, banner, product, reviews, cart ও checkout পরীক্ষা করুন।
+৫. APK-তে bundled frontend থাকায় নতুন source দিয়ে আবার Android sync/build করে আগের signing key দিয়ে APK update করতে হবে। শুধু web publish করলে পুরোনো APK-এর এই code বদলাবে না।
+৬. ফোনে নতুন APK বসিয়ে Back button, cold start, offline/reconnect, stock change ও review pagination পরীক্ষা করুন।
+
+যা এই ZIP নয়
+এটি GitHub source update; APK নয়। Live GitHub/Supabase/Published app-এ এখান থেকে কোনো deploy করা হয়নি। bKash/SSL credentials বা Firebase delivery configuration এই update পরিবর্তন করে না।

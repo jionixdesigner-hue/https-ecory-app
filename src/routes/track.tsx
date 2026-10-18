@@ -9,7 +9,9 @@ import { Shell } from "@/components/Shell";
 import { BDT, useStore, type DictKey } from "@/lib/store";
 import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/track")({
-  validateSearch: (s: Record<string, unknown>) => ({
+  validateSearch: (
+    s: Record<string, unknown>,
+  ): { code?: string | undefined; token?: string | undefined } => ({
     code: typeof s["code"] === "string" ? s["code"] : undefined,
     token: typeof s["token"] === "string" ? s["token"] : undefined,
   }),

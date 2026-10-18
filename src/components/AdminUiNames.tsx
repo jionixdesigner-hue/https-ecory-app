@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { uiClient, usePresentation } from "@/lib/presentation";
+const EMPTY_NAMES: Record<string, string> = {};
 export function AdminUiNames() {
   const { data } = usePresentation();
   const qc = useQueryClient();
@@ -10,12 +11,13 @@ export function AdminUiNames() {
     [value, setValue] = useState(""),
     [busy, setBusy] = useState(false);
   const originals = useRef(new WeakMap<Text, { original: string; applied: string }>());
-  const names = (data as unknown as { admin_names?: Record<string, string> })?.admin_names || {};
+  const names =
+    (data as unknown as { admin_names?: Record<string, string> })?.admin_names || EMPTY_NAMES;
   useEffect(() => {
     const root = document.querySelector(".ecory-admin");
     if (!root) return;
-    const apply = () => {
-      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const apply = (subtree: Node = root) => {
+      const walker = document.createTreeWalker(subtree, NodeFilter.SHOW_TEXT);
       let n: Node | null;
       while ((n = walker.nextNode())) {
         const node = n as Text;
@@ -25,7 +27,12 @@ export function AdminUiNames() {
           el.closest("[data-label-manager],input,textarea,select,script,style,[contenteditable]")
         )
           continue;
-        if (!el.closest("h1,h2,h3,h4,label,summary,th,button,nav a,legend,.admin-eyebrow,.admin-menu-heading")) continue;
+        if (
+          !el.closest(
+            "h1,h2,h3,h4,label,summary,th,button,nav a,legend,.admin-eyebrow,.admin-menu-heading",
+          )
+        )
+          continue;
         const old = originals.current.get(node);
         const original = old && node.data === old.applied ? old.original : node.data;
         const scope = el.closest("[data-admin-scope]")?.getAttribute("data-admin-scope") || "menu";
@@ -36,22 +43,36 @@ export function AdminUiNames() {
       }
     };
     apply();
-    let queued = false;
-    const observer = new MutationObserver(() => {
-      if (!queued) {
-        queued = true;
-        queueMicrotask(() => {
-          queued = false;
-          apply();
+    let frame = 0;
+    const pending = new Set<Node>();
+    const observer = new MutationObserver((records) => {
+      records.forEach((record) => {
+        pending.add(
+          record.target.nodeType === Node.TEXT_NODE ? record.target.parentNode! : record.target,
+        );
+        record.addedNodes.forEach((node) => {
+          if (node.nodeType === Node.ELEMENT_NODE) pending.add(node);
         });
-      }
+      });
+      if (!frame)
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          observer.disconnect();
+          pending.forEach((node) => {
+            if (root.contains(node)) apply(node);
+          });
+          pending.clear();
+          observer.observe(root, { childList: true, characterData: true, subtree: true });
+        });
     });
     observer.observe(root, { childList: true, characterData: true, subtree: true });
     const click = (e: Event) => {
       if (!mode) return;
       const el = e.target as Element;
       if (el.closest("[data-label-manager]")) return;
-      const target = el.closest("h1,h2,h3,h4,label,summary,th,button,nav a,legend,.admin-eyebrow,.admin-menu-heading");
+      const target = el.closest(
+        "h1,h2,h3,h4,label,summary,th,button,nav a,legend,.admin-eyebrow,.admin-menu-heading",
+      );
       if (!target) return;
       const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT);
       let node: Node | null;
@@ -74,6 +95,7 @@ export function AdminUiNames() {
     root.addEventListener("click", click, true);
     return () => {
       observer.disconnect();
+      if (frame) cancelAnimationFrame(frame);
       root.removeEventListener("click", click, true);
     };
   }, [names, mode]);

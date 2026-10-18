@@ -10,6 +10,7 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
+import { AppStartup } from "@/components/AppStartup";
 import { persistPublicQueries } from "@/lib/public-query-cache";
 import { PresentationProvider } from "@/lib/presentation";
 import { StoreProvider } from "@/lib/store";
@@ -134,12 +135,15 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <PresentationProvider><StoreProvider>
-        <BrandingHead />
-        <Outlet />
-        <Toaster position="top-center" />
-      </StoreProvider></PresentationProvider>
+      <PresentationProvider>
+        <StoreProvider>
+          <BrandingHead />
+          <AppStartup>
+            <Outlet />
+          </AppStartup>
+          <Toaster position="top-center" />
+        </StoreProvider>
+      </PresentationProvider>
     </QueryClientProvider>
   );
 }
-

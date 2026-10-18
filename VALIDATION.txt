@@ -1,0 +1,9 @@
+Validation — 18 October 2026
+PASS TypeScript: tsc --noEmit.
+PASS Android web production build: npm run build:android-web (this is not a native APK build).
+PASS web production build: npm run build.
+PASS local PostgreSQL-compatible tests: idempotent installation, guest/authenticated order ownership, server price/delivery/image, product stock, variant stock/disabled/missing/invalid variant, quantity bounds, atomic rollback, public rating aggregation.
+PASS client tests: no stale visual hydration, private-query exclusion, cache expiry, offline-only fallback/recovery, no renewal of offline cache timestamps, shared rating index, modal/page back priority, handler cleanup, bounded query timeout.
+PASS existing spin regression suite: guest draw, linked account ownership, isolated tokens, exact-award redemption, idempotency, rollback, admin participants, dynamic slots and hidden flags.
+
+Not verified: real-device startup time/FPS/memory, physical Android Back interaction, actual native push delivery, live deployed database and production payment gateways. A runnable Chromium binary was unavailable, so no browser screenshot/visual verification is claimed. Phone verification remains necessary after the APK is built.

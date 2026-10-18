@@ -89,14 +89,27 @@ export function AdminPresentation() {
   };
   const save = async () => {
     if (!v) return;
-    const imoLink=v.shortcuts["imo_link"]?.en;
-    if (imoLink) { try { const u=new URL(imoLink); if(u.protocol!=="https:" || !(u.hostname === "imo.im" || u.hostname.endsWith(".imo.im"))) throw new Error(); } catch { return void toast.error("IMO-এর আসল https://...imo.im link দিন"); } }
+    const imoLink = v.shortcuts["imo_link"]?.en;
+    if (imoLink) {
+      try {
+        const u = new URL(imoLink);
+        if (u.protocol !== "https:" || !(u.hostname === "imo.im" || u.hostname.endsWith(".imo.im")))
+          throw new Error();
+      } catch {
+        return void toast.error("IMO-এর আসল https://...imo.im link দিন");
+      }
+    }
     setBusy("save");
-    const {ticker_link: _ticker,nav_items:_navItems,profile_items:_profileItems,...branding}=v;
+    const {
+      ticker_link: _ticker,
+      nav_items: _navItems,
+      profile_items: _profileItems,
+      ...branding
+    } = v;
     const { error } = await uiClient.from("app_ui_settings").upsert({ ...branding, id: 1 });
     setBusy("");
     if (error) return void toast.error(error.message);
-    await qc.invalidateQueries({queryKey:["presentation"]});
+    await qc.invalidateQueries({ queryKey: ["presentation"] });
     setDirty(false);
     toast.success("UI সেটিংস সেভ হয়েছে");
   };
@@ -116,7 +129,10 @@ export function AdminPresentation() {
       <h2 className="text-lg font-semibold">অ্যাপের Button, Icon, Logo ও Font</h2>
       <p className="text-xs text-muted-foreground">
         Product, Banner, Category, Review, Certificate, Doctor ও Outlet-এর আসল ছবিগুলো তাদের নিজস্ব
-        Admin section থেকেই বদলাবেন। এখানে interface-এর icon ও logo বদলাবেন। Icon-এর জন্য transparent PNG/SVG (1:1, 512×512px) দিন। একই icon সাধারণ অবস্থায় কালো, active/selected ও চাপ দেওয়ার সময় সাদা হবে; আলাদা দুই রঙের file লাগবে না। Background-সহ JPG বা পূর্ণ রঙিন circle নয়—শুধু icon shape দিন।
+        Admin section থেকেই বদলাবেন। এখানে interface-এর icon ও logo বদলাবেন। Icon-এর জন্য
+        transparent PNG/SVG (1:1, 512×512px) দিন। একই icon সাধারণ অবস্থায় কালো, active/selected ও
+        চাপ দেওয়ার সময় সাদা হবে; আলাদা দুই রঙের file লাগবে না। Background-সহ JPG বা পূর্ণ রঙিন
+        circle নয়—শুধু icon shape দিন।
       </p>
       <div className="grid gap-3 sm:grid-cols-2">
         {SHORTCUTS.map(([key, bn, en]) => (
@@ -203,9 +219,49 @@ export function AdminPresentation() {
       </div>
       <section className="rounded-xl border bg-white p-4 space-y-3">
         <h3 className="font-semibold">Profile / About — প্রতিষ্ঠানের তথ্য</h3>
-        {(["bn", "en"] as const).map(language => <label key={language} className="block text-sm">{language === "bn" ? "সম্পূর্ণ তথ্য (বাংলা)" : "Full company information (English)"}<textarea rows={7} className={control} value={v.shortcuts["about"]?.[language] || ""} placeholder="খালি রাখলে ecorybd.com-এর তথ্য দেখাবে" onChange={e => set({...v, shortcuts:{...v.shortcuts,about:{bn:v.shortcuts["about"]?.bn||"",en:v.shortcuts["about"]?.en||"",image:"",[language]:e.target.value}}})}/></label>)}
-        <label className="block text-sm">IMO থেকে পাওয়া Contact / Global Call link<input className={control} value={v.shortcuts["imo_link"]?.en||""} placeholder="https://...imo.im/..." onChange={e=>set({...v,shortcuts:{...v.shortcuts,imo_link:{bn:"",en:e.target.value,image:""}}})}/></label>
-        <p className="text-xs">শুধু নম্বর থেকে direct chat link বানানো হবে না। IMO-তে তৈরি আসল link দিলে Contact button সেটি খুলবে।</p>
+        {(["bn", "en"] as const).map((language) => (
+          <label key={language} className="block text-sm">
+            {language === "bn" ? "সম্পূর্ণ তথ্য (বাংলা)" : "Full company information (English)"}
+            <textarea
+              rows={7}
+              className={control}
+              value={v.shortcuts["about"]?.[language] || ""}
+              placeholder="খালি রাখলে ecorybd.com-এর তথ্য দেখাবে"
+              onChange={(e) =>
+                set({
+                  ...v,
+                  shortcuts: {
+                    ...v.shortcuts,
+                    about: {
+                      bn: v.shortcuts["about"]?.bn || "",
+                      en: v.shortcuts["about"]?.en || "",
+                      image: "",
+                      [language]: e.target.value,
+                    },
+                  },
+                })
+              }
+            />
+          </label>
+        ))}
+        <label className="block text-sm">
+          IMO থেকে পাওয়া Contact / Global Call link
+          <input
+            className={control}
+            value={v.shortcuts["imo_link"]?.en || ""}
+            placeholder="https://...imo.im/..."
+            onChange={(e) =>
+              set({
+                ...v,
+                shortcuts: { ...v.shortcuts, imo_link: { bn: "", en: e.target.value, image: "" } },
+              })
+            }
+          />
+        </label>
+        <p className="text-xs">
+          শুধু নম্বর থেকে direct chat link বানানো হবে না। IMO-তে তৈরি আসল link দিলে Contact button
+          সেটি খুলবে।
+        </p>
       </section>
       <section className="rounded-xl border bg-white p-4">
         <h3 className="font-semibold">Font Size — সরাসরি Preview</h3>
@@ -263,7 +319,9 @@ export function AdminPresentation() {
               <p className="break-words text-xs font-medium">
                 {labels[key] || key.replace(/_/g, " ")}
               </p>
-              <p className="mt-1 text-xs">১:১ • ৫১২×৫১২px PNG; contact logo-তে বাইরের ফাঁকা margin রাখবেন না।</p>
+              <p className="mt-1 text-xs">
+                ১:১ • ৫১২×৫১২px PNG; contact logo-তে বাইরের ফাঁকা margin রাখবেন না।
+              </p>
               {v.icons[key] && (
                 <img src={v.icons[key]} alt="" className="my-2 h-12 w-12 object-contain" />
               )}
@@ -300,27 +358,120 @@ export function AdminPresentation() {
 }
 
 export function OfferLinkEditor() {
- const q=usePresentation();const settings=useSettings();const qc=useQueryClient();
- const offers=useQuery({queryKey:["admin-ticker-offers"],queryFn:async()=>{const r=await supabase.from("offers").select("id,title_bn,visible").order("sort");if(r.error)throw r.error;return r.data;}});
- const [v,setV]=useState({bn:"",en:"",enabled:false,offer:""});const [dirty,setDirty]=useState(false);const [busy,setBusy]=useState(false);
- useEffect(()=>{if(q.data&&settings.data&&!dirty){let id="";try{id=new URL(q.data.ticker_link||"","https://ecory.app").searchParams.get("offer")||"";}catch{}setV({bn:settings.data.ticker_bn||"",en:settings.data.ticker_en||"",enabled:!!settings.data.ticker_enabled,offer:id});}},[q.data,settings.data,dirty]);
- const set=(next:typeof v)=>{setV(next);setDirty(true);};
- const save=async()=>{setBusy(true);try{
- const a=await supabase.from("site_settings").update({ticker_bn:v.bn,ticker_en:v.en,ticker_enabled:v.enabled}).eq("id",1);if(a.error)throw a.error;
- const b=await uiClient.from("app_ui_settings").upsert({id:1,ticker_link:v.offer?`/checkout?offer=${v.offer}`:""});if(b.error)throw b.error;
- await Promise.all([qc.invalidateQueries({queryKey:["settings"]}),qc.invalidateQueries({queryKey:["presentation"]})]);setDirty(false);toast.success("চলমান অফার বার সেভ হয়েছে");
- }catch(e){toast.error((e as Error).message);}finally{setBusy(false);}};
- if(q.isError||settings.isError||offers.isError)return <p className="mb-4 rounded-xl border p-3">অফার বারের সেটিংস লোড হয়নি। আবার এই বিভাগ খুলুন।</p>;
- if(!q.data||!settings.data||offers.isLoading)return <p>লোড হচ্ছে…</p>;
- return <section className="mb-6 space-y-3 rounded-xl border bg-white p-4">
- <h2 className="text-base font-semibold">হোমের চলমান অফার বার</h2>
- <label className="block text-sm">অফারের লেখা (বাংলা)<textarea className="mt-1 w-full rounded-lg border p-2" value={v.bn} onChange={e=>set({...v,bn:e.target.value})}/></label>
- <label className="block text-sm">Offer message (English)<textarea className="mt-1 w-full rounded-lg border p-2" value={v.en} onChange={e=>set({...v,en:e.target.value})}/></label>
- <label className="block text-sm">বারে চাপলে যে অফারের Checkout খুলবে<select className="mt-1 w-full rounded-lg border p-2" value={v.offer} onChange={e=>set({...v,offer:e.target.value})}>
- <option value="">সব অফারের পেজ</option>{offers.data?.map(o=><option key={o.id} value={o.id}>{o.title_bn}{!o.visible?" (লুকানো)":""}</option>)}
- </select></label>
- <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={v.enabled} onChange={e=>set({...v,enabled:e.target.checked})}/>হোমে অফার বার দেখাবে</label>
- <button type="button" disabled={busy||!dirty} onClick={()=>void save()} className="rounded-lg bg-primary px-4 py-2 text-sm disabled:opacity-50">{busy?"সেভ হচ্ছে…":"অফার বার সেভ করুন"}</button>
- </section>;
+  const q = usePresentation();
+  const settings = useSettings();
+  const qc = useQueryClient();
+  const offers = useQuery({
+    queryKey: ["admin-ticker-offers"],
+    queryFn: async () => {
+      const r = await supabase.from("offers").select("id,title_bn,visible").order("sort");
+      if (r.error) throw r.error;
+      return r.data;
+    },
+  });
+  const [v, setV] = useState({ bn: "", en: "", enabled: false, offer: "" });
+  const [dirty, setDirty] = useState(false);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (q.data && settings.data && !dirty) {
+      let id = "";
+      try {
+        id = new URL(q.data.ticker_link || "", "https://ecory.app").searchParams.get("offer") || "";
+      } catch {}
+      setV({
+        bn: settings.data.ticker_bn || "",
+        en: settings.data.ticker_en || "",
+        enabled: !!settings.data.ticker_enabled,
+        offer: id,
+      });
+    }
+  }, [q.data, settings.data, dirty]);
+  const set = (next: typeof v) => {
+    setV(next);
+    setDirty(true);
+  };
+  const save = async () => {
+    setBusy(true);
+    try {
+      const a = await supabase
+        .from("site_settings")
+        .update({ ticker_bn: v.bn, ticker_en: v.en, ticker_enabled: v.enabled })
+        .eq("id", 1);
+      if (a.error) throw a.error;
+      const b = await uiClient
+        .from("app_ui_settings")
+        .upsert({ id: 1, ticker_link: v.offer ? `/checkout?offer=${v.offer}` : "" });
+      if (b.error) throw b.error;
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ["settings"] }),
+        qc.invalidateQueries({ queryKey: ["presentation"] }),
+      ]);
+      setDirty(false);
+      toast.success("চলমান অফার বার সেভ হয়েছে");
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  if (q.isError || settings.isError || offers.isError)
+    return (
+      <p className="mb-4 rounded-xl border p-3">অফার বারের সেটিংস লোড হয়নি। আবার এই বিভাগ খুলুন।</p>
+    );
+  if (q.isLoading || settings.isLoading || offers.isLoading) return <p>লোড হচ্ছে…</p>;
+  if (!q.data || !settings.data)
+    return <p role="alert">সেটিংস পাওয়া যায়নি। প্রাথমিক settings SQL চালিয়ে আবার চেষ্টা করুন।</p>;
+  return (
+    <section className="mb-6 space-y-3 rounded-xl border bg-white p-4">
+      <h2 className="text-base font-semibold">হোমের চলমান অফার বার</h2>
+      <label className="block text-sm">
+        অফারের লেখা (বাংলা)
+        <textarea
+          className="mt-1 w-full rounded-lg border p-2"
+          value={v.bn}
+          onChange={(e) => set({ ...v, bn: e.target.value })}
+        />
+      </label>
+      <label className="block text-sm">
+        Offer message (English)
+        <textarea
+          className="mt-1 w-full rounded-lg border p-2"
+          value={v.en}
+          onChange={(e) => set({ ...v, en: e.target.value })}
+        />
+      </label>
+      <label className="block text-sm">
+        বারে চাপলে যে অফারের Checkout খুলবে
+        <select
+          className="mt-1 w-full rounded-lg border p-2"
+          value={v.offer}
+          onChange={(e) => set({ ...v, offer: e.target.value })}
+        >
+          <option value="">সব অফারের পেজ</option>
+          {offers.data?.map((o) => (
+            <option key={o.id} value={o.id}>
+              {o.title_bn}
+              {!o.visible ? " (লুকানো)" : ""}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="flex items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          checked={v.enabled}
+          onChange={(e) => set({ ...v, enabled: e.target.checked })}
+        />
+        হোমে অফার বার দেখাবে
+      </label>
+      <button
+        type="button"
+        disabled={busy || !dirty}
+        onClick={() => void save()}
+        className="rounded-lg bg-primary px-4 py-2 text-sm disabled:opacity-50"
+      >
+        {busy ? "সেভ হচ্ছে…" : "অফার বার সেভ করুন"}
+      </button>
+    </section>
+  );
 }
-

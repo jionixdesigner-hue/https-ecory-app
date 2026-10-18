@@ -1,3 +1,5 @@
+import { DataConnectionNotice } from "@/components/DataConnectionNotice";
+import { useAppBack } from "@/lib/app-back";
 import { AdminSpinParticipants } from "@/components/AdminSpinParticipants";
 import { AdminBusinessDashboard } from "@/components/AdminBusinessDashboard";
 import { AdminCustomerSms } from "@/components/AdminCustomerSms";
@@ -379,11 +381,13 @@ const TAB_ICONS: Record<Tab, LucideIcon> = {
 function Panel({ email }: { email: string }) {
   const { data: branding } = useBranding();
   const [tab, setTab] = useState<Tab>("dash");
+  useAppBack(() => setTab("dash"));
   const activeLabel = TABS.find(([key]) => key === tab)?.[1] ?? "ড্যাশবোর্ড";
   return (
     <div className="ecory-admin">
       <div className="admin-frame">
         <AdminUiNames />
+        <DataConnectionNotice admin />
         <button
           type="button"
           className="admin-action mb-3 self-start"
@@ -823,13 +827,21 @@ const STATUS_LABEL: Record<string, string> = {
 function useAdminProducts() {
   return useQuery({
     queryKey: ["admin-products"],
-    queryFn: async () => (await supabase.from("products").select("*").order("sort")).data ?? [],
+    queryFn: async () => {
+      const r = await supabase.from("products").select("*").order("sort");
+      if (r.error) throw r.error;
+      return r.data;
+    },
   });
 }
 function useAdminCategories() {
   return useQuery({
     queryKey: ["admin-categories"],
-    queryFn: async () => (await supabase.from("categories").select("*").order("sort")).data ?? [],
+    queryFn: async () => {
+      const r = await supabase.from("categories").select("*").order("sort");
+      if (r.error) throw r.error;
+      return r.data;
+    },
   });
 }
 
@@ -964,11 +976,21 @@ function ProductEditor({ initial, all, onDone }: { initial: Row; all: Row[]; onD
   const { data: cats = [] } = useAdminCategories();
   const { data: certs = [] } = useQuery({
     queryKey: ["admin-certs"],
-    queryFn: async () =>
-      (await supabase.from("certifications").select("id,title").order("sort")).data ?? [],
+    queryFn: async () => {
+      const r = await supabase.from("certifications").select("id,title").order("sort");
+      if (r.error) throw r.error;
+      return r.data;
+    },
   });
   const dirty = JSON.stringify(v) !== JSON.stringify(initial);
   useDirtyGuard(dirty);
+  useAppBack(
+    () => {
+      if (confirmDiscard(dirty)) onDone();
+    },
+    true,
+    20,
+  );
   const set = (k: string, val: unknown) => setV((o) => ({ ...o, [k]: val }));
   const variants = (Array.isArray(v["variants"]) ? v["variants"] : []) as Variant[];
   const gallery = (Array.isArray(v["gallery"]) ? v["gallery"] : []) as string[];
@@ -1538,7 +1560,11 @@ function Categories() {
 function Banners() {
   const { data = [], refetch } = useQuery({
     queryKey: ["admin-banners"],
-    queryFn: async () => (await supabase.from("banners").select("*").order("sort")).data ?? [],
+    queryFn: async () => {
+      const r = await supabase.from("banners").select("*").order("sort");
+      if (r.error) throw r.error;
+      return r.data;
+    },
   });
   const [draft, setDraft] = useState<Row | null>(null);
   const inv = useInvalidate();
@@ -1674,13 +1700,22 @@ const STATUS_BN: Record<string, string> = {
 };
 const PAY: Record<string, string> = { cod: "COD", bkash: "বিকাশ", nagad: "নগদ", online: "অনলাইন" };
 function Orders() {
-  const { data = [], refetch } = useQuery({
-    queryKey: ["admin-orders"],
-    queryFn: async () =>
-      (await supabase.from("orders").select("*").order("created_at", { ascending: false })).data ??
-      [],
-  });
   const [f, setF] = useState("all");
+  const [page, setPage] = useState(0);
+  const pageSize = 30;
+  const { data, refetch, isLoading, isError } = useQuery({
+    queryKey: ["admin-orders", f, page],
+    queryFn: async () => {
+      let request = supabase.from("orders").select("*", { count: "exact" });
+      if (f !== "all") request = request.eq("status", f);
+      const result = await request
+        .order("created_at", { ascending: false })
+        .order("id")
+        .range(page * pageSize, (page + 1) * pageSize - 1);
+      if (result.error) throw result.error;
+      return { rows: result.data, count: result.count || 0 };
+    },
+  });
   const update = async (id: string, patch: { status?: string; tracking?: string }) => {
     const { error } = await supabase.from("orders").update(patch).eq("id", id);
     if (error) toast.error(error.message);
@@ -1689,14 +1724,21 @@ function Orders() {
       refetch();
     }
   };
-  const list = data.filter((o) => f === "all" || o.status === f);
+  const list = data?.rows || [];
   return (
     <div className="space-y-3">
       <p className="text-xs text-muted-foreground">
         এখানে শুধু অ্যাপ থেকে নিশ্চিত হওয়া অর্ডার। WhatsApp জিজ্ঞাসা এখানে আসে না। অর্ডারের দাম ও
         আইটেম পরিবর্তনযোগ্য নয়।
       </p>
-      <select className={`${input} w-auto`} value={f} onChange={(e) => setF(e.target.value)}>
+      <select
+        className={`${input} w-auto`}
+        value={f}
+        onChange={(e) => {
+          setF(e.target.value);
+          setPage(0);
+        }}
+      >
         <option value="all">সব</option>
         {STATUSES.map((s) => (
           <option key={s} value={s}>
@@ -1704,7 +1746,34 @@ function Orders() {
           </option>
         ))}
       </select>
-      {!list.length && <p className="text-muted-foreground">কোনো অর্ডার নেই।</p>}
+      {isLoading && <p>লোড হচ্ছে…</p>}
+      {isError && (
+        <p role="alert">
+          অর্ডার লোড হয়নি। <button onClick={() => void refetch()}>আবার চেষ্টা করুন</button>
+        </p>
+      )}
+      {!isLoading && !isError && !list.length && (
+        <p className="text-muted-foreground">কোনো অর্ডার নেই।</p>
+      )}
+      <div className="flex items-center gap-3 text-sm">
+        <button
+          className="rounded-lg border px-3 py-2 disabled:opacity-40"
+          disabled={page === 0 || isLoading}
+          onClick={() => setPage((p) => p - 1)}
+        >
+          আগের পাতা
+        </button>
+        <span>
+          {page + 1} / {Math.max(1, Math.ceil((data?.count || 0) / pageSize))}
+        </span>
+        <button
+          className="rounded-lg border px-3 py-2 disabled:opacity-40"
+          disabled={isLoading || (page + 1) * pageSize >= (data?.count || 0)}
+          onClick={() => setPage((p) => p + 1)}
+        >
+          পরের পাতা
+        </button>
+      </div>
       {list.map((o) => (
         <OrderCard key={o.id} o={o} update={update} />
       ))}
@@ -1912,14 +1981,15 @@ function Settings() {
 function History() {
   const { data = [] } = useQuery({
     queryKey: ["admin-audit"],
-    queryFn: async () =>
-      (
-        await supabase
-          .from("audit_log")
-          .select("*")
-          .order("created_at", { ascending: false })
-          .limit(200)
-      ).data ?? [],
+    queryFn: async () => {
+      const r = await supabase
+        .from("audit_log")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(200);
+      if (r.error) throw r.error;
+      return r.data;
+    },
   });
   const { data: products = [] } = useAdminProducts();
   const names = useMemo(
