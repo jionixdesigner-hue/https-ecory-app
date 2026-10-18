@@ -7,3 +7,5 @@ PASS client tests: no stale visual hydration, private-query exclusion, cache exp
 PASS existing spin regression suite: guest draw, linked account ownership, isolated tokens, exact-award redemption, idempotency, rollback, admin participants, dynamic slots and hidden flags.
 
 Not verified: real-device startup time/FPS/memory, physical Android Back interaction, actual native push delivery, live deployed database and production payment gateways. A runnable Chromium binary was unavailable, so no browser screenshot/visual verification is claimed. Phone verification remains necessary after the APK is built.
+
+Leaf-only animation revision: Android web production build and TypeScript passed. Supplied PNG copied byte-for-byte; no replacement artwork. Physical/visual animation test remains pending.

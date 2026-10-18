@@ -1,3 +1,5 @@
+public/ecory-startup-icon.png
+setup/oct18-performance-stock.sql
 src/components/AdminDoctorBookings.tsx
 src/components/AdminPresentation.tsx
 src/components/AdminUiNames.tsx
@@ -22,5 +24,4 @@ src/routes/index.tsx
 src/routes/product.$id.tsx
 src/routes/track.tsx
 src/styles.css
-setup/oct18-performance-stock.sql
 supabase/migrations/20261018110000_storefront_stock_validation.sql

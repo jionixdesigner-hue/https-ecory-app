@@ -3,7 +3,7 @@ Ecory — Bugs, Performance ও Existing Logo Animation Update
 কী পরিবর্তন হয়েছে
 ১. Online startup-এ পুরোনো cached logo/banner/category/settings আগে দেখাবে না। Network ব্যর্থ হলে সর্বোচ্চ ১২ ঘণ্টার last-good public content ব্যবহার হবে এবং connection notice দেখাবে। Offline content-কে নতুন content হিসেবে আবার save করে মেয়াদ বাড়ানো হবে না।
 ২. Default পুরোনো promotional banner সরানো হয়েছে। Admin সব banner বন্ধ করলে banner section লুকাবে। Link ছাড়া banner ভুল Methimix page-এ যাবে না। App-এর banner link router দিয়ে খুলবে; বাইরের HTTPS link আলাদা tab-এ খুলবে।
-৩. বর্তমান Admin app_logo-ই হালকা rounded square-এর ভেতরে উড়ে আসবে। নতুন artwork বানানো হয়নি। Startup wait সীমিত; catalogue request সমান্তরালে শুরু হয়। Reduced-motion preference মানা হয়।
+৩. দেওয়া 256×256 icon-এর পাতাটি নিচ থেকে উঠে background ছাড়া সরু গোল outline-এর ভেতরে বসবে। কোনো filled box, shadow বা Ecory লেখা নেই। PNG ফাইল অপরিবর্তিত; browser-এর SVG filter শুধু পাতার shape render করে। App brand colour ব্যবহার হয়। Reduced-motion preference মানা হয়।
 ৪. Android hardware Back প্রথমে খোলা sheet/dialog বন্ধ করবে; তারপর page-এর Back action অনুসরণ করবে। Profile-এর ভেতরের view এবং Admin scope মানবে। Product editor-এ unsaved change থাকলে confirmation থাকবে।
 ৫. Admin-এর product/category/banner/certificate/history query error আর নিঃশব্দে empty data হবে না। Retry notice আছে। Offer settings row না থাকলে Loading আটকে থাকবে না।
 ৬. Server সাধারণ order-এ product/variant stock, required variant এবং quantity যাচাই করবে। Server price ও delivery calculation আগের মতো authoritative। Guest checkout বজায় আছে।

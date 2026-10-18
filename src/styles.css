@@ -1190,62 +1190,44 @@
   background: linear-gradient(145deg, #f4fbef, #e3f1df);
 }
 
-/* Current Ecory logo arrives inside a lightly rounded square; no replacement artwork. */
+/* Supplied leaf rises into a transparent circle. No icon tile, fill, text or shadow. */
 .ecory-startup {
   position: fixed;
   inset: 0;
   z-index: 300;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  background: var(--background, #fff);
-}
-.ecory-startup-box {
-  width: 108px;
-  height: 108px;
-  padding: 16px;
-  border-radius: 20px;
-  border: 1px solid color-mix(in srgb, var(--primary) 16%, transparent);
-  background: #fff;
-  box-shadow: 0 8px 28px #133d2310;
   display: grid;
   place-items: center;
+  background: var(--background, #fff);
 }
-.ecory-startup-logo {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
+.ecory-startup-icon {
+  width: 108px;
+  height: 108px;
+  overflow: visible;
 }
-.ecory-startup-ready .ecory-startup-logo {
-  animation: ecory-logo-arrive 0.8s cubic-bezier(0.2, 0.75, 0.25, 1) both;
+.ecory-startup-leaf {
+  opacity: 0;
+  transform: translateY(140px);
 }
-@keyframes ecory-logo-arrive {
+.ecory-startup-ready .ecory-startup-leaf {
+  animation: ecory-leaf-rise 0.85s cubic-bezier(0.18, 0.75, 0.25, 1) both;
+}
+@keyframes ecory-leaf-rise {
   from {
-    transform: translate(-60px, -65px) rotate(-18deg) scale(0.65);
+    transform: translateY(140px);
     opacity: 0;
   }
+  30% {
+    opacity: 1;
+  }
   to {
-    transform: translate(0, 0) rotate(0) scale(1);
+    transform: translateY(0);
     opacity: 1;
   }
 }
-.ecory-startup-spinner {
-  width: 26px;
-  height: 26px;
-  border: 2px solid #e3e9e4;
-  border-top-color: var(--primary);
-  border-radius: 50%;
-  animation: ecory-startup-turn 0.8s linear infinite;
-}
-@keyframes ecory-startup-turn {
-  to {
-    transform: rotate(360deg);
-  }
-}
 @media (prefers-reduced-motion: reduce) {
-  .ecory-startup-logo,
-  .ecory-startup-spinner {
-    animation: none !important;
+  .ecory-startup-ready .ecory-startup-leaf {
+    animation: none;
+    transform: none;
+    opacity: 1;
   }
 }
