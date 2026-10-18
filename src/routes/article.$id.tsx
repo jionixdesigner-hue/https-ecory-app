@@ -4,7 +4,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Bookmark, BookmarkCheck, Clock, ExternalLink } from "lucide-react";
 import { Shell } from "@/components/Shell";
 import { pick, useStore, useTable } from "@/lib/store";
-import { catLabel, readMinutes, useBookmarks } from "@/lib/bookmarks";
+import { readMinutes, useBookmarks } from "@/lib/bookmarks";
 import { ArticleCard } from "./tips";
 
 export const Route = createFileRoute("/article/$id")({
@@ -44,9 +44,7 @@ function ArticlePage() {
     .map((b) => b.trim())
     .filter(Boolean);
   const sources = p.sources.split(/\s+/).filter((s) => /^https?:\/\//.test(s));
-  const related = data
-    .filter((x) => x.kind === "article" && x.id !== p.id && x.category === p.category)
-    .slice(0, 3);
+  const related = data.filter((x) => x.kind === "article" && x.id !== p.id).slice(0, 3);
   return (
     <Shell title={t("articles")}>
       <article className="mx-auto max-w-prose">
@@ -54,11 +52,10 @@ function ArticlePage() {
           <img src={p.image} alt="" className="aspect-[16/9] w-full rounded-3xl object-cover" />
         )}
         <div className="mt-3 flex items-center gap-2 text-[11px] font-bold">
-          <span className="rounded-full bg-primary-soft px-2 py-0.5 text-accent-foreground">
-            {catLabel(p.category, bn)}
-          </span>
           <span className="flex items-center gap-1 text-muted-foreground">
-            <EditableIcon name="icon_clock"><Clock className="h-3 w-3" /></EditableIcon>
+            <EditableIcon name="icon_clock">
+              <Clock className="h-3 w-3" />
+            </EditableIcon>
             {readMinutes(pick(p, "body", lang))} {bn ? "মিনিট পড়া" : "min read"}
           </span>
           <button
@@ -67,9 +64,13 @@ function ArticlePage() {
             className="ml-auto flex items-center gap-1 rounded-full bg-card px-3 py-1.5 shadow-pill"
           >
             {has(p.id) ? (
-              <EditableIcon name="icon_bookmark_check"><BookmarkCheck className="h-4 w-4 text-primary" /></EditableIcon>
+              <EditableIcon name="icon_bookmark_check">
+                <BookmarkCheck className="h-4 w-4 text-primary" />
+              </EditableIcon>
             ) : (
-              <EditableIcon name="icon_bookmark"><Bookmark className="h-4 w-4" /></EditableIcon>
+              <EditableIcon name="icon_bookmark">
+                <Bookmark className="h-4 w-4" />
+              </EditableIcon>
             )}
             {has(p.id) ? (bn ? "সংরক্ষিত" : "Saved") : bn ? "সংরক্ষণ" : "Save"}
           </button>
@@ -110,7 +111,9 @@ function ArticlePage() {
                     rel="noopener noreferrer"
                     className="flex items-start gap-1.5 break-all text-xs text-primary underline"
                   >
-                    <EditableIcon name="icon_external_link"><ExternalLink className="mt-0.5 h-3 w-3 shrink-0" /></EditableIcon>
+                    <EditableIcon name="icon_external_link">
+                      <ExternalLink className="mt-0.5 h-3 w-3 shrink-0" />
+                    </EditableIcon>
                     {s.replace(/^https?:\/\/(www\.)?/, "")}
                   </a>
                 </li>

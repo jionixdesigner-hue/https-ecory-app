@@ -1,3 +1,4 @@
+import { visiblePosts } from "@/lib/post-list";
 import { NumberText } from "@/components/NumberText";
 import { EditableIcon } from "@/lib/presentation";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -41,22 +42,13 @@ function Tips() {
   const { ids, toggle } = useBookmarks();
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<string | null>(null);
-  const match = (p: (typeof data)[number]) =>
-    (!cat || p.category === cat) &&
-    (!q.trim() ||
-      `${p.title_bn} ${p.title_en} ${p.body_bn} ${p.excerpt_bn}`
-        .toLowerCase()
-        .includes(q.trim().toLowerCase()));
-  const list = data.filter(
-    (p) =>
-      (tab === "saved" ? p.kind === "article" && ids.includes(p.id) : p.kind === tab) && match(p),
-  );
+  const list = visiblePosts(data, tab, cat, q, ids);
   const tabCls = (on: boolean) =>
-    `rounded-full py-2 text-center text-sm font-semibold ${on ? "bg-primary text-primary-foreground" : ""}`;
+    `min-w-0 rounded-full px-1 py-2 text-center text-xs sm:text-sm font-semibold whitespace-normal break-words ${on ? "bg-primary text-primary-foreground" : ""}`;
 
   return (
     <Shell title={tab === "tip" ? t("healthTips") : t("articles")}>
-      <div className="grid grid-cols-3 gap-1 rounded-full bg-card p-1 shadow-pill">
+      <div className="grid w-full min-w-0 grid-cols-3 gap-1 rounded-2xl bg-card p-1 shadow-pill">
         <Link to="/tips" search={{}} className={tabCls(tab === "tip")}>
           {t("healthTips")}
         </Link>
@@ -70,25 +62,33 @@ function Tips() {
       </div>
 
       <label className="mt-3 flex items-center gap-2 rounded-full bg-card px-4 py-2.5 shadow-pill">
-        <EditableIcon name="icon_search"><Search className="h-4 w-4 text-muted-foreground" /></EditableIcon>
+        <EditableIcon name="icon_search">
+          <Search className="h-4 w-4 text-muted-foreground" />
+        </EditableIcon>
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder={bn ? "খুঁজুন…" : "Search…"}
-          className="w-full bg-transparent text-sm outline-none"
+          className="min-w-0 w-full bg-transparent text-sm outline-none"
         />
       </label>
-      <div className="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5">
-        {[{ key: null, bn: "সব", en: "All" }, ...POST_CATEGORIES].map((c) => (
-          <button
-            key={c.key ?? "all"}
-            onClick={() => setCat(c.key)}
-            className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold ${cat === c.key ? "bg-primary text-ink" : "bg-[oklch(0.94_0.004_110)]"}`}
-          >
-            {bn ? c.bn : c.en}
-          </button>
-        ))}
-      </div>
+      {tab === "tip" && (
+        <div
+          className="mt-3 grid w-full min-w-0 grid-cols-2 gap-2 sm:grid-cols-3"
+          aria-label={bn ? "হেলথ টিপসের ক্যাটাগরি" : "Health tip categories"}
+        >
+          {[{ key: null, bn: "সব", en: "All" }, ...POST_CATEGORIES].map((c) => (
+            <button
+              key={c.key ?? "all"}
+              onClick={() => setCat(c.key)}
+              aria-pressed={cat === c.key}
+              className={`min-w-0 rounded-xl px-2 py-2 text-center text-xs font-semibold leading-5 whitespace-normal break-words ${cat === c.key ? "bg-primary text-primary-foreground" : "bg-[oklch(0.94_0.004_110)] text-black"}`}
+            >
+              {bn ? c.bn : c.en}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="mt-4 space-y-3">
         {!list.length && (
@@ -105,9 +105,20 @@ function Tips() {
         {tab === "tip"
           ? list.map((p) => (
               <article key={p.id} className="rounded-3xl bg-card p-4 shadow-pill">
+                {p.image && (
+                  <img
+                    src={p.image}
+                    alt={pick(p, "title", lang)}
+                    loading="lazy"
+                    decoding="async"
+                    className="mb-3 aspect-video w-full rounded-xl object-cover"
+                  />
+                )}
                 <div className="flex items-start gap-3">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary-soft">
-                    <EditableIcon name="icon_leaf"><Leaf className="h-5 w-5 text-accent-foreground" /></EditableIcon>
+                    <EditableIcon name="icon_leaf">
+                      <Leaf className="h-5 w-5 text-accent-foreground" />
+                    </EditableIcon>
                   </span>
                   <div className="min-w-0">
                     <p className="text-[10.5px] font-bold text-primary">
@@ -161,15 +172,20 @@ export function ArticleCard({
     <article className="relative overflow-hidden rounded-3xl bg-card shadow-pill">
       <Link to="/article/$id" params={{ id: p.id }} className="block">
         {p.image ? (
-          <img src={p.image} alt="" className="aspect-[16/9] w-full object-cover" />
+          <img
+            src={p.image}
+            alt={bn ? p.title_bn : p.title_en}
+            loading="lazy"
+            decoding="async"
+            className="aspect-[16/9] w-full object-cover"
+          />
         ) : null}
         <div className="p-4">
           <div className="flex items-center gap-2 text-[10.5px] font-bold">
-            <span className="rounded-full bg-primary-soft px-2 py-0.5 text-accent-foreground">
-              {catLabel(p.category, bn)}
-            </span>
             <span className="flex items-center gap-1 text-muted-foreground">
-              <EditableIcon name="icon_clock"><Clock className="h-3 w-3" /></EditableIcon>
+              <EditableIcon name="icon_clock">
+                <Clock className="h-3 w-3" />
+              </EditableIcon>
               {readMinutes(bn ? p.body_bn : p.body_en)} {bn ? "মিনিট" : "min"}
             </span>
           </div>
@@ -190,9 +206,13 @@ export function ArticleCard({
         className={`absolute right-3 ${p.image ? "top-3 bg-card/90" : "top-3"} flex h-9 w-9 items-center justify-center rounded-full`}
       >
         {saved ? (
-          <EditableIcon name="icon_bookmark_check"><BookmarkCheck className="h-5 w-5 text-primary" /></EditableIcon>
+          <EditableIcon name="icon_bookmark_check">
+            <BookmarkCheck className="h-5 w-5 text-primary" />
+          </EditableIcon>
         ) : (
-          <EditableIcon name="icon_bookmark"><Bookmark className="h-5 w-5" /></EditableIcon>
+          <EditableIcon name="icon_bookmark">
+            <Bookmark className="h-5 w-5" />
+          </EditableIcon>
         )}
       </button>
     </article>

@@ -1,3 +1,20 @@
+সর্বশেষ — Compact Admin ও Parent-based Back
+১. Admin-এর input/select ছোট ও গোছানো। ছোট textarea ৭২px; বিস্তারিত article body-এর জন্য বড় resize করা যায় এমন field আছে। ছোট স্ক্রিনে লেখার font পাঠযোগ্য থাকে।
+২. Product, Category, Banner, Article/Tip, Offer, Review, Doctor, Outlet, Certificate এবং Promo-তে একই main section-এর ভেতরে inline editor। Editor-এর নিজস্ব Back/Cancel। Category/Banner/Promo editor-এর নিচে একই list আবার থাকে না। Save/Cancel form-এর শেষে; floating নয়। Desktop side menu sticky থাকে। Article preview default-এ বন্ধ; চাইলে খুলে দেখা যাবে।
+৩. Editor opening শুধু ১৪০ms opacity fade। General card entrance ১৬০ms, ছোট movement। Reduced-motion preference মানা হয়। আগে চাওয়া leaf animation/spin behaviour বজায় আছে।
+৪. App-এর Back browser click history অনুসরণ করবে না। Product Details → Products → Home। Doctor Details → Doctor List → Home। Profile/Cart-এর মূল page → Home। Article → Article List → Home। Doctor booking details → My bookings → Profile → Home।
+৫. Checkout → সংশ্লিষ্ট Offer/Product Details, অথবা cart checkout হলে Cart। Popup/Sheet খোলা থাকলে আগে সেটি বন্ধ হবে। Profile-এর ভেতরের view আগে Profile main-এ ফিরবে। Android hardware Back-এও একই rule। Home-এ hardware Back দিলে app বন্ধ হয়।
+৬. এই পরিবর্তনের জন্য নতুন SQL দরকার নেই। আগের stock/rating SQL করে থাকলে আবার দরকার নেই।
+৭. ZIP-এর src, public ও supabase-এর matching files GitHub-এ replace/যোগ করে Commit → Publish করুন। পুরো পুরোনো folder মুছবেন না। আগের fixes, tips/article tabs এবং leaf animation-ও ZIP-এ আছে। APK-তে পরিবর্তন পেতে নতুন APK build লাগবে।
+
+সর্বশেষ — Health Tips ও Article update
+• অ্যাপে Health Tips-এর category থাকবে। Button স্ক্রিনের বাইরে যাবে না; ছোট স্ক্রিনে ২ কলাম, বড় স্ক্রিনে ৩ কলাম।
+• Article ও Saved Article-এ category/filter/badge থাকবে না। Upload করা cover, title ও লেখাগুলো নতুনটি আগে সাজবে। Detail page-এর আরও পড়ুন-ও category অনুযায়ী বাধা পাবে না।
+• Admin-এর হেলথ টিপস ও আর্টিকেল একই menu। ভেতরে Health Tips এবং Article দুটি tab। প্রতিটির তালিকা, নতুন যোগ করা ও edit আলাদা; নতুন content সঠিক ধরনের হবে। Article form-এ category নেই। Health Tips form-এ আছে।
+• আগের সব fixes ও leaf-only opening animation এই ZIP-এ আছে।
+• এই নতুন Tips/Article পরিবর্তনের জন্য নতুন SQL দরকার নেই। আগের stock/rating SQL সফলভাবে চালানো থাকলে আর চালাবেন না।
+• GitHub-এ matching source files Replace করে Commit ও Publish করুন; পুরো src folder মুছবেন না। APK-তে দেখতে নতুন APK build প্রয়োজন।
+
 Ecory — Bugs, Performance ও Existing Logo Animation Update
 
 কী পরিবর্তন হয়েছে

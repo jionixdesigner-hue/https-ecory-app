@@ -1,3 +1,4 @@
+import { AdminEditor, rememberAdminEditor } from "@/components/AdminEditor";
 import { DataConnectionNotice } from "@/components/DataConnectionNotice";
 import { useAppBack } from "@/lib/app-back";
 import { AdminSpinParticipants } from "@/components/AdminSpinParticipants";
@@ -343,7 +344,7 @@ const TABS: [Tab, string][] = [
   ["orders", "অর্ডার"],
   ["customers", "গ্রাহক"],
   ["notifications", "নোটিফিকেশন"],
-  ["posts", "আর্টিকেল/টিপস"],
+  ["posts", "হেলথ টিপস ও আর্টিকেল"],
   ["reviews", "রিভিউ"],
   ["certifications", "সার্টিফিকেট"],
   ["doctors", "ডাক্তার"],
@@ -457,7 +458,12 @@ function Panel({ email }: { email: string }) {
               })}
             </div>
           </nav>
-          <main className="admin-content" data-admin-scope={tab} aria-label={activeLabel}>
+          <main
+            className="admin-content"
+            data-admin-scope={tab}
+            aria-label={activeLabel}
+            onClickCapture={rememberAdminEditor}
+          >
             <div className="admin-section-heading">
               <p className="admin-eyebrow">ইকোরি স্টোর</p>
               <h2>{activeLabel}</h2>
@@ -577,16 +583,18 @@ function Text({
   area,
   type = "text",
   ph,
+  rows = 2,
 }: {
   v: unknown;
   on: (s: string) => void;
   area?: boolean;
   type?: string;
   ph?: string | undefined;
+  rows?: number;
 }) {
   return area ? (
     <textarea
-      rows={4}
+      rows={rows}
       className={input}
       value={str(v)}
       placeholder={ph}
@@ -697,7 +705,7 @@ function Actions({
   extra?: ReactNode;
 }) {
   return (
-    <div className="sticky bottom-0 z-10 flex flex-wrap gap-2 border-t bg-background/95 py-3 sm:col-span-2">
+    <div className="admin-form-actions flex flex-wrap gap-2 border-t bg-background py-3 sm:col-span-2">
       <button
         disabled={saving}
         onClick={onSave}
@@ -1033,398 +1041,405 @@ function ProductEditor({ initial, all, onDone }: { initial: Row; all: Row[]; onD
   };
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[1fr_300px]">
-      <div className="grid gap-3 rounded-2xl bg-card p-4 shadow-pill sm:grid-cols-2">
-        <Field label="অবস্থা">
-          <select
-            className={input}
-            value={str(v["status"])}
-            onChange={(e) => set("status", e.target.value)}
-          >
-            {Object.entries(STATUS_LABEL).map(([k, l]) => (
-              <option key={k} value={k}>
-                {l}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Field label="ক্যাটাগরি">
-          <select
-            className={input}
-            value={str(v["category"])}
-            onChange={(e) => set("category", e.target.value)}
-          >
-            <option value="">—</option>
-            {cats.map((c) => (
-              <option key={c.key} value={c.key}>
-                {c.name_bn}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Field label="নাম (বাংলা) *">
-          <Text v={v["name_bn"]} on={(s) => set("name_bn", s)} />
-        </Field>
-        <Field label="Name (English)">
-          <Text v={v["name_en"]} on={(s) => set("name_en", s)} />
-        </Field>
-        <Field label="নামের পাশে ছোট ব্যবহার (বাংলা)">
-          <Text v={v["purpose_bn"]} on={(s) => set("purpose_bn", s)} ph="যেমন: হজমের যত্ন" />
-        </Field>
-        <Field label="Short use (English)">
-          <Text v={v["purpose_en"]} on={(s) => set("purpose_en", s)} ph="e.g. Digestive care" />
-        </Field>
-        <label className="flex items-center gap-2 text-sm sm:col-span-2">
-          <input
-            type="checkbox"
-            checked={v["best_selling"] === true}
-            onChange={(e) => set("best_selling", e.target.checked)}
-          />
-          Best Selling — সর্বাধিক বিক্রিত ট্যাগ
-        </label>
-        <Field label="বিক্রয়মূল্য ৳ *">
-          <Text type="number" v={v["price"]} on={(s) => set("price", num(s) ?? 0)} />
-        </Field>
-        <Field label="নিয়মিত দাম ৳ (ছাড় দেখাতে)">
-          <Text type="number" v={v["old_price"]} on={(s) => set("old_price", num(s))} />
-        </Field>
-        {old != null && old > price && (
-          <p className="text-xs font-semibold text-primary sm:col-span-2">
-            সাশ্রয়: {BDT(old - price)} ({Math.round(((old - price) / old) * 100)}%)
-          </p>
-        )}
-        <Field label="অফার লেখা">
-          <Text
-            v={v["offer_text_bn"]}
-            on={(s) => set("offer_text_bn", s)}
-            ph="যেমন: ৩টি নিলে ফ্রি ডেলিভারি"
-          />
-        </Field>
-        <Field label="Offer text (English)">
-          <Text v={v["offer_text_en"]} on={(s) => set("offer_text_en", s)} />
-        </Field>
-        <Field label="SKU">
-          <Text v={v["sku"]} on={(s) => set("sku", s)} />
-        </Field>
-        <label className="flex items-center gap-2 text-sm font-semibold">
-          <input
-            type="checkbox"
-            checked={v["in_stock"] !== false}
-            onChange={(e) => set("in_stock", e.target.checked)}
-          />
-          স্টকে আছে
-        </label>
-        <label className="flex items-center gap-2 text-sm font-semibold">
-          <input
-            type="checkbox"
-            checked={!!v["featured"]}
-            onChange={(e) => set("featured", e.target.checked)}
-          />
-          ফিচার্ড
-        </label>
-        <Field label="সংক্ষিপ্ত বিবরণ (বাংলা)" wide>
-          <Text area v={v["short_bn"]} on={(s) => set("short_bn", s)} />
-        </Field>
-        {(
-          [
-            ["desc", "পূর্ণ বিবরণ"],
-            ["benefits", "উপকারিতা"],
-            ["ingredients", "উপাদান"],
-            ["usage", "খাওয়ার/ব্যবহারের নিয়ম"],
-            ["caution", "সতর্কতা"],
-          ] as const
-        ).flatMap(([k, l]) => [
-          <Field key={`${k}_bn`} label={`${l} (বাংলা)`}>
-            <Text area v={v[`${k}_bn`]} on={(s) => set(`${k}_bn`, s)} />
-          </Field>,
-          <Field key={`${k}_en`} label={`${l} (English)`}>
-            <Text area v={v[`${k}_en`]} on={(s) => set(`${k}_en`, s)} />
-          </Field>,
-        ])}
-
-        <div className="space-y-2 sm:col-span-2">
-          <p className="text-sm font-extrabold">প্রধান ছবি</p>
-          <Upload folder="products" value={str(v["image"])} onChange={(u) => set("image", u)} />
-          <p className="text-xs text-muted-foreground">
-            স্বচ্ছ ব্যাকগ্রাউন্ডের PNG দিন। অটো ব্যাকগ্রাউন্ড রিমুভ এখানে নেই — প্রসেস করা PNG আপলোড
-            করুন। অ্যাপের ধূসর বক্স ও কোণা আলাদাভাবে যোগ হয়।
-          </p>
-        </div>
-        <div className="space-y-2 sm:col-span-2">
-          <p className="text-sm font-extrabold">গ্যালারি</p>
-          <SortList
-            items={gallery.map((g, i) => ({ id: `${i}-${g}`, g }))}
-            onReorder={(a) =>
-              set(
-                "gallery",
-                a.map((x) => x.g),
-              )
-            }
-            render={(x) => (
-              <div className="flex items-center gap-2">
-                <img
-                  src={x.g}
-                  alt=""
-                  className="h-12 w-12 rounded-lg bg-[#ECEDE9] object-contain"
-                />
-                <span className="min-w-0 flex-1 truncate text-xs">{x.g}</span>
-                <button className="text-xs underline" onClick={() => set("image", x.g)}>
-                  প্রধান করুন
-                </button>
-                <button
-                  aria-label="মুছুন"
-                  className="admin-delete-button"
-                  onClick={() =>
-                    set(
-                      "gallery",
-                      gallery.filter((g) => g !== x.g),
-                    )
-                  }
-                >
-                  <Trash2 className="h-4 w-4 text-destructive" />
-                </button>
-              </div>
-            )}
-          />
-          <Upload
-            folder="products"
-            value=""
-            label="গ্যালারি ছবি"
-            onChange={(u) => u && set("gallery", [...gallery, u])}
-          />
-        </div>
-
-        <div className="space-y-2 sm:col-span-2">
-          <div className="flex items-center justify-between">
-            <p className="text-sm font-extrabold">ভ্যারিয়েন্ট (প্যাক / গ্রাম / ml)</p>
-            <button
-              className={`${btn} bg-muted`}
-              onClick={() =>
-                setVariants([
-                  ...variants,
-                  {
-                    id: crypto.randomUUID().slice(0, 8),
-                    kind: "pack",
-                    label_bn: "",
-                    label_en: "",
-                    sku: "",
-                    price: 0,
-                    old_price: null,
-                    in_stock: true,
-                    disabled: false,
-                    image: "",
-                  },
-                ])
-              }
+    <AdminEditor
+      title={initial["id"] ? "পণ্য সম্পাদনা" : "নতুন পণ্য"}
+      onBack={() => {
+        if (confirmDiscard(dirty)) onDone();
+      }}
+    >
+      <div className="grid gap-4 lg:grid-cols-[1fr_250px]">
+        <div className="grid gap-3 rounded-2xl bg-card p-4 shadow-pill sm:grid-cols-2">
+          <Field label="অবস্থা">
+            <select
+              className={input}
+              value={str(v["status"])}
+              onChange={(e) => set("status", e.target.value)}
             >
-              + ভ্যারিয়েন্ট
-            </button>
-          </div>
-          <p className="text-xs text-muted-foreground">
-            প্যাক সংখ্যা এখানে; কার্টের পরিমাণ গ্রাহক আলাদাভাবে বাছাই করবে। আগের অর্ডারের দাম বদলাবে
-            না।
-          </p>
-          <SortList
-            items={variants}
-            onReorder={setVariants}
-            render={(x) => {
-              const up = (patch: Partial<Variant>) =>
-                setVariants(variants.map((y) => (y.id === x.id ? { ...y, ...patch } : y)));
-              return (
-                <div className={`grid gap-2 sm:grid-cols-4 ${x.disabled ? "opacity-60" : ""}`}>
-                  <select
-                    className={input}
-                    value={x.kind ?? "pack"}
-                    onChange={(e) => up({ kind: e.target.value as Variant["kind"] })}
-                  >
-                    <option value="pack">প্যাক/পিস</option>
-                    <option value="gram">গ্রাম</option>
-                    <option value="ml">ml</option>
-                    <option value="other">অন্যান্য</option>
-                  </select>
-                  <input
-                    className={input}
-                    placeholder="নাম (বাংলা)"
-                    value={x.label_bn}
-                    onChange={(e) => up({ label_bn: e.target.value })}
-                  />
-                  <input
-                    className={input}
-                    placeholder="Label (EN)"
-                    value={x.label_en}
-                    onChange={(e) => up({ label_en: e.target.value })}
-                  />
-                  <input
-                    className={input}
-                    placeholder="SKU"
-                    value={x.sku ?? ""}
-                    onChange={(e) => up({ sku: e.target.value })}
-                  />
-                  <input
-                    className={input}
-                    type="number"
-                    placeholder="বিক্রয়মূল্য ৳"
-                    value={x.price || ""}
-                    onChange={(e) => up({ price: num(e.target.value) ?? 0 })}
-                  />
-                  <input
-                    className={input}
-                    type="number"
-                    placeholder="নিয়মিত দাম ৳"
-                    value={x.old_price ?? ""}
-                    onChange={(e) => up({ old_price: num(e.target.value) })}
-                  />
-                  <label className="flex items-center gap-1 text-xs">
-                    <input
-                      type="checkbox"
-                      checked={x.in_stock !== false}
-                      onChange={(e) => up({ in_stock: e.target.checked })}
-                    />
-                    স্টকে
-                  </label>
-                  <label className="flex items-center gap-1 text-xs">
-                    <input
-                      type="checkbox"
-                      checked={!!x.disabled}
-                      onChange={(e) => up({ disabled: e.target.checked })}
-                    />
-                    বন্ধ
-                    <button
-                      aria-label="মুছুন"
-                      className="admin-delete-button ml-auto"
-                      onClick={() => setVariants(variants.filter((y) => y.id !== x.id))}
-                    >
-                      <Trash2 className="h-4 w-4 text-destructive" />
-                    </button>
-                  </label>
-                  {x.old_price != null && x.old_price > x.price && (
-                    <p className="text-xs text-primary sm:col-span-4">
-                      সাশ্রয় {BDT(x.old_price - x.price)}
-                    </p>
-                  )}
-                  <div className="sm:col-span-4">
-                    <Upload
-                      folder="variants"
-                      value={x.image ?? ""}
-                      label="ভ্যারিয়েন্ট ছবি"
-                      onChange={(u) => up({ image: u })}
-                    />
-                  </div>
-                </div>
-              );
-            }}
-          />
-        </div>
+              {Object.entries(STATUS_LABEL).map(([k, l]) => (
+                <option key={k} value={k}>
+                  {l}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label="ক্যাটাগরি">
+            <select
+              className={input}
+              value={str(v["category"])}
+              onChange={(e) => set("category", e.target.value)}
+            >
+              <option value="">—</option>
+              {cats.map((c) => (
+                <option key={c.key} value={c.key}>
+                  {c.name_bn}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label="নাম (বাংলা) *">
+            <Text v={v["name_bn"]} on={(s) => set("name_bn", s)} />
+          </Field>
+          <Field label="Name (English)">
+            <Text v={v["name_en"]} on={(s) => set("name_en", s)} />
+          </Field>
+          <Field label="নামের পাশে ছোট ব্যবহার (বাংলা)">
+            <Text v={v["purpose_bn"]} on={(s) => set("purpose_bn", s)} ph="যেমন: হজমের যত্ন" />
+          </Field>
+          <Field label="Short use (English)">
+            <Text v={v["purpose_en"]} on={(s) => set("purpose_en", s)} ph="e.g. Digestive care" />
+          </Field>
+          <label className="flex items-center gap-2 text-sm sm:col-span-2">
+            <input
+              type="checkbox"
+              checked={v["best_selling"] === true}
+              onChange={(e) => set("best_selling", e.target.checked)}
+            />
+            Best Selling — সর্বাধিক বিক্রিত ট্যাগ
+          </label>
+          <Field label="বিক্রয়মূল্য ৳ *">
+            <Text type="number" v={v["price"]} on={(s) => set("price", num(s) ?? 0)} />
+          </Field>
+          <Field label="নিয়মিত দাম ৳ (ছাড় দেখাতে)">
+            <Text type="number" v={v["old_price"]} on={(s) => set("old_price", num(s))} />
+          </Field>
+          {old != null && old > price && (
+            <p className="text-xs font-semibold text-primary sm:col-span-2">
+              সাশ্রয়: {BDT(old - price)} ({Math.round(((old - price) / old) * 100)}%)
+            </p>
+          )}
+          <Field label="অফার লেখা">
+            <Text
+              v={v["offer_text_bn"]}
+              on={(s) => set("offer_text_bn", s)}
+              ph="যেমন: ৩টি নিলে ফ্রি ডেলিভারি"
+            />
+          </Field>
+          <Field label="Offer text (English)">
+            <Text v={v["offer_text_en"]} on={(s) => set("offer_text_en", s)} />
+          </Field>
+          <Field label="SKU">
+            <Text v={v["sku"]} on={(s) => set("sku", s)} />
+          </Field>
+          <label className="flex items-center gap-2 text-sm font-semibold">
+            <input
+              type="checkbox"
+              checked={v["in_stock"] !== false}
+              onChange={(e) => set("in_stock", e.target.checked)}
+            />
+            স্টকে আছে
+          </label>
+          <label className="flex items-center gap-2 text-sm font-semibold">
+            <input
+              type="checkbox"
+              checked={!!v["featured"]}
+              onChange={(e) => set("featured", e.target.checked)}
+            />
+            ফিচার্ড
+          </label>
+          <Field label="সংক্ষিপ্ত বিবরণ (বাংলা)" wide>
+            <Text area v={v["short_bn"]} on={(s) => set("short_bn", s)} />
+          </Field>
+          {(
+            [
+              ["desc", "পূর্ণ বিবরণ"],
+              ["benefits", "উপকারিতা"],
+              ["ingredients", "উপাদান"],
+              ["usage", "খাওয়ার/ব্যবহারের নিয়ম"],
+              ["caution", "সতর্কতা"],
+            ] as const
+          ).flatMap(([k, l]) => [
+            <Field key={`${k}_bn`} label={`${l} (বাংলা)`}>
+              <Text area v={v[`${k}_bn`]} on={(s) => set(`${k}_bn`, s)} />
+            </Field>,
+            <Field key={`${k}_en`} label={`${l} (English)`}>
+              <Text area v={v[`${k}_en`]} on={(s) => set(`${k}_en`, s)} />
+            </Field>,
+          ])}
 
-        <div className="space-y-2 sm:col-span-2">
-          <p className="text-sm font-extrabold">ব্যাজ ও সার্টিফিকেট</p>
-          <p className="text-xs text-muted-foreground">প্রমাণ থাকলেই কেবল চালু করুন।</p>
-          <div className="flex flex-wrap gap-3">
-            {[["bsti", "BSTI"], ...certs.map((c) => [`cert:${c.id}`, c.title])].map(
-              ([k, l]: string[]) => (
-                <label key={k!} className="flex items-center gap-1 text-sm">
-                  <input
-                    type="checkbox"
-                    checked={badges.includes(k!)}
-                    onChange={(e) =>
+          <div className="space-y-2 sm:col-span-2">
+            <p className="text-sm font-extrabold">প্রধান ছবি</p>
+            <Upload folder="products" value={str(v["image"])} onChange={(u) => set("image", u)} />
+            <p className="text-xs text-muted-foreground">
+              স্বচ্ছ ব্যাকগ্রাউন্ডের PNG দিন। অটো ব্যাকগ্রাউন্ড রিমুভ এখানে নেই — প্রসেস করা PNG
+              আপলোড করুন। অ্যাপের ধূসর বক্স ও কোণা আলাদাভাবে যোগ হয়।
+            </p>
+          </div>
+          <div className="space-y-2 sm:col-span-2">
+            <p className="text-sm font-extrabold">গ্যালারি</p>
+            <SortList
+              items={gallery.map((g, i) => ({ id: `${i}-${g}`, g }))}
+              onReorder={(a) =>
+                set(
+                  "gallery",
+                  a.map((x) => x.g),
+                )
+              }
+              render={(x) => (
+                <div className="flex items-center gap-2">
+                  <img
+                    src={x.g}
+                    alt=""
+                    className="h-12 w-12 rounded-lg bg-[#ECEDE9] object-contain"
+                  />
+                  <span className="min-w-0 flex-1 truncate text-xs">{x.g}</span>
+                  <button className="text-xs underline" onClick={() => set("image", x.g)}>
+                    প্রধান করুন
+                  </button>
+                  <button
+                    aria-label="মুছুন"
+                    className="admin-delete-button"
+                    onClick={() =>
                       set(
-                        "badges",
-                        e.target.checked ? [...badges, k!] : badges.filter((b) => b !== k),
+                        "gallery",
+                        gallery.filter((g) => g !== x.g),
                       )
                     }
-                  />
-                  {l}
-                </label>
-              ),
-            )}
-          </div>
-        </div>
-        <div className="space-y-2 sm:col-span-2">
-          <p className="text-sm font-extrabold">সম্পর্কিত প্রোডাক্ট</p>
-          <div className="flex max-h-40 flex-wrap gap-2 overflow-y-auto">
-            {all
-              .filter((p) => p["id"] !== v["id"] && p["status"] !== "archived")
-              .map((p) => {
-                const id = p["id"] as string;
-                const on = related.includes(id);
-                return (
-                  <button
-                    key={id}
-                    onClick={() =>
-                      set("related", on ? related.filter((r) => r !== id) : [...related, id])
-                    }
-                    className={`rounded-full px-3 py-1 text-xs ${on ? "bg-primary text-primary-foreground" : "bg-muted"}`}
                   >
-                    {str(p["name_bn"])}
+                    <Trash2 className="h-4 w-4 text-destructive" />
                   </button>
-                );
-              })}
+                </div>
+              )}
+            />
+            <Upload
+              folder="products"
+              value=""
+              label="গ্যালারি ছবি"
+              onChange={(u) => u && set("gallery", [...gallery, u])}
+            />
           </div>
-        </div>
-        <label className="flex items-center gap-2 text-xs sm:col-span-2">
-          <input
-            type="checkbox"
-            checked={v["manual_locked"] !== false}
-            onChange={(e) => set("manual_locked", e.target.checked)}
-          />
-          ওয়েবসাইট ইমপোর্ট যেন এই প্রোডাক্ট না বদলায় (ম্যানুয়াল লক)
-        </label>
 
-        <Actions
-          saving={saving}
-          onSave={save}
-          onCancel={() => confirmDiscard(dirty) && onDone()}
-          extra={
-            v["id"] ? (
+          <div className="space-y-2 sm:col-span-2">
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-extrabold">ভ্যারিয়েন্ট (প্যাক / গ্রাম / ml)</p>
               <button
                 className={`${btn} bg-muted`}
-                onClick={() => set("status", v["status"] === "archived" ? "hidden" : "archived")}
+                onClick={() =>
+                  setVariants([
+                    ...variants,
+                    {
+                      id: crypto.randomUUID().slice(0, 8),
+                      kind: "pack",
+                      label_bn: "",
+                      label_en: "",
+                      sku: "",
+                      price: 0,
+                      old_price: null,
+                      in_stock: true,
+                      disabled: false,
+                      image: "",
+                    },
+                  ])
+                }
               >
-                {v["status"] === "archived" ? "আর্কাইভ থেকে ফেরান" : "আর্কাইভ করুন"}
+                + ভ্যারিয়েন্ট
               </button>
-            ) : null
-          }
-        />
-      </div>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              প্যাক সংখ্যা এখানে; কার্টের পরিমাণ গ্রাহক আলাদাভাবে বাছাই করবে। আগের অর্ডারের দাম
+              বদলাবে না।
+            </p>
+            <SortList
+              items={variants}
+              onReorder={setVariants}
+              render={(x) => {
+                const up = (patch: Partial<Variant>) =>
+                  setVariants(variants.map((y) => (y.id === x.id ? { ...y, ...patch } : y)));
+                return (
+                  <div className={`grid gap-2 sm:grid-cols-4 ${x.disabled ? "opacity-60" : ""}`}>
+                    <select
+                      className={input}
+                      value={x.kind ?? "pack"}
+                      onChange={(e) => up({ kind: e.target.value as Variant["kind"] })}
+                    >
+                      <option value="pack">প্যাক/পিস</option>
+                      <option value="gram">গ্রাম</option>
+                      <option value="ml">ml</option>
+                      <option value="other">অন্যান্য</option>
+                    </select>
+                    <input
+                      className={input}
+                      placeholder="নাম (বাংলা)"
+                      value={x.label_bn}
+                      onChange={(e) => up({ label_bn: e.target.value })}
+                    />
+                    <input
+                      className={input}
+                      placeholder="Label (EN)"
+                      value={x.label_en}
+                      onChange={(e) => up({ label_en: e.target.value })}
+                    />
+                    <input
+                      className={input}
+                      placeholder="SKU"
+                      value={x.sku ?? ""}
+                      onChange={(e) => up({ sku: e.target.value })}
+                    />
+                    <input
+                      className={input}
+                      type="number"
+                      placeholder="বিক্রয়মূল্য ৳"
+                      value={x.price || ""}
+                      onChange={(e) => up({ price: num(e.target.value) ?? 0 })}
+                    />
+                    <input
+                      className={input}
+                      type="number"
+                      placeholder="নিয়মিত দাম ৳"
+                      value={x.old_price ?? ""}
+                      onChange={(e) => up({ old_price: num(e.target.value) })}
+                    />
+                    <label className="flex items-center gap-1 text-xs">
+                      <input
+                        type="checkbox"
+                        checked={x.in_stock !== false}
+                        onChange={(e) => up({ in_stock: e.target.checked })}
+                      />
+                      স্টকে
+                    </label>
+                    <label className="flex items-center gap-1 text-xs">
+                      <input
+                        type="checkbox"
+                        checked={!!x.disabled}
+                        onChange={(e) => up({ disabled: e.target.checked })}
+                      />
+                      বন্ধ
+                      <button
+                        aria-label="মুছুন"
+                        className="admin-delete-button ml-auto"
+                        onClick={() => setVariants(variants.filter((y) => y.id !== x.id))}
+                      >
+                        <Trash2 className="h-4 w-4 text-destructive" />
+                      </button>
+                    </label>
+                    {x.old_price != null && x.old_price > x.price && (
+                      <p className="text-xs text-primary sm:col-span-4">
+                        সাশ্রয় {BDT(x.old_price - x.price)}
+                      </p>
+                    )}
+                    <div className="sm:col-span-4">
+                      <Upload
+                        folder="variants"
+                        value={x.image ?? ""}
+                        label="ভ্যারিয়েন্ট ছবি"
+                        onChange={(u) => up({ image: u })}
+                      />
+                    </div>
+                  </div>
+                );
+              }}
+            />
+          </div>
 
-      <aside className="h-fit space-y-2 rounded-2xl bg-card p-4 shadow-pill lg:sticky lg:top-4">
-        <p className="text-xs font-bold text-muted-foreground">মোবাইল প্রিভিউ</p>
-        <div className="mx-auto w-48 rounded-[1.1rem] bg-background p-2">
-          <div className="aspect-square overflow-hidden rounded-[17px] bg-[#ECEDE9]">
-            {str(v["image"]) && (
-              <img src={str(v["image"])} alt="" className="h-full w-full object-contain p-2" />
+          <div className="space-y-2 sm:col-span-2">
+            <p className="text-sm font-extrabold">ব্যাজ ও সার্টিফিকেট</p>
+            <p className="text-xs text-muted-foreground">প্রমাণ থাকলেই কেবল চালু করুন।</p>
+            <div className="flex flex-wrap gap-3">
+              {[["bsti", "BSTI"], ...certs.map((c) => [`cert:${c.id}`, c.title])].map(
+                ([k, l]: string[]) => (
+                  <label key={k!} className="flex items-center gap-1 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={badges.includes(k!)}
+                      onChange={(e) =>
+                        set(
+                          "badges",
+                          e.target.checked ? [...badges, k!] : badges.filter((b) => b !== k),
+                        )
+                      }
+                    />
+                    {l}
+                  </label>
+                ),
+              )}
+            </div>
+          </div>
+          <div className="space-y-2 sm:col-span-2">
+            <p className="text-sm font-extrabold">সম্পর্কিত প্রোডাক্ট</p>
+            <div className="flex max-h-40 flex-wrap gap-2 overflow-y-auto">
+              {all
+                .filter((p) => p["id"] !== v["id"] && p["status"] !== "archived")
+                .map((p) => {
+                  const id = p["id"] as string;
+                  const on = related.includes(id);
+                  return (
+                    <button
+                      key={id}
+                      onClick={() =>
+                        set("related", on ? related.filter((r) => r !== id) : [...related, id])
+                      }
+                      className={`rounded-full px-3 py-1 text-xs ${on ? "bg-primary text-primary-foreground" : "bg-muted"}`}
+                    >
+                      {str(p["name_bn"])}
+                    </button>
+                  );
+                })}
+            </div>
+          </div>
+          <label className="flex items-center gap-2 text-xs sm:col-span-2">
+            <input
+              type="checkbox"
+              checked={v["manual_locked"] !== false}
+              onChange={(e) => set("manual_locked", e.target.checked)}
+            />
+            ওয়েবসাইট ইমপোর্ট যেন এই প্রোডাক্ট না বদলায় (ম্যানুয়াল লক)
+          </label>
+
+          <Actions
+            saving={saving}
+            onSave={save}
+            onCancel={() => confirmDiscard(dirty) && onDone()}
+            extra={
+              v["id"] ? (
+                <button
+                  className={`${btn} bg-muted`}
+                  onClick={() => set("status", v["status"] === "archived" ? "hidden" : "archived")}
+                >
+                  {v["status"] === "archived" ? "আর্কাইভ থেকে ফেরান" : "আর্কাইভ করুন"}
+                </button>
+              ) : null
+            }
+          />
+        </div>
+
+        <aside className="h-fit space-y-2 rounded-2xl bg-card p-4 shadow-pill lg:sticky lg:top-4">
+          <p className="text-xs font-bold text-muted-foreground">মোবাইল প্রিভিউ</p>
+          <div className="mx-auto w-48 rounded-[1.1rem] bg-background p-2">
+            <div className="aspect-square overflow-hidden rounded-[17px] bg-[#ECEDE9]">
+              {str(v["image"]) && (
+                <img src={str(v["image"])} alt="" className="h-full w-full object-contain p-2" />
+              )}
+            </div>
+            <p className="mt-2 line-clamp-2 text-sm font-bold">{str(v["name_bn"]) || "নাম"}</p>
+            <p className="text-sm font-extrabold">
+              {BDT(price)}{" "}
+              {old != null && old > price && (
+                <span className="text-xs font-normal text-muted-foreground line-through">
+                  {BDT(old)}
+                </span>
+              )}
+            </p>
+            {str(v["offer_text_bn"]) && (
+              <p className="text-[11px] text-primary">{str(v["offer_text_bn"])}</p>
             )}
           </div>
-          <p className="mt-2 line-clamp-2 text-sm font-bold">{str(v["name_bn"]) || "নাম"}</p>
-          <p className="text-sm font-extrabold">
-            {BDT(price)}{" "}
-            {old != null && old > price && (
-              <span className="text-xs font-normal text-muted-foreground line-through">
-                {BDT(old)}
-              </span>
-            )}
-          </p>
-          {str(v["offer_text_bn"]) && (
-            <p className="text-[11px] text-primary">{str(v["offer_text_bn"])}</p>
+          {!!v["id"] && v["status"] === "published" && (
+            <a
+              href={`/product/${v["id"]}`}
+              target="_blank"
+              rel="noreferrer"
+              className="block text-center text-sm underline"
+            >
+              লাইভ পেজ দেখুন
+            </a>
           )}
-        </div>
-        {!!v["id"] && v["status"] === "published" && (
-          <a
-            href={`/product/${v["id"]}`}
-            target="_blank"
-            rel="noreferrer"
-            className="block text-center text-sm underline"
-          >
-            লাইভ পেজ দেখুন
-          </a>
-        )}
-        {dirty && (
-          <p className="text-center text-xs font-semibold text-destructive">
-            সেভ না করা পরিবর্তন আছে
-          </p>
-        )}
-      </aside>
-    </div>
+          {dirty && (
+            <p className="text-center text-xs font-semibold text-destructive">
+              সেভ না করা পরিবর্তন আছে
+            </p>
+          )}
+        </aside>
+      </div>
+    </AdminEditor>
   );
 }
 
@@ -1462,24 +1477,9 @@ function Categories() {
     await refetch();
     inv("categories");
   };
-  return (
-    <div className="space-y-3">
-      <button
-        onClick={() =>
-          setDraft({
-            key: "",
-            name_bn: "",
-            name_en: "",
-            icon: "",
-            visible: true,
-            sort: data.length + 1,
-          })
-        }
-        className={`${btn} bg-ink text-background`}
-      >
-        + নতুন ক্যাটাগরি
-      </button>
-      {draft && (
+  if (draft)
+    return (
+      <AdminEditor title="ক্যাটাগরি সম্পাদনা" onBack={() => setDraft(null)}>
         <div className="grid gap-3 rounded-2xl bg-card p-4 shadow-pill sm:grid-cols-2">
           <Field label="কী (ইংরেজি, স্থায়ী)">
             <Text
@@ -1511,7 +1511,27 @@ function Categories() {
           </div>
           <Actions onSave={save} onCancel={() => setDraft(null)} />
         </div>
-      )}
+      </AdminEditor>
+    );
+  return (
+    <div className="space-y-3">
+      <button
+        data-admin-open
+        onClick={() =>
+          setDraft({
+            key: "",
+            name_bn: "",
+            name_en: "",
+            icon: "",
+            visible: true,
+            sort: data.length + 1,
+          })
+        }
+        className={`${btn} bg-ink text-background`}
+      >
+        + নতুন ক্যাটাগরি
+      </button>
+
       <SortList
         items={data.map((c) => ({ ...c, id: c.key }))}
         onReorder={async (a) => {
@@ -1590,28 +1610,9 @@ function Banners() {
     refetch();
     inv("banners");
   };
-  return (
-    <div className="space-y-3">
-      <p className="text-xs text-muted-foreground">
-        কোনো ব্যানার না থাকলে অ্যাপের বর্তমান ডিফল্ট স্লাইডগুলো দেখাবে। স্লাইড হাতে সোয়াইপ হয় ও
-        নিচের বাঁকা ডিজাইন অ্যাপ নিজে যোগ করে। অনুপাত প্রায় ২.১৫:১ রাখুন।
-      </p>
-      <button
-        onClick={() =>
-          setDraft({
-            image: "",
-            link: "",
-            alt_bn: "",
-            alt_en: "",
-            visible: true,
-            sort: data.length + 1,
-          })
-        }
-        className={`${btn} bg-ink text-background`}
-      >
-        + নতুন ব্যানার
-      </button>
-      {draft && (
+  if (draft)
+    return (
+      <AdminEditor title="ব্যানার সম্পাদনা" onBack={() => setDraft(null)}>
         <div className="grid gap-3 rounded-2xl bg-card p-4 shadow-pill sm:grid-cols-2">
           <div className="sm:col-span-2">
             <Upload
@@ -1658,7 +1659,31 @@ function Banners() {
           )}
           <Actions onSave={save} onCancel={() => setDraft(null)} />
         </div>
-      )}
+      </AdminEditor>
+    );
+  return (
+    <div className="space-y-3">
+      <p className="text-xs text-muted-foreground">
+        কোনো দৃশ্যমান ব্যানার না থাকলে হোমের ব্যানার অংশ লুকানো থাকবে। স্লাইড হাতে সোয়াইপ হয় ও
+        নিচের বাঁকা ডিজাইন অ্যাপ নিজে যোগ করে। অনুপাত প্রায় ২.১৫:১ রাখুন।
+      </p>
+      <button
+        data-admin-open
+        onClick={() =>
+          setDraft({
+            image: "",
+            link: "",
+            alt_bn: "",
+            alt_en: "",
+            visible: true,
+            sort: data.length + 1,
+          })
+        }
+        className={`${btn} bg-ink text-background`}
+      >
+        + নতুন ব্যানার
+      </button>
+
       <SortList
         items={data}
         onReorder={async (a) => {
@@ -2229,21 +2254,60 @@ const PUBLIC_KEY: Record<CT, string> = {
 
 function Crud({ table }: { table: CT }) {
   const cfg = CFG[table];
+  const [postKind, setPostKind] = useState<"tip" | "article">("tip");
   const inv = useInvalidate();
   const [edit, setEdit] = useState<{ init: Row; v: Row } | null>(null);
-  const { data = [], refetch } = useQuery({
-    queryKey: ["admin", table],
+  const {
+    data = [],
+    refetch,
+    isLoading,
+    isError,
+  } = useQuery({
+    queryKey: table === "posts" ? ["admin", table, postKind] : ["admin", table],
     queryFn: async () => {
-      const q = supabase.from(table).select("*");
+      let q = (supabase as SupabaseClient).from(table).select("*");
+      if (table === "posts") q = q.eq("kind", postKind);
       const r = cfg.sortable
         ? await q.order("sort")
         : await q.order("created_at", { ascending: false });
+      if (r.error) throw r.error;
       return (r.data ?? []) as unknown as (Row & { id: string })[];
     },
   });
   const { data: products = [] } = useAdminProducts();
   const dirty = !!edit && JSON.stringify(edit.v) !== JSON.stringify(edit.init);
   useDirtyGuard(dirty);
+  const postTabs =
+    table === "posts" ? (
+      <div
+        role="tablist"
+        aria-label="হেলথ টিপস ও আর্টিকেল"
+        className="grid min-w-0 grid-cols-2 gap-2 rounded-xl bg-secondary p-1 sm:col-span-2"
+      >
+        {(
+          [
+            ["tip", "হেলথ টিপস"],
+            ["article", "আর্টিকেল"],
+          ] as const
+        ).map(([kind, label]) => (
+          <button
+            key={kind}
+            type="button"
+            role="tab"
+            aria-selected={postKind === kind}
+            onClick={() => {
+              if (kind !== postKind && confirmDiscard(dirty)) {
+                setEdit(null);
+                setPostKind(kind);
+              }
+            }}
+            className={`min-w-0 rounded-lg px-2 py-3 text-sm font-semibold ${postKind === kind ? "bg-primary text-white" : "text-black"}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+    ) : null;
   const refresh = () => {
     refetch();
     inv(PUBLIC_KEY[table]);
@@ -2251,6 +2315,10 @@ function Crud({ table }: { table: CT }) {
   const save = async () => {
     const { id, created_at, ...rest } = edit!.v;
     void created_at;
+    if (table === "posts") {
+      rest["kind"] = postKind;
+      if (postKind === "article") rest["category"] = "";
+    }
     if (
       table === "reviews" &&
       rest["rating"] != null &&
@@ -2324,110 +2392,147 @@ function Crud({ table }: { table: CT }) {
       setEdit({ ...edit, v: next });
     };
     return (
-      <div className="grid gap-3 rounded-2xl bg-card p-4 shadow-pill sm:grid-cols-2">
-        {cfg.fields.map((f) => {
-          const wide = f.type === "area" || f.type === "image" || f.type === "file";
-          let el: ReactNode;
-          if (f.type === "area") el = <Text area v={v[f.key]} on={(s) => set(f.key, s)} />;
-          else if (f.type === "select")
-            el = (
-              <select
-                className={input}
-                value={str(v[f.key] ?? f.options![0]![0])}
-                onChange={(e) => set(f.key, e.target.value)}
-              >
-                {f.options!.map(([k, l]) => (
-                  <option key={k} value={k}>
-                    {l}
-                  </option>
-                ))}
-              </select>
-            );
-          else if (f.type === "bool")
-            el = (
-              <input
-                type="checkbox"
-                checked={!!v[f.key]}
-                onChange={(e) => set(f.key, e.target.checked)}
-              />
-            );
-          else if (f.type === "number")
-            el = (
-              <Text
-                type="number"
-                v={v[f.key]}
-                on={(s) =>
-                  set(
-                    f.key,
-                    ((table === "doctors" &&
-                      [
-                        "consultation_fee",
-                        "in_person_fee",
-                        "followup_fee",
-                        "followup_days",
-                        "patients_seen",
-                        "consultation_minutes",
-                      ].includes(f.key)) ||
-                      table === "offers") &&
-                      !s.trim()
-                      ? null
-                      : num(s),
-                  )
-                }
-              />
-            );
-          else if (f.type === "date")
-            el = <Text type="date" v={v[f.key]} on={(s) => set(f.key, s || null)} />;
-          else if (f.type === "image")
-            el = <Upload folder={table} value={str(v[f.key])} onChange={(u) => set(f.key, u)} />;
-          else if (f.type === "file")
-            el = (
-              <Upload
-                folder={table}
-                accept="application/pdf,image/jpeg,image/png"
-                label="ফাইল"
-                value={str(v[f.key])}
-                onChange={(u) => set(f.key, u)}
-              />
-            );
-          else if (f.type === "product")
-            el = (
-              <select
-                className={input}
-                value={str(v[f.key])}
-                onChange={(e) => set(f.key, e.target.value || null)}
-              >
-                <option value="">— কোনো নির্দিষ্ট প্রোডাক্ট নয়</option>
-                {products.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name_bn}
-                  </option>
-                ))}
-              </select>
-            );
-          else el = <Text v={v[f.key]} on={(s) => set(f.key, s)} />;
-          return (
-            <Field key={f.key} label={f.label} wide={wide}>
-              {el}
-            </Field>
-          );
-        })}
-        {table === "posts" && (
-          <div className="rounded-2xl bg-background p-4 sm:col-span-2">
-            <p className="text-xs font-bold text-muted-foreground">প্রিভিউ</p>
-            {str(v["image"]) && (
-              <img
-                src={str(v["image"])}
-                alt=""
-                className="mt-2 aspect-video w-full max-w-md rounded-2xl object-cover"
-              />
-            )}
-            <h3 className="mt-2 text-lg font-extrabold">{str(v["title_bn"])}</h3>
-            <p className="mt-1 whitespace-pre-line text-sm leading-7">{str(v["body_bn"])}</p>
-          </div>
-        )}
-        <Actions onSave={save} onCancel={() => confirmDiscard(dirty) && setEdit(null)} />
-      </div>
+      <AdminEditor
+        title={
+          table === "posts"
+            ? postKind === "tip"
+              ? "হেলথ টিপস সম্পাদনা"
+              : "আর্টিকেল সম্পাদনা"
+            : "তথ্য সম্পাদনা"
+        }
+        onBack={() => {
+          if (confirmDiscard(dirty)) setEdit(null);
+        }}
+      >
+        <div className="grid gap-3 sm:grid-cols-2">
+          {postTabs}
+          {cfg.fields
+            .filter(
+              (f) =>
+                !(
+                  table === "posts" &&
+                  (f.key === "kind" || (f.key === "category" && postKind !== "tip"))
+                ),
+            )
+            .map((f) => {
+              const wide =
+                (f.type === "area" && (!/_bn$|_en$/.test(f.key) || f.key.startsWith("body_"))) ||
+                f.type === "image" ||
+                f.type === "file";
+              let el: ReactNode;
+              if (f.type === "area")
+                el = (
+                  <Text
+                    area
+                    rows={f.key.startsWith("body_") ? 6 : 2}
+                    v={v[f.key]}
+                    on={(s) => set(f.key, s)}
+                  />
+                );
+              else if (f.type === "select")
+                el = (
+                  <select
+                    className={input}
+                    value={str(v[f.key] ?? f.options![0]![0])}
+                    onChange={(e) => set(f.key, e.target.value)}
+                  >
+                    {f.options!.map(([k, l]) => (
+                      <option key={k} value={k}>
+                        {l}
+                      </option>
+                    ))}
+                  </select>
+                );
+              else if (f.type === "bool")
+                el = (
+                  <input
+                    type="checkbox"
+                    checked={!!v[f.key]}
+                    onChange={(e) => set(f.key, e.target.checked)}
+                  />
+                );
+              else if (f.type === "number")
+                el = (
+                  <Text
+                    type="number"
+                    v={v[f.key]}
+                    on={(s) =>
+                      set(
+                        f.key,
+                        ((table === "doctors" &&
+                          [
+                            "consultation_fee",
+                            "in_person_fee",
+                            "followup_fee",
+                            "followup_days",
+                            "patients_seen",
+                            "consultation_minutes",
+                          ].includes(f.key)) ||
+                          table === "offers") &&
+                          !s.trim()
+                          ? null
+                          : num(s),
+                      )
+                    }
+                  />
+                );
+              else if (f.type === "date")
+                el = <Text type="date" v={v[f.key]} on={(s) => set(f.key, s || null)} />;
+              else if (f.type === "image")
+                el = (
+                  <Upload folder={table} value={str(v[f.key])} onChange={(u) => set(f.key, u)} />
+                );
+              else if (f.type === "file")
+                el = (
+                  <Upload
+                    folder={table}
+                    accept="application/pdf,image/jpeg,image/png"
+                    label="ফাইল"
+                    value={str(v[f.key])}
+                    onChange={(u) => set(f.key, u)}
+                  />
+                );
+              else if (f.type === "product")
+                el = (
+                  <select
+                    className={input}
+                    value={str(v[f.key])}
+                    onChange={(e) => set(f.key, e.target.value || null)}
+                  >
+                    <option value="">— কোনো নির্দিষ্ট প্রোডাক্ট নয়</option>
+                    {products.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name_bn}
+                      </option>
+                    ))}
+                  </select>
+                );
+              else el = <Text v={v[f.key]} on={(s) => set(f.key, s)} />;
+              return (
+                <Field key={f.key} label={f.label} wide={wide}>
+                  {el}
+                </Field>
+              );
+            })}
+          {table === "posts" && (
+            <details className="admin-post-preview rounded-xl border p-3 sm:col-span-2">
+              <summary className="cursor-pointer text-sm font-semibold">প্রিভিউ দেখুন</summary>
+              <div className="max-h-80 overflow-y-auto">
+                {str(v["image"]) && (
+                  <img
+                    src={str(v["image"])}
+                    alt=""
+                    className="mt-2 aspect-video w-full max-w-md rounded-2xl object-cover"
+                  />
+                )}
+                <h3 className="mt-2 text-lg font-extrabold">{str(v["title_bn"])}</h3>
+                <p className="mt-1 whitespace-pre-line text-sm leading-7">{str(v["body_bn"])}</p>
+              </div>
+            </details>
+          )}
+          <Actions onSave={save} onCancel={() => confirmDiscard(dirty) && setEdit(null)} />
+        </div>
+      </AdminEditor>
     );
   }
   const render = (r: Row & { id: string }) => (
@@ -2460,7 +2565,7 @@ function Crud({ table }: { table: CT }) {
     table === "offers"
       ? { visible: false, sort: data.length + 1, price: null, old_price: null }
       : table === "posts"
-        ? { status: "draft", kind: "article" }
+        ? { status: "draft", kind: postKind, category: "" }
         : table === "outlets"
           ? { visible: true, sort: data.length + 1 }
           : cfg.sortable
@@ -2468,12 +2573,34 @@ function Crud({ table }: { table: CT }) {
             : {};
   return (
     <div className="space-y-2">
+      {postTabs}
+      {isLoading && <p>লোড হচ্ছে…</p>}
+      {isError && (
+        <p role="alert">
+          তালিকা লোড হয়নি।{" "}
+          <button className="underline" onClick={() => void refetch()}>
+            আবার চেষ্টা করুন
+          </button>
+        </p>
+      )}
+      {table === "posts" && !isLoading && !isError && !data.length && (
+        <p className="py-3 text-sm">
+          {postKind === "tip"
+            ? "এখনো কোনো হেলথ টিপস যোগ করা হয়নি।"
+            : "এখনো কোনো আর্টিকেল যোগ করা হয়নি।"}
+        </p>
+      )}
       {cfg.note && <p className="text-xs text-muted-foreground">{cfg.note}</p>}
       <button
+        data-admin-open
         onClick={() => setEdit({ init: blank, v: blank })}
         className={`${btn} bg-ink text-background`}
       >
-        + নতুন
+        {table === "posts"
+          ? postKind === "tip"
+            ? "+ নতুন হেলথ টিপস"
+            : "+ নতুন আর্টিকেল"
+          : "+ নতুন"}
       </button>
       {cfg.sortable ? (
         <SortList

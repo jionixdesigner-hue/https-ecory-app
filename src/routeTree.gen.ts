@@ -16,7 +16,6 @@ import { Route as CartRouteImport } from './routes/cart'
 import { Route as CertificationsRouteImport } from './routes/certifications'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as ContactRouteImport } from './routes/contact'
-import { Route as DeleteAccountRouteImport } from './routes/delete-account'
 import { Route as DoctorRouteImport } from './routes/doctor'
 import { Route as DoctorBookingsRouteImport } from './routes/doctor-bookings'
 import { Route as FavouritesRouteImport } from './routes/favourites'
@@ -65,11 +64,6 @@ const CheckoutRoute = CheckoutRouteImport.update({
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DeleteAccountRoute = DeleteAccountRouteImport.update({
-  id: '/delete-account',
-  path: '/delete-account',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DoctorRoute = DoctorRouteImport.update({
@@ -151,7 +145,6 @@ export interface FileRoutesByFullPath {
   '/certifications': typeof CertificationsRoute
   '/checkout': typeof CheckoutRoute
   '/contact': typeof ContactRoute
-  '/delete-account': typeof DeleteAccountRoute
   '/doctor': typeof DoctorRoute
   '/doctor-bookings': typeof DoctorBookingsRoute
   '/favourites': typeof FavouritesRoute
@@ -175,7 +168,6 @@ export interface FileRoutesByTo {
   '/certifications': typeof CertificationsRoute
   '/checkout': typeof CheckoutRoute
   '/contact': typeof ContactRoute
-  '/delete-account': typeof DeleteAccountRoute
   '/doctor': typeof DoctorRoute
   '/doctor-bookings': typeof DoctorBookingsRoute
   '/favourites': typeof FavouritesRoute
@@ -200,7 +192,6 @@ export interface FileRoutesById {
   '/certifications': typeof CertificationsRoute
   '/checkout': typeof CheckoutRoute
   '/contact': typeof ContactRoute
-  '/delete-account': typeof DeleteAccountRoute
   '/doctor': typeof DoctorRoute
   '/doctor-bookings': typeof DoctorBookingsRoute
   '/favourites': typeof FavouritesRoute
@@ -226,7 +217,6 @@ export interface FileRouteTypes {
     | '/certifications'
     | '/checkout'
     | '/contact'
-    | '/delete-account'
     | '/doctor'
     | '/doctor-bookings'
     | '/favourites'
@@ -250,7 +240,6 @@ export interface FileRouteTypes {
     | '/certifications'
     | '/checkout'
     | '/contact'
-    | '/delete-account'
     | '/doctor'
     | '/doctor-bookings'
     | '/favourites'
@@ -274,7 +263,6 @@ export interface FileRouteTypes {
     | '/certifications'
     | '/checkout'
     | '/contact'
-    | '/delete-account'
     | '/doctor'
     | '/doctor-bookings'
     | '/favourites'
@@ -299,7 +287,6 @@ export interface RootRouteChildren {
   CertificationsRoute: typeof CertificationsRoute
   CheckoutRoute: typeof CheckoutRoute
   ContactRoute: typeof ContactRoute
-  DeleteAccountRoute: typeof DeleteAccountRoute
   DoctorRoute: typeof DoctorRoute
   DoctorBookingsRoute: typeof DoctorBookingsRoute
   FavouritesRoute: typeof FavouritesRoute
@@ -365,13 +352,6 @@ declare module '@tanstack/react-router' {
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/delete-account': {
-      id: '/delete-account'
-      path: '/delete-account'
-      fullPath: '/delete-account'
-      preLoaderRoute: typeof DeleteAccountRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/doctor': {
@@ -483,7 +463,6 @@ const rootRouteChildren: RootRouteChildren = {
   CertificationsRoute: CertificationsRoute,
   CheckoutRoute: CheckoutRoute,
   ContactRoute: ContactRoute,
-  DeleteAccountRoute: DeleteAccountRoute,
   DoctorRoute: DoctorRoute,
   DoctorBookingsRoute: DoctorBookingsRoute,
   FavouritesRoute: FavouritesRoute,

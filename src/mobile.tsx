@@ -1,3 +1,4 @@
+import { parentPage } from "./lib/page-parent";
 import { handleAppBack } from "./lib/app-back";
 import { useEffect, type ReactNode } from "react";
 import { initializePushOnFirstOpen } from "./lib/push-notifications";
@@ -39,7 +40,9 @@ if (Capacitor.isNativePlatform()) {
   });
   void App.addListener("backButton", ({ canGoBack }) => {
     if (handleAppBack()) return;
-    if (router.history.canGoBack()) router.history.back();
+    const { pathname, searchStr } = router.state.location;
+    const parent = parentPage(pathname, searchStr);
+    if (parent && parent !== pathname) void router.navigate({ to: parent, replace: true });
     else void App.exitApp();
   });
 }

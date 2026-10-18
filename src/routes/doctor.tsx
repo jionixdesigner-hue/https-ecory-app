@@ -125,6 +125,7 @@ function Doctor() {
   return (
     <Shell
       title={bn ? "ডাক্তার" : "Doctor"}
+      onBack={open ? () => setOpen(0) : undefined}
       hideNavigation={!!d}
       bottomBar={footer}
       headerAction={

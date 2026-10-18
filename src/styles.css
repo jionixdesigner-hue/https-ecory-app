@@ -130,7 +130,7 @@
 }
 
 @utility motion-card {
-  animation: card-rise 0.45s ease-out both;
+  animation: card-rise 0.16s ease-out both;
 }
 
 @utility overscroll-soft {
@@ -141,7 +141,7 @@
 @keyframes card-rise {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(3px);
   }
   to {
     opacity: 1;

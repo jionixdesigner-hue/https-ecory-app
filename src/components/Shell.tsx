@@ -1,3 +1,4 @@
+import { parentPage } from "@/lib/page-parent";
 import { useAppBack } from "@/lib/app-back";
 import { DataConnectionNotice } from "./DataConnectionNotice";
 import { configuredMenu, NAV_DEFAULTS } from "@/lib/app-menus";
@@ -90,10 +91,10 @@ export function Shell({
       );
   }, [ui?.fonts]);
   const isProductPage = /^\/product\/[^/]+\/?$/.test(pathname);
+  const searchStr = useRouterState({ select: (state) => state.location.searchStr });
   const goBack = () => {
     if (onBack) return onBack();
-    if (router.history.canGoBack()) router.history.back();
-    else void router.navigate({ to: "/", replace: true });
+    void router.navigate({ to: parentPage(pathname, searchStr) || "/", replace: true });
   };
   useAppBack(goBack, pathname !== "/" || !!onBack);
   const count = cart.reduce((a, c) => a + c.qty, 0);

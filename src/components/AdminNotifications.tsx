@@ -126,7 +126,7 @@ function NotificationEditor({
       starts_at: localDate(m.starts_at),
       expires_at: localDate(m.expires_at),
     });
-    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    formRef.current?.scrollIntoView({ behavior: "instant", block: "start" });
   };
   const remove = async () => {
     if (!deleting || busy) return;

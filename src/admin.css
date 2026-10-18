@@ -1,55 +1,430 @@
 /* Scoped to the admin panel: storefront styles stay independent. */
-.ecory-admin { min-height:100dvh; color:#20392b; background:linear-gradient(145deg,#f2f6ee,#f8f9f6 60%,#eff4e9); padding: max(24px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left)); }
-.ecory-admin *, .ecory-admin *::before, .ecory-admin *::after { box-sizing:border-box; }
-.admin-frame { width:100%; max-width:1440px; margin:0 auto; min-width:0; }
-.admin-header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:20px; border:1px solid #e1e8dc; background:#fff; border-radius:24px; padding:22px 26px; box-shadow:0 8px 28px #24492c06; }
-.admin-brand { display:flex; align-items:center; gap:14px; min-width:0; }
-.admin-brand-icon { display:grid; place-items:center; width:52px; height:52px; flex:none; background:#eaf4dc; border:1px solid #dceacb; color:#537f27; border-radius:17px; }
-.admin-eyebrow { font-size:11px; letter-spacing:.12em; font-weight:700; color:#6e8068; margin:0 0 3px; }
-.admin-header h1 { font-size:25px; font-weight:800; line-height:1.35; margin:0; }
-.admin-account { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:12px 18px; min-width:0; max-width:100%; }
-.admin-email { font-size:12px; color:#6d7a6c; overflow-wrap:anywhere; min-width:0; }
-.admin-actions { display:flex; gap:8px; flex-wrap:wrap; }
-.admin-action { display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:9px 13px; border:1px solid #e0e7da; border-radius:12px; background:#f8faf5; font-size:12px; font-weight:600; text-decoration:none; cursor:pointer; }
-.admin-layout { display:grid; grid-template-columns:232px minmax(0,1fr); align-items:start; gap:22px; margin-top:22px; }
-.admin-nav { min-width:0; border:1px solid #e0e7da; border-radius:22px; background:#fff; padding:14px; }
-.admin-menu-heading { padding:3px 9px 12px; font-size:12px; font-weight:600; color:#89927f; }
-.admin-menu-grid { display:grid; gap:5px; }
-.admin-menu-item { width:100%; display:flex; align-items:center; gap:11px; min-height:44px; padding:10px 12px; text-align:left; border:1px solid transparent; border-radius:13px; color:#60705c; font-size:13px; font-weight:600; cursor:pointer; transition:background-color .18s,color .18s; }
-.admin-menu-item svg { flex-shrink:0; }
-.admin-menu-item span { min-width:0; overflow-wrap:anywhere; line-height:1.5; }
-.admin-menu-item:hover { background:#f3f7ed; color:#294a2a; }
-.admin-menu-item.is-active { background:#d8efb8; color:#28471e; border-color:#c5e39e; }
-.ecory-admin button:focus-visible,.ecory-admin a:focus-visible { outline:2px solid #739d44; outline-offset:3px; }
-.admin-content { min-width:0; }
-.admin-section-heading { padding:5px 2px 18px; }
-.admin-section-heading h2 { font-size:25px; font-weight:800; line-height:1.4; margin:0; }
-.admin-section-body { min-width:0; }
-.admin-section-body > div { min-width:0; }
-.ecory-admin .bg-card { border:1px solid #e3e9df; box-shadow:0 8px 28px #24492c05; }
-.ecory-admin input:not([type=checkbox]):not([type=radio]):not([type=file]),.ecory-admin textarea,.ecory-admin select { min-width:0; max-width:100%; border:1px solid #dfe6d9; border-radius:12px; background:#fafcf8; padding:11px 13px; color:#273c2b; line-height:1.5; }
-.ecory-admin input:focus,.ecory-admin textarea:focus,.ecory-admin select:focus { background:#fff; }
-.ecory-admin label { line-height:1.6; }
-.ecory-admin input[type=checkbox],.ecory-admin input[type=radio] { accent-color:#7baf38; }
-.ecory-admin .bg-primary { background:#8cbd43; color:#fff; }
-.ecory-admin table { white-space:nowrap; }
-@media (max-width:1023px) {
- .admin-layout { grid-template-columns:minmax(0,1fr); gap:20px; }
- .admin-menu-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
- .admin-menu-heading { padding-bottom:8px; }
+.ecory-admin {
+  min-height: 100dvh;
+  color: #20392b;
+  background: linear-gradient(145deg, #f2f6ee, #f8f9f6 60%, #eff4e9);
+  padding: max(24px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(32px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
 }
-@media (max-width:639px) {
- .ecory-admin { padding-top:max(16px,env(safe-area-inset-top)); padding-left:max(12px,env(safe-area-inset-left)); padding-right:max(12px,env(safe-area-inset-right)); }
- .admin-header { padding:18px 16px; border-radius:20px; gap:16px; }
- .admin-header h1 { font-size:22px; }
- .admin-account { width:100%; justify-content:flex-start; }
- .admin-email { flex-basis:100%; }
- .admin-layout { margin-top:16px; }
- .admin-nav { padding:10px; border-radius:18px; }
- .admin-menu-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
- .admin-menu-item { font-size:12px; padding:9px 8px; gap:8px; }
- .admin-section-heading h2 { font-size:22px; }
- .admin-section-body > .bg-card { padding:16px; border-radius:20px; }
+.ecory-admin *,
+.ecory-admin *::before,
+.ecory-admin *::after {
+  box-sizing: border-box;
+}
+.admin-frame {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  min-width: 0;
+}
+.admin-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  border: 1px solid #e1e8dc;
+  background: #fff;
+  border-radius: 24px;
+  padding: 22px 26px;
+  box-shadow: 0 8px 28px #24492c06;
+}
+.admin-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.admin-brand-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  flex: none;
+  background: #eaf4dc;
+  border: 1px solid #dceacb;
+  color: #537f27;
+  border-radius: 17px;
+}
+.admin-eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  font-weight: 700;
+  color: #6e8068;
+  margin: 0 0 3px;
+}
+.admin-header h1 {
+  font-size: 25px;
+  font-weight: 800;
+  line-height: 1.35;
+  margin: 0;
+}
+.admin-account {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px 18px;
+  min-width: 0;
+  max-width: 100%;
+}
+.admin-email {
+  font-size: 12px;
+  color: #6d7a6c;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.admin-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.admin-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 13px;
+  border: 1px solid #e0e7da;
+  border-radius: 12px;
+  background: #f8faf5;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.admin-layout {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  align-items: start;
+  gap: 22px;
+  margin-top: 22px;
+}
+.admin-nav {
+  min-width: 0;
+  border: 1px solid #e0e7da;
+  border-radius: 22px;
+  background: #fff;
+  padding: 14px;
+}
+.admin-menu-heading {
+  padding: 3px 9px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #89927f;
+}
+.admin-menu-grid {
+  display: grid;
+  gap: 5px;
+}
+.admin-menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 44px;
+  padding: 10px 12px;
+  text-align: left;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  color: #60705c;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.18s,
+    color 0.18s;
+}
+.admin-menu-item svg {
+  flex-shrink: 0;
+}
+.admin-menu-item span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.admin-menu-item:hover {
+  background: #f3f7ed;
+  color: #294a2a;
+}
+.admin-menu-item.is-active {
+  background: #d8efb8;
+  color: #28471e;
+  border-color: #c5e39e;
+}
+.ecory-admin button:focus-visible,
+.ecory-admin a:focus-visible {
+  outline: 2px solid #739d44;
+  outline-offset: 3px;
+}
+.admin-content {
+  min-width: 0;
+}
+.admin-section-heading {
+  padding: 5px 2px 18px;
+}
+.admin-section-heading h2 {
+  font-size: 25px;
+  font-weight: 800;
+  line-height: 1.4;
+  margin: 0;
+}
+.admin-section-body {
+  min-width: 0;
+}
+.admin-section-body > div {
+  min-width: 0;
+}
+.ecory-admin .bg-card {
+  border: 1px solid #e3e9df;
+  box-shadow: 0 8px 28px #24492c05;
+}
+.ecory-admin input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.ecory-admin textarea,
+.ecory-admin select {
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid #dfe6d9;
+  border-radius: 12px;
+  background: #fafcf8;
+  padding: 11px 13px;
+  color: #273c2b;
+  line-height: 1.5;
+}
+.ecory-admin input:focus,
+.ecory-admin textarea:focus,
+.ecory-admin select:focus {
+  background: #fff;
+}
+.ecory-admin label {
+  line-height: 1.6;
+}
+.ecory-admin input[type="checkbox"],
+.ecory-admin input[type="radio"] {
+  accent-color: #7baf38;
+}
+.ecory-admin .bg-primary {
+  background: #8cbd43;
+  color: #fff;
+}
+.ecory-admin table {
+  white-space: nowrap;
+}
+@media (max-width: 1023px) {
+  .admin-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .admin-menu-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .admin-menu-heading {
+    padding-bottom: 8px;
+  }
+}
+@media (max-width: 639px) {
+  .ecory-admin {
+    padding-top: max(16px, env(safe-area-inset-top));
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
+  }
+  .admin-header {
+    padding: 18px 16px;
+    border-radius: 20px;
+    gap: 16px;
+  }
+  .admin-header h1 {
+    font-size: 22px;
+  }
+  .admin-account {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .admin-email {
+    flex-basis: 100%;
+  }
+  .admin-layout {
+    margin-top: 16px;
+  }
+  .admin-nav {
+    padding: 10px;
+    border-radius: 18px;
+  }
+  .admin-menu-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .admin-menu-item {
+    font-size: 12px;
+    padding: 9px 8px;
+    gap: 8px;
+  }
+  .admin-section-heading h2 {
+    font-size: 22px;
+  }
+  .admin-section-body > .bg-card {
+    padding: 16px;
+    border-radius: 20px;
+  }
 }
 
-.ecory-admin .bg-card,.ecory-admin .admin-header { box-shadow: var(--ecory-surface-shadow,0 2px 10px rgb(25 45 20 / 4%)); }
+.ecory-admin .bg-card,
+.ecory-admin .admin-header {
+  box-shadow: var(--ecory-surface-shadow, 0 2px 10px rgb(25 45 20 / 4%));
+}
+
+/* Compact, stable in-page editing across every admin section. */
+.admin-section-body {
+  overflow-anchor: none;
+}
+.admin-editor {
+  width: 100%;
+  min-width: 0;
+  max-width: 1060px;
+  border: 1px solid #e0e7dc;
+  border-radius: 14px;
+  background: #fff;
+  padding: 16px;
+  animation: admin-editor-enter 140ms ease-out both;
+}
+.admin-editor-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid #edf0e9;
+}
+.admin-editor-heading h3 {
+  margin: 0;
+  min-width: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  font-weight: 600;
+  color: #172c1e;
+  scroll-margin-top: 20px;
+}
+.admin-editor-heading h3:focus {
+  outline: none;
+}
+.admin-editor-back {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  padding: 0;
+  border: 1px solid #e2e8de;
+  border-radius: 50%;
+  background: #f8faf6;
+}
+.admin-editor-fields {
+  min-width: 0;
+}
+.ecory-admin input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.ecory-admin select {
+  min-height: 36px;
+  height: auto;
+  padding: 7px 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  border-radius: 8px;
+}
+.ecory-admin textarea {
+  min-height: 64px;
+  max-height: 60vh;
+  padding: 8px 10px;
+  font-size: 13px;
+  line-height: 1.65;
+  border-radius: 8px;
+  resize: vertical;
+}
+.ecory-admin textarea[rows="6"] {
+  min-height: 150px;
+}
+.ecory-admin label {
+  font-size: 12px;
+  font-weight: 500;
+}
+.admin-editor-fields > .bg-card {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.admin-form-actions {
+  position: static;
+  margin-top: 4px;
+  padding-bottom: 0;
+}
+.ecory-admin .admin-form-actions button {
+  min-height: 36px;
+  padding: 7px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.ecory-admin button,
+.ecory-admin a {
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease,
+    opacity 120ms ease;
+}
+.ecory-admin button:active,
+.ecory-admin a:active {
+  transform: none;
+}
+.ecory-admin .admin-section-body .grid {
+  min-width: 0;
+}
+.ecory-admin .admin-section-body img {
+  max-width: 100%;
+}
+@keyframes admin-editor-enter {
+  from {
+    opacity: 0.6;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (min-width: 1024px) {
+  .admin-nav {
+    position: sticky;
+    top: 16px;
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    overscroll-behavior: contain;
+  }
+}
+@media (max-width: 639px) {
+  .admin-editor {
+    padding: 12px;
+    border-radius: 12px;
+  }
+  .ecory-admin input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  .ecory-admin select {
+    min-height: 40px;
+    font-size: 16px;
+  }
+  .ecory-admin textarea {
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-editor {
+    animation: none;
+  }
+  .ecory-admin button,
+  .ecory-admin a {
+    transition: none;
+  }
+}
+.ecory-admin textarea:not([rows="6"]):not([rows="8"]) {
+  height: 72px;
+}
+.admin-editor .aspect-video {
+  max-height: 180px;
+  object-fit: contain;
+}
