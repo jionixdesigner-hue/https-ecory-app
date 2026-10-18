@@ -1,30 +1,38 @@
-ECORY — SEPARATE SPIN PORTAL / PARTICIPANTS / PROFILE SPIN WIN
+ECORY — PRIVACY POLICY ও ACCOUNT DELETION REQUEST UPDATE
 
-এই প্যাচ আগের Guest Spin Coupons + Order Summary আপডেটের ওপর বসাবেন। আগের আপডেট আবার দেওয়া লাগবে না। Source GitHub matching-files patch, APK নয়।
+যোগাযোগ:
+Ecory
+Jashore Sadar, Jashore, Khulna, Bangladesh
+ecorybd@gmail.com
 
-ধাপ
-১. ZIP Extract করুন। src ও supabase-এর matching files GitHub-এ Replace/Add → Commit করুন। ফোল্ডার মুছবেন না।
-২. setup/oct17-spin-profile-portals.sql পুরোটা Lovable Cloud SQL Editor-এ Run করুন। আগের Guest Spin SQL থাকা প্রয়োজন। এটি আগে Save করা পুরস্কার বা অংশগ্রহণকারীর তথ্য মুছবে না, Spin OFF-ও করবে না। Migration কপি একই SQL; এক কপিই Run করুন।
-৩. Lovable Publish/Update করুন। Admin মেনুতে ‘স্পিন পোর্টাল’ ও ‘স্পিন অংশগ্রহণকারী’ পাবেন। Offers-এর ভিতরে Spin আর থাকবে না। Dashboard-এ দুইটির শর্টকাট থাকবে।
-৪. Profile-এ ‘স্পিন উইন’ পাবেন। আগের Profile Menu কাস্টমাইজ করা থাকলেও SQL একটি নতুন item যোগ করবে; অন্য item মুছবে না। Profile Menu Editor থেকে নতুন option-এর নাম/icon/ক্রম/visibility বদলাতে পারবেন; target action:spin।
-৫. ফোনে ইনস্টল করা bundled APK-তে নতুন UI পেতে নতুন APK build লাগবে। এই ZIP শুধু web/source update।
+যা তৈরি হয়েছে:
+1. /privacy — বাংলা/ইংরেজি Privacy Policy; account, orders, doctor booking, health data, spin rewards, push tokens, service providers, retention ও deletion request-এর ব্যাখ্যা।
+2. /delete-account — login বা reinstall ছাড়াই account ও data deletion আবেদন তৈরির পেজ।
+3. Profile-এ Privacy Policy ও Delete account and data-এর সরাসরি অপশন।
+4. Email compose ও copy fallback। কোনো request database-এ জমা পড়ে না। Customer-কে email app থেকে Send চাপতে হবে। Account automatic delete হয় না।
 
-SPIN-এর চূড়ান্ত নিয়ম
-Admin-এ ‘চাকায় মোট ঘর’ থেকে ৩–১২টি ঘর বেছে নিন। নাম ও ছবি দিয়ে সাজান। জিতবে tick থাকবে ঠিক ৩টি পুরস্কারে। গ্রাহক একটি পুরস্কার জিতবেন—টিক দেওয়া ঐ ৩টির যেকোনো একটি। ঘর কমানোর সময় বাদ পড়া শেষের ঘরগুলোতে winning tick থাকলে আগে tick সরাতে হবে। ৩টি tick না হলে Save বন্ধ।
-বন্ধ Slot-এর Gift/Offer link বাস্তব offer না হলেও Save আটকাবে না; winning Gift/Offer-এ অবশ্যই আগে তৈরি করা প্রকাশিত /offers?offer=ID link লাগবে। টাকা/শতাংশ/ফ্রি ডেলিভারি winning slot-এর আগের minimum/coupon নিয়ম বজায় আছে।
-গ্রাহকের spin footer থেকে active winners/ভেতরের নির্বাচন পদ্ধতি বোঝানো লেখা সরানো হয়েছে। public response-এ coupon ও admin-only eligibility/weight flags নেই; জেতার পর নিজের coupon পাওয়া যায়। মূল্য, কেনাকাটার শর্ত, expiry ও ব্যবহার নির্দেশনা রাখা হয়েছে। Payment/Notifications-এর কয়েকটি technical setup বাক্য customer-friendly করা হয়েছে। Admin-এ operational details ও validation errors থাকবে।
+বসানোর নিয়ম:
+1. ZIP Extract করুন।
+2. ভেতরের src ফোল্ডারের ফাইলগুলো GitHub project-এর matching জায়গায় Replace/Upload করুন। শুধু ZIP ফাইল repository-তে রাখলে পরিবর্তন হবে না।
+3. Commit করুন। Lovable-এ sync শেষ হলে Publish/Update করুন।
+4. SQL বা নতুন secret লাগবে না।
+5. Signed-out/incognito browser-এ নিজের published domain-এর /privacy ও /delete-account খুলুন।
+6. Profile-এর অপশন, language switch ও mobile form পরীক্ষা করুন।
+7. নিজের test email দিয়ে draft তৈরি করে ঠিকানা/body পরীক্ষা করুন। Send না চাপলে request পাঠানো হয় না।
+8. Gmail-এ request আসছে এবং support বাস্তবে ownership verify ও deletion process করতে পারছে নিশ্চিত করুন।
+9. তারপর Play Console Privacy Policy ও Account deletion URL ঘরে এই live URL দিন। Pending/preview link দেবেন না।
 
-SPIN PARTICIPANTS
-শুধু Admin নাম, নম্বর, campaign, পুরস্কার, coupon, ব্যবহৃত/অব্যবহৃত/মেয়াদ শেষ, account-এ save হয়েছে কি না, order code ও তারিখ দেখবেন। নাম/নম্বর/campaign search ও status filter আছে। প্রতি পৃষ্ঠায় ২৫টি row; pagination। Customer-এর private claim token দেখানো হয় না।
+আগের AAB/APK-তে এই পরিবর্তন নেই। Source update-এর পর final AAB/APK আবার build করতে হবে। এই ZIP-এ signing key নেই; public GitHub-এ source files দেওয়া যাবে।
 
-PROFILE — SPIN WIN
-অতিথি হিসেবে আগের নিয়মেই নাম/নম্বর দিয়ে Spin। এরপর প্রথমবার সেই একই browser/app-এ লগইন করলে browser-এর private claim server-এ account-এর সঙ্গে bind হয়। অন্যের account-এ একই claim পরে নেওয়া যাবে না।
-একবার account-এ যুক্ত হলে অন্য device-এ একই account দিয়ে Profile → Spin Win খুললেও পুরস্কার দেখা ও redeem করা যাবে। Account-এ যুক্ত করার আগে browser storage মুছে গেলে শুধু ফোন নম্বর লিখে উদ্ধার করার ব্যবস্থা নেই; নম্বরকে OTP-verified ধরে নেওয়া হয়নি।
-Profile-এ reward image/name/details, coupon copy, minimum purchase, phone, expiry, used/available state ও offer নেওয়ার button থাকবে। Used/Expired পুরস্কারে নেওয়ার button থাকবে না।
-Offer button-এর পর product/offer পেজ খুলবে; Checkout-এর promo field-এ coupon prefill হবে, Apply করতে হবে। Spin-এর একই phone, minimum purchase ও নির্দিষ্ট offer-এর শর্ত server-এ যাচাই হবে। সাধারণ promo-এর সঙ্গে stacking নয়। কুপন single-use; মেয়াদ আগের মতো ৭ দিন।
-একটি অর্ডার তৈরি হলে coupon used হয়; failed/cancelled payment-এ automatic restoration নেই। Existing same-order retry বজায় আছে।
-এই patch account-এ bind করা exact award ID দিয়ে order তৈরি করে, ফলে আলাদা campaign-এ একই code থাকলেও একই award replay-এ দ্বিতীয় order তৈরি হয় না।
+যা এখনো করা হয়নি:
+- Live website publish বা GitHub upload করা হয়নি।
+- Phone/browser থেকে email app launch-এর বাস্তব পরীক্ষা হয়নি।
+- কোনো customer account/data delete করা হয়নি।
+- Automatic account deletion backend বা admin request inbox যোগ করা হয়নি।
+- Retained business/medical/accounting record-এর নির্দিষ্ট মেয়াদ ও provider backup retention business owner-কে বাস্তব ব্যবস্থার সঙ্গে মিলিয়ে রাখতে হবে।
+- Google Play approval নিশ্চিত করা হয়নি।
 
-পরীক্ষা
-TypeScript noEmit ও Android web production build পাস। PostgreSQL-compatible local test-এ migration rerun, custom Profile menu preservation, guest draw, account binding, অন্য account-এর token দিয়ে দখল block, account থেকে অন্য browser-এ own award read/redeem, exact-award order replay, discount mismatch rollback, admin-only participants search/filter/pagination, private token exclusion, ৩/৮/১২ wheel slots ও exactly-3 eligible winner পরীক্ষা পাস। Test-এ existing catalogue/order functions stub করা হয়েছে; live payment ও physical phone visual test এখনও বাকি।
-Assistant live GitHub/Cloud-এ deploy করেনি। SQL Run, Publish ও live পরীক্ষা আপনার deployment-এর পর হবে।
+Google-এর নির্দেশনায় manual customer-support request path গ্রহণযোগ্য হতে পারে; শুধু link দিলেই দায়িত্ব শেষ নয়। আবেদন বাস্তবে process করে account ও associated data মুছতে হবে।
+Official guidance:
+https://support.google.com/googleplay/android-developer/answer/13327111
+https://android-developers.googleblog.com/2024/03/designing-your-account-deletion-experience-google-play.html

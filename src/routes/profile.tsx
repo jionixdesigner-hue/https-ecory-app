@@ -400,6 +400,10 @@ function Profile() {
             </button>
           </div>
         )}
+        <section className="mt-4 overflow-hidden rounded-2xl bg-card shadow-pill">
+          {row(<ShieldCheck className="h-4 w-4" />, bn ? "গোপনীয়তা নীতি" : "Privacy Policy", undefined, "/privacy")}
+          {row(<Trash2 className="h-4 w-4" />, bn ? "অ্যাকাউন্ট ও তথ্য মুছে দেওয়ার আবেদন" : "Delete account and data", undefined, "/delete-account")}
+        </section>
         <SocialLinks bn={bn} />
         {user && (
           <section className="mt-4 overflow-hidden rounded-3xl bg-card shadow-pill">
