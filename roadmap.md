@@ -71,6 +71,8 @@
 - [x] Routine security package update (@tanstack/react-start, react-router, router-plugin)
 
 ## Google Search Console
-- [ ] Verify ecory.app ownership with the linked Google account
-- [ ] Publish verification tag and public sitemap with approval
-- [ ] Add verified property and submit live sitemap
+- [x] Verify ecory.app ownership with the linked Google account
+- [x] Publish verification tag and public sitemap with approval
+- [x] Add verified property and submit live sitemap
+
+- [ ] Include individual product/article URLs in sitemap (blocked: public content hostname cannot resolve; static public sitemap submitted successfully)
