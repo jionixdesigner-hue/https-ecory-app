@@ -26,6 +26,7 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProductsRouteImport } from './routes/products'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ReviewsRouteImport } from './routes/reviews'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TipsRouteImport } from './routes/tips'
 import { Route as TrackRouteImport } from './routes/track'
 import { Route as ArticleIdRouteImport } from './routes/article.$id'
@@ -117,6 +118,11 @@ const ReviewsRoute = ReviewsRouteImport.update({
   path: '/reviews',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TipsRoute = TipsRouteImport.update({
   id: '/tips',
   path: '/tips',
@@ -161,6 +167,7 @@ export interface FileRoutesByFullPath {
   '/products': typeof ProductsRoute
   '/profile': typeof ProfileRoute
   '/reviews': typeof ReviewsRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tips': typeof TipsRoute
   '/track': typeof TrackRoute
   '/article/$id': typeof ArticleIdRoute
@@ -185,6 +192,7 @@ export interface FileRoutesByTo {
   '/products': typeof ProductsRoute
   '/profile': typeof ProfileRoute
   '/reviews': typeof ReviewsRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tips': typeof TipsRoute
   '/track': typeof TrackRoute
   '/article/$id': typeof ArticleIdRoute
@@ -210,6 +218,7 @@ export interface FileRoutesById {
   '/products': typeof ProductsRoute
   '/profile': typeof ProfileRoute
   '/reviews': typeof ReviewsRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tips': typeof TipsRoute
   '/track': typeof TrackRoute
   '/article/$id': typeof ArticleIdRoute
@@ -236,6 +245,7 @@ export interface FileRouteTypes {
     | '/products'
     | '/profile'
     | '/reviews'
+    | '/sitemap.xml'
     | '/tips'
     | '/track'
     | '/article/$id'
@@ -260,6 +270,7 @@ export interface FileRouteTypes {
     | '/products'
     | '/profile'
     | '/reviews'
+    | '/sitemap.xml'
     | '/tips'
     | '/track'
     | '/article/$id'
@@ -284,6 +295,7 @@ export interface FileRouteTypes {
     | '/products'
     | '/profile'
     | '/reviews'
+    | '/sitemap.xml'
     | '/tips'
     | '/track'
     | '/article/$id'
@@ -309,6 +321,7 @@ export interface RootRouteChildren {
   ProductsRoute: typeof ProductsRoute
   ProfileRoute: typeof ProfileRoute
   ReviewsRoute: typeof ReviewsRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TipsRoute: typeof TipsRoute
   TrackRoute: typeof TrackRoute
   ArticleIdRoute: typeof ArticleIdRoute
@@ -437,6 +450,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReviewsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/tips': {
       id: '/tips'
       path: '/tips'
@@ -493,6 +513,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProductsRoute: ProductsRoute,
   ProfileRoute: ProfileRoute,
   ReviewsRoute: ReviewsRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   TipsRoute: TipsRoute,
   TrackRoute: TrackRoute,
   ArticleIdRoute: ArticleIdRoute,
