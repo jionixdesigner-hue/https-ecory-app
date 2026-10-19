@@ -4,8 +4,10 @@ import { useStore } from "@/lib/store";
 import { PRIVACY_CONTACT, PRIVACY_SECTIONS } from "@/lib/privacy-content";
 
 export const Route = createFileRoute("/privacy")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
+      { property: "og:title", content: "Privacy Policy — Ecory" }, { property: "og:description", content: "Ecory privacy policy, information use and account deletion requests." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
       { title: "Privacy Policy — Ecory" },
       {
         name: "description",

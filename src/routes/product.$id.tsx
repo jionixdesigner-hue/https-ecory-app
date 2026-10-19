@@ -17,6 +17,7 @@ import { TrustRow } from "@/components/TrustRow";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/product/$id")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "প্রোডাক্ট বিস্তারিত — ইকোরি" },

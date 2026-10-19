@@ -10,6 +10,7 @@ import { Shell } from "@/components/Shell";
 import { BDT, pick, productVariants, useProducts, useStore } from "@/lib/store";
 
 export const Route = createFileRoute("/cart")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "কার্ট ও চেকআউট — ইকোরি" },

@@ -42,13 +42,14 @@ type Search = {
   qty?: number | undefined;
 };
 export const Route = createFileRoute("/checkout")({
+  staticData: { sitemap: false },
   validateSearch: (s: Record<string, unknown>): Search => ({
     offer: typeof s["offer"] === "string" ? s["offer"] : undefined,
     buy: typeof s["buy"] === "string" ? s["buy"] : undefined,
     variant: typeof s["variant"] === "string" ? s["variant"] : undefined,
     qty: Math.max(1, Math.min(99, Number(s["qty"]) || 1)),
   }),
-  head: () => ({ meta: [{ title: "চেকআউট — ইকোরি" }] }),
+  head: () => ({ meta: [{ title: "চেকআউট — ইকোরি" }, { name: "description", content: "ইকোরি পণ্যের অর্ডার ও পেমেন্ট সম্পন্ন করুন।" }, { property: "og:title", content: "চেকআউট — ইকোরি" }, { property: "og:description", content: "ইকোরি পণ্যের অর্ডার ও পেমেন্ট সম্পন্ন করুন।" }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
   component: Checkout,
 });
 function Checkout() {

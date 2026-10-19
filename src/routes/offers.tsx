@@ -4,7 +4,9 @@ import {ProductCard} from "@/components/ProductCard";
 import {ProductDetails} from "@/routes/product.$id";
 import {useProducts,useStore} from "@/lib/store";
 import {offerProduct,useOffers} from "@/lib/offers";
-export const Route=createFileRoute("/offers")({validateSearch:(s:Record<string,unknown>)=>({offer:typeof s["offer"]==="string"?s["offer"]:undefined}),component:Offers});
+export const Route=createFileRoute("/offers")({
+  staticData: { sitemap: true },
+  head: () => ({ meta: [{ title: "পণ্য অফার — ইকোরি" }, { name: "description", content: "ইকোরির বর্তমানে প্রকাশিত পণ্য অফার ও বিশেষ মূল্য দেখুন।" }, { property: "og:title", content: "পণ্য অফার — ইকোরি" }, { property: "og:description", content: "ইকোরির বর্তমানে প্রকাশিত পণ্য অফার ও বিশেষ মূল্য দেখুন।" }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),validateSearch:(s:Record<string,unknown>)=>({offer:typeof s["offer"]==="string"?s["offer"]:undefined}),component:Offers});
 function Offers(){
  const {lang,favourites,toggleFavourite}=useStore();const {offer}=Route.useSearch();const nav=useNavigate();
  const {data=[],isLoading,error}=useOffers();const {data:products=[]}=useProducts();const selected=data.find(o=>o.id===offer);

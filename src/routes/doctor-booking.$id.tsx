@@ -12,7 +12,9 @@ import { bookingDate, bookingTime, bookingStatus, bookingTimestamp } from "@/lib
 import { saveBookingPdf } from "@/lib/booking-pdf";
 import { NumberText } from "@/components/NumberText";
 
-export const Route=createFileRoute("/doctor-booking/$id")({component:BookingDetails});
+export const Route=createFileRoute("/doctor-booking/$id")({
+  staticData: { sitemap: false },
+  head: () => ({ meta: [{ title: "ডাক্তার বুকিং বিস্তারিত — ইকোরি" }, { name: "description", content: "আপনার ইকোরি ডাক্তার বুকিংয়ের সময় ও আপডেট দেখুন।" }, { property: "og:title", content: "ডাক্তার বুকিং বিস্তারিত — ইকোরি" }, { property: "og:description", content: "আপনার ইকোরি ডাক্তার বুকিংয়ের সময় ও আপডেট দেখুন।" }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),component:BookingDetails});
 function BookingDetails(){
  const {id}=Route.useParams();const {lang}=useStore();const bn=lang==="bn";const {user,ready}=useSession();const client=useQueryClient();const [busy,setBusy]=useState(false);
  const q=useQuery({queryKey:["doctor-booking",id,user?.id],enabled:!!user,refetchInterval:15000,refetchOnWindowFocus:true,queryFn:async()=>{

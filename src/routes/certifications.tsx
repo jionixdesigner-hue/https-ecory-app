@@ -5,6 +5,7 @@ import { Shell } from "@/components/Shell";
 import { contentText, useStore, useTable } from "@/lib/store";
 
 export const Route = createFileRoute("/certifications")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "সার্টিফিকেশন ও BSTI — ইকোরি" },

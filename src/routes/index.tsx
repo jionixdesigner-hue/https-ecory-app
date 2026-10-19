@@ -14,6 +14,7 @@ import { useBanners, useProducts, useStore } from "@/lib/store";
 type Slide = { kind: "image"; src: string; alt?: string; link?: string };
 
 export const Route = createFileRoute("/")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "ইকোরি — ন্যাচারাল সাপ্লিমেন্ট স্টোর" },

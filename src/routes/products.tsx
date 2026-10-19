@@ -8,6 +8,7 @@ import { ProductCard } from "@/components/ProductCard";
 import { useProducts, useStore } from "@/lib/store";
 
 export const Route = createFileRoute("/products")({
+  staticData: { sitemap: true },
   validateSearch: (s: Record<string, unknown>) => ({ category: typeof s["category"] === "string" ? s["category"] : undefined }),
   head: () => ({ meta: [{ title: "সব প্রোডাক্ট — ইকোরি" }, { name: "description", content: "ইকোরির সব প্রাকৃতিক সাপ্লিমেন্ট ও হারবাল পণ্য দেখুন।" }, { property: "og:title", content: "সব প্রোডাক্ট — ইকোরি" }, { property: "og:description", content: "ইকোরির সব প্রাকৃতিক সাপ্লিমেন্ট ও হারবাল পণ্য দেখুন।" }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Products,

@@ -9,13 +9,14 @@ import { Shell } from "@/components/Shell";
 import { BDT, useStore, type DictKey } from "@/lib/store";
 import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/track")({
+  staticData: { sitemap: false },
   validateSearch: (
     s: Record<string, unknown>,
   ): { code?: string | undefined; token?: string | undefined } => ({
     code: typeof s["code"] === "string" ? s["code"] : undefined,
     token: typeof s["token"] === "string" ? s["token"] : undefined,
   }),
-  head: () => ({ meta: [{ title: "অর্ডার ট্র্যাকিং — ইকোরি" }] }),
+  head: () => ({ meta: [{ title: "অর্ডার ট্র্যাকিং — ইকোরি" }, { name: "description", content: "আপনার ইকোরি অর্ডারের অবস্থা ও ডেলিভারি অগ্রগতি দেখুন।" }, { property: "og:title", content: "অর্ডার ট্র্যাকিং — ইকোরি" }, { property: "og:description", content: "আপনার ইকোরি অর্ডারের অবস্থা ও ডেলিভারি অগ্রগতি দেখুন।" }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Track,
 });
 const STEPS = ["pending", "confirmed", "shipped", "delivered"] as const;
