@@ -16,6 +16,7 @@ import { Route as CartRouteImport } from './routes/cart'
 import { Route as CertificationsRouteImport } from './routes/certifications'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as DeleteAccountRouteImport } from './routes/delete-account'
 import { Route as DoctorRouteImport } from './routes/doctor'
 import { Route as DoctorBookingsRouteImport } from './routes/doctor-bookings'
 import { Route as FavouritesRouteImport } from './routes/favourites'
@@ -25,6 +26,7 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProductsRouteImport } from './routes/products'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ReviewsRouteImport } from './routes/reviews'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TipsRouteImport } from './routes/tips'
 import { Route as TrackRouteImport } from './routes/track'
 import { Route as ArticleIdRouteImport } from './routes/article.$id'
@@ -64,6 +66,11 @@ const CheckoutRoute = CheckoutRouteImport.update({
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DeleteAccountRoute = DeleteAccountRouteImport.update({
+  id: '/delete-account',
+  path: '/delete-account',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DoctorRoute = DoctorRouteImport.update({
@@ -111,6 +118,11 @@ const ReviewsRoute = ReviewsRouteImport.update({
   path: '/reviews',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TipsRoute = TipsRouteImport.update({
   id: '/tips',
   path: '/tips',
@@ -145,6 +157,7 @@ export interface FileRoutesByFullPath {
   '/certifications': typeof CertificationsRoute
   '/checkout': typeof CheckoutRoute
   '/contact': typeof ContactRoute
+  '/delete-account': typeof DeleteAccountRoute
   '/doctor': typeof DoctorRoute
   '/doctor-bookings': typeof DoctorBookingsRoute
   '/favourites': typeof FavouritesRoute
@@ -154,6 +167,7 @@ export interface FileRoutesByFullPath {
   '/products': typeof ProductsRoute
   '/profile': typeof ProfileRoute
   '/reviews': typeof ReviewsRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tips': typeof TipsRoute
   '/track': typeof TrackRoute
   '/article/$id': typeof ArticleIdRoute
@@ -168,6 +182,7 @@ export interface FileRoutesByTo {
   '/certifications': typeof CertificationsRoute
   '/checkout': typeof CheckoutRoute
   '/contact': typeof ContactRoute
+  '/delete-account': typeof DeleteAccountRoute
   '/doctor': typeof DoctorRoute
   '/doctor-bookings': typeof DoctorBookingsRoute
   '/favourites': typeof FavouritesRoute
@@ -177,6 +192,7 @@ export interface FileRoutesByTo {
   '/products': typeof ProductsRoute
   '/profile': typeof ProfileRoute
   '/reviews': typeof ReviewsRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tips': typeof TipsRoute
   '/track': typeof TrackRoute
   '/article/$id': typeof ArticleIdRoute
@@ -192,6 +208,7 @@ export interface FileRoutesById {
   '/certifications': typeof CertificationsRoute
   '/checkout': typeof CheckoutRoute
   '/contact': typeof ContactRoute
+  '/delete-account': typeof DeleteAccountRoute
   '/doctor': typeof DoctorRoute
   '/doctor-bookings': typeof DoctorBookingsRoute
   '/favourites': typeof FavouritesRoute
@@ -201,6 +218,7 @@ export interface FileRoutesById {
   '/products': typeof ProductsRoute
   '/profile': typeof ProfileRoute
   '/reviews': typeof ReviewsRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tips': typeof TipsRoute
   '/track': typeof TrackRoute
   '/article/$id': typeof ArticleIdRoute
@@ -217,6 +235,7 @@ export interface FileRouteTypes {
     | '/certifications'
     | '/checkout'
     | '/contact'
+    | '/delete-account'
     | '/doctor'
     | '/doctor-bookings'
     | '/favourites'
@@ -226,6 +245,7 @@ export interface FileRouteTypes {
     | '/products'
     | '/profile'
     | '/reviews'
+    | '/sitemap.xml'
     | '/tips'
     | '/track'
     | '/article/$id'
@@ -240,6 +260,7 @@ export interface FileRouteTypes {
     | '/certifications'
     | '/checkout'
     | '/contact'
+    | '/delete-account'
     | '/doctor'
     | '/doctor-bookings'
     | '/favourites'
@@ -249,6 +270,7 @@ export interface FileRouteTypes {
     | '/products'
     | '/profile'
     | '/reviews'
+    | '/sitemap.xml'
     | '/tips'
     | '/track'
     | '/article/$id'
@@ -263,6 +285,7 @@ export interface FileRouteTypes {
     | '/certifications'
     | '/checkout'
     | '/contact'
+    | '/delete-account'
     | '/doctor'
     | '/doctor-bookings'
     | '/favourites'
@@ -272,6 +295,7 @@ export interface FileRouteTypes {
     | '/products'
     | '/profile'
     | '/reviews'
+    | '/sitemap.xml'
     | '/tips'
     | '/track'
     | '/article/$id'
@@ -287,6 +311,7 @@ export interface RootRouteChildren {
   CertificationsRoute: typeof CertificationsRoute
   CheckoutRoute: typeof CheckoutRoute
   ContactRoute: typeof ContactRoute
+  DeleteAccountRoute: typeof DeleteAccountRoute
   DoctorRoute: typeof DoctorRoute
   DoctorBookingsRoute: typeof DoctorBookingsRoute
   FavouritesRoute: typeof FavouritesRoute
@@ -296,6 +321,7 @@ export interface RootRouteChildren {
   ProductsRoute: typeof ProductsRoute
   ProfileRoute: typeof ProfileRoute
   ReviewsRoute: typeof ReviewsRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TipsRoute: typeof TipsRoute
   TrackRoute: typeof TrackRoute
   ArticleIdRoute: typeof ArticleIdRoute
@@ -352,6 +378,13 @@ declare module '@tanstack/react-router' {
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/delete-account': {
+      id: '/delete-account'
+      path: '/delete-account'
+      fullPath: '/delete-account'
+      preLoaderRoute: typeof DeleteAccountRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/doctor': {
@@ -417,6 +450,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReviewsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/tips': {
       id: '/tips'
       path: '/tips'
@@ -463,6 +503,7 @@ const rootRouteChildren: RootRouteChildren = {
   CertificationsRoute: CertificationsRoute,
   CheckoutRoute: CheckoutRoute,
   ContactRoute: ContactRoute,
+  DeleteAccountRoute: DeleteAccountRoute,
   DoctorRoute: DoctorRoute,
   DoctorBookingsRoute: DoctorBookingsRoute,
   FavouritesRoute: FavouritesRoute,
@@ -472,6 +513,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProductsRoute: ProductsRoute,
   ProfileRoute: ProfileRoute,
   ReviewsRoute: ReviewsRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   TipsRoute: TipsRoute,
   TrackRoute: TrackRoute,
   ArticleIdRoute: ArticleIdRoute,
@@ -481,3 +523,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}

@@ -12,6 +12,7 @@ import { productVariants, useProducts, useStore } from "@/lib/store";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/favourites")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "পছন্দের পণ্য — ইকোরি" },

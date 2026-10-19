@@ -8,6 +8,7 @@ import { contentText, useStore } from "@/lib/store";
 import photo from "@/assets/outlet-jashore.png.asset.json";
 
 export const Route = createFileRoute("/outlets")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "আউটলেট — ইকোরি" },

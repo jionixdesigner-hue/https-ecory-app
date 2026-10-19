@@ -4,6 +4,7 @@ import { useStore } from "@/lib/store";
 import { ReviewGallery } from "@/components/ReviewGallery";
 
 export const Route = createFileRoute("/reviews")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "কাস্টমার রিভিউ — ইকোরি" },

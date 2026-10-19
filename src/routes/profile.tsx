@@ -44,6 +44,7 @@ import { useSettings } from "@/lib/store";
 import { SocialLinks } from "@/components/SocialLinks";
 
 export const Route = createFileRoute("/profile")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "আমার প্রোফাইল — ইকোরি" },

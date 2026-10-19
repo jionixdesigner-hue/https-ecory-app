@@ -55,6 +55,7 @@ import { AdminBranding } from "@/components/AdminBranding";
 import { BrandImage, useBranding } from "@/lib/branding";
 
 export const Route = createFileRoute("/admin")({
+  staticData: { sitemap: "exclude-subtree" },
   ssr: false,
   head: () => ({
     meta: [

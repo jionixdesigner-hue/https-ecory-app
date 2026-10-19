@@ -5,8 +5,10 @@ import { useStore } from "@/lib/store";
 import { deletionEmail, PRIVACY_CONTACT } from "@/lib/privacy-content";
 
 export const Route = createFileRoute("/delete-account")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
+      { property: "og:title", content: "Delete account and data — Ecory" }, { property: "og:description", content: "Request deletion of your Ecory account and personal data. No app installation required." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
       { title: "Delete account and data — Ecory" },
       {
         name: "description",

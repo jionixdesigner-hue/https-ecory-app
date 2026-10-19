@@ -11,6 +11,7 @@ import { uploadMedia } from "@/lib/admin-upload";
 import "@/admin.css";
 
 export const Route = createFileRoute("/admin")({
+  staticData: { sitemap: "exclude-subtree" },
   ssr: false,
   head: () => ({
     meta: [

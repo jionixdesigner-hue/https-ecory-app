@@ -10,6 +10,7 @@ import { POST_CATEGORIES, catLabel, readMinutes, useBookmarks } from "@/lib/book
 
 type Kind = "tip" | "article" | "saved";
 export const Route = createFileRoute("/tips")({
+  staticData: { sitemap: true },
   validateSearch: (s: Record<string, unknown>): { kind?: Kind | undefined } => ({
     kind: s["kind"] === "article" || s["kind"] === "saved" ? (s["kind"] as Kind) : undefined,
   }),

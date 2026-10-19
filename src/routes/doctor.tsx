@@ -9,6 +9,8 @@ import { uiClient } from "@/lib/presentation";
 import { useSession } from "@/lib/auth";
 import { useQuery } from "@/lib/query";
 export const Route = createFileRoute("/doctor")({
+  staticData: { sitemap: true },
+  head: () => ({ meta: [{ title: "ডাক্তারের পরামর্শ — ইকোরি" }, { name: "description", content: "ইকোরির ডাক্তারদের পরিচিতি ও পরামর্শ-সংক্রান্ত তথ্য দেখুন।" }, { property: "og:title", content: "ডাক্তারের পরামর্শ — ইকোরি" }, { property: "og:description", content: "ইকোরির ডাক্তারদের পরিচিতি ও পরামর্শ-সংক্রান্ত তথ্য দেখুন।" }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   validateSearch: (s: Record<string, unknown>) => ({
     doctor: typeof s["doctor"] === "string" ? s["doctor"] : undefined,
   }),

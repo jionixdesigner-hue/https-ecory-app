@@ -80,9 +80,11 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { charSet: "utf-8" },
+      { name: "google-site-verification", content: "6CeAknjYCVwDjssi7k51_XgiT6YP_kf9TsUSqdQdMr0" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Ecory — ন্যাচারাল সাপ্লিমেন্ট স্টোর" },
       {
