@@ -8,7 +8,7 @@ import { readMinutes, useBookmarks } from "@/lib/bookmarks";
 import { ArticleCard } from "./tips";
 
 export const Route = createFileRoute("/article/$id")({
-  staticData: { sitemap: true },
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "স্বাস্থ্য আর্টিকেল — ইকোরি" },

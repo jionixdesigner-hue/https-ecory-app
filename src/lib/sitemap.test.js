@@ -1,5 +1,5 @@
 import { test, expect } from "bun:test";
-import { collectSitemapPages, sitemapXML } from "./sitemap";
+import { collectSitemapPages, sitemapXML } from "./sitemap.ts";
 
 test("public sitemap covers ecory.app and deduplicates entries", () => {
   const xml = sitemapXML("https://ecory.app", [{ path: "/" }, { path: "/products" }, { path: "/" }]);
@@ -8,7 +8,7 @@ test("public sitemap covers ecory.app and deduplicates entries", () => {
   expect(xml).toContain("<loc>https://ecory.app/products</loc>");
 });
 test("content pagination reads every batch", async () => {
-  const calls: number[] = [];
+  const calls = [];
   const all = await collectSitemapPages(async (offset, size) => { calls.push(offset); return [1, 2, 3, 4, 5].slice(offset, offset + size); }, 2);
   expect(all).toEqual([1, 2, 3, 4, 5]);
   expect(calls).toEqual([0, 2, 4, 5]);

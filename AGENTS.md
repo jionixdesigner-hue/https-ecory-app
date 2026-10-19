@@ -14,4 +14,4 @@
 - Admin uploads go to the private `media` bucket and are stored as 10-year signed URLs, because public buckets are blocked on this project.
 - Storefront reads categories, banners, outlets, contacts, delivery fees, payment switches and BSTI badges from the database; hard-coded values in `src/lib/contacts.ts`/`store.tsx` are fallbacks only.
 
-- Every route declares `staticData.sitemap`; the router-derived sitemap enumerates only eligible public pages and paginated published content using a session-free public client, so private content stays excluded.
+- Every route declares `staticData.sitemap`; the router-derived sitemap enumerates only eligible public pages; dynamic content must use paginated published records through a session-free public client, so private content stays excluded.
