@@ -69,3 +69,8 @@
 - [x] Deploy existing daily-notifications Edge Function (config as-is; secret already saved)
 - [x] Security fix: removed unbound public read policy on media storage
 - [x] Routine security package update (@tanstack/react-start, react-router, router-plugin)
+
+## Google Search Console
+- [ ] Verify ecory.app ownership with the linked Google account
+- [ ] Publish verification tag and public sitemap with approval
+- [ ] Add verified property and submit live sitemap
