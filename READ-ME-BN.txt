@@ -1,17 +1,11 @@
-Ecory — Product selection scroll fix
+Ecory Admin — header, back button, motion ও input selection fix
 
-কী ঠিক হয়েছে
-Product Details-এর নিচের “আরও প্রোডাক্ট” থেকে অন্য product খুললে app-এর ভিতরের scroll area সঙ্গে সঙ্গে উপরে যাবে। নতুন product-এর ছবি, নাম ও দাম সামনে দেখা যাবে। একই /offers page-এ অন্য offer অথবা checkout-এর product বদলালেও navigation-এর সঙ্গে scroll reset হবে।
-একই page-এ pack/variant বদলানো, cart যোগ করা বা data refresh-এ scroll reset হবে না। Cart, price, variant ও order behaviour পরিবর্তন করা হয়নি।
+১. ZIP Extract করুন। src ফোল্ডারের matching files এবং root-এর vite.android.config.ts বর্তমান GitHub project-এর একই path-এ Replace করুন। পুরো project মুছবেন না।
+২. Commit করুন, তারপর Lovable Publish/Update দিন।
+৩. Admin panel Refresh করুন। Dashboard-এ উপরের label bar ও ফিরে যান button থাকবে না। অন্য option খুললে ফিরে যান দেখাবে।
+৪. নাম/label পরিবর্তনের সুবিধা Branding settings খুললে পাওয়া যাবে; আগে সেভ করা নামগুলো সব page-এ বজায় থাকবে।
+৫. Product/variant-এর input-এ mouse দিয়ে text select/edit করা যাবে। শুধু grip icon ধরে টেনে সাজান; up/down arrows-ও থাকবে।
+৬. Section change ও button click-এ হালকা motion আছে। Reduced Motion চালু থাকলে তা বন্ধ থাকবে।
 
-বসানোর নিয়ম
-১. ZIP Extract করুন।
-২. GitHub project-এর src/components/Shell.tsx ফাইলটি ZIP-এর একই path-এর ফাইল দিয়ে Replace করুন। অন্য পুরোনো file/folder মুছবেন না।
-৩. Commit → Lovable Publish/Update করুন। নতুন SQL লাগবে না।
-৪. Website-এ product page-এর নিচে গিয়ে অন্য product-এর ছবি বা নামে চাপ দিন। নতুন product-এর ছবি ও দাম উপরে দেখা যাবে।
-৫. Installed APK যদি bundled frontend ব্যবহার করে, সেখানে এই পরিবর্তন পেতে নতুন source দিয়ে APK rebuild করতে হবে। Web Publish একা পুরোনো bundled APK-এর code বদলায় না।
-
-এই ZIP শুধু scroll fix। আগের Health Tips/Admin/Back/Spin পরিবর্তন সরানো হয়নি। Latest available Lovable source commit 8efb6f7906e5669dbd4a4854cc5e6cfd2c222e8e থেকে Shell নিয়ে ছোট পরিবর্তন করা হয়েছে।
-
-Verification
-TSX transpilation এবং generated JavaScript syntax পরীক্ষা পাস করেছে। সম্পূর্ণ project build বা বাস্তব ফোন/browser UI test এই patch-এর জন্য করা হয়নি। Live GitHub/Lovable-এ এখান থেকে deploy করা হয়নি।
+vite.android.config.ts আগের সাদা স্ক্রিনের fix ধরে রাখে: server-only sitemap Android bundle-এ যাবে না। Website sitemap-এর source অক্ষত আছে।
+SQL পরিবর্তন দরকার নেই। এই ZIP APK নয়; live project-এ নিজে থেকে deploy করা হয়নি।

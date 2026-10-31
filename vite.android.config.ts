@@ -11,8 +11,10 @@ export default defineConfig(({ mode }) => {
     if (!(env[name] || process.env[name])) throw new Error(`Android build requires ${name}. Configure public Supabase settings before building.`);
   }
   return {
-  plugins: [tanstackRouter({target:"react",autoCodeSplitting:true}), react(), tailwindcss(), tsconfigPaths()],
+  // The XML sitemap is a server-only endpoint. Including it in the native SPA
+  // imports Start's Node AsyncLocalStorage runtime and crashes before React mounts.
+  plugins: [tanstackRouter({target:"react",autoCodeSplitting:true,routeFileIgnorePattern:"sitemap"}), react(), tailwindcss(), tsconfigPaths()],
   define: Object.fromEntries(["VITE_SUPABASE_URL", "VITE_SUPABASE_PUBLISHABLE_KEY"].map(name => [`import.meta.env.${name}`, JSON.stringify(process.env[name] || env[name])])),
-  build: { outDir: "dist-android", rollupOptions: { input: "mobile/index.html" } },
+  build: { outDir: "dist-android", emptyOutDir: true, rollupOptions: { input: "mobile/index.html" } },
   };
 });
