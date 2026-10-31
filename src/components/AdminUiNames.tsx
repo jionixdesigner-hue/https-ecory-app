@@ -3,7 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { uiClient, usePresentation } from "@/lib/presentation";
 const EMPTY_NAMES: Record<string, string> = {};
-export function AdminUiNames() {
+export function AdminUiNames({ showControls = true }: { showControls?: boolean }) {
   const { data } = usePresentation();
   const qc = useQueryClient();
   const [mode, setMode] = useState(false),
@@ -11,6 +11,9 @@ export function AdminUiNames() {
     [value, setValue] = useState(""),
     [busy, setBusy] = useState(false);
   const originals = useRef(new WeakMap<Text, { original: string; applied: string }>());
+  useEffect(() => {
+    if (!showControls) setMode(false);
+  }, [showControls]);
   const names =
     (data as unknown as { admin_names?: Record<string, string> })?.admin_names || EMPTY_NAMES;
   useEffect(() => {
@@ -67,7 +70,7 @@ export function AdminUiNames() {
     });
     observer.observe(root, { childList: true, characterData: true, subtree: true });
     const click = (e: Event) => {
-      if (!mode) return;
+      if (!mode || !showControls) return;
       const el = e.target as Element;
       if (el.closest("[data-label-manager]")) return;
       const target = el.closest(
@@ -98,7 +101,7 @@ export function AdminUiNames() {
       if (frame) cancelAnimationFrame(frame);
       root.removeEventListener("click", click, true);
     };
-  }, [names, mode]);
+  }, [names, mode, showControls]);
   async function save(reset = false) {
     setBusy(true);
     try {
@@ -121,6 +124,7 @@ export function AdminUiNames() {
       setBusy(false);
     }
   }
+  if (!showControls) return null;
   return (
     <div data-label-manager className="mb-3 rounded-xl border bg-white p-3 text-sm">
       <button

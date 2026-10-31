@@ -1,11 +1,11 @@
-Ecory Admin — header, back button, motion ও input selection fix
+Ecory — Variant price input fix (আগের Admin fix-সহ)
 
-১. ZIP Extract করুন। src ফোল্ডারের matching files এবং root-এর vite.android.config.ts বর্তমান GitHub project-এর একই path-এ Replace করুন। পুরো project মুছবেন না।
-২. Commit করুন, তারপর Lovable Publish/Update দিন।
-৩. Admin panel Refresh করুন। Dashboard-এ উপরের label bar ও ফিরে যান button থাকবে না। অন্য option খুললে ফিরে যান দেখাবে।
-৪. নাম/label পরিবর্তনের সুবিধা Branding settings খুললে পাওয়া যাবে; আগে সেভ করা নামগুলো সব page-এ বজায় থাকবে।
-৫. Product/variant-এর input-এ mouse দিয়ে text select/edit করা যাবে। শুধু grip icon ধরে টেনে সাজান; up/down arrows-ও থাকবে।
-৬. Section change ও button click-এ হালকা motion আছে। Reduced Motion চালু থাকলে তা বন্ধ থাকবে।
+এই ZIP আগের Ecory-Admin-Header-Input-Motion-Fix.zip-এর পরিবর্তে ব্যবহার করুন।
 
-vite.android.config.ts আগের সাদা স্ক্রিনের fix ধরে রাখে: server-only sitemap Android bundle-এ যাবে না। Website sitemap-এর source অক্ষত আছে।
-SQL পরিবর্তন দরকার নেই। এই ZIP APK নয়; live project-এ নিজে থেকে deploy করা হয়নি।
+১. Extract করুন। GitHub-এর একই project-এ src/routes/admin.tsx, src/components/AdminUiNames.tsx, src/admin.css এবং root-এর vite.android.config.ts matching path-এ Replace করুন। ZIP ফাইলটি সরাসরি GitHub-এ রাখলে কাজ হবে না। পুরো project মুছবেন না।
+২. Commit changes করুন। Lovable-এ sync হওয়ার পর Publish/Update করুন।
+৩. Admin page-এ Ctrl+Shift+R চাপুন। Product → Edit খুলুন।
+৪. ভ্যারিয়েন্টের price/name/SKU box-এ লিখতে ও mouse দিয়ে text select করতে পারবেন। ভ্যারিয়েন্টের drag/grip বন্ধ; শুধু ডানপাশের ↑/↓ দিয়ে সাজাবেন। Product/category list-এ শুধু grip দিয়ে drag করা যাবে।
+৫. Dashboard-এ global label bar এবং Back থাকবে না। Label editing Branding settings-এ আছে। অন্য section-এ Back দেখাবে। হালকা click/section motion রয়েছে।
+
+SQL লাগবে না। এটি source patch; live deploy নিজে থেকে হয়নি। Android build-এর আগের white-screen fix সংরক্ষিত আছে।

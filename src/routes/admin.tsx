@@ -1,6 +1,6 @@
 import { AdminEditor, rememberAdminEditor } from "@/components/AdminEditor";
 import { DataConnectionNotice } from "@/components/DataConnectionNotice";
-import { useAppBack } from "@/lib/app-back";
+import { handleAppBack, useAppBack } from "@/lib/app-back";
 import { AdminSpinParticipants } from "@/components/AdminSpinParticipants";
 import { AdminBusinessDashboard } from "@/components/AdminBusinessDashboard";
 import { AdminCustomerSms } from "@/components/AdminCustomerSms";
@@ -388,17 +388,21 @@ function Panel({ email }: { email: string }) {
   return (
     <div className="ecory-admin">
       <div className="admin-frame">
-        <AdminUiNames />
+        <AdminUiNames showControls={tab === "branding"} />
         <DataConnectionNotice admin />
-        <button
-          type="button"
-          className="admin-action mb-3 self-start"
-          onClick={() => setTab("dash")}
-          aria-label="অ্যাডমিনে ফিরে যান"
-        >
-          <ChevronLeft size={18} />
-          ফিরে যান
-        </button>
+        {tab !== "dash" && (
+          <button
+            type="button"
+            className="admin-action mb-3 self-start"
+            onClick={() => {
+              if (!handleAppBack()) setTab("dash");
+            }}
+            aria-label="অ্যাডমিনে ফিরে যান"
+          >
+            <ChevronLeft size={18} />
+            ফিরে যান
+          </button>
+        )}
         <header className="admin-header">
           <button
             type="button"
@@ -469,7 +473,7 @@ function Panel({ email }: { email: string }) {
               <p className="admin-eyebrow">ইকোরি স্টোর</p>
               <h2>{activeLabel}</h2>
             </div>
-            <div className="admin-section-body">
+            <div key={tab} className="admin-section-body admin-section-enter">
               {tab === "dash" && <Dashboard go={setTab} />}
               {tab === "order_summary" && <AdminBusinessDashboard />}
               {tab === "spin_portal" && <AdminEntryOffer />}
@@ -739,10 +743,12 @@ function SortList<T extends { id: string }>({
   items,
   render,
   onReorder,
+  allowDrag = true,
 }: {
   items: T[];
   render: (t: T) => ReactNode;
   onReorder: (items: T[]) => void;
+  allowDrag?: boolean;
 }) {
   const [dragI, setDragI] = useState<number | null>(null);
   return (
@@ -750,11 +756,24 @@ function SortList<T extends { id: string }>({
       {items.map((it, i) => (
         <div
           key={it.id}
-          draggable
-          onDragStart={() => setDragI(i)}
-          onDragOver={(e) => e.preventDefault()}
-          onDrop={() => {
-            if (dragI === null || dragI === i) return;
+          draggable={false}
+          onDragStartCapture={(e) => {
+            if (
+              !allowDrag ||
+              (e.target as Element).closest("input,textarea,select,[contenteditable]")
+            ) {
+              e.preventDefault();
+              e.stopPropagation();
+            }
+          }}
+          onDragOver={(e) => {
+            if (dragI !== null) e.preventDefault();
+          }}
+          onDrop={(e) => {
+            if (dragI === null) return;
+            e.preventDefault();
+            e.stopPropagation();
+            if (dragI === i) return;
             const a = [...items];
             const [m] = a.splice(dragI, 1);
             a.splice(i, 0, m!);
@@ -763,10 +782,23 @@ function SortList<T extends { id: string }>({
           }}
           className="flex items-center gap-2 rounded-2xl bg-card p-2 shadow-pill"
         >
-          <GripVertical
-            className="h-4 w-4 shrink-0 cursor-grab text-muted-foreground"
-            aria-hidden
-          />
+          {allowDrag && (
+            <span
+              draggable
+              title="এখানে ধরে টেনে সাজান"
+              aria-label="টেনে সাজান"
+              className="shrink-0 cursor-grab select-none p-1 text-muted-foreground active:cursor-grabbing"
+              onDragStart={(e) => {
+                e.stopPropagation();
+                e.dataTransfer.effectAllowed = "move";
+                e.dataTransfer.setData("text/plain", it.id);
+                setDragI(i);
+              }}
+              onDragEnd={() => setDragI(null)}
+            >
+              <GripVertical className="h-4 w-4" aria-hidden />
+            </span>
+          )}
           <div className="min-w-0 flex-1">{render(it)}</div>
           <button
             aria-label="উপরে"
@@ -1241,6 +1273,7 @@ function ProductEditor({ initial, all, onDone }: { initial: Row; all: Row[]; onD
             </p>
             <SortList
               items={variants}
+              allowDrag={false}
               onReorder={setVariants}
               render={(x) => {
                 const up = (patch: Partial<Variant>) =>
