@@ -1,1 +1,17 @@
-Extract করে src ফোল্ডারের দুটি ফাইল GitHub-এর একই জায়গায় Replace করুন। Commit করে Lovable Publish করুন। নতুন SQL লাগে না। সেভ করলে লেখা থাকবে; সফল push-এর পর খালি হবে। Ecory পূর্ণ URL অ্যাপের path হিসেবে সেভ হয়। নির্দিষ্ট অফারের নিজস্ব পেজ লিংক দিন; /offers সব অফারের তালিকা খুলবে। daily-notifications updated function deploy এখনও প্রয়োজন; দৈনিক push সীমা অপরিবর্তিত।
+Ecory — Product selection scroll fix
+
+কী ঠিক হয়েছে
+Product Details-এর নিচের “আরও প্রোডাক্ট” থেকে অন্য product খুললে app-এর ভিতরের scroll area সঙ্গে সঙ্গে উপরে যাবে। নতুন product-এর ছবি, নাম ও দাম সামনে দেখা যাবে। একই /offers page-এ অন্য offer অথবা checkout-এর product বদলালেও navigation-এর সঙ্গে scroll reset হবে।
+একই page-এ pack/variant বদলানো, cart যোগ করা বা data refresh-এ scroll reset হবে না। Cart, price, variant ও order behaviour পরিবর্তন করা হয়নি।
+
+বসানোর নিয়ম
+১. ZIP Extract করুন।
+২. GitHub project-এর src/components/Shell.tsx ফাইলটি ZIP-এর একই path-এর ফাইল দিয়ে Replace করুন। অন্য পুরোনো file/folder মুছবেন না।
+৩. Commit → Lovable Publish/Update করুন। নতুন SQL লাগবে না।
+৪. Website-এ product page-এর নিচে গিয়ে অন্য product-এর ছবি বা নামে চাপ দিন। নতুন product-এর ছবি ও দাম উপরে দেখা যাবে।
+৫. Installed APK যদি bundled frontend ব্যবহার করে, সেখানে এই পরিবর্তন পেতে নতুন source দিয়ে APK rebuild করতে হবে। Web Publish একা পুরোনো bundled APK-এর code বদলায় না।
+
+এই ZIP শুধু scroll fix। আগের Health Tips/Admin/Back/Spin পরিবর্তন সরানো হয়নি। Latest available Lovable source commit 8efb6f7906e5669dbd4a4854cc5e6cfd2c222e8e থেকে Shell নিয়ে ছোট পরিবর্তন করা হয়েছে।
+
+Verification
+TSX transpilation এবং generated JavaScript syntax পরীক্ষা পাস করেছে। সম্পূর্ণ project build বা বাস্তব ফোন/browser UI test এই patch-এর জন্য করা হয়নি। Live GitHub/Lovable-এ এখান থেকে deploy করা হয়নি।

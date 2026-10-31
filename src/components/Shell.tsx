@@ -6,7 +6,7 @@ import { useReadableText } from "@/lib/use-readable-text";
 import { EditableIcon, FONT_CONTROLS, usePresentation, UploadedIcon } from "@/lib/presentation";
 import type { CSSProperties } from "react";
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import {
   Home,
   ShoppingBag,
@@ -92,6 +92,18 @@ export function Shell({
   }, [ui?.fonts]);
   const isProductPage = /^\/product\/[^/]+\/?$/.test(pathname);
   const searchStr = useRouterState({ select: (state) => state.location.searchStr });
+  const mainScrollRef = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const container = mainScrollRef.current;
+    if (!container) return;
+    // Routes share this inner scroller. A new product/offer must start at its image,
+    // even when React reuses the same Shell and the document itself never scrolls.
+    const reset = () => container.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    reset();
+    // Keep the reset after the router's navigation/scroll-restoration work as well.
+    const frame = requestAnimationFrame(reset);
+    return () => cancelAnimationFrame(frame);
+  }, [pathname, searchStr]);
   const goBack = () => {
     if (onBack) return onBack();
     void router.navigate({ to: parentPage(pathname, searchStr) || "/", replace: true });
@@ -287,7 +299,7 @@ export function Shell({
           </div>
         </header>
 
-        <main className="overscroll-soft min-h-0 flex-1 overflow-y-auto px-5 pb-6 pt-2">
+        <main ref={mainScrollRef} className="overscroll-soft min-h-0 flex-1 overflow-y-auto px-5 pb-6 pt-2">
           <DataConnectionNotice />
           {children}
         </main>
@@ -349,3 +361,4 @@ export function Shell({
     </div>
   );
 }
+
