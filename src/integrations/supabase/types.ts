@@ -62,6 +62,27 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_translation_usage: {
+        Row: {
+          characters: number
+          requests: number
+          usage_day: string
+          user_id: string
+        }
+        Insert: {
+          characters?: number
+          requests?: number
+          usage_day: string
+          user_id: string
+        }
+        Update: {
+          characters?: number
+          requests?: number
+          usage_day?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       app_branding: {
         Row: {
           admin_logo: string
@@ -100,6 +121,8 @@ export type Database = {
       }
       app_ui_settings: {
         Row: {
+          admin_names: Json
+          entry_offer: Json
           fonts: Json
           icons: Json
           id: number
@@ -109,6 +132,8 @@ export type Database = {
           ticker_link: string
         }
         Insert: {
+          admin_names?: Json
+          entry_offer?: Json
           fonts?: Json
           icons?: Json
           id?: number
@@ -118,6 +143,8 @@ export type Database = {
           ticker_link?: string
         }
         Update: {
+          admin_names?: Json
+          entry_offer?: Json
           fonts?: Json
           icons?: Json
           id?: number
@@ -269,10 +296,85 @@ export type Database = {
         }
         Relationships: []
       }
+      customer_communication_settings: {
+        Row: {
+          app_origin: string
+          id: number
+          sms_enabled: boolean
+        }
+        Insert: {
+          app_origin?: string
+          id: number
+          sms_enabled?: boolean
+        }
+        Update: {
+          app_origin?: string
+          id?: number
+          sms_enabled?: boolean
+        }
+        Relationships: []
+      }
+      customer_sms_queue: {
+        Row: {
+          attempted_at: string | null
+          body: string
+          booking_id: string | null
+          created_at: string
+          dedupe_key: string
+          error: string
+          id: string
+          order_id: string | null
+          phone: string
+          sent_at: string | null
+          status: string
+        }
+        Insert: {
+          attempted_at?: string | null
+          body: string
+          booking_id?: string | null
+          created_at?: string
+          dedupe_key: string
+          error?: string
+          id?: string
+          order_id?: string | null
+          phone: string
+          sent_at?: string | null
+          status?: string
+        }
+        Update: {
+          attempted_at?: string | null
+          body?: string
+          booking_id?: string | null
+          created_at?: string
+          dedupe_key?: string
+          error?: string
+          id?: string
+          order_id?: string | null
+          phone?: string
+          sent_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_sms_queue_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "doctor_bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customer_sms_queue_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       doctor_booking_events: {
         Row: {
-          appointment_date: string
-          appointment_time: string
+          appointment_date: string | null
+          appointment_time: string | null
           booking_id: string
           created_at: string
           id: string
@@ -284,8 +386,8 @@ export type Database = {
           status: string
         }
         Insert: {
-          appointment_date: string
-          appointment_time: string
+          appointment_date?: string | null
+          appointment_time?: string | null
           booking_id: string
           created_at?: string
           id?: string
@@ -297,8 +399,8 @@ export type Database = {
           status: string
         }
         Update: {
-          appointment_date?: string
-          appointment_time?: string
+          appointment_date?: string | null
+          appointment_time?: string | null
           booking_id?: string
           created_at?: string
           id?: string
@@ -319,6 +421,54 @@ export type Database = {
           },
         ]
       }
+      doctor_booking_intents: {
+        Row: {
+          amount: number
+          booking_id: string | null
+          consultation_mode: string
+          created_at: string
+          doctor_id: string
+          id: string
+          patient: Json
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          booking_id?: string | null
+          consultation_mode: string
+          created_at?: string
+          doctor_id: string
+          id: string
+          patient: Json
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          booking_id?: string | null
+          consultation_mode?: string
+          created_at?: string
+          doctor_id?: string
+          id?: string
+          patient?: Json
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "doctor_booking_intents_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: true
+            referencedRelation: "doctor_bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "doctor_booking_intents_doctor_id_fkey"
+            columns: ["doctor_id"]
+            isOneToOne: false
+            referencedRelation: "doctors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       doctor_bookings: {
         Row: {
           address: string
@@ -333,8 +483,10 @@ export type Database = {
           patient_name: string
           payment_status: string
           phone: string
-          preferred_date: string
-          preferred_time: string
+          preferred_date: string | null
+          preferred_time: string | null
+          serial_number: string
+          sms_note: string
           status: string
           user_id: string
         }
@@ -351,8 +503,10 @@ export type Database = {
           patient_name: string
           payment_status?: string
           phone: string
-          preferred_date: string
-          preferred_time: string
+          preferred_date?: string | null
+          preferred_time?: string | null
+          serial_number?: string
+          sms_note?: string
           status?: string
           user_id: string
         }
@@ -369,8 +523,10 @@ export type Database = {
           patient_name?: string
           payment_status?: string
           phone?: string
-          preferred_date?: string
-          preferred_time?: string
+          preferred_date?: string | null
+          preferred_time?: string | null
+          serial_number?: string
+          sms_note?: string
           status?: string
           user_id?: string
         }
@@ -384,12 +540,62 @@ export type Database = {
           },
         ]
       }
+      doctor_payment_sessions: {
+        Row: {
+          amount: number
+          created_at: string
+          gateway_url: string | null
+          id: string
+          intent_id: string
+          method: string
+          paid_at: string | null
+          provider_session: string | null
+          status: string
+          transaction_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          gateway_url?: string | null
+          id: string
+          intent_id: string
+          method: string
+          paid_at?: string | null
+          provider_session?: string | null
+          status?: string
+          transaction_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          gateway_url?: string | null
+          id?: string
+          intent_id?: string
+          method?: string
+          paid_at?: string | null
+          provider_session?: string | null
+          status?: string
+          transaction_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "doctor_payment_sessions_intent_id_fkey"
+            columns: ["intent_id"]
+            isOneToOne: true
+            referencedRelation: "doctor_booking_intents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       doctors: {
         Row: {
           availability: string
           bio_bn: string
           bio_en: string
           bmdc_number: string
+          certification: string
+          certification_en: string
+          certification_image: string
           consultation_fee: number | null
           consultation_free: boolean
           consultation_minutes: number | null
@@ -408,6 +614,8 @@ export type Database = {
           in_person_schedule: string
           in_person_schedule_en: string
           joined_on: string | null
+          languages_bn: string
+          languages_en: string
           name: string
           name_en: string
           patients_seen: number | null
@@ -417,8 +625,12 @@ export type Database = {
           profile_reviews: Json
           schedule: string
           schedule_en: string
+          services_bn: string
+          services_en: string
           specialty_bn: string
           specialty_en: string
+          training_bn: string
+          training_en: string
           whatsapp: string
           workplace: string
           workplace_en: string
@@ -428,6 +640,9 @@ export type Database = {
           bio_bn?: string
           bio_en?: string
           bmdc_number?: string
+          certification?: string
+          certification_en?: string
+          certification_image?: string
           consultation_fee?: number | null
           consultation_free?: boolean
           consultation_minutes?: number | null
@@ -446,6 +661,8 @@ export type Database = {
           in_person_schedule?: string
           in_person_schedule_en?: string
           joined_on?: string | null
+          languages_bn?: string
+          languages_en?: string
           name: string
           name_en?: string
           patients_seen?: number | null
@@ -455,8 +672,12 @@ export type Database = {
           profile_reviews?: Json
           schedule?: string
           schedule_en?: string
+          services_bn?: string
+          services_en?: string
           specialty_bn?: string
           specialty_en?: string
+          training_bn?: string
+          training_en?: string
           whatsapp?: string
           workplace?: string
           workplace_en?: string
@@ -466,6 +687,9 @@ export type Database = {
           bio_bn?: string
           bio_en?: string
           bmdc_number?: string
+          certification?: string
+          certification_en?: string
+          certification_image?: string
           consultation_fee?: number | null
           consultation_free?: boolean
           consultation_minutes?: number | null
@@ -484,6 +708,8 @@ export type Database = {
           in_person_schedule?: string
           in_person_schedule_en?: string
           joined_on?: string | null
+          languages_bn?: string
+          languages_en?: string
           name?: string
           name_en?: string
           patients_seen?: number | null
@@ -493,8 +719,12 @@ export type Database = {
           profile_reviews?: Json
           schedule?: string
           schedule_en?: string
+          services_bn?: string
+          services_en?: string
           specialty_bn?: string
           specialty_en?: string
+          training_bn?: string
+          training_en?: string
           whatsapp?: string
           workplace?: string
           workplace_en?: string
@@ -532,6 +762,45 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      guest_spin_awards: {
+        Row: {
+          campaign: string
+          created_at: string
+          customer_name: string
+          expires_at: string
+          id: string
+          order_code: string | null
+          phone: string
+          prize: Json
+          token_hash: string
+          user_id: string | null
+        }
+        Insert: {
+          campaign: string
+          created_at?: string
+          customer_name: string
+          expires_at?: string
+          id?: string
+          order_code?: string | null
+          phone: string
+          prize: Json
+          token_hash: string
+          user_id?: string | null
+        }
+        Update: {
+          campaign?: string
+          created_at?: string
+          customer_name?: string
+          expires_at?: string
+          id?: string
+          order_code?: string | null
+          phone?: string
+          prize?: Json
+          token_hash?: string
+          user_id?: string | null
+        }
+        Relationships: []
       }
       notification_delivery_log: {
         Row: {
@@ -796,6 +1065,32 @@ export type Database = {
             foreignKeyName: "order_events_order_id_fkey"
             columns: ["order_id"]
             isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      order_tracking_tokens: {
+        Row: {
+          expires_at: string
+          order_id: string
+          token_hash: string
+        }
+        Insert: {
+          expires_at?: string
+          order_id: string
+          token_hash: string
+        }
+        Update: {
+          expires_at?: string
+          order_id?: string
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_tracking_tokens_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
             referencedRelation: "orders"
             referencedColumns: ["id"]
           },
@@ -1375,6 +1670,51 @@ export type Database = {
         }
         Relationships: []
       }
+      spin_awards: {
+        Row: {
+          campaign: string
+          created_at: string
+          expires_at: string
+          id: string
+          order_code: string | null
+          prize: Json
+          user_id: string
+        }
+        Insert: {
+          campaign: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          order_code?: string | null
+          prize: Json
+          user_id: string
+        }
+        Update: {
+          campaign?: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          order_code?: string | null
+          prize?: Json
+          user_id?: string
+        }
+        Relationships: []
+      }
+      spin_campaigns: {
+        Row: {
+          config: Json
+          id: number
+        }
+        Insert: {
+          config?: Json
+          id?: number
+        }
+        Update: {
+          config?: Json
+          id?: number
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
@@ -1395,14 +1735,82 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      customer_sms_admin_log: {
+        Row: {
+          created_at: string | null
+          dedupe_key: string | null
+          error: string | null
+          id: string | null
+          sent_at: string | null
+          status: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          dedupe_key?: string | null
+          error?: string | null
+          id?: string | null
+          sent_at?: string | null
+          status?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          dedupe_key?: string | null
+          error?: string | null
+          id?: string | null
+          sent_at?: string | null
+          status?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
+      admin_business_report: {
+        Args: { _from?: string; _to?: string }
+        Returns: Json
+      }
       admin_customers: {
         Args: { _page?: number; _search?: string }
         Returns: Json
       }
+      admin_legacy_doctor_bookings: {
+        Args: { _ids: string[] }
+        Returns: {
+          id: string
+        }[]
+      }
+      admin_spin_dashboard: { Args: never; Returns: Json }
+      admin_spin_participants: {
+        Args: { _page?: number; _search?: string; _state?: string }
+        Returns: Json
+      }
+      admin_translation_claim: {
+        Args: { _characters: number }
+        Returns: boolean
+      }
+      attach_guest_spin: { Args: { _token: string }; Returns: boolean }
       cancel_doctor_booking: { Args: { p_booking: string }; Returns: boolean }
+      claim_customer_sms: {
+        Args: { _order?: string }
+        Returns: {
+          attempted_at: string | null
+          body: string
+          booking_id: string | null
+          created_at: string
+          dedupe_key: string
+          error: string
+          id: string
+          order_id: string | null
+          phone: string
+          sent_at: string | null
+          status: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "customer_sms_queue"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       claim_daily_push_devices: {
         Args: never
         Returns: {
@@ -1424,14 +1832,25 @@ export type Database = {
           token: string
         }[]
       }
+      complete_doctor_gateway_payment: {
+        Args: { _session_id: string; _transaction_id: string }
+        Returns: string
+      }
       complete_gateway_payment: {
         Args: { _session_id: string; _transaction_id: string }
         Returns: undefined
       }
+      doctor_call_access: { Args: { _doctor: string }; Returns: string }
+      draw_guest_spin: {
+        Args: { _name: string; _phone: string; _token: string }
+        Returns: Json
+      }
+      draw_spin: { Args: never; Returns: Json }
       ecory_promo_discount: {
         Args: { _code: string; _subtotal: number }
         Returns: number
       }
+      get_spin_campaign: { Args: never; Returns: Json }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -1439,6 +1858,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      my_spin_wins: { Args: never; Returns: Json }
       next_due_notification_push: {
         Args: never
         Returns: {
@@ -1446,6 +1866,23 @@ export type Database = {
           occurrence_key: string
           scheduled_for: string
         }[]
+      }
+      place_guest_spin_order: {
+        Args: {
+          _address: string
+          _area: string
+          _code: string
+          _expected_discount: number
+          _items: Json
+          _name: string
+          _note: string
+          _offer_id?: string
+          _payment: string
+          _phone: string
+          _qty?: number
+          _token: string
+        }
+        Returns: string
       }
       place_offer_order: {
         Args: {
@@ -1489,7 +1926,85 @@ export type Database = {
         }
         Returns: string
       }
+      place_saved_spin_order: {
+        Args: {
+          _address: string
+          _area: string
+          _award_id: string
+          _code: string
+          _expected_discount: number
+          _items: Json
+          _name: string
+          _note: string
+          _offer_id?: string
+          _payment: string
+          _phone: string
+          _qty?: number
+          _token: string
+        }
+        Returns: string
+      }
+      place_spin_order: {
+        Args: {
+          _address: string
+          _area: string
+          _award: string
+          _expected_discount: number
+          _items: Json
+          _name: string
+          _note: string
+          _offer_id?: string
+          _payment: string
+          _phone: string
+          _qty?: number
+        }
+        Returns: string
+      }
+      prepare_doctor_checkout: {
+        Args: {
+          p_doctor: string
+          p_id: string
+          p_mode: string
+          p_patient: Json
+        }
+        Returns: Json
+      }
+      public_product_review_stats: {
+        Args: never
+        Returns: {
+          count: number
+          product_id: string
+          rating: number
+        }[]
+      }
+      quote_guest_spin_coupon: {
+        Args: {
+          _code: string
+          _delivery: number
+          _offer_id?: string
+          _phone: string
+          _subtotal: number
+          _token: string
+        }
+        Returns: Json
+      }
       quote_promo: { Args: { _code: string; _subtotal: number }; Returns: Json }
+      quote_saved_spin_coupon: {
+        Args: {
+          _award_id: string
+          _code: string
+          _delivery: number
+          _offer_id?: string
+          _phone: string
+          _subtotal: number
+          _token: string
+        }
+        Returns: Json
+      }
+      quote_spin: {
+        Args: { _award: string; _delivery: number; _subtotal: number }
+        Returns: Json
+      }
       register_push_device: {
         Args: {
           _enabled?: boolean
@@ -1539,6 +2054,8 @@ export type Database = {
         }
         Returns: string
       }
+      save_spin_campaign: { Args: { _config: Json }; Returns: undefined }
+      spin_normalize_phone: { Args: { v: string }; Returns: string }
       track_order: {
         Args: { _code: string; _phone: string }
         Returns: {
@@ -1554,6 +2071,10 @@ export type Database = {
       }
       track_order_details: {
         Args: { _code: string; _phone: string }
+        Returns: Json
+      }
+      track_order_token: {
+        Args: { _code: string; _token: string }
         Returns: Json
       }
     }
