@@ -6,7 +6,14 @@ import { NumberText } from "@/components/NumberText";
 import { useNavigate, Link } from "@tanstack/react-router";
 import { Heart, ShoppingCart, Star } from "lucide-react";
 import { toast } from "sonner";
-import { BDT, pick, productVariants, type Product, type Lang } from "@/lib/store";
+import {
+  BDT,
+  pick,
+  productVariants,
+  productVariantImage,
+  type Product,
+  type Lang,
+} from "@/lib/store";
 import { useReviewRatings } from "@/components/ReviewGallery";
 import { offerPrice, reviewStats } from "@/lib/merchandising";
 export function ProductCard({
@@ -37,7 +44,8 @@ export function ProductCard({
   const { data: ratings } = useReviewRatings();
   const rating = ratings?.[product.id]?.rating ?? null;
   const isHome = appearance === "home";
-  const available = product.in_stock && v?.in_stock !== false;
+  const image = productVariantImage(product, v);
+  const available = product.in_stock && v?.in_stock !== false && !!image;
   return (
     <article
       className={`product-card relative flex min-w-0 flex-col ${isHome ? "" : "rounded-lg bg-white p-2.5"}`}
@@ -88,7 +96,7 @@ export function ProductCard({
           <img
             ref={productImage}
             decoding="async"
-            src={v?.image || product.image}
+            src={image || undefined}
             alt={pick(product, "name", lang)}
             loading="lazy"
             className="max-h-full max-w-full object-contain"

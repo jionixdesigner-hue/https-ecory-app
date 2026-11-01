@@ -1,3 +1,5 @@
+import { ProductCustomerReviews } from "@/components/ProductCustomerReviews";
+import { FileText, MessageSquare } from "lucide-react";
 import { flyToCart } from "@/lib/cart-animation";
 import { productPurpose } from "@/lib/product-purpose";
 import { EditableIcon } from "@/lib/presentation";
@@ -10,7 +12,15 @@ import { OrderBar } from "@/components/OrderBar";
 import { Shell } from "@/components/Shell";
 import { ReviewGallery, useReviews, useReviewRatings } from "@/components/ReviewGallery";
 import { ProductCard } from "@/components/ProductCard";
-import { BDT, pick, productVariants, useProducts, useStore, type Product } from "@/lib/store";
+import {
+  BDT,
+  pick,
+  productVariants,
+  productVariantImage,
+  useProducts,
+  useStore,
+  type Product,
+} from "@/lib/store";
 import { offerPrice, reviewStats } from "@/lib/merchandising";
 import { toast } from "sonner";
 import { TrustRow } from "@/components/TrustRow";
@@ -59,28 +69,39 @@ export function ProductDetails({
   const variants = p ? productVariants(p) : [];
   const { data: ratings } = useReviewRatings();
   const stats = ratings?.[id] || { rating: null, count: 0 };
+  const [detailTab, setDetailTab] = useState<"description" | "reviews">("description");
   const [variantId, setVariantId] = useState<string | undefined>();
   const qty = 1;
   const [shareUrl, setShareUrl] = useState("");
-  useEffect(() => setVariantId(variants[0]?.id), [id, variants.length]);
+  useEffect(() => {
+    setVariantId(variants[0]?.id);
+    setDetailTab("description");
+  }, [id, variants.length]);
   const variant = variants.find((v) => v.id === variantId) ?? variants[0];
   const { price, oldPrice, discount } = p
     ? offerPrice(p, variant ?? variants[0])
     : { price: 0, oldPrice: null, discount: 0 };
-  const image = variant?.image || p?.image;
+  const image = p ? productVariantImage(p, variant) : "";
+  const imageReady = !!image;
   const related = p
     ? products.filter((x) => x.id !== p.id && x.category === p.category).slice(0, 4)
     : [];
   const sections = p
     ? [
         { key: "benefits", title: t("benefits"), body: pick(p, "benefits", lang), icon: Sparkles },
+        {
+          key: "ingredients",
+          title: lang === "bn" ? "উপাদান" : "Ingredients",
+          body: pick(p, "ingredients", lang),
+          icon: BadgeCheck,
+        },
         { key: "usage", title: t("usage"), body: pick(p, "usage", lang), icon: BadgeCheck },
         { key: "caution", title: t("caution"), body: pick(p, "caution", lang), icon: ShieldCheck },
       ].filter((x) => x.body)
     : [];
 
   const order = () => {
-    if (!p) return;
+    if (!p || !imageReady) return;
     nav({
       to: "/checkout",
       search: offerId ? { offer: offerId, qty } : { buy: p.id, variant: variant?.id, qty },
@@ -136,7 +157,7 @@ export function ProductDetails({
           <OrderBar
             total={price * qty}
             onOrder={order}
-            disabled={!p.in_stock || variant?.in_stock === false}
+            disabled={!p.in_stock || variant?.in_stock === false || !imageReady}
             onAdd={
               offerId
                 ? undefined
@@ -177,7 +198,7 @@ export function ProductDetails({
             </div>
           )}
           <div data-product-detail-image>
-            <ProductImageBox src={image || p.image} alt={pick(p, "name", lang)}>
+            <ProductImageBox src={image} alt={pick(p, "name", lang)}>
               <Button
                 variant="secondary"
                 size="icon"
@@ -255,11 +276,12 @@ export function ProductDetails({
             )}
             <button
               type="button"
-              onClick={() =>
+              onClick={() => {
+                setDetailTab("reviews");
                 document
-                  .getElementById("product-reviews")
-                  ?.scrollIntoView({ behavior: "smooth", block: "start" })
-              }
+                  .getElementById("product-detail-tabs")
+                  ?.scrollIntoView({ behavior: "smooth", block: "start" });
+              }}
               className="ecory-review-button min-h-10 min-w-[130px] shrink-0 rounded-lg border border-primary px-4 py-2 text-[13px] font-bold text-accent-foreground"
             >
               {lang === "bn" ? "কাস্টমার রিভিউ" : "Customer Review"}
@@ -293,56 +315,92 @@ export function ProductDetails({
               {pick(p, "offer_text", lang)}
             </p>
           )}
-          {linkedProduct && <TrustRow productId={p.id} bn={lang === "bn"} />}
-
-          <section className="mt-5 border-b pb-4">
-            <div className="flex gap-3">
-              <EditableIcon name="icon_shield_check">
-                <ShieldCheck className="mt-0.5 h-6 w-6 shrink-0 text-accent-foreground" />
-              </EditableIcon>
-              <div>
-                <h3 className="font-extrabold text-accent-foreground">{t("authenticity")}</h3>
-                <p className="mt-1 text-xs leading-relaxed text-accent-foreground/80">
-                  {lang === "bn"
-                    ? "অরিজিনাল পণ্য নিশ্চিত করতে সিল, লেবেল ও মেয়াদ যাচাই করুন। প্রকাশিত সনদ দেখতে সার্টিফিকেট বিভাগ দেখুন।"
-                    : "Check the seal, label and expiry to confirm an original product. See published documents in Certificates."}
-                </p>
-              </div>
-            </div>
-          </section>
-          <section className="mt-4 border-b pb-4">
-            <h3 className="ecory-detail-heading font-semibold">
-              {lang === "bn" ? "প্রোডাক্ট পরিচিতি" : "Product description"}
-            </h3>
-            <p className="ecory-detail-text mt-2 whitespace-pre-line text-sm leading-7 text-muted-foreground">
-              <NumberText value={pick(p, "desc", lang)} />
-            </p>
-          </section>
-          {sections.map((s) => (
-            <section key={s.title} className="mt-4 border-b pb-4">
-              <h3 className="flex items-center gap-2 font-extrabold">
-                <EditableIcon name={`detail_${s.key}`}>
-                  <s.icon className="h-5 w-5 text-primary" />
-                </EditableIcon>
-                {s.title}
+          <div
+            id="product-detail-tabs"
+            className="ecory-product-tabs"
+            role="tablist"
+            aria-label={lang === "bn" ? "পণ্যের তথ্য" : "Product information"}
+          >
+            {(
+              [
+                ["description", lang === "bn" ? "বিবরণ" : "Description", FileText],
+                ["reviews", lang === "bn" ? "রিভিউ" : "Reviews", MessageSquare],
+              ] as const
+            ).map(([tab, label, Icon]) => (
+              <button
+                type="button"
+                key={tab}
+                role="tab"
+                id={`product-tab-${tab}`}
+                aria-selected={detailTab === tab}
+                aria-controls={`product-panel-${tab}`}
+                tabIndex={detailTab === tab ? 0 : -1}
+                onKeyDown={(e) => {
+                  if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+                    e.preventDefault();
+                    const next = tab === "description" ? "reviews" : "description";
+                    setDetailTab(next);
+                    document.getElementById(`product-tab-${next}`)?.focus();
+                  }
+                }}
+                onClick={() => setDetailTab(tab)}
+              >
+                <Icon size={19} />
+                {label}
+              </button>
+            ))}
+          </div>
+          <div
+            role="tabpanel"
+            id="product-panel-description"
+            aria-labelledby="product-tab-description"
+            hidden={detailTab !== "description"}
+          >
+            <section className="mt-4 border-b pb-4">
+              <h3 className="ecory-detail-heading font-semibold">
+                {lang === "bn" ? "প্রোডাক্ট পরিচিতি" : "Product description"}
               </h3>
               <p className="ecory-detail-text mt-2 whitespace-pre-line text-sm leading-7 text-muted-foreground">
-                <NumberText value={s.body} />
+                <NumberText value={pick(p, "desc", lang)} />
               </p>
             </section>
-          ))}
-          {p.source_url && (
-            <a
-              href={p.source_url}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-3 block text-center text-xs font-semibold text-primary"
-            >
-              {t("verifiedSource")}
-            </a>
-          )}
+            {sections.map((s) => (
+              <section key={s.title} className="mt-4 border-b pb-4">
+                <h3 className="flex items-center gap-2 font-extrabold">
+                  <EditableIcon name={`detail_${s.key}`}>
+                    <s.icon className="h-5 w-5 text-primary" />
+                  </EditableIcon>
+                  {s.title}
+                </h3>
+                <p className="ecory-detail-text mt-2 whitespace-pre-line text-sm leading-7 text-muted-foreground">
+                  <NumberText value={s.body} />
+                </p>
+              </section>
+            ))}
+            {p.source_url && (
+              <a
+                href={p.source_url}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-3 block text-center text-xs font-semibold text-primary"
+              >
+                {t("verifiedSource")}
+              </a>
+            )}
+          </div>
+          <div
+            role="tabpanel"
+            id="product-panel-reviews"
+            aria-labelledby="product-tab-reviews"
+            hidden={detailTab !== "reviews"}
+          >
+            {detailTab === "reviews" && linkedProduct && (
+              <ProductCustomerReviews key={p.id} productId={p.id} />
+            )}
+            {detailTab === "reviews" && <ProductReviews id={p.id} />}
+          </div>
+          {linkedProduct && <TrustRow productId={p.id} bn={lang === "bn"} />}
 
-          {p && <ProductReviews id={p.id} />}
           {!offerId && related.length > 0 && (
             <>
               <h3 className="mt-7 font-extrabold">{t("related")}</h3>
@@ -371,7 +429,7 @@ function ProductReviews({ id }: { id: string }) {
   return (
     <section id="product-reviews" className="mt-7 scroll-mt-3">
       <h3 className="mb-3 font-extrabold">
-        {lang === "bn" ? "গ্রাহকদের অভিজ্ঞতা" : "Customer reviews"}
+        {lang === "bn" ? "ছবি ও ভিডিও রিভিউ" : "Photo & video reviews"}
       </h3>
       {isLoading || isError || data.length > 0 ? (
         <ReviewGallery productId={id} />

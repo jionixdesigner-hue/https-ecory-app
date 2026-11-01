@@ -33,7 +33,7 @@ export function useReviews(productId?: string, page = 0, mediaType = "all") {
 }
 export function useReviewRatings() {
   return useQuery({
-    queryKey: ["review-ratings"],
+    queryKey: ["review-ratings", "customer-v1"],
     staleTime: 300000,
     refetchInterval: 300000,
     queryFn: async () => {
@@ -48,25 +48,8 @@ export function useReviewRatings() {
             ],
           ),
         );
-      // Backward compatibility until the accompanying SQL is installed.
-      if (result.error.code !== "PGRST202" && result.error.code !== "42883") throw result.error;
-      const rows: { product_id: string | null; rating: number | null }[] = [];
-      for (let offset = 0; ; offset += 500) {
-        const batch = await supabase
-          .from("reviews")
-          .select("product_id,rating")
-          .eq("hidden", false)
-          .order("id")
-          .range(offset, offset + 499);
-        if (batch.error) throw batch.error;
-        rows.push(...batch.data);
-        if (batch.data.length < 500) break;
-      }
-      return Object.fromEntries(
-        [...new Set(rows.map((row) => row.product_id).filter((id): id is string => !!id))].map(
-          (id) => [id, reviewStats(rows, id)],
-        ),
-      );
+      // No fabricated/manual media rating fallback. Install PRODUCT-CUSTOMER-REVIEWS.sql.
+      throw result.error;
     },
   });
 }

@@ -1,18 +1,46 @@
-Ecory — Doctor ও Banner Cards
+Ecory — Product Tabs, Customer Reviews & Weight × Piece Variants
 
-Doctor: ছবি, নাম, বিশেষজ্ঞতা, ডিগ্রি, ফোন/সরাসরি ফি, বিনামূল্য/ফি দেওয়া নেই, Edit/Delete।
-Banner: বড় preview, visibility, বাংলা/English image আছে কি না, বিবরণ, link, Edit/Delete ও আগের drag/up/down sorting।
-আগের product/category/review cards ও brand-green glass theme অন্তর্ভুক্ত আছে।
+যা তৈরি হয়েছে
+• Product page-এ বিবরণ / Reviews দুটি tab। Description-এ আগের desc, উপকারিতা, উপাদান, ব্যবহার ও সতর্কতা থাকে।
+• বিশুদ্ধতা ও মান section বাদ; mapped certificate badges নিচে ছোট আলাদা box। ISO/GMP শুধু পণ্যে mapped থাকলে; BSTI flag বা অন্য mapped certificate/report অনুযায়ী দেখাবে।
+• Reviews tab-এ real text reviews, star, নাম ও তারিখ। পুরোনো image/video reviews-ও বহাল।
+• Review দিতে login প্রয়োজন। প্রতি account প্রতি product-এ একটি review; একই review edit করা যায়। আবার submit করতে ৩০ সেকেন্ড বিরতি।
+• Home/product cards/details একই customer-submitted star average ব্যবহার করে। পুরোনো admin media rating নতুন product rating-এ গণনা হয় না। নতুন customer review না থাকলে rating দেখাবে —।
+• Admin → Reviews-এর উপরে customer text/star reviews: Search, visible/hidden filter, pagination, Hide/Show ও confirmation সহ Delete। Admin গ্রাহকের star বা লেখা পরিবর্তন করে না।
+• Admin → Product Edit → Variant-এর ধরনে গ্রাম × পিস / ml × পিস আছে। যেমন ২৫০ গ্রাম × ২ পিস, ৫০০ গ্রাম × ২ পিস। প্রতিটির দাম, stock ও নিজস্ব image থাকবে। variant ID Cart/Checkout পর্যন্ত একই থাকে।
+• মূল প্যাক সংখ্যা ও Cart quantity আলাদা: ২৫০ গ্রাম × ২ পিস variant-এর Cart quantity ২ হলে মোট ৪টি প্যাক। Combination-এর দাম এক সেটের দাম।
+• Consumer app-এ Regular typography, বড় readable product/details text, হালকা border/shadow, restrained press motion ও brand-green shade। Admin-এর আগের cards/style বহাল।
+• বাংলা ১-এর জন্য আর পুরো line bold করা হয় না। Text-scanning mutation observer সরানো হয়েছে।
 
+যেভাবে আপলোড করবেন
 ১. ZIP Extract করুন।
-২. GitHub-এ একই path-এর দুটি ফাইল Replace করুন:
-   src/routes/admin.tsx
-   src/admin.css
-   পুরো src folder মুছবেন না।
-৩. Commit → Lovable Publish/Update করুন।
-৪. Admin page Ctrl+Shift+R দিয়ে refresh করুন।
+২. setup/PRODUCT-CUSTOMER-REVIEWS.sql খুলে সম্পূর্ণ copy করুন। Supabase SQL Editor → New Query → Paste → Run।
+   পুরোনো query বা table মুছবেন না। এটি নতুন customer review table ও role-protected functions যোগ করে।
+৩. GitHub repository-এর root-এ src folder-এর matching files Replace/Add করুন।
+   পুরো src folder মুছবেন না। নতুন ProductCustomerReviews.tsx ও AdminCustomerReviews.tsx-ও অবশ্যই Add হবে।
+৪. Commit → Lovable Publish/Update করুন। Admin/Product page Ctrl+Shift+R দিয়ে refresh করুন।
+৫. একটি customer account দিয়ে পণ্যে review দিন। Home/card/details-এর rating দেখুন।
+৬. Admin → Reviews থেকে Hide করলে rating থেকে বাদ পড়ে কি না দেখুন।
 
-এই পরিবর্তনে নতুন SQL লাগবে না। আগের Spin dashboard SQL চালানো থাকলে আবার চালাবেন না।
-আগের Category/Review/Spin package-এর অন্য component files আগের মতো রাখুন।
-Assistant আপনার GitHub বা live app-এ এই source নিজে publish করেনি।
-Build, TypeScript check ও mock-data browser/mobile checks pass করেছে।
+নতুন combination-এর ছবি দেবেন যেভাবে
+Admin → Products → Edit → Variant → গ্রাম × পিস বা ml × পিস।
+প্রতি প্যাকের পরিমাণ, পিস সংখ্যা, পুরো সেটের price/old price এবং সঠিক composition-এর transparent PNG দিন।
+প্রস্তাবিত PNG: ১:১, ১২০০×১২০০px; যেমন product-250g-2pcs.png / product-500g-2pcs.png।
+এক ছবিতে ঠিক সেই ওজনের সেই সংখ্যক আসল প্যাক থাকবে। নতুন combination-এর PNG ছাড়া Save হবে না।
+অন্য gram/ml packaging দিয়ে fallback করা হয়নি; configured combination-এর image ছাড়া order button disabled।
+কোনো নতুন size, price বা packaging নিজের থেকে তৈরি করা হয়নি।
+
+বাকি asset — Tatsam font
+Tatsam-এর আসল .woff2/.ttf ফাইল এই project-এ নেই। তাই সেটি ZIP-এ নেই।
+CSS-এ Bengali ১-এর জন্য local Tatsam face শনাক্ত করার ব্যবস্থা আছে। ডিভাইসে Tatsam না থাকলে বর্তমান Regular font ব্যবহার হবে।
+সঠিক licensed Tatsam Regular web/app font দিলে পরের patch-এ নির্দিষ্ট ১ glyph-এ embed করে চালু করা যাবে।
+অন্য কোনো font-কে Tatsam নামে দেওয়া হয়নি।
+
+যাচাই
+• Web build ও TypeScript check pass।
+• বিচ্ছিন্ন PostgreSQL test-এ migration দুবার চালানো, valid/invalid/guest review, rate limit,
+  average/count, private user ID, admin Hide/Show/Delete, unpublished product ও anon permissions পরীক্ষা pass।
+• Mock-data browser test-এ tabs, description/ingredients, reviews form, live refresh, ২৫০/৫০০g × ২ pcs image/price,
+  Cart ও Checkout matching image/price, Admin count editing/moderation ও mobile width pass।
+• Live customer data বা real order পরিবর্তন করে পরীক্ষা করা হয়নি। আপনার GitHub/Supabase/live app-এ assistant deploy করেনি।
+• এটি source update ZIP, APK নয়। Installed APK যদি local web bundle চালায়, এই source দিয়ে নতুন APK build লাগবে।

@@ -1,7 +1,14 @@
 import { Link } from "@tanstack/react-router";
 import { EditableIcon } from "@/lib/presentation";
 import { Minus, Plus, X } from "lucide-react";
-import { useStore, BDT, pick, productVariants, type Product } from "@/lib/store";
+import {
+  useStore,
+  BDT,
+  pick,
+  productVariants,
+  productVariantImage,
+  type Product,
+} from "@/lib/store";
 export function OrderItemRow({
   product,
   variantId,
@@ -22,20 +29,33 @@ export function OrderItemRow({
   offerId?: string | undefined;
 }) {
   const { lang } = useStore();
-  const destination=offerId?{to:"/offers" as const,search:{offer:offerId}}:{to:"/product/$id" as const,params:{id:product.id}};
+  const destination = offerId
+    ? { to: "/offers" as const, search: { offer: offerId } }
+    : { to: "/product/$id" as const, params: { id: product.id } };
   const bn = lang === "bn";
   const variants = productVariants(product);
-  const missingVariant = !!variantId && !variants.some(x => x.id === variantId);
-  const v = missingVariant ? undefined : variants.find((x) => x.id === variantId) ?? variants[0];
-  const available = !missingVariant && product.in_stock && v?.in_stock !== false;
+  const missingVariant = !!variantId && !variants.some((x) => x.id === variantId);
+  const v = missingVariant ? undefined : (variants.find((x) => x.id === variantId) ?? variants[0]);
+  const image = productVariantImage(product, v);
+  const available = !missingVariant && product.in_stock && v?.in_stock !== false && !!image;
   return (
     <article className="ecory-item-row relative flex items-center gap-2.5 rounded-xl border border-border/50 bg-white p-2.5 pr-8">
-      <Link {...destination} className="flex h-[58px] w-[58px] shrink-0 items-center justify-center rounded-lg border bg-white p-1">
-        {!missingVariant ? <img decoding="async"
-          alt={pick(product, "name", lang)}
-          src={v?.image || product.image}
-          className="h-full w-full object-contain"
-        /> : <span className="text-center text-[10px] text-muted-foreground">{bn ? "সাইজটি আর নেই" : "Size unavailable"}</span>}
+      <Link
+        {...destination}
+        className="flex h-[58px] w-[58px] shrink-0 items-center justify-center rounded-lg border bg-white p-1"
+      >
+        {!missingVariant ? (
+          <img
+            decoding="async"
+            alt={pick(product, "name", lang)}
+            src={image || undefined}
+            className="h-full w-full object-contain"
+          />
+        ) : (
+          <span className="text-center text-[10px] text-muted-foreground">
+            {bn ? "সাইজটি আর নেই" : "Size unavailable"}
+          </span>
+        )}
       </Link>
       <div className="min-w-0 flex-1">
         <h3 className="ecory-product-name pr-1 text-sm font-semibold leading-snug">
@@ -51,7 +71,11 @@ export function OrderItemRow({
               disabled={!onVariant}
               className="max-w-full rounded-md border-0 bg-white px-0 py-0.5 text-xs"
             >
-              {missingVariant && <option value="" disabled>{bn ? "আবার সাইজ নির্বাচন করুন" : "Select a size again"}</option>}
+              {missingVariant && (
+                <option value="" disabled>
+                  {bn ? "আবার সাইজ নির্বাচন করুন" : "Select a size again"}
+                </option>
+              )}
               {variants.map((x) => (
                 <option key={x.id} value={x.id} disabled={x.in_stock === false}>
                   {bn ? x.label_bn : x.label_en}
@@ -108,4 +132,3 @@ export function OrderItemRow({
     </article>
   );
 }
-

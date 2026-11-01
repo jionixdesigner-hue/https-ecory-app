@@ -1231,3 +1231,330 @@
     opacity: 1;
   }
 }
+
+/* Consumer refinement: quiet surfaces, readable regular typography and one
+   Bengali digit face. No text-node mutation or whole-line bolding. */
+@font-face {
+  font-family: "Ecory Bengali One Regular";
+  src: local("Tatsam Bengali Regular"), local("Tatsam Book"), local("Tatsam Bangla");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+09E7;
+}
+.ecory-consumer {
+  --ecory-one-font: "Ecory Bengali One Regular";
+  font-family: var(--ecory-one-font), var(--font-sans);
+  font-weight: 400;
+  color: #202820;
+}
+.ecory-consumer
+  :is(
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    p,
+    span,
+    strong,
+    b,
+    small,
+    a,
+    button,
+    label,
+    input,
+    textarea,
+    select,
+    del,
+    li,
+    dt,
+    dd,
+    legend,
+    time
+  ) {
+  font-family: var(--ecory-one-font), var(--font-sans);
+  font-weight: 400 !important;
+  font-synthesis: none;
+}
+.ecory-consumer .ecory-one-line,
+.ecory-consumer .ecory-one-line * {
+  font-weight: 400 !important;
+}
+.ecory-consumer main {
+  font-size: 15px;
+  line-height: 1.65;
+}
+.ecory-consumer main :is(.text-xs, .text-\[11px\]) {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.ecory-consumer main :is(.text-\[10px\], .text-\[9px\]) {
+  font-size: 12px;
+  line-height: 1.5;
+}
+.ecory-consumer .ecory-product-name {
+  font-size: 16px;
+  line-height: 1.45;
+}
+.ecory-consumer .ecory-price {
+  font-size: 19px;
+  color: #4b7728;
+}
+.ecory-consumer .ecory-detail-price {
+  font-size: 25px;
+}
+.ecory-consumer .ecory-detail-text {
+  font-size: 16px;
+  line-height: 1.85;
+  color: #293029;
+}
+.ecory-consumer .ecory-detail-heading {
+  font-size: 17px;
+}
+.ecory-consumer :is(.product-card, .ecory-item-row, .ecory-recommendation) {
+  border: 1px solid #e6eae2;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 3px 12px #253c1c06;
+}
+.ecory-consumer .ecory-item-row {
+  box-shadow: 0 2px 7px #253c1c04;
+}
+.ecory-consumer :is(.ecory-action-primary, .ecory-review-submit) {
+  background: linear-gradient(160deg, #719f38, #57892b);
+  border: 1px solid #638f30;
+  color: white;
+  box-shadow: 0 2px 5px #486f2114;
+}
+.ecory-consumer .ecory-action-secondary {
+  background: #eef5e5;
+  color: #355824;
+  border: 1px solid #d9e5cd;
+  box-shadow: none;
+}
+.ecory-consumer .ecory-variant-option {
+  border: 1px solid #dfe5d8;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: none;
+  min-height: 52px;
+  padding: 8px 5px;
+}
+.ecory-consumer .ecory-variant-option[aria-pressed="true"] {
+  background: #5e8f30;
+  border-color: #5e8f30;
+  color: #fff;
+  box-shadow: 0 2px 5px #446a1c12;
+}
+.ecory-consumer .ecory-variant-grid .ecory-variant-option[aria-pressed="true"]::after {
+  display: none;
+}
+.ecory-consumer .ecory-variant-option > span:first-child {
+  font-size: 13px;
+  line-height: 1.45;
+  white-space: normal;
+}
+.ecory-consumer .ecory-variant-option > span:last-child {
+  font-size: 15px;
+  line-height: 1.4;
+}
+.ecory-consumer :is(button, a[href], [role="button"]) {
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    opacity 150ms ease,
+    scale 150ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.ecory-consumer :is(button, a[href], [role="button"]):not(:disabled):active {
+  scale: 0.985;
+  transform: none;
+}
+.ecory-consumer :is(button, input, textarea, select, a):focus-visible {
+  outline: 2px solid #5e8f30;
+  outline-offset: 3px;
+}
+.ecory-consumer .ecory-review-button {
+  background: #f0f6e8;
+  color: #3e6528;
+  border: 1px solid #d5e3c8;
+  box-shadow: none;
+}
+.ecory-product-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background: #f0f2ed;
+  border: 1px solid #e7eae3;
+  border-radius: 14px;
+  padding: 5px;
+  margin: 22px 0 18px;
+  scroll-margin-top: 14px;
+}
+.ecory-product-tabs button {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border-radius: 10px;
+  font-size: 16px;
+  background: transparent;
+  color: #424b40;
+}
+.ecory-product-tabs button[aria-selected="true"] {
+  background: #608e34;
+  color: #fff;
+  box-shadow: 0 2px 7px #35551a16;
+}
+.ecory-consumer [role="tabpanel"][hidden] {
+  display: none;
+}
+.ecory-trust-badges {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 24px;
+}
+.ecory-trust-badge {
+  border: 1px solid #e3e8dc;
+  border-radius: 11px;
+  padding: 11px 5px;
+  background: #f9fbf5;
+  min-height: 79px;
+}
+.ecory-customer-reviews > h3,
+.ecory-write-review h3 {
+  font-size: 20px;
+  margin: 15px 0;
+}
+.ecory-customer-reviews > p {
+  font-size: 14px;
+  margin: 15px 0;
+}
+.ecory-text-review {
+  border-bottom: 1px solid #e1e5dc;
+  padding: 20px 0;
+}
+.ecory-review-author {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.ecory-review-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #e5efda;
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: #3b5e27;
+  font-size: 19px;
+}
+.ecory-review-author p {
+  font-size: 16px;
+}
+.ecory-review-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+.ecory-review-meta time {
+  font-size: 12px;
+  color: #576052;
+}
+.ecory-stars {
+  display: flex;
+  gap: 2px;
+  color: #e0a32e;
+}
+.ecory-review-copy {
+  font-size: 16px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-top: 13px;
+}
+.ecory-write-review {
+  margin-top: 24px;
+}
+.ecory-write-review fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.ecory-write-review label {
+  display: block;
+  font-size: 14px;
+  margin: 15px 0;
+}
+.ecory-write-review :is(input, textarea) {
+  width: 100%;
+  display: block;
+  margin-top: 8px;
+  border: 1px solid #e2e6dd;
+  border-radius: 12px;
+  background: #f2f4ee;
+  padding: 13px 14px;
+  font-size: 16px;
+  color: #202820;
+}
+.ecory-write-review textarea {
+  min-height: 135px;
+  resize: vertical;
+}
+.ecory-rating-input {
+  display: flex;
+  gap: 7px;
+  margin: 8px 0 15px;
+}
+.ecory-rating-input button {
+  padding: 5px;
+  background: transparent;
+  color: #b2b7ad;
+}
+.ecory-rating-input button:has(svg[fill="currentColor"]) {
+  color: #dea22c;
+}
+.ecory-review-submit {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 11px 20px;
+  border-radius: 25px;
+  font-size: 15px;
+}
+.ecory-review-submit:disabled {
+  opacity: 0.55;
+}
+.ecory-review-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 15px 0;
+}
+.ecory-review-pagination button {
+  padding: 7px 12px;
+  border: 1px solid #dce4d3;
+  border-radius: 8px;
+}
+.ecory-review-pagination button:disabled {
+  opacity: 0.4;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ecory-consumer :is(button, a[href], [role="button"]) {
+    transition: none;
+  }
+  .ecory-consumer :is(button, a[href], [role="button"]):active {
+    scale: 1;
+  }
+}

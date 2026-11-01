@@ -2422,3 +2422,33 @@ body[data-ecory-admin] [role="dialog"] {
     padding: 10px;
   }
 }
+.admin-customer-review-section {
+  padding: 20px;
+  border: 1px solid #dfe7d9;
+  border-radius: 17px;
+  background: #ffffffcf;
+  margin-bottom: 25px;
+}
+.admin-customer-review-section > h3 {
+  font-size: 18px;
+  font-weight: 600;
+}
+.admin-customer-review-section > p {
+  font-size: 12px;
+  margin: 8px 0 15px;
+}
+.admin-customer-review-section form {
+  margin: 15px 0;
+}
+.admin-customer-review-section input {
+  min-width: 0;
+  flex: 1;
+}
+.admin-customer-review-section .admin-spin-person-card p {
+  margin: 8px 0;
+}
+.admin-customer-review-section time {
+  font-size: 11px;
+  display: block;
+  margin-bottom: 14px;
+}

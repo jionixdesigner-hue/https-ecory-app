@@ -1,3 +1,4 @@
+import { AdminCustomerReviews } from "@/components/AdminCustomerReviews";
 import { AdminTranslation } from "@/components/AdminTranslation";
 import { AdminCollectionStats } from "@/components/AdminCollectionStats";
 import { AdminEditor, rememberAdminEditor } from "@/components/AdminEditor";
@@ -932,7 +933,9 @@ function useInvalidate() {
 /* ---------------- products ---------------- */
 type Variant = {
   id: string;
-  kind: "pack" | "gram" | "ml" | "other";
+  kind: "pack" | "gram" | "ml" | "other" | "gram_pack" | "ml_pack";
+  unit_size?: number;
+  pack_count?: number;
   label_bn: string;
   label_en: string;
   sku: string;
@@ -1258,6 +1261,20 @@ function ProductEditor({ initial, all, onDone }: { initial: Row; all: Row[]; onD
     if (!Number.isInteger(price) || price <= 0) return "সঠিক দাম দিন (৳, পূর্ণ সংখ্যা)";
     if (old != null && old <= price) return "আগের/নিয়মিত দাম বিক্রয়মূল্যের চেয়ে বেশি হতে হবে";
     for (const x of variants) {
+      if (x.kind === "gram_pack" || x.kind === "ml_pack") {
+        if (
+          !Number.isFinite(x.unit_size) ||
+          !x.unit_size ||
+          x.unit_size <= 0 ||
+          !Number.isInteger(x.pack_count) ||
+          !x.pack_count ||
+          x.pack_count < 1 ||
+          x.pack_count > 20
+        )
+          return "ওজন/পরিমাণ ও পিস সংখ্যা ঠিকভাবে দিন";
+        if (!x.image?.trim())
+          return `"${x.label_bn}" এর সঠিক প্যাকেজিংয়ের PNG composition আপলোড করুন`;
+      }
       if (!x.label_bn.trim()) return "প্রতিটি ভ্যারিয়েন্টের বাংলা নাম দিন";
       if (!Number.isInteger(x.price) || x.price <= 0) return `"${x.label_bn}" এর দাম ঠিক করুন`;
       if (x.old_price != null && x.old_price <= x.price)
@@ -1553,13 +1570,83 @@ function ProductEditor({ initial, all, onDone }: { initial: Row; all: Row[]; onD
                     <select
                       className={input}
                       value={x.kind ?? "pack"}
-                      onChange={(e) => up({ kind: e.target.value as Variant["kind"] })}
+                      onChange={(e) => {
+                        const kind = e.target.value as Variant["kind"];
+                        if (kind === "gram_pack" || kind === "ml_pack") {
+                          const size = x.unit_size || 0,
+                            count = x.pack_count || 1;
+                          up({
+                            kind,
+                            unit_size: size,
+                            pack_count: count,
+                            label_bn: `${size.toLocaleString("bn-BD")} ${kind === "gram_pack" ? "গ্রাম" : "ml"} × ${count.toLocaleString("bn-BD")} পিস`,
+                            label_en: `${size} ${kind === "gram_pack" ? "g" : "ml"} × ${count} pcs`,
+                          });
+                        } else up({ kind });
+                      }}
                     >
                       <option value="pack">প্যাক/পিস</option>
                       <option value="gram">গ্রাম</option>
                       <option value="ml">ml</option>
+                      <option value="gram_pack">গ্রাম × পিস</option>
+                      <option value="ml_pack">ml × পিস</option>
                       <option value="other">অন্যান্য</option>
                     </select>
+                    {(x.kind === "gram_pack" || x.kind === "ml_pack") && (
+                      <div className="grid grid-cols-2 gap-2 sm:col-span-4">
+                        <Field
+                          label={
+                            x.kind === "gram_pack"
+                              ? "প্রতি প্যাকের ওজন (গ্রাম)"
+                              : "প্রতি বোতলের পরিমাণ (ml)"
+                          }
+                        >
+                          <input
+                            className={input}
+                            type="number"
+                            min="0.01"
+                            step="any"
+                            aria-label="প্রতি প্যাকের পরিমাণ"
+                            value={x.unit_size || ""}
+                            onChange={(e) => {
+                              const size = Number(e.target.value);
+                              const count = x.pack_count || 1;
+                              const unit = x.kind === "gram_pack" ? "গ্রাম" : "ml";
+                              up({
+                                unit_size: size,
+                                pack_count: count,
+                                label_bn: `${size.toLocaleString("bn-BD")} ${unit} × ${count.toLocaleString("bn-BD")} পিস`,
+                                label_en: `${size} ${x.kind === "gram_pack" ? "g" : "ml"} × ${count} pcs`,
+                              });
+                            }}
+                          />
+                        </Field>
+                        <Field label="প্যাক / পিস সংখ্যা">
+                          <input
+                            className={input}
+                            type="number"
+                            min="1"
+                            max="20"
+                            step="1"
+                            aria-label="প্যাকের পিস সংখ্যা"
+                            value={x.pack_count || ""}
+                            onChange={(e) => {
+                              const count = Number(e.target.value);
+                              const size = x.unit_size || 0;
+                              up({
+                                pack_count: count,
+                                label_bn: `${size.toLocaleString("bn-BD")} ${x.kind === "gram_pack" ? "গ্রাম" : "ml"} × ${count.toLocaleString("bn-BD")} পিস`,
+                                label_en: `${size} ${x.kind === "gram_pack" ? "g" : "ml"} × ${count} pcs`,
+                              });
+                            }}
+                          />
+                        </Field>
+                        <p className="text-xs sm:col-span-2">
+                          এই combination-এর নিজস্ব PNG দিন: যেমন ২৫০ গ্রাম × ২ পিস। ছবিতে একই ওজনের
+                          ঠিক সেই সংখ্যক প্যাক থাকবে। দামটি পুরো combination-এর।
+                        </p>
+                      </div>
+                    )}
                     <input
                       data-admin-translation-field={"label_bn"}
                       className={input}
@@ -3070,6 +3157,8 @@ function Crud({ table }: { table: CT }) {
             : {};
   return (
     <div className="space-y-2">
+      {table === "reviews" && <AdminCustomerReviews />}
+      {table === "reviews" && <h3 className="text-lg font-semibold">ছবি ও ভিডিও রিভিউ</h3>}
       {postTabs}
       {isLoading && <p>লোড হচ্ছে…</p>}
       {isError && (

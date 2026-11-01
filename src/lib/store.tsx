@@ -97,6 +97,9 @@ export const CATEGORIES = [
 ] as const;
 
 export type ProductVariant = {
+  kind?: "pack" | "gram" | "ml" | "other" | "gram_pack" | "ml_pack";
+  unit_size?: number;
+  pack_count?: number;
   id: string;
   label_bn: string;
   label_en: string;
@@ -290,6 +293,13 @@ export function pick<T extends Record<string, unknown>>(row: T, field: string, l
 }
 
 export const BDT = (n: number) => `৳ ${n.toLocaleString("bn-BD")}`;
+
+/** A size × count combination must use its own supplied packaging composition. */
+export function productVariantImage(product: Product, variant?: ProductVariant): string {
+  if (variant?.image) return variant.image;
+  if (variant?.kind === "gram_pack" || variant?.kind === "ml_pack") return "";
+  return product.image;
+}
 
 export function productVariants(product: Product): ProductVariant[] {
   if (!Array.isArray(product.variants)) return [];
