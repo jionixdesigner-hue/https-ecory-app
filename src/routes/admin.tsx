@@ -32,6 +32,7 @@ import {
   Trash2,
   LayoutDashboard,
   Package,
+  PencilLine,
   Grid2X2,
   PanelsTopLeft,
   ShoppingBag,
@@ -823,15 +824,17 @@ function SortList<T extends { id: string }>({
   render,
   onReorder,
   allowDrag = true,
+  layout = "list",
 }: {
   items: T[];
   render: (t: T) => ReactNode;
   onReorder: (items: T[]) => void;
   allowDrag?: boolean;
+  layout?: "list" | "cards";
 }) {
   const [dragI, setDragI] = useState<number | null>(null);
   return (
-    <div className="space-y-2">
+    <div className={layout === "cards" ? "admin-product-grid" : "space-y-2"}>
       {items.map((it, i) => (
         <div
           key={it.id}
@@ -860,7 +863,7 @@ function SortList<T extends { id: string }>({
             setDragI(null);
             onReorder(a);
           }}
-          className="admin-sort-row flex items-center gap-2 rounded-2xl bg-card p-2 shadow-pill"
+          className={`admin-sort-row flex items-center gap-2 rounded-2xl bg-card p-2 shadow-pill${layout === "cards" ? " admin-product-grid-card" : ""}`}
         >
           {allowDrag && (
             <span
@@ -966,6 +969,23 @@ function useAdminCategories() {
   });
 }
 
+function AdminProductMedia({ src, name }: { src: string; name: string }) {
+  const [broken, setBroken] = useState(false);
+  useEffect(() => setBroken(false), [src]);
+  return (
+    <div className="admin-product-card-media">
+      {src && !broken ? (
+        <img src={src} alt={name} loading="lazy" decoding="async" onError={() => setBroken(true)} />
+      ) : (
+        <div className="admin-product-no-image">
+          <Package size={36} strokeWidth={1.25} />
+          <span>ছবি দেওয়া নেই</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Products() {
   const { data = [], refetch, isPending, isError } = useAdminProducts();
   const [edit, setEdit] = useState<Row | null>(null);
@@ -1048,45 +1068,104 @@ function Products() {
           ))}
         </select>
       </div>
-      <p className="text-xs text-muted-foreground">
-        টেনে বা তীর চিহ্ন দিয়ে সাজান — এই ক্রমেই হোম, সব প্রোডাক্ট ও ক্যাটাগরি পেজে দেখাবে।
-      </p>
+      <div className="admin-catalog-heading">
+        <div>
+          <h3>প্রোডাক্ট ক্যাটালগ</h3>
+          <p>
+            {list.length.toLocaleString("bn-BD")} টি পণ্য দেখাচ্ছে · ছবির নিচে তথ্য ও সম্পাদনার
+            সুবিধা
+          </p>
+        </div>
+        <span>Grip বা ↑/↓ দিয়ে ক্রম সাজান</span>
+      </div>
+      {isPending && (
+        <div className="admin-loading" role="status">
+          পণ্য লোড হচ্ছে…
+        </div>
+      )}
+      {isError && (
+        <div className="admin-report-error" role="alert">
+          পণ্য পাওয়া যায়নি। <button onClick={() => void refetch()}>আবার চেষ্টা করুন</button>
+        </div>
+      )}
+      {!isPending && !isError && !list.length && (
+        <div className="admin-product-empty">
+          <Package size={32} />
+          <h4>কোনো পণ্য পাওয়া যায়নি</h4>
+          <p>অন্য নাম বা status দিয়ে খুঁজুন, অথবা নতুন পণ্য যোগ করুন।</p>
+        </div>
+      )}
       <SortList
+        layout="cards"
         items={list}
         onReorder={async (a) => {
-          await saveOrder("products", a);
+          const visibleIds = new Set(list.map((p) => p.id));
+          let index = 0;
+          const ordered = data.map((p) => (visibleIds.has(p.id) ? a[index++]! : p));
+          await saveOrder("products", ordered);
           refetch();
           inv("products");
         }}
-        render={(p) => (
-          <div className="flex items-center gap-3">
-            <img
-              src={p.image}
-              alt=""
-              className="h-12 w-12 rounded-xl bg-[#ECEDE9] object-contain"
-            />
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-bold">{p.name_bn}</p>
-              <p className="text-xs text-muted-foreground">
-                {BDT(p.price)} · {STATUS_LABEL[p.status] ?? p.status}
-                {p.featured ? " · ফিচার্ড" : ""}
-                {!p.in_stock ? " · স্টক নেই" : ""}
-              </p>
-            </div>
-            <button
-              onClick={() => setEdit(p as Row)}
-              className="admin-edit-button text-sm font-semibold underline"
-            >
-              এডিট
-            </button>
-            <button
-              onClick={() => void removeProduct(p.id, p.name_bn)}
-              className="admin-delete-button text-sm text-destructive underline"
-            >
-              মুছুন
-            </button>
-          </div>
-        )}
+        render={(p) => {
+          const summary = str((p as Row)["purpose_bn"] || (p as Row)["short_bn"])
+            .replace(/<[^>]*>/g, " ")
+            .replace(/\s+/g, " ")
+            .trim();
+          const variants = Array.isArray(p.variants) ? p.variants.length : 0;
+          return (
+            <article className="admin-product-card-content">
+              <div className="admin-product-card-badges">
+                <span className="admin-product-status" data-status={p.status}>
+                  {STATUS_LABEL[p.status] ?? p.status}
+                </span>
+                {p.featured && (
+                  <span className="admin-product-featured">
+                    <Star size={10} />
+                    ফিচার্ড
+                  </span>
+                )}
+              </div>
+              <AdminProductMedia src={p.image || ""} name={p.name_bn || p.name_en || "পণ্য"} />
+              <div className="admin-product-card-info">
+                <h4 title={p.name_bn || p.name_en}>{p.name_bn || p.name_en || "নাম দেওয়া হয়নি"}</h4>
+                <p className="admin-product-card-summary" title={summary}>
+                  {summary || "সংক্ষিপ্ত বিবরণ যোগ করুন"}
+                </p>
+                <div className="admin-product-card-price">
+                  <strong>{BDT(p.price)}</strong>
+                  {p.old_price != null && p.old_price > p.price && <del>{BDT(p.old_price)}</del>}
+                </div>
+                <div className="admin-product-card-meta">
+                  <span className={p.in_stock ? "is-stock" : "is-out"}>
+                    <i />
+                    {p.in_stock ? "স্টকে আছে" : "স্টক নেই"}
+                  </span>
+                  <span>
+                    {variants ? `${variants.toLocaleString("bn-BD")} ভ্যারিয়েন্ট` : "একক পণ্য"}
+                  </span>
+                </div>
+              </div>
+              <div className="admin-product-card-actions">
+                <button
+                  type="button"
+                  onClick={() => setEdit(p as Row)}
+                  className="admin-edit-button"
+                >
+                  <PencilLine size={14} />
+                  এডিট
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void removeProduct(p.id, p.name_bn)}
+                  className="admin-delete-button"
+                >
+                  <Trash2 size={14} />
+                  মুছুন
+                </button>
+              </div>
+            </article>
+          );
+        }}
       />
     </div>
   );
