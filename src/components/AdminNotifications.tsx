@@ -350,6 +350,7 @@ function NotificationEditor({
               }
               {slot && k.startsWith("body") ? (
                 <textarea
+                  data-admin-translation-field={typeof k === "string" ? k : undefined}
                   className={`${input} min-h-32 resize-y`}
                   rows={5}
                   maxLength={1500}
@@ -363,6 +364,7 @@ function NotificationEditor({
                 />
               ) : (
                 <input
+                  data-admin-translation-field={typeof k === "string" ? k : undefined}
                   className={input}
                   maxLength={k === "link" ? 2048 : k.startsWith("body") ? 1500 : 200}
                   value={f[k]}
@@ -410,6 +412,7 @@ function NotificationEditor({
             <label key={k} className="text-sm">
               {k === "starts_at" ? "পাঠানোর তারিখ ও সময় (বাংলাদেশ)" : "শেষের সময় (ঐচ্ছিক)"}
               <input
+                data-admin-translation-field={typeof k === "string" ? k : undefined}
                 type="datetime-local"
                 className={input}
                 value={f[k]}

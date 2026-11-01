@@ -137,6 +137,7 @@ export function AdminAppMenus({ section }: { section?: "nav_items" | "profile_it
             <label className="text-xs">
               বাংলা নাম
               <input
+                data-admin-translation-field={"bn"}
                 disabled={busy}
                 value={x.bn}
                 onChange={(e) => update(i, { bn: e.target.value })}
@@ -146,6 +147,7 @@ export function AdminAppMenus({ section }: { section?: "nav_items" | "profile_it
             <label className="text-xs">
               English name
               <input
+                data-admin-translation-field={"en"}
                 disabled={busy}
                 value={x.en}
                 onChange={(e) => update(i, { en: e.target.value })}

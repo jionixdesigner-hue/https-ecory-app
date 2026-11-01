@@ -172,6 +172,7 @@ export function AdminPromoCodes() {
               <label key={key} className="text-sm">
                 {label}
                 <input
+                  data-admin-translation-field={typeof key === "string" ? key : undefined}
                   type="number"
                   min={key === "min_subtotal" ? 0 : 1}
                   className={input}

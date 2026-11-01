@@ -48,6 +48,22 @@ export function AdminDoctorBookings() {
     },
   });
   const data = result?.rows || [];
+  const stats = useQuery({
+    queryKey: ["admin-booking-metrics"],
+    refetchInterval: 60000,
+    queryFn: async () => {
+      const values = await Promise.all(
+        ["all", "pending", "confirmed", "cancelled"].map(async (status) => {
+          let query = uiClient.from("doctor_bookings").select("id", { count: "exact", head: true });
+          if (status !== "all") query = query.eq("status", status);
+          const result = await query;
+          if (result.error) throw result.error;
+          return result.count ?? 0;
+        }),
+      );
+      return values;
+    },
+  });
   async function save(e: React.FormEvent<HTMLFormElement>, id: string) {
     e.preventDefault();
     if (busy) return;
@@ -73,6 +89,7 @@ export function AdminDoctorBookings() {
         .select("id");
       if (r.error || !r.data?.length) throw Error(r.error?.message || "সেভ হয়নি");
       await qc.invalidateQueries({ queryKey: ["admin-doctor-bookings"] });
+      await qc.invalidateQueries({ queryKey: ["admin-booking-metrics"] });
       await qc.invalidateQueries({ queryKey: ["doctor-booking", id] });
       toast.success("Booking সেভ হয়েছে। SMS চালু থাকলে queue থেকে পাঠানো হবে।");
       void uiClient.functions.invoke("customer-sms", { body: {} });
@@ -86,6 +103,18 @@ export function AdminDoctorBookings() {
   return (
     <section className="mt-6 space-y-3">
       <h3 className="font-semibold">Doctor booking / Serial ও Schedule</h3>
+      {stats.data && (
+        <div className="admin-mini-stats">
+          {["মোট বুকিং", "অপেক্ষমাণ", "নিশ্চিত", "বাতিল"].map((label, i) => (
+            <div key={label}>
+              <div>
+                <span>{label}</span>
+                <strong>{stats.data[i]?.toLocaleString("bn-BD")}</strong>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
       {isLoading && <p>Loading…</p>}
       {error && <p>Booking লোড হয়নি। SQL update পরীক্ষা করুন।</p>}
       <div className="flex items-center gap-3 text-sm">

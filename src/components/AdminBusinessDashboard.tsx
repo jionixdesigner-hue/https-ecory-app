@@ -1,3 +1,4 @@
+import { AdminReportOverview } from "./AdminReportOverview";
 import { useState } from "react";
 import { useQuery } from "@/lib/query";
 import { uiClient } from "@/lib/presentation";
@@ -59,7 +60,7 @@ const shift = (date: string, days: number) => {
   d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString().slice(0, 10);
 };
-export function AdminBusinessDashboard() {
+export function AdminBusinessDashboard({ overview = false }: { overview?: boolean }) {
   const [period, setPeriod] = useState("month"),
     [from, setFrom] = useState(() => today().slice(0, 8) + "01"),
     [to, setTo] = useState(today);
@@ -173,6 +174,41 @@ export function AdminBusinessDashboard() {
         },
       ]
     : [];
+  if (overview)
+    return (
+      <section className="admin-dashboard-overview">
+        <div className="admin-overview-toolbar">
+          <div>
+            <h3>স্টোর পারফরম্যান্স</h3>
+            <p>অর্ডার তৈরি হওয়ার তারিখ · বাংলাদেশ সময়</p>
+          </div>
+          <select
+            aria-label="হিসাবের সময়সীমা"
+            value={period}
+            onChange={(e) => preset(e.target.value)}
+          >
+            <option value="today">আজ</option>
+            <option value="week">গত ৭ দিন</option>
+            <option value="month">এই মাস</option>
+            <option value="all">সব সময়</option>
+          </select>
+        </div>
+        {q.isPending ? (
+          <div className="admin-loading" role="status">
+            ব্যবসার হিসাব লোড হচ্ছে…
+          </div>
+        ) : q.isError ? (
+          <div className="admin-report-error" role="alert">
+            হিসাব পাওয়া যায়নি। <button onClick={() => void q.refetch()}>আবার চেষ্টা করুন</button>
+          </div>
+        ) : (
+          r && <AdminReportOverview report={r} />
+        )}
+        <p className="admin-report-note">
+          এটি অর্ডারের হিসাব; লাভ বা ব্যাংকে জমা হওয়া টাকার হিসাব নয়।
+        </p>
+      </section>
+    );
   return (
     <section className="mb-6 space-y-5 rounded-3xl border border-primary/15 bg-white p-4 shadow-sm sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -258,6 +294,7 @@ export function AdminBusinessDashboard() {
         </div>
       ) : s && r ? (
         <>
+          <AdminReportOverview report={r} />
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {cards.map((c) => (
               <div

@@ -141,6 +141,7 @@ export function AdminPresentation() {
             <label className="mt-2 block text-xs">
               বাংলা Text
               <input
+                data-admin-translation-field={"bn"}
                 className={control}
                 value={v.shortcuts[key]?.bn || ""}
                 placeholder={bn}
@@ -162,6 +163,7 @@ export function AdminPresentation() {
             <label className="mt-2 block text-xs">
               English Text
               <input
+                data-admin-translation-field={"en"}
                 className={control}
                 value={v.shortcuts[key]?.en || ""}
                 placeholder={en}
@@ -223,6 +225,7 @@ export function AdminPresentation() {
           <label key={language} className="block text-sm">
             {language === "bn" ? "সম্পূর্ণ তথ্য (বাংলা)" : "Full company information (English)"}
             <textarea
+              data-admin-translation-field={typeof language === "string" ? language : undefined}
               rows={7}
               className={control}
               value={v.shortcuts["about"]?.[language] || ""}
@@ -247,6 +250,7 @@ export function AdminPresentation() {
         <label className="block text-sm">
           IMO থেকে পাওয়া Contact / Global Call link
           <input
+            data-admin-translation-field={"en"}
             className={control}
             value={v.shortcuts["imo_link"]?.en || ""}
             placeholder="https://...imo.im/..."
@@ -270,6 +274,7 @@ export function AdminPresentation() {
             <label key={f.key} className="text-sm">
               {f.label}: {v.fonts[f.key] || f.value}px
               <input
+                data-admin-translation-field={typeof f.key === "string" ? f.key : undefined}
                 type="range"
                 className="mt-2 w-full"
                 min={f.min}
@@ -427,6 +432,7 @@ export function OfferLinkEditor() {
       <label className="block text-sm">
         অফারের লেখা (বাংলা)
         <textarea
+          data-admin-translation-field={"bn"}
           className="mt-1 w-full rounded-lg border p-2"
           value={v.bn}
           onChange={(e) => set({ ...v, bn: e.target.value })}
@@ -435,6 +441,7 @@ export function OfferLinkEditor() {
       <label className="block text-sm">
         Offer message (English)
         <textarea
+          data-admin-translation-field={"en"}
           className="mt-1 w-full rounded-lg border p-2"
           value={v.en}
           onChange={(e) => set({ ...v, en: e.target.value })}

@@ -1,3 +1,5 @@
+import { AdminTranslation } from "@/components/AdminTranslation";
+import { AdminCollectionStats } from "@/components/AdminCollectionStats";
 import { AdminEditor, rememberAdminEditor } from "@/components/AdminEditor";
 import { DataConnectionNotice } from "@/components/DataConnectionNotice";
 import { handleAppBack, useAppBack } from "@/lib/app-back";
@@ -390,6 +392,7 @@ function Panel({ email }: { email: string }) {
       <div className="admin-frame">
         <AdminUiNames showControls={tab === "branding"} />
         <DataConnectionNotice admin />
+        <AdminTranslation />
         {tab !== "dash" && (
           <button
             type="button"
@@ -542,6 +545,7 @@ function Dashboard({ go }: { go: (t: Tab) => void }) {
           .select("id", { count: "exact", head: true })
           .eq("status", "pending"),
       ]);
+      if (p.error || o.error || pending.error) throw p.error || o.error || pending.error;
       return { products: p.count ?? 0, orders: o.count ?? 0, pending: pending.count ?? 0 };
     },
   });
@@ -558,17 +562,20 @@ function Dashboard({ go }: { go: (t: Tab) => void }) {
     ["settings", "সেটিংস", "যোগাযোগ, ডেলিভারি, পেমেন্ট"],
   ];
   return (
-    <div className="grid gap-3 sm:grid-cols-3">
-      {cards.map(([t, l, s]) => (
-        <button
-          key={t}
-          onClick={() => go(t)}
-          className="rounded-3xl bg-card p-5 text-left shadow-pill transition hover:-translate-y-0.5"
-        >
-          <p className="text-lg font-extrabold">{l}</p>
-          <p className="mt-1 text-sm text-muted-foreground">{s}</p>
-        </button>
-      ))}
+    <div className="space-y-6">
+      <AdminBusinessDashboard overview />
+      <div className="admin-quick-grid">
+        {cards.map(([t, l, s]) => (
+          <button
+            key={t}
+            onClick={() => go(t)}
+            className="rounded-3xl bg-card p-5 text-left shadow-pill transition hover:-translate-y-0.5"
+          >
+            <p className="text-lg font-extrabold">{l}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{s}</p>
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
@@ -589,6 +596,7 @@ function Text({
   type = "text",
   ph,
   rows = 2,
+  translationKey,
 }: {
   v: unknown;
   on: (s: string) => void;
@@ -596,9 +604,11 @@ function Text({
   type?: string;
   ph?: string | undefined;
   rows?: number;
+  translationKey?: string | undefined;
 }) {
   return area ? (
     <textarea
+      data-admin-translation-field={translationKey}
       rows={rows}
       className={input}
       value={str(v)}
@@ -607,6 +617,7 @@ function Text({
     />
   ) : (
     <input
+      data-admin-translation-field={translationKey}
       type={type}
       className={input}
       value={str(v)}
@@ -887,7 +898,7 @@ function useAdminCategories() {
 }
 
 function Products() {
-  const { data = [], refetch } = useAdminProducts();
+  const { data = [], refetch, isPending, isError } = useAdminProducts();
   const [edit, setEdit] = useState<Row | null>(null);
   const [filter, setFilter] = useState("all");
   const [q, setQ] = useState("");
@@ -926,6 +937,7 @@ function Products() {
   );
   return (
     <div className="space-y-3">
+      {!isPending && !isError && <AdminCollectionStats items={data} kind="products" />}
       <div className="flex flex-wrap gap-2">
         <button
           onClick={() =>
@@ -1110,16 +1122,26 @@ function ProductEditor({ initial, all, onDone }: { initial: Row; all: Row[]; onD
             </select>
           </Field>
           <Field label="নাম (বাংলা) *">
-            <Text v={v["name_bn"]} on={(s) => set("name_bn", s)} />
+            <Text translationKey={"name_bn"} v={v["name_bn"]} on={(s) => set("name_bn", s)} />
           </Field>
           <Field label="Name (English)">
-            <Text v={v["name_en"]} on={(s) => set("name_en", s)} />
+            <Text translationKey={"name_en"} v={v["name_en"]} on={(s) => set("name_en", s)} />
           </Field>
           <Field label="নামের পাশে ছোট ব্যবহার (বাংলা)">
-            <Text v={v["purpose_bn"]} on={(s) => set("purpose_bn", s)} ph="যেমন: হজমের যত্ন" />
+            <Text
+              translationKey={"purpose_bn"}
+              v={v["purpose_bn"]}
+              on={(s) => set("purpose_bn", s)}
+              ph="যেমন: হজমের যত্ন"
+            />
           </Field>
           <Field label="Short use (English)">
-            <Text v={v["purpose_en"]} on={(s) => set("purpose_en", s)} ph="e.g. Digestive care" />
+            <Text
+              translationKey={"purpose_en"}
+              v={v["purpose_en"]}
+              on={(s) => set("purpose_en", s)}
+              ph="e.g. Digestive care"
+            />
           </Field>
           <label className="flex items-center gap-2 text-sm sm:col-span-2">
             <input
@@ -1142,13 +1164,18 @@ function ProductEditor({ initial, all, onDone }: { initial: Row; all: Row[]; onD
           )}
           <Field label="অফার লেখা">
             <Text
+              translationKey={"offer_text_bn"}
               v={v["offer_text_bn"]}
               on={(s) => set("offer_text_bn", s)}
               ph="যেমন: ৩টি নিলে ফ্রি ডেলিভারি"
             />
           </Field>
           <Field label="Offer text (English)">
-            <Text v={v["offer_text_en"]} on={(s) => set("offer_text_en", s)} />
+            <Text
+              translationKey={"offer_text_en"}
+              v={v["offer_text_en"]}
+              on={(s) => set("offer_text_en", s)}
+            />
           </Field>
           <Field label="SKU">
             <Text v={v["sku"]} on={(s) => set("sku", s)} />
@@ -1170,7 +1197,12 @@ function ProductEditor({ initial, all, onDone }: { initial: Row; all: Row[]; onD
             ফিচার্ড
           </label>
           <Field label="সংক্ষিপ্ত বিবরণ (বাংলা)" wide>
-            <Text area v={v["short_bn"]} on={(s) => set("short_bn", s)} />
+            <Text
+              translationKey={"short_bn"}
+              area
+              v={v["short_bn"]}
+              on={(s) => set("short_bn", s)}
+            />
           </Field>
           {(
             [
@@ -1182,10 +1214,20 @@ function ProductEditor({ initial, all, onDone }: { initial: Row; all: Row[]; onD
             ] as const
           ).flatMap(([k, l]) => [
             <Field key={`${k}_bn`} label={`${l} (বাংলা)`}>
-              <Text area v={v[`${k}_bn`]} on={(s) => set(`${k}_bn`, s)} />
+              <Text
+                translationKey={typeof `${k}_bn` === "string" ? `${k}_bn` : undefined}
+                area
+                v={v[`${k}_bn`]}
+                on={(s) => set(`${k}_bn`, s)}
+              />
             </Field>,
             <Field key={`${k}_en`} label={`${l} (English)`}>
-              <Text area v={v[`${k}_en`]} on={(s) => set(`${k}_en`, s)} />
+              <Text
+                translationKey={typeof `${k}_en` === "string" ? `${k}_en` : undefined}
+                area
+                v={v[`${k}_en`]}
+                on={(s) => set(`${k}_en`, s)}
+              />
             </Field>,
           ])}
 
@@ -1291,12 +1333,14 @@ function ProductEditor({ initial, all, onDone }: { initial: Row; all: Row[]; onD
                       <option value="other">অন্যান্য</option>
                     </select>
                     <input
+                      data-admin-translation-field={"label_bn"}
                       className={input}
                       placeholder="নাম (বাংলা)"
                       value={x.label_bn}
                       onChange={(e) => up({ label_bn: e.target.value })}
                     />
                     <input
+                      data-admin-translation-field={"label_en"}
                       className={input}
                       placeholder="Label (EN)"
                       value={x.label_en}
@@ -1479,7 +1523,7 @@ function ProductEditor({ initial, all, onDone }: { initial: Row; all: Row[]; onD
 
 /* ---------------- categories ---------------- */
 function Categories() {
-  const { data = [], refetch } = useAdminCategories();
+  const { data = [], refetch, isPending, isError } = useAdminCategories();
   const [draft, setDraft] = useState<Row | null>(null);
   const inv = useInvalidate();
   const save = async () => {
@@ -1530,10 +1574,18 @@ function Categories() {
             দেখাবে
           </label>
           <Field label="নাম (বাংলা)">
-            <Text v={draft["name_bn"]} on={(s) => setDraft({ ...draft, name_bn: s })} />
+            <Text
+              translationKey={"name_bn"}
+              v={draft["name_bn"]}
+              on={(s) => setDraft({ ...draft, name_bn: s })}
+            />
           </Field>
           <Field label="Name (English)">
-            <Text v={draft["name_en"]} on={(s) => setDraft({ ...draft, name_en: s })} />
+            <Text
+              translationKey={"name_en"}
+              v={draft["name_en"]}
+              on={(s) => setDraft({ ...draft, name_en: s })}
+            />
           </Field>
           <div className="sm:col-span-2">
             <Upload
@@ -1549,6 +1601,7 @@ function Categories() {
     );
   return (
     <div className="space-y-3">
+      {!isPending && !isError && <AdminCollectionStats items={data} kind="categories" />}
       <button
         data-admin-open
         onClick={() =>
@@ -1667,10 +1720,18 @@ function Banners() {
             <Text v={draft["link"]} on={(s) => setDraft({ ...draft, link: s })} />
           </Field>
           <Field label="ছবির বিবরণ (অ্যাক্সেসিবিলিটি)">
-            <Text v={draft["alt_bn"]} on={(s) => setDraft({ ...draft, alt_bn: s })} />
+            <Text
+              translationKey={"alt_bn"}
+              v={draft["alt_bn"]}
+              on={(s) => setDraft({ ...draft, alt_bn: s })}
+            />
           </Field>
           <Field label="Image description (English)">
-            <Text v={draft["alt_en"]} on={(s) => setDraft({ ...draft, alt_en: s })} />
+            <Text
+              translationKey={"alt_en"}
+              v={draft["alt_en"]}
+              on={(s) => setDraft({ ...draft, alt_en: s })}
+            />
           </Field>
           <label className="flex items-center gap-2 text-sm">
             <input
@@ -1786,6 +1847,7 @@ function Orders() {
   const list = data?.rows || [];
   return (
     <div className="space-y-3">
+      <AdminBusinessDashboard overview />
       <p className="text-xs text-muted-foreground">
         এখানে শুধু অ্যাপ থেকে নিশ্চিত হওয়া অর্ডার। WhatsApp জিজ্ঞাসা এখানে আসে না। অর্ডারের দাম ও
         আইটেম পরিবর্তনযোগ্য নয়।
@@ -1970,7 +2032,12 @@ function Settings() {
   };
   const t = (k: string, l: string, ph?: string) => (
     <Field key={k} label={l}>
-      <Text v={v[k]} ph={ph} on={(s) => set(k, s)} />
+      <Text
+        translationKey={typeof k === "string" ? k : undefined}
+        v={v[k]}
+        ph={ph}
+        on={(s) => set(k, s)}
+      />
     </Field>
   );
   return (
@@ -2457,6 +2524,7 @@ function Crud({ table }: { table: CT }) {
               if (f.type === "area")
                 el = (
                   <Text
+                    translationKey={typeof f.key === "string" ? f.key : undefined}
                     area
                     rows={f.key.startsWith("body_") ? 6 : 2}
                     v={v[f.key]}
@@ -2488,6 +2556,7 @@ function Crud({ table }: { table: CT }) {
               else if (f.type === "number")
                 el = (
                   <Text
+                    translationKey={typeof f.key === "string" ? f.key : undefined}
                     type="number"
                     v={v[f.key]}
                     on={(s) =>
@@ -2511,7 +2580,14 @@ function Crud({ table }: { table: CT }) {
                   />
                 );
               else if (f.type === "date")
-                el = <Text type="date" v={v[f.key]} on={(s) => set(f.key, s || null)} />;
+                el = (
+                  <Text
+                    translationKey={typeof f.key === "string" ? f.key : undefined}
+                    type="date"
+                    v={v[f.key]}
+                    on={(s) => set(f.key, s || null)}
+                  />
+                );
               else if (f.type === "image")
                 el = (
                   <Upload folder={table} value={str(v[f.key])} onChange={(u) => set(f.key, u)} />
@@ -2541,7 +2617,14 @@ function Crud({ table }: { table: CT }) {
                     ))}
                   </select>
                 );
-              else el = <Text v={v[f.key]} on={(s) => set(f.key, s)} />;
+              else
+                el = (
+                  <Text
+                    translationKey={typeof f.key === "string" ? f.key : undefined}
+                    v={v[f.key]}
+                    on={(s) => set(f.key, s)}
+                  />
+                );
               return (
                 <Field key={f.key} label={f.label} wide={wide}>
                   {el}
@@ -2636,6 +2719,7 @@ function Crud({ table }: { table: CT }) {
             : "+ নতুন আর্টিকেল"
           : "+ নতুন"}
       </button>
+      {!isLoading && !isError && <AdminCollectionStats items={data} kind={table} />}
       {cfg.sortable ? (
         <SortList
           items={data}

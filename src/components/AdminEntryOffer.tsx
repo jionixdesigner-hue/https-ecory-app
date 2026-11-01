@@ -139,6 +139,7 @@ export function AdminEntryOffer() {
                 }[k]
               }
               <input
+                data-admin-translation-field={typeof k === "string" ? k : undefined}
                 className={input}
                 value={c[k] || ""}
                 onChange={(e) => setC({ ...c, [k]: e.target.value })}
@@ -214,6 +215,7 @@ export function AdminEntryOffer() {
                       }
                       {k.startsWith("details") ? (
                         <textarea
+                          data-admin-translation-field={typeof k === "string" ? k : undefined}
                           className={input}
                           rows={3}
                           value={p[k]}
@@ -221,6 +223,7 @@ export function AdminEntryOffer() {
                         />
                       ) : (
                         <input
+                          data-admin-translation-field={typeof k === "string" ? k : undefined}
                           className={input}
                           value={p[k] || ""}
                           onChange={(e) =>
