@@ -8,6 +8,7 @@ export function AdminCollectionStats({
 }) {
   const hidden = items.filter(
     (x) =>
+      x["hidden"] === true ||
       x["visible"] === false ||
       x["active"] === false ||
       x["status"] === "hidden" ||
@@ -22,7 +23,11 @@ export function AdminCollectionStats({
         items.length -
         hidden -
         items.filter(
-          (x) => x["status"] === "draft" && x["active"] !== false && x["visible"] !== false,
+          (x) =>
+            x["status"] === "draft" &&
+            x["hidden"] !== true &&
+            x["active"] !== false &&
+            x["visible"] !== false,
         ).length,
       icon: CheckCircle2,
     },

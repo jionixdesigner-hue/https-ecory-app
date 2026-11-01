@@ -2043,3 +2043,304 @@ body[data-ecory-admin] [role="dialog"] {
     backdrop-filter: none;
   }
 }
+
+/* Muted brand-green glass workspace. */
+.ecory-admin {
+  background:
+    radial-gradient(ellipse at 5% 0%, #e6ecdf, transparent 42%),
+    radial-gradient(ellipse at 100% 100%, #e9eee4, transparent 48%), #f1f3ef;
+}
+.ecory-admin .admin-frame {
+  background: linear-gradient(155deg, #294329, #1e3324 65%, #263e29);
+  box-shadow:
+    0 18px 55px #24372314,
+    inset 0 1px 0 #ffffff38;
+}
+.ecory-admin .admin-workspace {
+  background: #f7f9f5ed;
+}
+.ecory-admin .admin-header {
+  background: #ffffffc2;
+}
+.ecory-admin .admin-menu-item.is-active {
+  background: linear-gradient(135deg, #93c94e, #82b83c);
+  box-shadow:
+    inset 0 1px 0 #ffffff70,
+    0 4px 12px #14210e18;
+}
+.ecory-admin .admin-product-card-media {
+  background: linear-gradient(145deg, #f6f8f3, #eff3eb);
+}
+.admin-category-card .admin-product-card-media {
+  margin-top: 12px;
+  height: 130px;
+}
+.admin-category-card .admin-product-card-media > img {
+  height: 88px;
+  max-width: 100px;
+}
+.admin-category-card .admin-product-no-image span {
+  display: none;
+}
+.admin-category-card .admin-product-card-info h4,
+.admin-category-card .admin-product-card-summary {
+  min-height: 0;
+}
+.admin-spin-section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.admin-spin-section-title h3,
+.admin-spin-prize-report > h3 {
+  font-size: 16px;
+  font-weight: 650;
+}
+.admin-spin-section-title > span {
+  font-size: 11px;
+  color: #53634f;
+}
+.admin-spin-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.admin-spin-kpis .admin-metric-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 18px;
+  border: 1px solid #dfe7d9;
+  border-radius: 17px;
+}
+.admin-spin-kpis p {
+  font-size: 12px;
+}
+.admin-spin-kpis strong {
+  display: block;
+  font-size: 28px;
+  line-height: 1.5;
+}
+.admin-spin-kpis small {
+  font-size: 10px;
+  color: #53634f;
+}
+.admin-spin-kpis .admin-kpi-icon {
+  flex: none;
+}
+.admin-spin-summary-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 28px;
+  padding: 15px;
+  margin: 12px 0 22px;
+  border: 1px solid #dfe7d9;
+  background: #ffffffa6;
+  border-radius: 12px;
+  font-size: 12px;
+}
+.admin-spin-summary-strip b {
+  margin-left: 8px;
+}
+.admin-spin-prize-grid,
+.admin-spin-participants-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+  margin-top: 12px;
+}
+.admin-spin-prize-grid > article,
+.admin-spin-person-card {
+  padding: 18px;
+  border-radius: 17px;
+  border: 1px solid #dfe7d9;
+  background: linear-gradient(145deg, #fff, #ffffffca);
+  box-shadow: 0 4px 18px #334d1d05;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.admin-spin-prize-title {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.admin-spin-prize-title > svg {
+  color: #5f843c;
+  flex: none;
+}
+.admin-spin-prize-title h4 {
+  font-weight: 650;
+  font-size: 13px;
+}
+.admin-spin-prize-title small {
+  font-size: 11px;
+  color: #53634f;
+}
+.admin-spin-prize-numbers {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  border-top: 1px solid #edf0e9;
+  margin-top: 13px;
+  padding-top: 12px;
+}
+.admin-spin-prize-numbers span {
+  font-size: 10px;
+}
+.admin-spin-prize-numbers b {
+  display: block;
+  font-size: 19px;
+}
+.admin-spin-overview {
+  padding-bottom: 18px;
+  border-bottom: 1px solid #dfe7d9;
+}
+.admin-spin-person-info {
+  display: grid;
+  gap: 9px;
+  font-size: 12px;
+  margin-top: 14px;
+}
+.admin-spin-person-details {
+  margin-top: 15px;
+  border-top: 1px solid #e8ede3;
+  padding-top: 12px;
+}
+.admin-spin-person-details summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  color: #466c2c;
+  list-style: none;
+}
+.admin-spin-person-details[open] summary > svg {
+  transform: rotate(180deg);
+}
+.admin-spin-person-details > div {
+  margin-top: 12px;
+  font-size: 12px;
+}
+.admin-spin-person-details img {
+  width: 76px;
+  height: 76px;
+  object-fit: contain;
+  margin-bottom: 10px;
+}
+.admin-spin-person-details h4 {
+  font-weight: 650;
+}
+.admin-spin-person-details p {
+  margin: 5px 0 12px;
+  white-space: pre-wrap;
+}
+.admin-spin-person-details dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.admin-spin-person-details dd {
+  font-weight: 600;
+}
+@media (max-width: 1100px) {
+  .admin-spin-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 650px) {
+  .admin-spin-prize-grid,
+  .admin-spin-participants-grid {
+    grid-template-columns: 1fr;
+  }
+  .admin-spin-kpis .admin-metric-card {
+    padding: 12px;
+    flex-wrap: wrap;
+  }
+  .admin-spin-kpis strong {
+    font-size: 24px;
+  }
+  .admin-spin-kpis .admin-kpi-icon {
+    width: 30px;
+    height: 30px;
+  }
+}
+.admin-review-card .admin-product-card-media,
+.admin-review-video {
+  height: 175px;
+  margin-bottom: 14px;
+  border-radius: 13px;
+  overflow: hidden;
+  background: #eff3eb;
+}
+.admin-review-card .admin-product-card-media > img {
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+}
+.admin-review-video {
+  display: grid;
+  place-items: center;
+}
+.admin-review-video video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.admin-review-video > span {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  align-items: center;
+  font-size: 12px;
+}
+.admin-review-youtube {
+  display: block;
+  position: relative;
+}
+.admin-review-youtube > span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 30px;
+  background: #203324e8;
+  color: white;
+  padding: 8px 12px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.admin-review-product {
+  font-size: 11px;
+  margin: 10px 0;
+  color: #476337;
+}
+.admin-review-rating {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  margin: 8px 0 12px;
+}
+.admin-review-card .admin-product-card-info {
+  min-height: 142px;
+}
+.ecory-admin .admin-product-grid-card {
+  grid-template-rows: 29px minmax(0, 1fr);
+}
+.admin-product-grid-card > .admin-sort-content,
+.admin-review-card {
+  height: 100%;
+}
+.admin-review-card .admin-product-card-actions {
+  margin-top: auto;
+}

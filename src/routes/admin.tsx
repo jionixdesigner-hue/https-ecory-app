@@ -33,6 +33,7 @@ import {
   LayoutDashboard,
   Package,
   PencilLine,
+  Play,
   Grid2X2,
   PanelsTopLeft,
   ShoppingBag,
@@ -986,6 +987,57 @@ function AdminProductMedia({ src, name }: { src: string; name: string }) {
   );
 }
 
+function AdminReviewMedia({ url, video, name }: { url: string; video: boolean; name: string }) {
+  if (!video) return <AdminProductMedia src={url} name={name} />;
+  let youtube = "";
+  try {
+    const u = new URL(url);
+    if (["youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be"].includes(u.hostname)) {
+      const id =
+        u.hostname === "youtu.be"
+          ? u.pathname.slice(1)
+          : u.searchParams.get("v") || u.pathname.split("/")[2] || "";
+      if (/^[\w-]{11}$/.test(id)) youtube = id;
+    }
+  } catch {
+    /* Invalid links retain an explicit placeholder. */
+  }
+  if (youtube)
+    return (
+      <a
+        className="admin-review-youtube"
+        href={`https://www.youtube.com/watch?v=${youtube}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="YouTube ভিডিও দেখুন"
+      >
+        <AdminProductMedia src={`https://i.ytimg.com/vi/${youtube}/hqdefault.jpg`} name={name} />
+        <span>
+          <Play size={17} />
+          ভিডিও দেখুন
+        </span>
+      </a>
+    );
+  let safe = false;
+  try {
+    safe = new URL(url).protocol === "https:";
+  } catch {
+    /* invalid */
+  }
+  return (
+    <div className="admin-review-video">
+      {safe ? (
+        <video src={url} controls playsInline preload="none" aria-label={name} />
+      ) : (
+        <span>
+          <Play size={28} />
+          ভিডিও লিংক দেওয়া নেই
+        </span>
+      )}
+    </div>
+  );
+}
+
 function Products() {
   const { data = [], refetch, isPending, isError } = useAdminProducts();
   const [edit, setEdit] = useState<Row | null>(null);
@@ -1700,6 +1752,7 @@ function ProductEditor({ initial, all, onDone }: { initial: Row; all: Row[]; onD
 /* ---------------- categories ---------------- */
 function Categories() {
   const { data = [], refetch, isPending, isError } = useAdminCategories();
+  const products = useAdminProducts();
   const [draft, setDraft] = useState<Row | null>(null);
   const inv = useInvalidate();
   const save = async () => {
@@ -1796,6 +1849,7 @@ function Categories() {
       </button>
 
       <SortList
+        layout="cards"
         items={data.map((c) => ({ ...c, id: c.key }))}
         onReorder={async (a) => {
           await saveOrder("categories", a, "key");
@@ -1803,33 +1857,47 @@ function Categories() {
           inv("categories");
         }}
         render={(c) => (
-          <div className="flex min-w-0 flex-1 items-center justify-between gap-3 text-sm">
-            <span className="min-w-0 flex-1 break-words font-bold">
-              {c.name_bn}{" "}
-              <span className="font-normal text-muted-foreground">
-                ({c.key}){!c.visible && " · লুকানো"}
-              </span>
+          <article className="admin-product-card-content admin-category-card">
+            <span className="admin-product-status" data-status={c.visible ? "published" : "hidden"}>
+              {c.visible ? "দেখানো হচ্ছে" : "লুকানো"}
             </span>
-            <div className="ml-auto flex shrink-0 items-center gap-1.5">
+            <AdminProductMedia src={c.icon || ""} name={c.name_bn} />
+            <div className="admin-product-card-info">
+              <h4>{c.name_bn}</h4>
+              <p className="admin-product-card-summary">{c.name_en || c.key}</p>
+              <div className="admin-product-card-meta">
+                <span>কী: {c.key}</span>
+                <span>
+                  {products.isPending
+                    ? "লোড হচ্ছে…"
+                    : products.isError
+                      ? "পণ্যের সংখ্যা পাওয়া যায়নি"
+                      : `${products.data?.filter((p) => p.category === c.key).length.toLocaleString("bn-BD")} টি পণ্য`}
+                </span>
+              </div>
+            </div>
+            <div className="admin-product-card-actions">
               <button
                 type="button"
-                className="admin-edit-button rounded-lg border px-3 py-1.5 font-medium"
+                className="admin-edit-button"
                 onClick={() => {
                   const { id: _displayId, ...category } = c;
                   setDraft(category as Row);
                 }}
               >
+                <PencilLine size={14} />
                 এডিট
               </button>
               <button
                 type="button"
+                className="admin-delete-button"
                 onClick={() => void removeCategory(c.key)}
-                className="admin-delete-button rounded-lg border border-destructive/25 px-3 py-1.5 text-destructive"
               >
+                <Trash2 size={14} />
                 মুছুন
               </button>
             </div>
-          </div>
+          </article>
         )}
       />
       <p className="text-xs text-muted-foreground">
@@ -2828,32 +2896,82 @@ function Crud({ table }: { table: CT }) {
       </AdminEditor>
     );
   }
-  const render = (r: Row & { id: string }) => (
-    <div className="flex items-center justify-between gap-3 text-sm">
-      <span className="min-w-0 truncate font-semibold">
-        {str(r[cfg.title]) || str(r["media_url"]) || "—"}
-        {r["status"] ? (
-          <span className="ml-2 text-xs font-normal text-muted-foreground">
-            {STATUS_LABEL[str(r["status"])] ?? str(r["status"])}
+  const render = (r: Row & { id: string }) =>
+    table === "reviews" ? (
+      <article className="admin-product-card-content admin-review-card">
+        <div className="admin-product-card-badges">
+          <span className="admin-product-status" data-status={r["hidden"] ? "hidden" : "published"}>
+            {r["hidden"] ? "লুকানো" : "দেখানো হচ্ছে"}
           </span>
-        ) : null}
-        {r["hidden"] ? (
-          <span className="ml-2 text-xs font-normal text-muted-foreground">লুকানো</span>
-        ) : null}
-      </span>
-      <span className="flex shrink-0 gap-3">
-        <button onClick={() => setEdit({ init: r, v: r })} className="admin-edit-button underline">
-          এডিট
-        </button>
-        <button
-          onClick={() => del(r.id)}
-          className="admin-delete-button text-destructive underline"
-        >
-          মুছুন
-        </button>
-      </span>
-    </div>
-  );
+          <span className="admin-product-featured">
+            {r["media_type"] === "video" ? "ভিডিও রিভিউ" : "ছবি রিভিউ"}
+          </span>
+        </div>
+        <AdminReviewMedia
+          url={str(r["media_url"])}
+          video={r["media_type"] === "video"}
+          name={str(r["name"]) || "গ্রাহকের রিভিউ"}
+        />
+        <div className="admin-product-card-info">
+          <h4>{str(r["name"]) || "নাম দেওয়া নেই"}</h4>
+          <p className="admin-product-card-summary" title={str(r["text_bn"])}>
+            {str(r["text_bn"]) || "আলাদা মন্তব্য নেই"}
+          </p>
+          <div className="admin-review-product">
+            {products.find((p) => p.id === r["product_id"])?.name_bn ||
+              (r["product_id"] ? "পণ্যের নাম পাওয়া যায়নি" : "সাধারণ রিভিউ")}
+          </div>
+          {Number(r["rating"]) >= 1 && Number(r["rating"]) <= 5 && (
+            <div className="admin-review-rating">
+              <Star size={13} />
+              {Number(r["rating"]).toLocaleString("bn-BD")} / ৫
+            </div>
+          )}
+        </div>
+        <div className="admin-product-card-actions">
+          <button
+            type="button"
+            className="admin-edit-button"
+            onClick={() => setEdit({ init: r, v: r })}
+          >
+            <PencilLine size={14} />
+            এডিট
+          </button>
+          <button type="button" className="admin-delete-button" onClick={() => void del(r.id)}>
+            <Trash2 size={14} />
+            মুছুন
+          </button>
+        </div>
+      </article>
+    ) : (
+      <div className="flex items-center justify-between gap-3 text-sm">
+        <span className="min-w-0 truncate font-semibold">
+          {str(r[cfg.title]) || str(r["media_url"]) || "—"}
+          {r["status"] ? (
+            <span className="ml-2 text-xs font-normal text-muted-foreground">
+              {STATUS_LABEL[str(r["status"])] ?? str(r["status"])}
+            </span>
+          ) : null}
+          {r["hidden"] ? (
+            <span className="ml-2 text-xs font-normal text-muted-foreground">লুকানো</span>
+          ) : null}
+        </span>
+        <span className="flex shrink-0 gap-3">
+          <button
+            onClick={() => setEdit({ init: r, v: r })}
+            className="admin-edit-button underline"
+          >
+            এডিট
+          </button>
+          <button
+            onClick={() => del(r.id)}
+            className="admin-delete-button text-destructive underline"
+          >
+            মুছুন
+          </button>
+        </span>
+      </div>
+    );
   const blank: Row =
     table === "offers"
       ? { visible: false, sort: data.length + 1, price: null, old_price: null }
@@ -2898,6 +3016,7 @@ function Crud({ table }: { table: CT }) {
       {!isLoading && !isError && <AdminCollectionStats items={data} kind={table} />}
       {cfg.sortable ? (
         <SortList
+          layout={table === "reviews" ? "cards" : "list"}
           items={data}
           onReorder={async (a) => {
             await saveOrder(table as "reviews", a);
