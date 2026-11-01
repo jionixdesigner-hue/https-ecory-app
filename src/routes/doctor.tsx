@@ -55,10 +55,6 @@ function Doctor() {
     [search, setSearch] = useState(""),
     [filterOpen, setFilterOpen] = useState(false),
     [specialty, setSpecialty] = useState("");
-  const [quickId, setQuickId] = useState<string | undefined>(),
-    [quickMode, setQuickMode] = useState<"phone" | "in_person">("phone"),
-    [quickOpen, setQuickOpen] = useState(0);
-  const quickDoctor = doctors.find((x) => x.id === quickId);
   useEffect(() => {
     setMode("phone");
     setTab("info");
@@ -80,19 +76,17 @@ function Doctor() {
   };
   const existing = useQuery({
     queryKey: ["my-doctor-bookings-exists", user?.id, id],
-    enabled: !!user && !!id,
+    enabled: !!user,
     refetchInterval: 30000,
     queryFn: async () => {
-      const q = await uiClient
+      let request = uiClient
         .from("doctor_bookings")
         .select(
           "id,doctor_id,preferred_date,preferred_time,status,payment_status,consultation_mode",
         )
-        .eq("user_id", user!.id)
-        .eq("doctor_id", id!)
-        .order("created_at", { ascending: false })
-        .limit(1)
-        .maybeSingle();
+        .eq("user_id", user!.id);
+      if (id) request = request.eq("doctor_id", id);
+      const q = await request.order("created_at", { ascending: false }).limit(1).maybeSingle();
       if (q.error) throw q.error;
       return q.data as {
         id: string;
@@ -312,23 +306,6 @@ function Doctor() {
                       </div>
                     </div>
                   </Link>
-                  <button
-                    type="button"
-                    className="doctor-directory-book"
-                    onClick={() => {
-                      setQuickId(x.id);
-                      setQuickMode("phone");
-                      setQuickOpen((v) => v + 1);
-                      requestAnimationFrame(() =>
-                        document
-                          .getElementById("doctor-quick-booking")
-                          ?.scrollIntoView({ behavior: "smooth", block: "start" }),
-                      );
-                    }}
-                  >
-                    {bn ? "বুক করুন" : "Book now"}
-                    <ArrowUpRight size={16} />
-                  </button>
                 </article>
               ))}
             </div>
@@ -339,47 +316,21 @@ function Doctor() {
                   : "No doctors match your search."}
               </p>
             )}
-            {quickDoctor && (
-              <section
-                id="doctor-quick-booking"
-                className="doctor-profile-sheet doctor-quick-booking"
-              >
-                <h2>{bn ? "ডাক্তার বুকিং" : "Book a consultation"}</h2>
-                <p>{title(quickDoctor)}</p>
-                <div className="doctor-mode-grid">
-                  {(["phone", "in_person"] as const).map((m) => (
-                    <button
-                      type="button"
-                      key={m}
-                      aria-pressed={quickMode === m}
-                      onClick={() => setQuickMode(m)}
-                    >
-                      <span>
-                        {m === "phone"
-                          ? bn
-                            ? "ফোনে পরামর্শ"
-                            : "Phone consultation"
-                          : bn
-                            ? "সরাসরি দেখা"
-                            : "In-person visit"}
-                      </span>
-                      <strong>
-                        {m === "phone"
-                          ? price(quickDoctor.consultation_fee, quickDoctor.consultation_free)
-                          : price(quickDoctor.in_person_fee, quickDoctor.in_person_free)}
-                      </strong>
-                    </button>
-                  ))}
-                </div>
-                <DoctorBooking
-                  key={quickDoctor.id + quickMode}
-                  doctor={quickDoctor}
-                  bn={bn}
-                  mode={quickMode}
-                  openRequest={quickOpen}
-                  hideTrigger
-                />
-              </section>
+            {existing.data && (
+              <Link to="/doctor-bookings" className="doctor-my-booking doctor-directory-bookings">
+                <span className="doctor-booking-icon">
+                  <CalendarDays size={23} />
+                </span>
+                <span>
+                  <strong>{bn ? "আমার বুকিং" : "My bookings"}</strong>
+                  <small>
+                    {bn
+                      ? "আপনার পরামর্শের বুকিং ও আপডেট দেখুন"
+                      : "View your consultations and updates"}
+                  </small>
+                </span>
+                <ArrowUpRight size={20} />
+              </Link>
             )}
             <section className="doctor-directory-services">
               <span className="doctor-panel-grip" aria-hidden />
@@ -509,20 +460,30 @@ function Doctor() {
                 <>
                   <div className="doctor-profile-text">
                     {pick(d, "bio", lang) && (
-                      <>
-                        <h3>{bn ? "ডাক্তারের সম্পর্কে" : "About the doctor"}</h3>
-                        <p>{pick(d, "bio", lang)}</p>
-                      </>
+                      <section className="doctor-detail-card">
+                        <span className="doctor-detail-icon">
+                          <Stethoscope size={19} />
+                        </span>
+                        <div>
+                          <h3>{bn ? "ডাক্তারের সম্পর্কে" : "About the doctor"}</h3>
+                          <p>{pick(d, "bio", lang)}</p>
+                        </div>
+                      </section>
                     )}
                     {text("services") && (
-                      <>
-                        <h3>{bn ? "যেসব বিষয়ে পরামর্শ" : "Consultation areas"}</h3>
-                        <p>
-                          {bn
-                            ? text("services")
-                            : String(extra?.["services_en"] || extra?.["services_bn"] || "")}
-                        </p>
-                      </>
+                      <section className="doctor-detail-card">
+                        <span className="doctor-detail-icon">
+                          <ShieldCheck size={19} />
+                        </span>
+                        <div>
+                          <h3>{bn ? "যেসব বিষয়ে পরামর্শ" : "Consultation areas"}</h3>
+                          <p>
+                            {bn
+                              ? text("services")
+                              : String(extra?.["services_en"] || extra?.["services_bn"] || "")}
+                          </p>
+                        </div>
+                      </section>
                     )}
                     {contentText(d, "workplace", lang) && (
                       <div className="doctor-location">
@@ -559,10 +520,15 @@ function Doctor() {
                   ]
                     .filter((x) => x[1])
                     .map(([label, value]) => (
-                      <div key={label}>
-                        <h3>{label}</h3>
-                        <p>{value}</p>
-                      </div>
+                      <section key={label} className="doctor-detail-card">
+                        <span className="doctor-detail-icon">
+                          <GraduationCap size={19} />
+                        </span>
+                        <div>
+                          <h3>{label}</h3>
+                          <p>{value}</p>
+                        </div>
+                      </section>
                     ))}
                   {!!extra?.["certification_image"] && (
                     <img
@@ -658,21 +624,6 @@ function Doctor() {
                   hideTrigger
                 />
               </div>
-              {booking && (
-                <Link to="/doctor-bookings" search={{ doctor: d.id }} className="doctor-my-booking">
-                  <span className="doctor-booking-icon">
-                    <CalendarDays size={23} />
-                  </span>
-                  <span>
-                    <strong>{bn ? "আমার বুকিং" : "My booking"}</strong>
-                    <small>
-                      {bookingStatus(booking.status, bn)} ·{" "}
-                      {bookingDate(booking.preferred_date, bn)}
-                    </small>
-                  </span>
-                  <ArrowUpRight size={20} />
-                </Link>
-              )}
             </section>
           </>
         )}
