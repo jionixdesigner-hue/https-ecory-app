@@ -218,8 +218,8 @@ export function ProductDetails({
           <h2 className="ecory-product-detail-title mt-2 text-base font-extrabold leading-snug">
             {pick(p, "name", lang)}
             {productPurpose(p, lang) && (
-              <span className="ecory-product-detail-purpose block text-sm font-normal">
-                {productPurpose(p, lang)}
+              <span className="ecory-product-detail-purpose text-sm font-normal">
+                ({productPurpose(p, lang)})
               </span>
             )}
           </h2>

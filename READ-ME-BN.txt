@@ -1,27 +1,19 @@
-Ecory — Product Background, Spacing & Medium Fonts
+Ecory — Tatsam বাংলা ১ + Product Details Tagline
 
-পরিবর্তন:
-• Home product image-এর আগের #ECEDE9 ash background ও 13.3% curve বজায়।
-• Home product card-এর নতুন বাইরের সাদা border/background সরানো হয়েছে।
-• Product details-এর আগের #F1F2EC image container বজায়। PNG/image নিজে পরিবর্তন হয়নি।
-• Product name বড়; নিচের কাজের লাইন ছোট; নাম/কাজ/দামের gap অল্প। Text copy-এর দুই পাশে ৭px padding।
-• Heading, product name, দাম, button Medium 500; বিবরণ ও ছোট সহায়ক লেখা Regular 400।
-• Product details-এ কাজের লাইন নামের নিচে; tab/reviews/combination variant অক্ষত।
-• App-এর heading/body/caption-এর আলাদা size hierarchy ফিরিয়ে দেওয়া হয়েছে।
+• শুধু Product Details-এ নামের পাশে ছোট tagline (বন্ধনীর মধ্যে) থাকবে। লম্বা হলে স্বাভাবিকভাবে wrap হবে।
+• Home / product card-এ tagline আগের মতো নামের নিচে। Ash background, curve, padding, Medium/Regular hierarchy অক্ষত।
+• আপনার দেওয়া TATSAM BOOK.TTF ও TATSAM MEDIUM.TTF অপরিবর্তিত bytes-এ নিরাপদ filename দিয়ে অন্তর্ভুক্ত।
+• Unicode-range U+09E7: শুধু বাংলা ১ এই font-এ; Book 400, Medium 500। অন্য অক্ষর/English digit বা পুরো line-এর font বদলায় না।
+• শুধু ১-এর জন্য পুরো line bold হবে না। Demi/Bold/Light এখানে প্রয়োজন হয়নি বলে অন্তর্ভুক্ত করা হয়নি।
 
-ইনস্টল:
 ১. ZIP Extract করুন।
-২. একই path-এর তিনটি file GitHub-এ Replace করুন:
- src/components/ProductCard.tsx
- src/routes/product.$id.tsx
- src/styles.css
- পুরো src folder মুছবেন না।
-৩. Commit → Lovable Publish/Update → Ctrl+Shift+R করুন।
+২. GitHub-এর root-এ src ও public-এর matching files Replace/Add করুন।
+   পুরো folder মুছবেন না। public/fonts-এর দুটি নতুন font file অবশ্যই Add করবেন।
+৩. Commit → Lovable Publish/Update করুন।
+৪. Ctrl+Shift+R করে Product Details দেখুন।
 
-নতুন SQL লাগবে না। আগের Product Tabs/Customer Reviews patch-এর অন্য files আগের মতো রাখতে হবে।
-এটি source patch; APK নয়। Assistant live app/GitHub-এ publish করেনি।
-Tatsam font-এর আগের asset limitation একই আছে; এই patch নতুন font file যোগ করে না।
+নতুন SQL লাগবে না। এটি source patch, APK নয়। Assistant live/GitHub-এ publish করেনি।
+আগের review/combination-variant patch-এর অন্য files রেখে দিন।
 
-যাচাই: Web build ও TypeScript pass। Mock-data browser-এ 320/390/430px width,
-original image backgrounds, curve, inset, name/button Medium ও purpose Regular,
-heading/subtitle hierarchy, text overflow এবং Reviews tab পরীক্ষা pass।
+যাচাই: Build/TypeScript pass; 320/390/430px-এ text overflow নেই; tagline inline;
+Home-এর tagline/background অক্ষত; দুই Tatsam font face loaded এবং শুধু U+09E7-এ scoped।

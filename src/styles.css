@@ -1236,9 +1236,17 @@
    Bengali digit face. No text-node mutation or whole-line bolding. */
 @font-face {
   font-family: "Ecory Bengali One Regular";
-  src: local("Tatsam Bengali Regular"), local("Tatsam Book"), local("Tatsam Bangla");
+  src: url("/fonts/ecory-tatsam-book.ttf") format("truetype");
   font-style: normal;
   font-weight: 400;
+  font-display: swap;
+  unicode-range: U+09E7;
+}
+@font-face {
+  font-family: "Ecory Bengali One Regular";
+  src: url("/fonts/ecory-tatsam-medium.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 500;
   font-display: swap;
   unicode-range: U+09E7;
 }
@@ -1728,4 +1736,13 @@
 }
 .ecory-consumer .product-card del {
   font-weight: 400 !important;
+}
+
+/* Product details only: tagline follows the name inline, wrapping naturally. */
+.ecory-consumer .ecory-product-detail-title .ecory-product-detail-purpose {
+  display: inline;
+  margin: 0 0 0 6px;
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: normal;
 }
