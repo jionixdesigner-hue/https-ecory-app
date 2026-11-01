@@ -65,7 +65,7 @@
 - [ ] 24 Bangla articles + 40 health tips per uploaded brief
 
 ## New requests
-- [ ] Repair legacy unpaid doctor booking edits and admin fee receipt without bypassing online payment verification
+- [x] Repair legacy unpaid doctor booking edits and admin fee receipt without bypassing online payment verification (7 rule tests; authenticated unchanged save verified)
 - [x] Google sign-in button in customer auth UI + enable provider
 - [x] Deploy existing daily-notifications Edge Function (config as-is; secret already saved)
 - [x] Security fix: removed unbound public read policy on media storage
