@@ -57,7 +57,7 @@ export function AdminDoctorBookings() {
     queryFn: async () => {
       const r = await uiClient.rpc("admin_legacy_doctor_bookings", { _ids: data.map((b) => b.id) });
       if (r.error) throw r.error;
-      return r.data.map((b) => b.id);
+      return (r.data as { id: string }[]).map((b) => b.id);
     },
   });
   const stats = useQuery({
