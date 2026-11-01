@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { useEffect, useRef, useState } from "react";
 import { Languages, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -37,6 +38,7 @@ export function AdminTranslation() {
       return false;
     }
   });
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const [busy, setBusy] = useState(false),
     [status, setStatus] = useState("বাংলা বা English field বেছে অনুবাদ করুন");
   const sourceRef = useRef<Field | null>(null),
@@ -63,6 +65,7 @@ export function AdminTranslation() {
       !window.confirm("পাশের field-এর বর্তমান লেখা অনুবাদ দিয়ে বদলাবেন?")
     )
       return;
+    setAnchor(source.parentElement);
     const request = ++generation.current;
     busyRef.current = true;
     setBusy(true);
@@ -75,7 +78,12 @@ export function AdminTranslation() {
         let message = "অনুবাদ হয়নি। সংযোগ ও Translation service setup পরীক্ষা করুন।";
         try {
           const body = await (error as unknown as { context: Response }).context.json();
-          if (body.code === "translation_setup_required")
+          if (body.code === "NOT_FOUND")
+            message =
+              "Translation function এখনও deploy হয়নি। setup-এর admin-translate function deploy করুন।";
+          else if (body.code === "translation_budget_setup_required")
+            message = "অনুবাদের SQL setup হয়নি। ADMIN-TRANSLATION.sql Run করুন।";
+          else if (body.code === "translation_setup_required")
             message = "অনুবাদ চালাতে server-এ Google Translation API key বসাতে হবে।";
           else if (body.code === "translation_limit") message = "আজকের অনুবাদ সীমা শেষ হয়েছে।";
         } catch {}
@@ -119,8 +127,11 @@ export function AdminTranslation() {
       if (
         (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) &&
         field.matches(selector)
-      )
+      ) {
         sourceRef.current = field;
+        if (pair(field)) setAnchor(field.parentElement);
+        else setAnchor(null);
+      }
     };
     const input = (event: Event) => {
       const field = event.target;
@@ -144,35 +155,64 @@ export function AdminTranslation() {
     };
   }, []);
   return (
-    <div className="admin-translation-bar" data-label-manager>
-      <Languages size={17} />
-      <label>
-        <input
-          type="checkbox"
-          checked={automatic}
-          onChange={(e) => {
-            setAutomatic(e.target.checked);
-            try {
-              localStorage.setItem("ecory-admin-translation-auto", e.target.checked ? "1" : "0");
-            } catch {}
-          }}
-        />
-        Auto বাংলা ↔ English
-      </label>
-      <button
-        type="button"
-        disabled={busy}
-        onClick={() =>
-          sourceRef.current
-            ? void runRef.current(sourceRef.current, true)
-            : setStatus("আগে বাংলা বা English field-এ click করুন")
-        }
-      >
-        {busy ? <Loader2 size={14} className="animate-spin" /> : "অনুবাদ করুন"}
-      </button>
-      <small role="status" aria-live="polite">
-        {status}
-      </small>
-    </div>
+    <>
+      <div className="admin-translation-bar" data-label-manager>
+        <Languages size={17} />
+        <label>
+          <input
+            type="checkbox"
+            checked={automatic}
+            onChange={(e) => {
+              setAutomatic(e.target.checked);
+              try {
+                localStorage.setItem("ecory-admin-translation-auto", e.target.checked ? "1" : "0");
+              } catch {}
+            }}
+          />
+          Auto বাংলা ↔ English
+        </label>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() =>
+            sourceRef.current
+              ? void runRef.current(sourceRef.current, true)
+              : setStatus("আগে বাংলা বা English field-এ click করুন")
+          }
+        >
+          {busy ? <Loader2 size={14} className="animate-spin" /> : "অনুবাদ করুন"}
+        </button>
+        <small role="status" aria-live="polite">
+          {status}
+        </small>
+      </div>
+      {anchor?.isConnected &&
+        createPortal(
+          <div className="admin-inline-translation" data-label-manager>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                if (sourceRef.current) void runRef.current(sourceRef.current, true);
+              }}
+            >
+              <Languages size={12} />
+              {busy
+                ? "অনুবাদ হচ্ছে…"
+                : pair(sourceRef.current!)?.language === "en"
+                  ? "English-এ অনুবাদ"
+                  : "বাংলায় অনুবাদ"}
+            </button>
+            <small>
+              {status === "বাংলা বা English field বেছে অনুবাদ করুন"
+                ? automatic
+                  ? "Auto translation চালু আছে"
+                  : "Auto চালু করতে উপরের অনুবাদ menu খুলুন"
+                : status}
+            </small>
+          </div>,
+          anchor,
+        )}
+    </>
   );
 }

@@ -60,7 +60,13 @@ const shift = (date: string, days: number) => {
   d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString().slice(0, 10);
 };
-export function AdminBusinessDashboard({ overview = false }: { overview?: boolean }) {
+export function AdminBusinessDashboard({
+  overview = false,
+  onOrders,
+}: {
+  overview?: boolean;
+  onOrders?: (() => void) | undefined;
+}) {
   const [period, setPeriod] = useState("month"),
     [from, setFrom] = useState(() => today().slice(0, 8) + "01"),
     [to, setTo] = useState(today);
@@ -202,7 +208,7 @@ export function AdminBusinessDashboard({ overview = false }: { overview?: boolea
             হিসাব পাওয়া যায়নি। <button onClick={() => void q.refetch()}>আবার চেষ্টা করুন</button>
           </div>
         ) : (
-          r && <AdminReportOverview report={r} />
+          r && <AdminReportOverview report={r} onOrders={onOrders} />
         )}
         <p className="admin-report-note">
           এটি অর্ডারের হিসাব; লাভ বা ব্যাংকে জমা হওয়া টাকার হিসাব নয়।
@@ -294,7 +300,7 @@ export function AdminBusinessDashboard({ overview = false }: { overview?: boolea
         </div>
       ) : s && r ? (
         <>
-          <AdminReportOverview report={r} />
+          <AdminReportOverview report={r} onOrders={onOrders} />
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {cards.map((c) => (
               <div

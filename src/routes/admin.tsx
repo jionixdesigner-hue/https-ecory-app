@@ -46,6 +46,10 @@ import {
   History as HistoryIcon,
   ExternalLink,
   LogOut,
+  Menu,
+  X,
+  Languages,
+  ChevronRight,
   type LucideIcon,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -385,68 +389,55 @@ const TAB_ICONS: Record<Tab, LucideIcon> = {
 function Panel({ email }: { email: string }) {
   const { data: branding } = useBranding();
   const [tab, setTab] = useState<Tab>("dash");
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => {
+    const previous = document.body.getAttribute("data-ecory-admin");
+    document.body.setAttribute("data-ecory-admin", "true");
+    return () => {
+      if (previous === null) document.body.removeAttribute("data-ecory-admin");
+      else document.body.setAttribute("data-ecory-admin", previous);
+    };
+  }, []);
   useAppBack(() => setTab("dash"));
   const activeLabel = TABS.find(([key]) => key === tab)?.[1] ?? "ড্যাশবোর্ড";
   return (
     <div className="ecory-admin">
       <div className="admin-frame">
-        <AdminUiNames showControls={tab === "branding"} />
-        <DataConnectionNotice admin />
-        <AdminTranslation />
-        {tab !== "dash" && (
-          <button
-            type="button"
-            className="admin-action mb-3 self-start"
-            onClick={() => {
-              if (!handleAppBack()) setTab("dash");
-            }}
-            aria-label="অ্যাডমিনে ফিরে যান"
-          >
-            <ChevronLeft size={18} />
-            ফিরে যান
-          </button>
-        )}
-        <header className="admin-header">
-          <button
-            type="button"
-            onClick={() => setTab("dash")}
-            className="admin-brand text-left"
-            aria-label="অ্যাডমিন ড্যাশবোর্ড"
-          >
-            <span className="admin-brand-icon">
-              <BrandImage
-                src={branding?.admin_logo}
-                alt="অ্যাডমিন লোগো"
-                className="h-9 w-9 object-contain"
-              />
-            </span>
-            <div>
-              <p className="admin-eyebrow">ECORY • ADMIN</p>
-              <h1>{branding?.admin_name || "ইকোরি অ্যাডমিন"}</h1>
-            </div>
-          </button>
-          <div className="admin-account">
-            <span className="admin-email" title={email}>
-              {email}
-            </span>
-            <div className="admin-actions">
-              <Link to="/" className="admin-action">
-                <ExternalLink size={16} aria-hidden="true" />
-                অ্যাপ দেখুন
-              </Link>
-              <button
-                type="button"
-                onClick={() => supabase.auth.signOut()}
-                className="admin-action"
-              >
-                <LogOut size={16} aria-hidden="true" />
-                লগআউট
-              </button>
-            </div>
+        <aside className={`admin-sidebar${menuOpen ? " is-open" : ""}`} id="admin-sidebar">
+          <div className="admin-sidebar-top">
+            <button
+              type="button"
+              onClick={() => {
+                setTab("dash");
+                setMenuOpen(false);
+              }}
+              className="admin-brand"
+              aria-label="অ্যাডমিন ড্যাশবোর্ড"
+            >
+              <span className="admin-brand-icon">
+                <BrandImage
+                  src={branding?.admin_logo}
+                  alt="অ্যাডমিন লোগো"
+                  className="h-8 w-8 object-contain"
+                />
+              </span>
+              <span>
+                <strong>{branding?.admin_name || "ইকোরি অ্যাডমিন"}</strong>
+                <small>STORE WORKSPACE</small>
+              </span>
+            </button>
+            <button
+              type="button"
+              className="admin-mobile-toggle"
+              aria-label="অ্যাডমিন মেনু খুলুন"
+              aria-expanded={menuOpen}
+              aria-controls="admin-menu-list"
+              onClick={() => setMenuOpen(!menuOpen)}
+            >
+              {menuOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
           </div>
-        </header>
-        <div className="admin-layout">
-          <nav className="admin-nav" aria-label="অ্যাডমিন মেনু">
+          <nav className="admin-nav" aria-label="অ্যাডমিন মেনু" id="admin-menu-list">
             <p className="admin-menu-heading">স্টোর পরিচালনা</p>
             <div className="admin-menu-grid">
               {TABS.map(([key, label]) => {
@@ -455,25 +446,96 @@ function Panel({ email }: { email: string }) {
                   <button
                     type="button"
                     key={key}
-                    onClick={() => setTab(key)}
+                    onClick={() => {
+                      setTab(key);
+                      setMenuOpen(false);
+                    }}
                     aria-current={tab === key ? "page" : undefined}
                     className={`admin-menu-item${tab === key ? " is-active" : ""}`}
                   >
-                    <Icon size={19} aria-hidden="true" />
+                    <span className="admin-menu-icon">
+                      <Icon size={17} aria-hidden="true" />
+                    </span>
                     <span>{label}</span>
+                    {tab === key && (
+                      <ChevronRight size={14} className="admin-menu-chevron" aria-hidden="true" />
+                    )}
                   </button>
                 );
               })}
             </div>
           </nav>
+          <div className="admin-sidebar-footer">
+            <span className="admin-user-avatar">{email.charAt(0).toUpperCase() || "E"}</span>
+            <div>
+              <span>অ্যাডমিন অ্যাকাউন্ট</span>
+              <strong title={email}>{email}</strong>
+            </div>
+            <button
+              type="button"
+              onClick={() => supabase.auth.signOut()}
+              aria-label="লগআউট"
+              title="লগআউট"
+            >
+              <LogOut size={18} />
+            </button>
+          </div>
+        </aside>
+        <div className="admin-workspace">
+          <header className="admin-header">
+            <div className="admin-heading-meta">
+              <p className="admin-eyebrow">ECORY · ADMIN WORKSPACE</p>
+              <h1>{activeLabel}</h1>
+              <nav className="admin-breadcrumb" aria-label="পেজের অবস্থান">
+                <button type="button" onClick={() => setTab("dash")} disabled={tab === "dash"}>
+                  ড্যাশবোর্ড
+                </button>
+                {tab !== "dash" && (
+                  <>
+                    <ChevronRight size={12} />
+                    <span>{activeLabel}</span>
+                  </>
+                )}
+              </nav>
+            </div>
+            <div className="admin-header-tools">
+              <details className="admin-tools-menu">
+                <summary>
+                  <Languages size={16} />
+                  অনুবাদ
+                </summary>
+                <AdminTranslation />
+              </details>
+              <Link to="/" className="admin-action">
+                <ExternalLink size={15} />
+                অ্যাপ দেখুন
+              </Link>
+            </div>
+          </header>
+          <div className="admin-workspace-notice">
+            <DataConnectionNotice admin />
+          </div>
+          <AdminUiNames showControls={tab === "branding"} />
+          {tab !== "dash" && (
+            <button
+              type="button"
+              className="admin-back-link"
+              onClick={() => {
+                if (!handleAppBack()) setTab("dash");
+              }}
+              aria-label="অ্যাডমিনে ফিরে যান"
+            >
+              <ChevronLeft size={16} />
+              ফিরে যান
+            </button>
+          )}
           <main
             className="admin-content"
             data-admin-scope={tab}
             aria-label={activeLabel}
             onClickCapture={rememberAdminEditor}
           >
-            <div className="admin-section-heading">
-              <p className="admin-eyebrow">ইকোরি স্টোর</p>
+            <div className="admin-section-heading sr-only">
               <h2>{activeLabel}</h2>
             </div>
             <div key={tab} className="admin-section-body admin-section-enter">
@@ -563,7 +625,7 @@ function Dashboard({ go }: { go: (t: Tab) => void }) {
   ];
   return (
     <div className="space-y-6">
-      <AdminBusinessDashboard overview />
+      <AdminBusinessDashboard overview onOrders={() => go("orders")} />
       <div className="admin-quick-grid">
         {cards.map(([t, l, s]) => (
           <button
@@ -571,6 +633,12 @@ function Dashboard({ go }: { go: (t: Tab) => void }) {
             onClick={() => go(t)}
             className="rounded-3xl bg-card p-5 text-left shadow-pill transition hover:-translate-y-0.5"
           >
+            <span className="admin-quick-icon">
+              {(() => {
+                const Icon = TAB_ICONS[t];
+                return <Icon size={20} />;
+              })()}
+            </span>
             <p className="text-lg font-extrabold">{l}</p>
             <p className="mt-1 text-sm text-muted-foreground">{s}</p>
           </button>
@@ -659,7 +727,7 @@ function Upload({
     }
   };
   return (
-    <div className="flex items-start gap-3">
+    <div className="admin-upload flex items-start gap-3">
       <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-[#ECEDE9]">
         {value ? (
           value.includes(".pdf") ? (
@@ -768,6 +836,7 @@ function SortList<T extends { id: string }>({
         <div
           key={it.id}
           draggable={false}
+          data-sort-editable={!allowDrag || undefined}
           onDragStartCapture={(e) => {
             if (
               !allowDrag ||
@@ -791,7 +860,7 @@ function SortList<T extends { id: string }>({
             setDragI(null);
             onReorder(a);
           }}
-          className="flex items-center gap-2 rounded-2xl bg-card p-2 shadow-pill"
+          className="admin-sort-row flex items-center gap-2 rounded-2xl bg-card p-2 shadow-pill"
         >
           {allowDrag && (
             <span
@@ -810,7 +879,7 @@ function SortList<T extends { id: string }>({
               <GripVertical className="h-4 w-4" aria-hidden />
             </span>
           )}
-          <div className="min-w-0 flex-1">{render(it)}</div>
+          <div className="admin-sort-content min-w-0 flex-1">{render(it)}</div>
           <button
             aria-label="উপরে"
             disabled={i === 0}
@@ -1094,6 +1163,13 @@ function ProductEditor({ initial, all, onDone }: { initial: Row; all: Row[]; onD
     >
       <div className="grid gap-4 lg:grid-cols-[1fr_250px]">
         <div className="grid gap-3 rounded-2xl bg-card p-4 shadow-pill sm:grid-cols-2">
+          <div className="admin-form-section-label sm:col-span-2">
+            <span>01</span>
+            <div>
+              <h4>পণ্যের মূল তথ্য</h4>
+              <p>নাম, ক্যাটাগরি ও দৃশ্যমানতা</p>
+            </div>
+          </div>
           <Field label="অবস্থা">
             <select
               className={input}
@@ -1151,6 +1227,13 @@ function ProductEditor({ initial, all, onDone }: { initial: Row; all: Row[]; onD
             />
             Best Selling — সর্বাধিক বিক্রিত ট্যাগ
           </label>
+          <div className="admin-form-section-label sm:col-span-2">
+            <span>02</span>
+            <div>
+              <h4>মূল্য ও স্টক</h4>
+              <p>বিক্রয়মূল্য, ছাড় ও স্টকের তথ্য</p>
+            </div>
+          </div>
           <Field label="বিক্রয়মূল্য ৳ *">
             <Text type="number" v={v["price"]} on={(s) => set("price", num(s) ?? 0)} />
           </Field>
@@ -1196,6 +1279,13 @@ function ProductEditor({ initial, all, onDone }: { initial: Row; all: Row[]; onD
             />
             ফিচার্ড
           </label>
+          <div className="admin-form-section-label sm:col-span-2">
+            <span>03</span>
+            <div>
+              <h4>বিবরণ ও ব্যবহার</h4>
+              <p>বাংলা ও English তথ্য পাশাপাশি</p>
+            </div>
+          </div>
           <Field label="সংক্ষিপ্ত বিবরণ (বাংলা)" wide>
             <Text
               translationKey={"short_bn"}
@@ -1231,6 +1321,13 @@ function ProductEditor({ initial, all, onDone }: { initial: Row; all: Row[]; onD
             </Field>,
           ])}
 
+          <div className="admin-form-section-label sm:col-span-2">
+            <span>04</span>
+            <div>
+              <h4>ছবি ও ভ্যারিয়েন্ট</h4>
+              <p>আসল প্যাকেজিং, ফাইল ও সাইজ অনুযায়ী ছবি</p>
+            </div>
+          </div>
           <div className="space-y-2 sm:col-span-2">
             <p className="text-sm font-extrabold">প্রধান ছবি</p>
             <Upload folder="products" value={str(v["image"])} onChange={(u) => set("image", u)} />

@@ -1,5 +1,7 @@
 # বাংলা ↔ English Translation — একবারের setup
 
+১ নভেম্বরের পরীক্ষায় Ecory backend-এর admin-translate endpoint-এ 404 NOT_FOUND পাওয়া গেছে: function তখন deploy ছিল না। UI/SQL একা upload করলেই অনুবাদ চালু হয় না। নিচের ধাপে function deploy ও key configure করতে হবে।
+
 Admin UI design API ছাড়াই কাজ করবে। অনুবাদ live করতে নিচের তিনটি কাজ দরকার। এই প্যাকেজ নিজে থেকে live SQL/secret/function deploy করে না।
 
 ## ১. SQL

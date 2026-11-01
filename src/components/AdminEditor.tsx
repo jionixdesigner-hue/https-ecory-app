@@ -57,6 +57,7 @@ export function AdminEditor({
         <h3 ref={heading} id={id} tabIndex={-1}>
           {title}
         </h3>
+        <span className="admin-editor-mode">তথ্য সম্পাদনা</span>
       </header>
       <div className="admin-editor-fields">{children}</div>
     </section>

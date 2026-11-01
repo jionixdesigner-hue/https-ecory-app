@@ -1,3 +1,4 @@
+import { CalendarDays, Clock3, CircleCheck, Ban } from "lucide-react";
 import { bookingDate, bookingTime, bookingTimestamp, bookingStatus } from "@/lib/booking-format";
 import { useQueryClient } from "@tanstack/react-query";
 import { useQuery } from "@/lib/query";
@@ -107,6 +108,12 @@ export function AdminDoctorBookings() {
         <div className="admin-mini-stats">
           {["মোট বুকিং", "অপেক্ষমাণ", "নিশ্চিত", "বাতিল"].map((label, i) => (
             <div key={label}>
+              <span className="admin-stat-icon">
+                {(() => {
+                  const Icon = [CalendarDays, Clock3, CircleCheck, Ban][i]!;
+                  return <Icon size={19} />;
+                })()}
+              </span>
               <div>
                 <span>{label}</span>
                 <strong>{stats.data[i]?.toLocaleString("bn-BD")}</strong>
