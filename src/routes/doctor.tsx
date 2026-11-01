@@ -55,6 +55,10 @@ function Doctor() {
     [search, setSearch] = useState(""),
     [filterOpen, setFilterOpen] = useState(false),
     [specialty, setSpecialty] = useState("");
+  const [quickId, setQuickId] = useState<string | undefined>(),
+    [quickMode, setQuickMode] = useState<"phone" | "in_person">("phone"),
+    [quickOpen, setQuickOpen] = useState(0);
+  const quickDoctor = doctors.find((x) => x.id === quickId);
   useEffect(() => {
     setMode("phone");
     setTab("info");
@@ -280,38 +284,52 @@ function Doctor() {
             )}
             <div className="doctor-directory-grid">
               {filtered.map((x, i) => (
-                <Link
-                  key={x.id}
-                  to="/doctor"
-                  search={{ doctor: x.id }}
-                  className={`doctor-portrait-card ${i % 2 ? "is-sage" : ""}`}
-                >
-                  <div className="doctor-card-photo">
-                    {x.photo ? (
-                      <img
-                        src={x.photo}
-                        alt={title(x)}
-                        loading="lazy"
-                        style={{ objectPosition: position(x) }}
-                      />
-                    ) : (
-                      <Stethoscope size={50} />
-                    )}
-                  </div>
-                  <div className="doctor-card-caption">
-                    <h3>{title(x)}</h3>
-                    <p>{pick(x, "specialty", lang) || contentText(x, "degree", lang)}</p>
-                    <div className="doctor-card-bottom">
-                      <div>
-                        <span>{bn ? "ফোনে পরামর্শ" : "Phone consultation"}</span>
-                        <strong>{price(x.consultation_fee, x.consultation_free)}</strong>
-                      </div>
-                      <span className="doctor-open-arrow" aria-hidden>
-                        <ArrowUpRight size={18} />
-                      </span>
+                <article key={x.id} className={`doctor-portrait-card ${i % 2 ? "is-sage" : ""}`}>
+                  <Link to="/doctor" search={{ doctor: x.id }} className="doctor-card-profile-link">
+                    <div className="doctor-card-photo">
+                      {x.photo ? (
+                        <img
+                          src={x.photo}
+                          alt={title(x)}
+                          loading="lazy"
+                          style={{ objectPosition: position(x) }}
+                        />
+                      ) : (
+                        <Stethoscope size={50} />
+                      )}
                     </div>
-                  </div>
-                </Link>
+                    <div className="doctor-card-caption">
+                      <h3>{title(x)}</h3>
+                      <p>{pick(x, "specialty", lang) || contentText(x, "degree", lang)}</p>
+                      <div className="doctor-card-bottom">
+                        <div>
+                          <span>{bn ? "ফোনে পরামর্শ" : "Phone consultation"}</span>
+                          <strong>{price(x.consultation_fee, x.consultation_free)}</strong>
+                        </div>
+                        <span className="doctor-open-arrow" aria-hidden>
+                          <ArrowUpRight size={18} />
+                        </span>
+                      </div>
+                    </div>
+                  </Link>
+                  <button
+                    type="button"
+                    className="doctor-directory-book"
+                    onClick={() => {
+                      setQuickId(x.id);
+                      setQuickMode("phone");
+                      setQuickOpen((v) => v + 1);
+                      requestAnimationFrame(() =>
+                        document
+                          .getElementById("doctor-quick-booking")
+                          ?.scrollIntoView({ behavior: "smooth", block: "start" }),
+                      );
+                    }}
+                  >
+                    {bn ? "বুক করুন" : "Book now"}
+                    <ArrowUpRight size={16} />
+                  </button>
+                </article>
               ))}
             </div>
             {!filtered.length && (
@@ -320,6 +338,48 @@ function Doctor() {
                   ? "এই নামে বা বিশেষজ্ঞতায় ডাক্তার পাওয়া যায়নি।"
                   : "No doctors match your search."}
               </p>
+            )}
+            {quickDoctor && (
+              <section
+                id="doctor-quick-booking"
+                className="doctor-profile-sheet doctor-quick-booking"
+              >
+                <h2>{bn ? "ডাক্তার বুকিং" : "Book a consultation"}</h2>
+                <p>{title(quickDoctor)}</p>
+                <div className="doctor-mode-grid">
+                  {(["phone", "in_person"] as const).map((m) => (
+                    <button
+                      type="button"
+                      key={m}
+                      aria-pressed={quickMode === m}
+                      onClick={() => setQuickMode(m)}
+                    >
+                      <span>
+                        {m === "phone"
+                          ? bn
+                            ? "ফোনে পরামর্শ"
+                            : "Phone consultation"
+                          : bn
+                            ? "সরাসরি দেখা"
+                            : "In-person visit"}
+                      </span>
+                      <strong>
+                        {m === "phone"
+                          ? price(quickDoctor.consultation_fee, quickDoctor.consultation_free)
+                          : price(quickDoctor.in_person_fee, quickDoctor.in_person_free)}
+                      </strong>
+                    </button>
+                  ))}
+                </div>
+                <DoctorBooking
+                  key={quickDoctor.id + quickMode}
+                  doctor={quickDoctor}
+                  bn={bn}
+                  mode={quickMode}
+                  openRequest={quickOpen}
+                  hideTrigger
+                />
+              </section>
             )}
             <section className="doctor-directory-services">
               <span className="doctor-panel-grip" aria-hidden />

@@ -1,41 +1,27 @@
-Ecory — Premium Doctor Directory & Profile
+Ecory — Doctor Booking, Brand Colour, Date/Time Modes
 
-যা তৈরি হয়েছে
-• Reference-এর portrait-led rounded cards, inset caption panel, sage/forest green ও restrained shadows।
-• Doctor directory: নিজের ছবি/নাম/বিশেষজ্ঞতা/ফি, search ও specialty filter। কোনো ভুয়া star/review যোগ হয়নি।
-• Profile: বড় portrait hero, name/degree/specialty/designation, information actions, actual experience/patient count/consultation duration থাকলে summary।
-• নিচে curved information sheet: পরিচিতি, যোগ্যতা, শিক্ষা, অর্জন, প্রশিক্ষণ, ভাষা, সনদ, chamber, phone/in-person fee card ও booking controls।
-• My Booking শুধু logged-in customer-এর সেই ডাক্তারের booking থাকলে দেখাবে। Directory বা অন্য ডাক্তারের profile-এ নয়।
-• My Booking চাপলে doctor-filtered list খুলবে। Profile থেকে ফেরার hierarchy ও filtered list-এর back যুক্ত।
-• Paid call আগের server permission যাচাই করে; প্রয়োজন হলে booking/payment form খোলে। Free/paid checkout rules ও payment verification আগের মতো।
-• Date/time আগের serial system অনুযায়ী Admin নিশ্চিত করে। Profile-এ নিজের booking-এর confirmed date/time বা pending note দেখাবে। কোনো অপ্রমাণিত slot/সময় বানানো হয়নি।
-
-Admin → Doctor → Edit
-নতুন field: designation, detailed education, achievements, booking/consultation note (বাংলা/English) ও portrait focus।
-আগের name, photo, specialty, degree, experience, phone, fees/free flags, schedule, chamber,
-certification, training, services, languages, patient count/duration ও bio বহাল।
-Editor পাঁচটি heading-এ ভাগ করা হয়েছে। Portrait upload: 3:4, 900×1200px বা বেশি। Certificate নিজের ratio-তে।
-Profile-এ ফাঁকা optional তথ্য বা বানানো patient/experience সংখ্যা দেখাবে না।
-Actual doctor photos Admin-এর বর্তমান asset থেকেই আসবে; AI preview-এর sample doctors app-এ দেওয়া হয়নি।
+যা আপডেট হয়েছে
+১. Ecory brand green, হালকা background ও matching selected controls।
+২. Doctor-এর প্রথম পেজের প্রতিটি card-এ বুক করুন বাটন। Profile না খুলেও নিচে booking form খুলবে।
+৩. Reference-এর মতো তারিখ card ও সময় নির্বাচন। সময় 12-hour AM/PM দেখা যাবে।
+৪. প্রতিটি Doctor-এর জন্য Admin থেকে তিনটি ব্যবস্থা:
+   - তারিখ ও সময় দুটো বন্ধ: শুধু booking; পরে Admin তারিখ/সময় জানাবেন।
+   - তারিখ চালু, সময় বন্ধ: গ্রাহক তারিখ দেবেন; সময় Admin জানাবেন।
+   - দুটো চালু: গ্রাহক দেওয়া তারিখ ও সময় থেকে নির্বাচন করবেন।
+৫. গ্রাহকের নির্বাচিত তারিখ/সময় Admin booking ও booking details-এ অনুরোধ হিসেবে দেখা যাবে। চূড়ান্ত confirmed date/time আলাদা থাকবে।
+৬. আগে যোগ করা Doctor profile details ও শুধু সংশ্লিষ্ট Doctor-এর My Booking ব্যবস্থা অন্তর্ভুক্ত আছে।
 
 যেভাবে বসাবেন
-১. ZIP Extract করুন।
-২. setup/DOCTOR-PREMIUM-PROFILE.sql খুলে পুরোটা copy করুন।
-৩. Supabase SQL Editor → New Query → Paste → Run। পুরোনো SQL/table মুছবেন না।
-৪. GitHub root-এ src-এর matching files Replace/Add করুন। নতুন src/doctor.css অবশ্যই Add হবে।
-   পুরো src folder মুছবেন না।
-৫. Commit → Lovable Publish/Update করুন।
-৬. Admin → Doctor → Edit করে প্রয়োজনীয় details/photo focus সেভ করুন।
-৭. Ctrl+Shift+R → Doctor list → profile দেখুন।
+১. ZIP Extract করুন। আগে আপনার বর্তমান project-এর backup রাখুন।
+২. GitHub project-এর মূল জায়গায় ZIP-এর src ফোল্ডারের matching files Replace এবং নতুন files Add করুন। পুরো src মুছবেন না। Commit করুন।
+৩. SQL Editor খুলুন। আগে DOCTOR-PREMIUM-PROFILE.sql না চালিয়ে থাকলে সেটি Run করুন। তারপর DOCTOR-DATE-TIME-MODES.sql পুরোটা নতুন query-তে paste করে Run করুন। আগে থাকলেও দুটো script আবার চালানো যায়।
+৪. Lovable-এ Publish/Update করুন। Admin page refresh করুন।
+৫. Admin → Doctor → Edit → বুকিংয়ের তারিখ ও সময় নির্বাচন।
+৬. প্রয়োজনমতো তারিখ/সময় checkbox চালু করুন। তারিখ প্রতি লাইনে YYYY-MM-DD (যেমন 2026-12-10), সময় প্রতি লাইনে 24-hour HH:mm (যেমন 10:00, 10:30, 15:00) দিয়ে Save করুন। অতীতের সময় নির্বাচন করা যাবে না।
+৭. দুটো checkbox বন্ধ থাকলে কোনো সময় বেছে নিতে হবে না। Booking-এর পর Admin আগের ব্যবস্থায় final date/time ও status নিশ্চিত করবেন।
 
-এই SQL শুধুমাত্র doctors table-এ ৯টি content column যোগ করে। Existing fee, photo, bookings,
-payment functions ও RLS পরিবর্তন করে না। আগের product/review/font patch-এর অন্য files রাখবেন।
-এটি source update ZIP, APK নয়। Bundled Android app-এ নতুন UI দেখতে নতুন build প্রয়োজন হতে পারে।
-Assistant আপনার GitHub/Supabase/live app-এ deploy বা SQL run করেনি।
-
-যাচাই
-Web build ও TypeScript check pass। Mock-data browser-এ 320/390/430px widths, directory search,
-per-doctor booking query/link/list, paid call→checkout, free booking form, actual confirmed date/time,
-admin নতুন fields এবং no JavaScript error পরীক্ষা pass।
-বিচ্ছিন্ন PostgreSQL পরীক্ষায় SQL দুবার চালিয়ে fee/photo preservation, নতুন field save ও RLS অক্ষত যাচাই করা হয়েছে।
-Live payment, real customer booking বা SMS পাঠিয়ে পরীক্ষা করা হয়নি।
+সীমা ও যাচাই
+- দেওয়া slot পছন্দের অনুরোধ; স্বয়ংক্রিয় capacity reservation নয়।
+- পূর্বের login, paid/free fee ও payment verification বজায় আছে। SMS-এর বিদ্যমান provider/setup প্রয়োজন আগের মতোই।
+- Build ও TypeScript check সফল। Mock browser-এ first-page booking, selection, ছোট screen, per-doctor booking এবং paid/free flow পরীক্ষা হয়েছে। আলাদা test database-এ SQL, manual/date-only/date+time এবং requested schedule সংরক্ষণ পরীক্ষা হয়েছে।
+- আপনার live database বা GitHub-এ এই ZIP নিজে থেকে বসানো হয়নি। এটি source update; APK নয়।

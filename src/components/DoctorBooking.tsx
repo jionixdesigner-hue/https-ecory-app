@@ -1,3 +1,5 @@
+import { DoctorSchedulePicker } from "./DoctorSchedulePicker";
+import { doctorSchedule } from "@/lib/doctor-schedule";
 import { bookingDate, bookingTime, bookingStatus } from "@/lib/booking-format";
 import { useState, useEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -30,6 +32,9 @@ export function DoctorBooking({
     [busy, setBusy] = useState(false),
     [locked, setLocked] = useState(false);
   const id = useRef(crypto.randomUUID());
+  const config = doctorSchedule((doctor as unknown as Record<string, unknown>)["booking_schedule"]);
+  const [selectedDate, setSelectedDate] = useState(""),
+    [selectedTime, setSelectedTime] = useState("");
   const [method, setMethod] = useState("bkash");
   useEffect(() => {
     if (openRequest > 0) setOpen(true);
@@ -46,11 +51,21 @@ export function DoctorBooking({
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!user || busy) return;
+    if (config.date_enabled && !selectedDate) {
+      toast.error(bn ? "তারিখ নির্বাচন করুন" : "Select a date");
+      return;
+    }
+    if (config.time_enabled && !selectedTime) {
+      toast.error(bn ? "সময় নির্বাচন করুন" : "Select a time");
+      return;
+    }
     const f = new FormData(e.currentTarget);
     setBusy(true);
     let popup: Window | null = null;
     try {
       const patient = {
+        requested_date: config.date_enabled ? selectedDate : null,
+        requested_time: config.time_enabled ? selectedTime : null,
         name: String(f.get("name") || ""),
         phone: String(f.get("phone") || "")
           .replace(/[০-৯]/g, (c) => String("০১২৩৪৫৬৭৮৯".indexOf(c)))
@@ -151,6 +166,15 @@ export function DoctorBooking({
               ? "আপনার serial অনুযায়ী Admin তারিখ ও সময় নিশ্চিত করে জানাবে।"
               : "Admin will assign your serial, date and time."}
           </p>
+          <DoctorSchedulePicker
+            config={config}
+            bn={bn}
+            date={selectedDate}
+            time={selectedTime}
+            onDate={setSelectedDate}
+            onTime={setSelectedTime}
+            disabled={busy || locked}
+          />
           {!ready ? (
             <p>Loading…</p>
           ) : !user ? (

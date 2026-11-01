@@ -2452,3 +2452,30 @@ body[data-ecory-admin] [role="dialog"] {
   display: block;
   margin-bottom: 14px;
 }
+.admin-doctor-schedule {
+  padding: 18px;
+  border: 1px solid #dce6d3;
+  border-radius: 16px;
+  background: #f7faf3;
+  margin: 12px 0;
+}
+.admin-doctor-schedule h3 {
+  font-size: 17px;
+  font-weight: 600;
+}
+.admin-doctor-schedule p {
+  font-size: 12px;
+  margin: 9px 0 14px;
+}
+.admin-doctor-schedule textarea {
+  display: block;
+  width: 100%;
+  border: 1px solid #d8e2ce;
+  border-radius: 10px;
+  padding: 10px;
+  background: #fff;
+  margin-top: 6px;
+}
+.admin-doctor-schedule > .grid {
+  margin-top: 16px;
+}

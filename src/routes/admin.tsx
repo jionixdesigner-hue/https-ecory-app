@@ -1,3 +1,5 @@
+import { AdminDoctorSchedule } from "@/components/AdminDoctorSchedule";
+import { scheduleError } from "@/lib/doctor-schedule";
 import { AdminCustomerReviews } from "@/components/AdminCustomerReviews";
 import { AdminTranslation } from "@/components/AdminTranslation";
 import { AdminCollectionStats } from "@/components/AdminCollectionStats";
@@ -2830,6 +2832,8 @@ function Crud({ table }: { table: CT }) {
         return void toast.error("আগের দাম অফার মূল্যের চেয়ে বেশি দিন");
     }
     if (table === "doctors") {
+      const scheduleIssue = scheduleError(rest["booking_schedule"]);
+      if (scheduleIssue) return void toast.error(scheduleIssue);
       if (rest["consultation_free"] === true) rest["consultation_fee"] = 0;
       else if (
         rest["consultation_fee"] == null ||
@@ -3071,6 +3075,12 @@ function Crud({ table }: { table: CT }) {
                 <p className="mt-1 whitespace-pre-line text-sm leading-7">{str(v["body_bn"])}</p>
               </div>
             </details>
+          )}
+          {table === "doctors" && (
+            <AdminDoctorSchedule
+              value={v["booking_schedule"]}
+              onChange={(x) => set("booking_schedule", x)}
+            />
           )}
           <Actions onSave={save} onCancel={() => confirmDiscard(dirty) && setEdit(null)} />
         </div>

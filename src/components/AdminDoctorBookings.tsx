@@ -1,3 +1,4 @@
+import { RequestedDoctorSchedule } from "./RequestedDoctorSchedule";
 import { CalendarDays, Clock3, CircleCheck, Ban } from "lucide-react";
 import { bookingDate, bookingTime, bookingTimestamp, bookingStatus } from "@/lib/booking-format";
 import { useQueryClient } from "@tanstack/react-query";
@@ -6,8 +7,6 @@ import { uiClient } from "@/lib/presentation";
 import { BDT, useTable } from "@/lib/store";
 import { toast } from "sonner";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { legacyPaymentUpdate } from "@/lib/doctor-booking-admin";
 type Booking = {
   id: string;
   doctor_id: string;
@@ -51,15 +50,6 @@ export function AdminDoctorBookings() {
     },
   });
   const data = result?.rows || [];
-  const legacy = useQuery({
-    queryKey: ["admin-legacy-doctor-bookings", data.map((b) => b.id)],
-    enabled: data.length > 0,
-    queryFn: async () => {
-      const r = await uiClient.rpc("admin_legacy_doctor_bookings", { _ids: data.map((b) => b.id) });
-      if (r.error) throw r.error;
-      return (r.data as { id: string }[]).map((b) => b.id);
-    },
-  });
   const stats = useQuery({
     queryKey: ["admin-booking-metrics"],
     refetchInterval: 60000,
@@ -79,13 +69,11 @@ export function AdminDoctorBookings() {
   async function save(e: React.FormEvent<HTMLFormElement>, id: string) {
     e.preventDefault();
     if (busy) return;
-    const booking = data.find((b) => b.id === id);
-    if (!booking) return;
     const f = new FormData(e.currentTarget);
     const date = String(f.get("date") || ""),
       time = String(f.get("time") || ""),
       status = String(f.get("status"));
-    if (["confirmed", "completed"].includes(status) && status !== booking.status && (!date || !time))
+    if (["confirmed", "completed"].includes(status) && (!date || !time))
       return void toast.error("নিশ্চিত করতে তারিখ ও সময় দিন");
     setBusy(id);
     try {
@@ -98,7 +86,6 @@ export function AdminDoctorBookings() {
           serial_number: String(f.get("serial") || "").trim(),
           admin_note: String(f.get("note") || ""),
           sms_note: String(f.get("sms_note") || ""),
-          ...legacyPaymentUpdate(booking, legacy.data?.includes(id) ?? false, f.get("payment_received") === "on"),
         })
         .eq("id", id)
         .select("id");
@@ -124,8 +111,8 @@ export function AdminDoctorBookings() {
             <div key={label}>
               <span className="admin-stat-icon">
                 {(() => {
-                  const Icon = [CalendarDays, Clock3, CircleCheck, Ban][i];
-                  return Icon ? <Icon size={19} /> : null;
+                  const Icon = [CalendarDays, Clock3, CircleCheck, Ban][i]!;
+                  return <Icon size={19} />;
                 })()}
               </span>
               <div>
@@ -161,6 +148,7 @@ export function AdminDoctorBookings() {
         <details key={b.id} className="rounded-xl border bg-white text-sm">
           <summary className="cursor-pointer p-3">
             <span className="font-semibold">{b.patient_name}</span>
+            <RequestedDoctorSchedule booking={b} bn />
             <span className="ml-2 rounded-full bg-primary-soft px-2 py-1 text-xs">
               {bookingStatus(b.status, true)}
             </span>
@@ -239,17 +227,11 @@ export function AdminDoctorBookings() {
               />
             </label>
             <p className="text-xs">
-              Payment: {bookingStatus(b.payment_status, true)}
+              Payment: {bookingStatus(b.payment_status, true)} — online payment server-এ যাচাই হয়।
             </p>
-            {b.payment_status === "unpaid" && (b.fee ?? 0) > 0 && legacy.data?.includes(b.id) && (
-              <label className="flex items-center gap-2">
-                <input type="checkbox" name="payment_received" />
-                <span>পুরোনো বুকিংয়ের ফি {BDT(b.fee ?? 0)} গ্রহণ করেছি</span>
-              </label>
-            )}
-            <Button disabled={!!busy}>
+            <button disabled={!!busy} className="rounded-lg bg-primary px-4 py-2 text-white">
               {busy === b.id ? "সেভ হচ্ছে…" : "Schedule / Status সেভ করুন"}
-            </Button>
+            </button>
           </form>
         </details>
       ))}

@@ -600,3 +600,168 @@
     scroll-behavior: auto;
   }
 }
+/* Ecory brand green retained for selection and booking actions. */
+.ecory-doctors {
+  --doctor-ink: #253c1c;
+  --doctor-sage: #edf5e3;
+}
+.doctor-profile-hero {
+  background: linear-gradient(145deg, #edf6dd, #d5eab7);
+}
+.doctor-hero-copy {
+  background: linear-gradient(90deg, #e6f1d8eb, #e6f1d800);
+}
+.doctor-hero-actions {
+  background: #edf5e2d9;
+}
+.doctor-open-arrow,
+.doctor-directory-services article.is-deep {
+  background: #86bf3c;
+  color: #203a10;
+  border-color: #86bf3c;
+}
+.ecory-consumer .ecory-doctor-book-cta {
+  background: #86bf3c;
+  color: #203a10;
+}
+.doctor-mode-grid button[aria-pressed="true"] {
+  background: #edf5e1;
+  border-color: #86bf3c;
+  color: #284719;
+}
+.doctor-mode-grid button[aria-pressed="true"] strong {
+  color: #416b22;
+}
+.doctor-card-profile-link {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.doctor-directory-book {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  background: #86bf3c;
+  color: #203a10;
+  border: 0;
+  border-radius: 13px;
+  margin: 0 10px 11px;
+  padding: 8px;
+  font-size: 13px;
+}
+.doctor-quick-booking {
+  margin-top: 20px;
+  scroll-margin-top: 12px;
+}
+.ecory-consumer .doctor-quick-booking > h2 {
+  font-size: 21px;
+  margin: 0 0 6px;
+}
+.doctor-quick-booking > p {
+  font-size: 14px;
+  margin-bottom: 15px;
+}
+.doctor-schedule-picker {
+  padding: 15px 11px;
+  background: #fafcf6;
+  border: 1px solid #e2ead8;
+  border-radius: 18px;
+  margin: 16px 0;
+}
+.ecory-consumer .doctor-schedule-picker h4 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 15px;
+  margin: 3px 0 13px;
+}
+.doctor-date-options {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 1px 10px;
+  scroll-snap-type: x proximity;
+}
+.doctor-date-options button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 62px;
+  padding: 9px 8px;
+  border: 1px solid #dfe7d5;
+  border-radius: 13px;
+  background: #fff;
+  scroll-snap-align: start;
+}
+.doctor-date-options button small,
+.doctor-date-options button span {
+  font-size: 10px;
+}
+.doctor-date-options button strong {
+  font-size: 22px;
+}
+.doctor-date-options button[aria-pressed="true"] {
+  background: #dceebb;
+  border-color: #86bf3c;
+}
+.doctor-time-options {
+  display: flex;
+  overflow-x: auto;
+  gap: 7px;
+  padding: 0 1px 9px;
+}
+.doctor-time-options button {
+  flex: none;
+  min-width: 74px;
+  border: 1px solid #e2e8dc;
+  border-radius: 9px;
+  padding: 10px 5px 7px;
+  background: #fff;
+}
+.doctor-time-options button > span {
+  display: block;
+  width: 2px;
+  height: 16px;
+  background: #b7c6a7;
+  margin: 0 auto 7px;
+  box-shadow:
+    -7px 4px 0 -0.3px #d0dac6,
+    7px 4px 0 -0.3px #d0dac6;
+}
+.doctor-time-options button strong {
+  font-size: 11px;
+}
+.doctor-time-options button[aria-pressed="true"] {
+  border-color: #86bf3c;
+  background: #eef5e4;
+}
+.doctor-time-options button[aria-pressed="true"] > span {
+  background: #6a9e30;
+}
+.doctor-time-options button:disabled {
+  opacity: 0.4;
+}
+.doctor-slot-note,
+.doctor-manual-schedule {
+  font-size: 12px;
+  line-height: 1.7;
+  padding-top: 10px;
+}
+.doctor-requested-selection {
+  border: 1px solid #d8e6c9;
+  border-radius: 12px;
+  padding: 12px;
+  margin: 12px 0;
+  background: #f2f7eb;
+}
+.doctor-requested-selection > span {
+  font-size: 11px;
+}
+.doctor-requested-selection > p {
+  font-size: 14px;
+  margin-top: 4px;
+}
