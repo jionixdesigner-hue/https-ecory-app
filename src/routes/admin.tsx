@@ -18,7 +18,7 @@ import { AdminDoctorBookings } from "@/components/AdminDoctorBookings";
 import { AdminPresentation, OfferLinkEditor } from "@/components/AdminPresentation";
 import { loginIdentity } from "@/lib/customer-identity";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, Fragment, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useQuery } from "@/lib/query";
 import { toast } from "sonner";
@@ -762,17 +762,21 @@ function Upload({
         <p className="text-xs text-black">
           {folder.startsWith("products") || folder === "variants"
             ? "১:১ • ১২০০×১২০০px transparent PNG; label অক্ষত রাখুন"
-            : folder.startsWith("banners")
-              ? "২.১৫:১ • ১২৯০×৬০০px; মূল লেখা মাঝের নিরাপদ অংশে রাখুন"
-              : folder === "certifications"
-                ? "মূল document ratio • অন্তত ১৬০০px লম্বা দিক; PDF-ও দেওয়া যাবে"
-                : folder === "posts"
-                  ? "১৬:৯ • ১২০০×৬৭৫px cover"
-                  : folder === "outlets"
-                    ? "৪:৩ • ১২০০×৯০০px"
-                    : folder === "reviews"
-                      ? "মূল ছবি/ভিডিও ratio অক্ষত; ছবি অন্তত ১২০০px"
-                      : "১:১ • ৮০০×৮০০px PNG/JPG"}
+            : folder === "doctor-portraits"
+              ? "৩:৪ • ৯০০×১২০০px বা বেশি; মুখ ও কাঁধের পাশে নিরাপদ জায়গা রাখুন"
+              : folder === "doctor-certificates"
+                ? "মূল document ratio অক্ষত রাখুন; অন্তত ১৬০০px লম্বা দিক"
+                : folder.startsWith("banners")
+                  ? "২.১৫:১ • ১২৯০×৬০০px; মূল লেখা মাঝের নিরাপদ অংশে রাখুন"
+                  : folder === "certifications"
+                    ? "মূল document ratio • অন্তত ১৬০০px লম্বা দিক; PDF-ও দেওয়া যাবে"
+                    : folder === "posts"
+                      ? "১৬:৯ • ১২০০×৬৭৫px cover"
+                      : folder === "outlets"
+                        ? "৪:৩ • ১২০০×৯০০px"
+                        : folder === "reviews"
+                          ? "মূল ছবি/ভিডিও ratio অক্ষত; ছবি অন্তত ১২০০px"
+                          : "১:১ • ৮০০×৮০০px PNG/JPG"}
         </p>
         {warn && <p className="text-xs font-semibold text-destructive">{warn}</p>}
       </div>
@@ -2634,8 +2638,14 @@ const CFG: Record<CT, { title: string; sortable?: boolean; fields: F[]; note?: s
     fields: [
       { key: "name", label: "নাম" },
       { key: "name_en", label: "Name (English)" },
+      { key: "designation", label: "পদবি / বর্তমান ভূমিকা (বাংলা)" },
+      { key: "designation_en", label: "Designation (English)" },
       { key: "degree", label: "ডিগ্রি" },
       { key: "degree_en", label: "Degree (English)" },
+      { key: "education", label: "বিস্তারিত শিক্ষাগত যোগ্যতা (বাংলা)", type: "area" },
+      { key: "education_en", label: "Detailed education (English)", type: "area" },
+      { key: "achievements", label: "পেশাগত অর্জন (বাংলা)", type: "area" },
+      { key: "achievements_en", label: "Professional achievements (English)", type: "area" },
       { key: "specialty_bn", label: "বিশেষজ্ঞতা (বাংলা)" },
       { key: "specialty_en", label: "Specialty (English)" },
       { key: "experience", label: "অভিজ্ঞতা" },
@@ -2683,7 +2693,27 @@ const CFG: Record<CT, { title: string; sortable?: boolean; fields: F[]; note?: s
       { key: "languages_en", label: "Languages (English)" },
       { key: "bio_bn", label: "Doctor সম্পর্কে (বাংলা)", type: "area" },
       { key: "bio_en", label: "Doctor biography (English)", type: "area" },
-      { key: "photo", label: "ছবি", type: "image" },
+      {
+        key: "consultation_note",
+        label: "বুকিং / পরামর্শের অতিরিক্ত নির্দেশনা (বাংলা)",
+        type: "area",
+      },
+      { key: "consultation_note_en", label: "Booking guidance (English)", type: "area" },
+      {
+        key: "profile_position",
+        label: "Portrait crop / ছবির ফোকাস",
+        type: "select",
+        options: [
+          ["center top", "উপরের অংশ / মুখ"],
+          ["center center", "ছবির মাঝখান"],
+          ["center bottom", "নিচের অংশ"],
+        ],
+      },
+      {
+        key: "photo",
+        label: "Portrait ছবি — 3:4, অন্তত 900×1200px; মুখ ও কাঁধের পাশে জায়গা রাখুন",
+        type: "image",
+      },
     ],
   },
   outlets: {
@@ -2947,7 +2977,17 @@ function Crud({ table }: { table: CT }) {
                 );
               else if (f.type === "image")
                 el = (
-                  <Upload folder={table} value={str(v[f.key])} onChange={(u) => set(f.key, u)} />
+                  <Upload
+                    folder={
+                      table === "doctors"
+                        ? f.key === "photo"
+                          ? "doctor-portraits"
+                          : "doctor-certificates"
+                        : table
+                    }
+                    value={str(v[f.key])}
+                    onChange={(u) => set(f.key, u)}
+                  />
                 );
               else if (f.type === "file")
                 el = (
@@ -2983,9 +3023,37 @@ function Crud({ table }: { table: CT }) {
                   />
                 );
               return (
-                <Field key={f.key} label={f.label} wide={wide}>
-                  {el}
-                </Field>
+                <Fragment key={f.key}>
+                  {table === "doctors" &&
+                    (
+                      {
+                        name: "01 · পরিচিতি ও যোগ্যতা",
+                        schedule: "02 · যোগাযোগ, ফি ও সময়সূচি",
+                        availability: "03 · প্রাপ্যতা ও পরামর্শের তথ্য",
+                        certification: "04 · সনদ ও পেশাগত অভিজ্ঞতা",
+                        bio_bn: "05 · পরিচিতি, বুকিং নির্দেশনা ও ছবি",
+                      } as Record<string, string>
+                    )[f.key] && (
+                      <div className="admin-form-section-label sm:col-span-2">
+                        <h4>
+                          {
+                            (
+                              {
+                                name: "01 · পরিচিতি ও যোগ্যতা",
+                                schedule: "02 · যোগাযোগ, ফি ও সময়সূচি",
+                                availability: "03 · প্রাপ্যতা ও পরামর্শের তথ্য",
+                                certification: "04 · সনদ ও পেশাগত অভিজ্ঞতা",
+                                bio_bn: "05 · পরিচিতি, বুকিং নির্দেশনা ও ছবি",
+                              } as Record<string, string>
+                            )[f.key]
+                          }
+                        </h4>
+                      </div>
+                    )}
+                  <Field label={f.label} wide={wide}>
+                    {el}
+                  </Field>
+                </Fragment>
               );
             })}
           {table === "posts" && (

@@ -7,6 +7,8 @@ export function parentPage(pathname: string, search = ""): string | null {
   if (/^\/product\/[^/]+$/.test(path)) return "/products";
   if (/^\/article\/[^/]+$/.test(path)) return "/tips?kind=article";
   if (/^\/doctor-booking\/[^/]+$/.test(path)) return "/doctor-bookings";
+  if (path === "/doctor-bookings" && query.get("doctor"))
+    return `/doctor?doctor=${encodeURIComponent(query.get("doctor")!)}`;
   if (path === "/doctor-bookings" || path === "/favourites" || path === "/privacy")
     return "/profile";
   if (path === "/doctor" && query.get("doctor")) return "/doctor";

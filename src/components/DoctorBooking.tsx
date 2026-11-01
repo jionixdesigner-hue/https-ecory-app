@@ -113,7 +113,7 @@ export function DoctorBooking({
   }
   const input = "mt-1 w-full rounded-xl border bg-white p-3 text-sm";
   return (
-    <div className="mt-4">
+    <div className="doctor-checkout-form mt-4">
       {!hideTrigger && (
         <button
           onClick={() => setOpen(!open)}
@@ -267,20 +267,18 @@ export function DoctorBooking({
     </div>
   );
 }
-export function MyDoctorBookings({ bn }: { bn: boolean }) {
+export function MyDoctorBookings({ bn, doctorId }: { bn: boolean; doctorId?: string }) {
   const { user } = useSession();
   const { data: doctors = [] } = useTable("doctors");
   const { data = [], error } = useQuery({
-    queryKey: ["my-doctor-bookings", user?.id],
+    queryKey: ["my-doctor-bookings", user?.id, doctorId],
     enabled: !!user,
     refetchInterval: 15000,
     refetchOnWindowFocus: true,
     queryFn: async () => {
-      const r = await supabase
-        .from("doctor_bookings")
-        .select("*")
-        .eq("user_id", user!.id)
-        .order("created_at", { ascending: false });
+      let request = supabase.from("doctor_bookings").select("*").eq("user_id", user!.id);
+      if (doctorId) request = request.eq("doctor_id", doctorId);
+      const r = await request.order("created_at", { ascending: false });
       if (r.error) throw r.error;
       return r.data;
     },
