@@ -215,10 +215,12 @@ export function ProductDetails({
               </Button>
             </ProductImageBox>
           </div>
-          <h2 className="mt-2 text-base font-extrabold leading-snug">
+          <h2 className="ecory-product-detail-title mt-2 text-base font-extrabold leading-snug">
             {pick(p, "name", lang)}
             {productPurpose(p, lang) && (
-              <span className="ml-1 text-sm font-normal">({productPurpose(p, lang)})</span>
+              <span className="ecory-product-detail-purpose block text-sm font-normal">
+                {productPurpose(p, lang)}
+              </span>
             )}
           </h2>
           {variant && (

@@ -1286,14 +1286,6 @@
   font-size: 15px;
   line-height: 1.65;
 }
-.ecory-consumer main :is(.text-xs, .text-\[11px\]) {
-  font-size: 13px;
-  line-height: 1.6;
-}
-.ecory-consumer main :is(.text-\[10px\], .text-\[9px\]) {
-  font-size: 12px;
-  line-height: 1.5;
-}
 .ecory-consumer .ecory-product-name {
   font-size: 16px;
   line-height: 1.45;
@@ -1313,7 +1305,7 @@
 .ecory-consumer .ecory-detail-heading {
   font-size: 17px;
 }
-.ecory-consumer :is(.product-card, .ecory-item-row, .ecory-recommendation) {
+.ecory-consumer :is(.ecory-item-row, .ecory-recommendation) {
   border: 1px solid #e6eae2;
   border-radius: 14px;
   background: #fff;
@@ -1557,4 +1549,183 @@
   .ecory-consumer :is(button, a[href], [role="button"]):active {
     scale: 1;
   }
+}
+
+/* Restore the original product image surface and clear text hierarchy. */
+.ecory-consumer main {
+  font-size: var(--ecory-body-size, 15px);
+  line-height: 1.65;
+}
+.ecory-consumer main :is(h1, h2, h3, h4) {
+  margin-block-end: 8px;
+  line-height: 1.45;
+}
+.ecory-consumer main h1 {
+  font-size: 22px;
+}
+.ecory-consumer main h2 {
+  font-size: 20px;
+}
+.ecory-consumer main h3 {
+  font-size: 18px;
+}
+.ecory-consumer main h4 {
+  font-size: 16px;
+}
+.ecory-consumer main .text-xs {
+  font-size: 12px;
+  line-height: 1.55;
+}
+.ecory-consumer main .text-\[11px\] {
+  font-size: 11px;
+  line-height: 1.5;
+}
+.ecory-consumer main .text-\[10px\] {
+  font-size: 10px;
+  line-height: 1.5;
+}
+.ecory-consumer .product-card.ecory-product-card-home {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+  padding: 0;
+}
+.ecory-consumer .product-card .ecory-product-media {
+  flex-shrink: 0;
+}
+.ecory-consumer .product-card.ecory-product-card-home .ecory-product-media {
+  background: #ecede9;
+  border: 0;
+  border-radius: 13.3%;
+  box-shadow: none;
+}
+.ecory-consumer .product-card .ecory-product-copy {
+  padding: 7px 7px 3px;
+  min-width: 0;
+}
+.ecory-consumer .product-card .ecory-product-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: var(--ecory-product-size, 16px);
+  line-height: 1.4;
+  margin: 0 0 3px;
+  min-height: 0;
+  height: auto;
+}
+.ecory-consumer .product-card .ecory-product-purpose {
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 0 0 5px;
+  color: #343d31;
+  overflow-wrap: break-word;
+}
+.ecory-consumer .product-card .ecory-product-price-row {
+  margin-top: 0;
+  row-gap: 3px;
+  column-gap: 5px;
+}
+.ecory-consumer .product-card .ecory-price {
+  font-size: 17px;
+  line-height: 1.45;
+}
+.ecory-consumer .product-card .ecory-price > span {
+  font-size: 10px;
+}
+.ecory-consumer .product-card del {
+  font-size: 11px;
+  line-height: 1.5;
+}
+.ecory-consumer .product-card .ecory-card-action {
+  margin-top: auto;
+  font-size: 13px;
+  padding: 10px 8px;
+  min-height: 43px;
+}
+.ecory-consumer .product-card .ecory-product-price-row > span:last-child {
+  font-size: 11px;
+}
+.ecory-consumer .ecory-product-detail-title {
+  font-size: 22px;
+  line-height: 1.45;
+  padding: 0 3px;
+}
+.ecory-consumer .ecory-product-detail-title .ecory-product-detail-purpose {
+  font-size: 14px;
+  line-height: 1.6;
+  margin-top: 5px;
+}
+.ecory-consumer .ecory-detail-heading {
+  font-size: 18px;
+}
+.ecory-consumer .ecory-detail-text {
+  font-size: 15px;
+  line-height: 1.85;
+}
+.ecory-consumer [role="tabpanel"] {
+  padding-inline: 4px;
+}
+.ecory-consumer .ecory-text-review {
+  padding: 20px 4px;
+}
+.ecory-consumer .ecory-review-author p {
+  font-size: 16px;
+}
+.ecory-consumer .ecory-review-meta time {
+  font-size: 12px;
+}
+.ecory-consumer .ecory-trust-badge {
+  padding: 12px 8px;
+}
+.ecory-consumer .ecory-item-row .ecory-product-name {
+  font-size: 15px;
+  line-height: 1.45;
+}
+.ecory-consumer .ecory-item-row .ecory-price {
+  font-size: 17px;
+}
+.ecory-consumer .ecory-detail-price {
+  font-size: 24px;
+}
+.ecory-consumer .ecory-order-bar .ecory-price {
+  font-size: 18px;
+}
+.ecory-consumer .ecory-section-title {
+  font-size: 20px;
+  line-height: 1.45;
+}
+.ecory-consumer .ecory-best-selling {
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+/* Purposeful medium/regular hierarchy; never bold an entire number line. */
+.ecory-consumer :is(h1, h2, h3, h4, h5, h6, strong, b, legend),
+.ecory-consumer .ecory-product-name,
+.ecory-consumer .ecory-price,
+.ecory-consumer .ecory-detail-heading,
+.ecory-consumer .ecory-section-title,
+.ecory-consumer .ecory-review-author > div > p,
+.ecory-consumer .ecory-product-tabs button,
+.ecory-consumer button,
+.ecory-consumer .ecory-nav-item.is-active .ecory-nav-label {
+  font-weight: 500 !important;
+}
+.ecory-consumer button :is(span, strong, b),
+.ecory-consumer .ecory-product-tabs button :is(span, strong, b) {
+  font-weight: inherit !important;
+}
+.ecory-consumer :is(input, textarea, select),
+.ecory-consumer .ecory-product-purpose,
+.ecory-consumer .ecory-product-detail-purpose,
+.ecory-consumer .ecory-detail-text,
+.ecory-consumer .ecory-review-copy,
+.ecory-consumer .ecory-review-meta time,
+.ecory-consumer .ecory-trust-badge > span {
+  font-weight: 400 !important;
+}
+.ecory-consumer .product-card del {
+  font-weight: 400 !important;
 }

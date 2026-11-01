@@ -48,7 +48,7 @@ export function ProductCard({
   const available = product.in_stock && v?.in_stock !== false && !!image;
   return (
     <article
-      className={`product-card relative flex min-w-0 flex-col ${isHome ? "" : "rounded-lg bg-white p-2.5"}`}
+      className={`product-card relative flex min-w-0 flex-col ${isHome ? "ecory-product-card-home" : "rounded-lg bg-white p-2.5"}`}
     >
       {product.best_selling && (
         <span
@@ -59,7 +59,7 @@ export function ProductCard({
         </span>
       )}
       <div
-        className={`relative flex aspect-square items-center justify-center overflow-hidden ${isHome ? "p-[12%]" : "bg-white p-[10%]"}`}
+        className={`ecory-product-media relative flex aspect-square items-center justify-center overflow-hidden ${isHome ? "p-[12%]" : "bg-white p-[10%]"}`}
         style={isHome ? { backgroundColor: "#ECEDE9", borderRadius: "13.3%" } : undefined}
       >
         {discount > 0 && (
@@ -103,43 +103,45 @@ export function ProductCard({
           />
         </Link>
       </div>
-      <Link
-        {...destination}
-        className={`ecory-product-name mt-1.5 line-clamp-2 font-bold leading-snug ${isHome ? "text-sm" : "text-xs"}`}
-      >
-        {pick(product, "name", lang)}
-      </Link>
-      {productPurpose(product, lang) && (
-        <p
-          title={productPurpose(product, lang)}
-          className="mt-0 truncate text-[11px] font-normal leading-[14px] text-black"
+      <div className="ecory-product-copy">
+        <Link
+          {...destination}
+          className={`ecory-product-name mt-1.5 line-clamp-2 font-bold leading-snug ${isHome ? "text-sm" : "text-xs"}`}
         >
-          {productPurpose(product, lang)}
-        </p>
-      )}
-      <div className="mt-0 flex min-h-5 items-center gap-x-1.5 gap-y-1">
-        <strong className="ecory-price text-sm text-accent-foreground">
-          {isHome && variants.length > 1 && (
-            <span className="mr-1 text-[10px] font-medium text-muted-foreground">
-              {lang === "bn" ? "শুরু" : "From"}
-            </span>
-          )}
-          <NumberText value={BDT(price)} />
-        </strong>
-        {oldPrice && (
-          <del className="text-[10px] text-muted-foreground">
-            <NumberText value={BDT(oldPrice)} />
-          </del>
+          {pick(product, "name", lang)}
+        </Link>
+        {productPurpose(product, lang) && (
+          <p
+            title={productPurpose(product, lang)}
+            className="ecory-product-purpose mt-0 line-clamp-2 text-[11px] font-normal leading-[14px] text-black"
+          >
+            {productPurpose(product, lang)}
+          </p>
         )}
-        <span
-          className="ml-auto flex items-center gap-0.5 text-[10px] text-muted-foreground"
-          aria-label={lang === "bn" ? "রেটিং" : "Rating"}
-        >
-          <EditableIcon name="icon_star">
-            <Star size={11} className={rating ? "fill-primary text-primary" : ""} />
-          </EditableIcon>
-          {rating?.toFixed(1) ?? "—"}
-        </span>
+        <div className="ecory-product-price-row mt-0 flex min-h-5 flex-wrap items-center gap-x-1.5 gap-y-1">
+          <strong className="ecory-price text-sm text-accent-foreground">
+            {isHome && variants.length > 1 && (
+              <span className="mr-1 text-[10px] font-medium text-muted-foreground">
+                {lang === "bn" ? "শুরু" : "From"}
+              </span>
+            )}
+            <NumberText value={BDT(price)} />
+          </strong>
+          {oldPrice && (
+            <del className="text-[10px] text-muted-foreground">
+              <NumberText value={BDT(oldPrice)} />
+            </del>
+          )}
+          <span
+            className="ml-auto flex items-center gap-0.5 text-[10px] text-muted-foreground"
+            aria-label={lang === "bn" ? "রেটিং" : "Rating"}
+          >
+            <EditableIcon name="icon_star">
+              <Star size={11} className={rating ? "fill-primary text-primary" : ""} />
+            </EditableIcon>
+            {rating?.toFixed(1) ?? "—"}
+          </span>
+        </div>
       </div>
       <button
         type="button"
