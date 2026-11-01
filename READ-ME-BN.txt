@@ -1,27 +1,15 @@
-Ecory — Doctor Booking, Brand Colour, Date/Time Modes
+Doctor Card ও Details UI সংশোধন
 
-যা আপডেট হয়েছে
-১. Ecory brand green, হালকা background ও matching selected controls।
-২. Doctor-এর প্রথম পেজের প্রতিটি card-এ বুক করুন বাটন। Profile না খুলেও নিচে booking form খুলবে।
-৩. Reference-এর মতো তারিখ card ও সময় নির্বাচন। সময় 12-hour AM/PM দেখা যাবে।
-৪. প্রতিটি Doctor-এর জন্য Admin থেকে তিনটি ব্যবস্থা:
-   - তারিখ ও সময় দুটো বন্ধ: শুধু booking; পরে Admin তারিখ/সময় জানাবেন।
-   - তারিখ চালু, সময় বন্ধ: গ্রাহক তারিখ দেবেন; সময় Admin জানাবেন।
-   - দুটো চালু: গ্রাহক দেওয়া তারিখ ও সময় থেকে নির্বাচন করবেন।
-৫. গ্রাহকের নির্বাচিত তারিখ/সময় Admin booking ও booking details-এ অনুরোধ হিসেবে দেখা যাবে। চূড়ান্ত confirmed date/time আলাদা থাকবে।
-৬. আগে যোগ করা Doctor profile details ও শুধু সংশ্লিষ্ট Doctor-এর My Booking ব্যবস্থা অন্তর্ভুক্ত আছে।
+আগের Doctor Date/Time update-এর ওপর বসাতে হবে।
+১. Extract করে src-এর matching ২টি file GitHub-এ Replace করুন। পুরো src মুছবেন না।
+২. Commit → Lovable Publish/Update।
+৩. নতুন SQL লাগবে না।
 
-যেভাবে বসাবেন
-১. ZIP Extract করুন। আগে আপনার বর্তমান project-এর backup রাখুন।
-২. GitHub project-এর মূল জায়গায় ZIP-এর src ফোল্ডারের matching files Replace এবং নতুন files Add করুন। পুরো src মুছবেন না। Commit করুন।
-৩. SQL Editor খুলুন। আগে DOCTOR-PREMIUM-PROFILE.sql না চালিয়ে থাকলে সেটি Run করুন। তারপর DOCTOR-DATE-TIME-MODES.sql পুরোটা নতুন query-তে paste করে Run করুন। আগে থাকলেও দুটো script আবার চালানো যায়।
-৪. Lovable-এ Publish/Update করুন। Admin page refresh করুন।
-৫. Admin → Doctor → Edit → বুকিংয়ের তারিখ ও সময় নির্বাচন।
-৬. প্রয়োজনমতো তারিখ/সময় checkbox চালু করুন। তারিখ প্রতি লাইনে YYYY-MM-DD (যেমন 2026-12-10), সময় প্রতি লাইনে 24-hour HH:mm (যেমন 10:00, 10:30, 15:00) দিয়ে Save করুন। অতীতের সময় নির্বাচন করা যাবে না।
-৭. দুটো checkbox বন্ধ থাকলে কোনো সময় বেছে নিতে হবে না। Booking-এর পর Admin আগের ব্যবস্থায় final date/time ও status নিশ্চিত করবেন।
+পরিবর্তন:
+- Card-এর নিচের রঙিন অংশ সাদা। আলাদা Book button ও list page-এর booking form বাদ।
+- Card/arrow চাপলে Doctor profile খুলবে; profile থেকে আগের মতো বুকিং হবে।
+- My Booking bar শুধু Doctor directory-তে; ব্যবহারকারীর booking থাকলেই দেখা যাবে। Profile-এ bar নেই।
+- About, consultation areas, location, education ও experience অংশ আলাদা icon card-এ পরিষ্কারভাবে সাজানো।
+- Date/time controls, admin settings এবং payment verification আগের মতোই আছে।
 
-সীমা ও যাচাই
-- দেওয়া slot পছন্দের অনুরোধ; স্বয়ংক্রিয় capacity reservation নয়।
-- পূর্বের login, paid/free fee ও payment verification বজায় আছে। SMS-এর বিদ্যমান provider/setup প্রয়োজন আগের মতোই।
-- Build ও TypeScript check সফল। Mock browser-এ first-page booking, selection, ছোট screen, per-doctor booking এবং paid/free flow পরীক্ষা হয়েছে। আলাদা test database-এ SQL, manual/date-only/date+time এবং requested schedule সংরক্ষণ পরীক্ষা হয়েছে।
-- আপনার live database বা GitHub-এ এই ZIP নিজে থেকে বসানো হয়নি। এটি source update; APK নয়।
+বর্তমান Capacitor config-এ webDir dist-android; APK-তে UI পেতে rebuild প্রয়োজন। ZIP source update, APK নয়। Live app-এ নিজে থেকে বসানো হয়নি।
