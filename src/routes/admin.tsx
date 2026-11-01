@@ -2024,6 +2024,7 @@ function Banners() {
       </button>
 
       <SortList
+        layout="cards"
         items={data}
         onReorder={async (a) => {
           await saveOrder("banners", a);
@@ -2031,19 +2032,44 @@ function Banners() {
           inv("banners");
         }}
         render={(b) => (
-          <div className="flex items-center gap-3 text-sm">
-            <img src={b.image} alt="" className="h-12 w-24 rounded-lg object-cover" />
-            <span className="min-w-0 flex-1 truncate">
-              {b.alt_bn || b.link || "—"}
-              {!b.visible && " · লুকানো"}
-            </span>
-            <button className="admin-edit-button underline" onClick={() => setDraft(b as Row)}>
-              এডিট
-            </button>
-            <button aria-label="মুছুন" className="admin-delete-button" onClick={() => del(b.id)}>
-              <Trash2 className="h-4 w-4 text-destructive" />
-            </button>
-          </div>
+          <article className="admin-product-card-content admin-banner-card">
+            <div className="admin-product-card-badges">
+              <span
+                className="admin-product-status"
+                data-status={b.visible ? "published" : "hidden"}
+              >
+                {b.visible ? "দেখানো হচ্ছে" : "লুকানো"}
+              </span>
+              <span className="admin-product-featured">হোম ব্যানার</span>
+            </div>
+            <AdminProductMedia src={b.image || ""} name={b.alt_bn || "হোম ব্যানার"} />
+            <div className="admin-product-card-info">
+              <h4 title={b.alt_bn || b.alt_en || "বিবরণ দেওয়া নেই"}>
+                {b.alt_bn || b.alt_en || "বিবরণ দেওয়া নেই"}
+              </h4>
+              <p className="admin-product-card-summary admin-banner-link" title={b.link || ""}>
+                {b.link || "লিংক দেওয়া নেই"}
+              </p>
+              <div className="admin-product-card-meta">
+                <span>বাংলা ছবি: {b.image ? "আছে" : "নেই"}</span>
+                <span>English ছবি: {b.image_en ? "আছে" : "নেই"}</span>
+              </div>
+            </div>
+            <div className="admin-product-card-actions">
+              <button
+                type="button"
+                className="admin-edit-button"
+                onClick={() => setDraft(b as Row)}
+              >
+                <PencilLine size={14} />
+                এডিট
+              </button>
+              <button type="button" className="admin-delete-button" onClick={() => void del(b.id)}>
+                <Trash2 size={14} />
+                মুছুন
+              </button>
+            </div>
+          </article>
         )}
       />
       <p className="text-xs text-muted-foreground">
@@ -2943,6 +2969,66 @@ function Crud({ table }: { table: CT }) {
           </button>
         </div>
       </article>
+    ) : table === "doctors" ? (
+      <article className="admin-product-card-content admin-doctor-card">
+        <div className="admin-product-card-badges">
+          <span className="admin-product-featured">
+            <Stethoscope size={12} />
+            ডাক্তার
+          </span>
+          {str(r["availability"]) !== "unknown" && str(r["availability"]) && (
+            <span
+              className="admin-product-status"
+              data-status={r["availability"] === "online" ? "published" : "hidden"}
+            >
+              {r["availability"] === "online" ? "অনলাইন" : "অফলাইন"}
+            </span>
+          )}
+        </div>
+        <AdminProductMedia src={str(r["photo"])} name={str(r["name"]) || "ডাক্তার"} />
+        <div className="admin-product-card-info">
+          <h4 title={str(r["name"])}>{str(r["name"]) || "নাম দেওয়া নেই"}</h4>
+          <p className="admin-product-card-summary" title={str(r["specialty_bn"])}>
+            {str(r["specialty_bn"]) || "বিশেষজ্ঞতা দেওয়া নেই"}
+          </p>
+          <p className="admin-doctor-degree" title={str(r["degree"])}>
+            {str(r["degree"]) || "ডিগ্রি দেওয়া নেই"}
+          </p>
+          <div className="admin-doctor-fees">
+            {[
+              ["ফোনে পরামর্শ", "consultation_fee", "consultation_free"],
+              ["সরাসরি পরামর্শ", "in_person_fee", "in_person_free"],
+            ].map(([label, key, free]) => (
+              <div key={key}>
+                <span>{label}</span>
+                <strong>
+                  {r[free!] === true
+                    ? "বিনামূল্যে"
+                    : r[key!] == null || r[key!] === ""
+                      ? "ফি দেওয়া নেই"
+                      : Number(r[key!]) === 0
+                        ? "বিনামূল্যে"
+                        : BDT(Number(r[key!]))}
+                </strong>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="admin-product-card-actions">
+          <button
+            type="button"
+            className="admin-edit-button"
+            onClick={() => setEdit({ init: r, v: r })}
+          >
+            <PencilLine size={14} />
+            এডিট
+          </button>
+          <button type="button" className="admin-delete-button" onClick={() => void del(r.id)}>
+            <Trash2 size={14} />
+            মুছুন
+          </button>
+        </div>
+      </article>
     ) : (
       <div className="flex items-center justify-between gap-3 text-sm">
         <span className="min-w-0 truncate font-semibold">
@@ -3025,11 +3111,20 @@ function Crud({ table }: { table: CT }) {
           render={render}
         />
       ) : (
-        data.map((r) => (
-          <div key={r.id} className="rounded-2xl bg-card p-3 shadow-pill">
-            {render(r)}
-          </div>
-        ))
+        <div className={table === "doctors" ? "admin-product-grid" : "space-y-2"}>
+          {data.map((r) => (
+            <div
+              key={r.id}
+              className={
+                table === "doctors"
+                  ? "admin-doctor-grid-card"
+                  : "rounded-2xl bg-card p-3 shadow-pill"
+              }
+            >
+              {render(r)}
+            </div>
+          ))}
+        </div>
       )}
     </div>
   );

@@ -2344,3 +2344,81 @@ body[data-ecory-admin] [role="dialog"] {
 .admin-review-card .admin-product-card-actions {
   margin-top: auto;
 }
+.ecory-admin .admin-doctor-grid-card {
+  padding: 12px;
+  border: 1px solid #dfe7d9;
+  border-radius: 21px;
+  background: linear-gradient(145deg, #ffffffed, #ffffffc7);
+  box-shadow: 0 4px 17px #214c3207;
+  min-width: 0;
+}
+.admin-doctor-card {
+  height: 100%;
+}
+.admin-doctor-card .admin-product-card-media {
+  margin-top: 12px;
+  height: 180px;
+}
+.admin-doctor-card .admin-product-card-media > img {
+  height: 160px;
+  object-fit: contain;
+}
+.admin-doctor-degree {
+  font-size: 11px;
+  line-height: 1.6;
+  min-height: 36px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.admin-doctor-fees {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin: 14px 0;
+}
+.admin-doctor-fees > div {
+  padding: 10px;
+  border: 1px solid #e3eadc;
+  border-radius: 10px;
+  background: #f5f8f0;
+  min-width: 0;
+}
+.admin-doctor-fees span {
+  font-size: 10px;
+  display: block;
+}
+.admin-doctor-fees strong {
+  font-size: 14px;
+  display: block;
+  margin-top: 3px;
+  overflow-wrap: anywhere;
+  color: #416e20;
+}
+.admin-doctor-card .admin-product-card-actions,
+.admin-banner-card .admin-product-card-actions {
+  margin-top: auto;
+}
+.admin-banner-card {
+  height: 100%;
+}
+.admin-banner-card .admin-product-card-media {
+  aspect-ratio: 2.15/1;
+  height: auto;
+  margin-top: 12px;
+}
+.admin-banner-card .admin-product-card-media > img {
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+}
+.admin-banner-link {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 700px) {
+  .ecory-admin .admin-doctor-grid-card {
+    border-radius: 17px;
+    padding: 10px;
+  }
+}

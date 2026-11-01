@@ -1,43 +1,18 @@
-Ecory — Category / Review Cards + Spin Dashboard
+Ecory — Doctor ও Banner Cards
 
-যা আছে:
-• Product cards-এর আগের আপডেটসহ Category ও Review-এর rounded card grid।
-• Category icon/image, বাংলা/English নাম, key, পণ্যের সংখ্যা, visibility, Edit/Delete।
-• Review image / YouTube thumbnail / direct video controls, নাম, মন্তব্য, product, দেওয়া থাকলে প্রকৃত rating, visibility, Edit/Delete।
-• Search/filter/ক্রম সাজানোর আগের সুবিধা বহাল।
-• Spin Participants page-এ সব ক্যাম্পেইনের summary: মোট recorded spin awards, unique phone, আজকের spin, coupon ব্যবহৃত/অব্যবহৃত/মেয়াদ শেষ ও linked account।
-• Prize-wise জয় ও coupon ব্যবহারের হিসাব; participant card-এর বিস্তারিত খুললে prize, coupon, minimum, discount ও order code।
-• Brand green রেখে neutral glass surface, deep green sidebar, subtle shadow।
+Doctor: ছবি, নাম, বিশেষজ্ঞতা, ডিগ্রি, ফোন/সরাসরি ফি, বিনামূল্য/ফি দেওয়া নেই, Edit/Delete।
+Banner: বড় preview, visibility, বাংলা/English image আছে কি না, বিবরণ, link, Edit/Delete ও আগের drag/up/down sorting।
+আগের product/category/review cards ও brand-green glass theme অন্তর্ভুক্ত আছে।
 
-যেভাবে বসাবেন:
 ১. ZIP Extract করুন।
-২. GitHub-এ একই path-এর ৪টি source file Replace করুন:
+২. GitHub-এ একই path-এর দুটি ফাইল Replace করুন:
    src/routes/admin.tsx
    src/admin.css
-   src/components/AdminSpinParticipants.tsx
-   src/components/AdminCollectionStats.tsx
-   অন্য কোনো folder বা file মুছবেন না।
-৩. Supabase SQL Editor → New Query খুলুন।
-   ZIP-এর setup/ADMIN-SPIN-DASHBOARD.sql পুরোটা copy/paste করে Run করুন।
-   আগের SQL file মুছবেন না। পুরোনো query-র শেষে জোড়া না দিয়ে New Query ব্যবহার করুন।
-৪. GitHub Commit → Lovable Publish/Update করুন।
-৫. Admin page-এ Ctrl+Shift+R করুন।
-৬. Category, Review ও Spin Participants খুলে আপনার তথ্য পরীক্ষা করুন।
+   পুরো src folder মুছবেন না।
+৩. Commit → Lovable Publish/Update করুন।
+৪. Admin page Ctrl+Shift+R দিয়ে refresh করুন।
 
-SQL নতুন admin-only report function যোগ করে ও participant result-এ prize details দেয়।
-কোনো product/customer/spin record মুছে বা বদলে দেয় না। আগে থাকা guest_spin_awards table ও has_role function ব্যবহার করে।
-এই SQL-এর জন্য translation/SMS provider configuration প্রয়োজন নেই।
-
-হিসাবের অর্থ:
-• শুধু database-এ সংরক্ষিত spin award গণনা হয়; শুধু page খুলেছেন এমন visitor নয়।
-• একই phone ভিন্ন campaign-এ spin করলে মোট spin বাড়ে, unique participant এক থাকে।
-• Used আগে গণনা হয়; ব্যবহার হয়ে গেলে পরে মেয়াদ শেষ হলেও তা Used-ই থাকে।
-• Summary পুরো সময়ের; নিচের search/state filter শুধু participant list-এ প্রযোজ্য।
-• Today ও timestamps Asia/Dhaka; সময় 12-hour format।
-• নাম/নম্বর/ক্যাম্পেইন search এবং আগের pagination বহাল।
-
-Validation:
-Web build ও TypeScript check pass। Mock data দিয়ে Category/Review editor, cards, search/filter,
-prize details, global counts এবং mobile overflow পরীক্ষা পাস করেছে। SQL পর্যালোচনা করা হয়েছে,
-কিন্তু আপনার live database-এ assistant এটি চালায়নি। Source নিজে থেকে GitHub/Live-এ publish হয়নি।
-এই admin web পরিবর্তনের জন্য নতুন APK লাগবে না।
+এই পরিবর্তনে নতুন SQL লাগবে না। আগের Spin dashboard SQL চালানো থাকলে আবার চালাবেন না।
+আগের Category/Review/Spin package-এর অন্য component files আগের মতো রাখুন।
+Assistant আপনার GitHub বা live app-এ এই source নিজে publish করেনি।
+Build, TypeScript check ও mock-data browser/mobile checks pass করেছে।
