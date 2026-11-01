@@ -1772,6 +1772,12 @@ export type Database = {
         Args: { _page?: number; _search?: string }
         Returns: Json
       }
+      admin_legacy_doctor_bookings: {
+        Args: { _ids: string[] }
+        Returns: {
+          id: string
+        }[]
+      }
       admin_spin_dashboard: { Args: never; Returns: Json }
       admin_spin_participants: {
         Args: { _page?: number; _search?: string; _state?: string }
