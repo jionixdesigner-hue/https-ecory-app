@@ -314,6 +314,50 @@ export type Database = {
         }
         Relationships: []
       }
+      customer_product_reviews: {
+        Row: {
+          author_name: string
+          body: string
+          created_at: string
+          hidden: boolean
+          id: string
+          product_id: string
+          rating: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          author_name: string
+          body: string
+          created_at?: string
+          hidden?: boolean
+          id?: string
+          product_id: string
+          rating: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          author_name?: string
+          body?: string
+          created_at?: string
+          hidden?: boolean
+          id?: string
+          product_id?: string
+          rating?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_product_reviews_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       customer_sms_queue: {
         Row: {
           attempted_at: string | null
@@ -485,6 +529,8 @@ export type Database = {
           phone: string
           preferred_date: string | null
           preferred_time: string | null
+          requested_date: string | null
+          requested_time: string | null
           serial_number: string
           sms_note: string
           status: string
@@ -505,6 +551,8 @@ export type Database = {
           phone: string
           preferred_date?: string | null
           preferred_time?: string | null
+          requested_date?: string | null
+          requested_time?: string | null
           serial_number?: string
           sms_note?: string
           status?: string
@@ -525,6 +573,8 @@ export type Database = {
           phone?: string
           preferred_date?: string | null
           preferred_time?: string | null
+          requested_date?: string | null
+          requested_time?: string | null
           serial_number?: string
           sms_note?: string
           status?: string
@@ -589,21 +639,30 @@ export type Database = {
       }
       doctors: {
         Row: {
+          achievements: string
+          achievements_en: string
           availability: string
           bio_bn: string
           bio_en: string
           bmdc_number: string
+          booking_schedule: Json
           certification: string
           certification_en: string
           certification_image: string
           consultation_fee: number | null
           consultation_free: boolean
           consultation_minutes: number | null
+          consultation_note: string
+          consultation_note_en: string
           consultation_payment_url: string
           created_at: string
           degree: string
           degree_en: string
+          designation: string
+          designation_en: string
           doctor_code: string
+          education: string
+          education_en: string
           experience: string
           experience_en: string
           followup_days: number | null
@@ -622,6 +681,9 @@ export type Database = {
           phone: string
           photo: string
           profile_clips: Json
+          profile_position: string
+          profile_rating: number | null
+          profile_review_count: number | null
           profile_reviews: Json
           schedule: string
           schedule_en: string
@@ -636,21 +698,30 @@ export type Database = {
           workplace_en: string
         }
         Insert: {
+          achievements?: string
+          achievements_en?: string
           availability?: string
           bio_bn?: string
           bio_en?: string
           bmdc_number?: string
+          booking_schedule?: Json
           certification?: string
           certification_en?: string
           certification_image?: string
           consultation_fee?: number | null
           consultation_free?: boolean
           consultation_minutes?: number | null
+          consultation_note?: string
+          consultation_note_en?: string
           consultation_payment_url?: string
           created_at?: string
           degree?: string
           degree_en?: string
+          designation?: string
+          designation_en?: string
           doctor_code?: string
+          education?: string
+          education_en?: string
           experience?: string
           experience_en?: string
           followup_days?: number | null
@@ -669,6 +740,9 @@ export type Database = {
           phone?: string
           photo?: string
           profile_clips?: Json
+          profile_position?: string
+          profile_rating?: number | null
+          profile_review_count?: number | null
           profile_reviews?: Json
           schedule?: string
           schedule_en?: string
@@ -683,21 +757,30 @@ export type Database = {
           workplace_en?: string
         }
         Update: {
+          achievements?: string
+          achievements_en?: string
           availability?: string
           bio_bn?: string
           bio_en?: string
           bmdc_number?: string
+          booking_schedule?: Json
           certification?: string
           certification_en?: string
           certification_image?: string
           consultation_fee?: number | null
           consultation_free?: boolean
           consultation_minutes?: number | null
+          consultation_note?: string
+          consultation_note_en?: string
           consultation_payment_url?: string
           created_at?: string
           degree?: string
           degree_en?: string
+          designation?: string
+          designation_en?: string
           doctor_code?: string
+          education?: string
+          education_en?: string
           experience?: string
           experience_en?: string
           followup_days?: number | null
@@ -716,6 +799,9 @@ export type Database = {
           phone?: string
           photo?: string
           profile_clips?: Json
+          profile_position?: string
+          profile_rating?: number | null
+          profile_review_count?: number | null
           profile_reviews?: Json
           schedule?: string
           schedule_en?: string
@@ -1768,6 +1854,10 @@ export type Database = {
         Args: { _from?: string; _to?: string }
         Returns: Json
       }
+      admin_customer_product_reviews: {
+        Args: { _page?: number; _search?: string; _state?: string }
+        Returns: Json
+      }
       admin_customers: {
         Args: { _page?: number; _search?: string }
         Returns: Json
@@ -1858,6 +1948,11 @@ export type Database = {
         }
         Returns: boolean
       }
+      manage_customer_product_review: {
+        Args: { _action: string; _id: string }
+        Returns: boolean
+      }
+      my_product_review: { Args: { _product_id: string }; Returns: Json }
       my_spin_wins: { Args: never; Returns: Json }
       next_due_notification_push: {
         Args: never
@@ -1969,6 +2064,10 @@ export type Database = {
         }
         Returns: Json
       }
+      product_customer_reviews: {
+        Args: { _page?: number; _product_id: string }
+        Returns: Json
+      }
       public_product_review_stats: {
         Args: never
         Returns: {
@@ -2056,6 +2155,15 @@ export type Database = {
       }
       save_spin_campaign: { Args: { _config: Json }; Returns: undefined }
       spin_normalize_phone: { Args: { v: string }; Returns: string }
+      submit_product_review: {
+        Args: {
+          _body: string
+          _name: string
+          _product_id: string
+          _rating: number
+        }
+        Returns: string
+      }
       track_order: {
         Args: { _code: string; _phone: string }
         Returns: {
