@@ -1,13 +1,10 @@
-Booking bar-এর সঠিক জায়গা সংশোধন
+Doctor details — reference layout
 
-আগের Doctor Reference Booking Profile update-এর ওপর বসাবেন।
-১. ZIP Extract। src-এর matching ৩টি file GitHub-এ Replace।
-২. Commit → Lovable Publish/Update।
-৩. এই সংশোধনের জন্য নতুন SQL নেই। আগে metrics SQL না চালিয়ে থাকলে আগের ZIP-এর SQL চালাতে হবে।
+আগের Doctor Reference + Booking Placement updates বসানো থাকতে হবে।
+শুধু src/doctor.css GitHub-এর matching file Replace → Commit → Lovable Publish/Update।
+নতুন SQL নেই।
 
-Doctor list: আগের সাধারণ My Booking entry bar, Ecory brand green। বুকিং থাকলেই দেখাবে।
-My Booking-এ ক্লিকের পর booking list: প্রতিটি booking card-এ reference-এর মতো photo, doctor name, status, date/time, fee ও details/profile action।
-Doctor profile-এর details, metrics, date/time এবং payment আগের মতো আছে।
-Reference-এর Reschedule button-এর বদলে actual Booking Details action রয়েছে; নতুন rescheduling বা booking পরিবর্তন যুক্ত হয়নি।
-Build ও TypeScript সফল; live deploy/browser পরীক্ষা এই turn-এ হয়নি। APK-এর UI update-এর জন্য rebuild প্রয়োজন।
-Font update: Doctor list name ১৫–১৬px, ছোট tagline ১২–১৩px; profile description ১৫px; booking date/time ১৪px, actions ১৩px। Medium heading ও regular description বজায় আছে।
+Patients, Experience, Rating, Reviews: এক সারিতে icon, সংখ্যা ও নাম; আলাদা metric card নেই।
+About, education ও অন্যান্য details: আলাদা card/background/border/shadow বাদ; শুধু headline তারপর description। Details-এর বড় icon box বাদ।
+Booking card, brand green ও আগের font size update রাখা আছে।
+এই ZIP শুধু CSS; নতুন APK নয়। APK-তে UI বদলাতে rebuild প্রয়োজন।

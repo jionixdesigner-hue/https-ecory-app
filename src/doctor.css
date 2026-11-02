@@ -1419,3 +1419,80 @@
     gap: 8px;
   }
 }
+
+/* Doctor details: one continuous surface with an icon metric row. */
+.doctor-reference-stats {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+  margin: 0;
+  padding: 22px 4px 18px;
+  border-bottom: 1px solid #dfe5da;
+  gap: 6px;
+}
+.doctor-reference-stats > div {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+  padding: 0;
+  gap: 7px;
+}
+.doctor-reference-stats svg {
+  width: 20px;
+  height: 20px;
+  padding: 10px;
+  background: #f3f5ef;
+  color: #42662a;
+  border-radius: 50%;
+}
+.doctor-reference-stats strong {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #24341d;
+}
+.doctor-reference-stats span {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #34432d;
+}
+.doctor-profile-text .doctor-detail-card {
+  display: block;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 4px 0 19px;
+  margin: 0 0 12px;
+}
+.doctor-detail-card .doctor-detail-icon {
+  display: none;
+}
+.ecory-consumer .doctor-detail-card h3 {
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.5;
+  margin: 0 0 9px;
+  color: #24341d;
+}
+.doctor-detail-card p {
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.85;
+  margin: 0;
+  white-space: pre-wrap;
+}
+.doctor-profile-text .doctor-location {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 4px 0 18px;
+  margin: 0;
+  align-items: flex-start;
+}
+.doctor-profile-sheet {
+  box-shadow: none;
+}
