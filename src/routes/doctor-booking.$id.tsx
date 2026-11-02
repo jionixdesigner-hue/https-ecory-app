@@ -344,7 +344,7 @@ function BookingDetails() {
               {bn ? "বুকিং বাতিল করুন" : "Cancel booking"}
             </button>
           )}
-        <Link to="/doctor-bookings" className="block p-2 text-center text-sm underline">
+        <Link to="/doctor-bookings" search={{ doctor: undefined }} className="block p-2 text-center text-sm underline">
           {bn ? "আমার সব বুকিং" : "All my bookings"}
         </Link>
       </div>
