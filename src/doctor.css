@@ -1496,3 +1496,91 @@
 .doctor-profile-sheet {
   box-shadow: none;
 }
+
+.doctor-reviews-section {
+  padding: 10px 0 22px;
+  color: #263620;
+}
+.doctor-reviews-section h3 {
+  font-size: 17px;
+  font-weight: 500;
+  margin: 12px 0;
+}
+.doctor-text-review {
+  padding: 16px 0;
+  border-bottom: 1px solid #e0e6da;
+}
+.doctor-text-review > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+}
+.doctor-text-review strong {
+  font-weight: 500;
+  font-size: 15px;
+}
+.doctor-text-review time {
+  font-size: 12px;
+}
+.doctor-review-stars {
+  display: flex;
+  gap: 3px;
+  margin: 8px 0;
+  color: #dc9a19;
+}
+.doctor-text-review p {
+  font-size: 15px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.doctor-reviews-section form {
+  display: grid;
+  gap: 12px;
+}
+.doctor-reviews-section form p {
+  font-size: 13px;
+  line-height: 1.7;
+}
+.doctor-review-picker {
+  display: flex;
+  gap: 9px;
+}
+.doctor-review-picker button {
+  color: #d89918;
+  padding: 4px;
+  background: transparent;
+  border: none;
+}
+.doctor-reviews-section label {
+  display: grid;
+  gap: 7px;
+  font-size: 14px;
+}
+.doctor-reviews-section input,
+.doctor-reviews-section textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #dce5d4;
+  border-radius: 12px;
+  background: #fff;
+  font-size: 15px;
+  color: #22351c;
+}
+.doctor-submit-review {
+  background: #86bf3c;
+  color: #fff;
+  border-radius: 99px;
+  padding: 12px 18px;
+  font-size: 14px;
+  justify-self: start;
+}
+.doctor-submit-review:disabled {
+  opacity: 0.6;
+}
+.doctor-review-pagination {
+  display: flex;
+  gap: 14px;
+  margin: 12px 0;
+}

@@ -1,5 +1,5 @@
+import { DoctorReviews, useDoctorRating } from "@/components/DoctorReviews";
 import "@/doctor.css";
-import { bookingDate, bookingTime, bookingStatus } from "@/lib/booking-format";
 import {
   Star,
   MessageSquare,
@@ -48,9 +48,10 @@ function Doctor() {
   const { lang } = useStore(),
     bn = lang === "bn";
   const { user } = useSession();
+  const doctorRating = useDoctorRating(id);
   const { data: doctors = [], isLoading, error, refetch } = useTable("doctors");
   const [mode, setMode] = useState<"phone" | "in_person">("phone"),
-    [tab, setTab] = useState<"info" | "experience">("info"),
+    [tab, setTab] = useState<"info" | "experience" | "reviews">("info"),
     [open, setOpen] = useState(0),
     [calling, setCalling] = useState(false),
     [saved, setSaved] = useState<string[]>([]),
@@ -101,7 +102,6 @@ function Doctor() {
       } | null;
     },
   });
-  const booking = existing.data?.doctor_id === id ? existing.data : null;
   const fee = d ? (mode === "phone" ? d.consultation_fee : d.in_person_fee) : null;
   const free = (!!d && (mode === "phone" ? d.consultation_free : d.in_person_free)) || fee === 0;
   const price = (v: number | null, f: boolean) =>
@@ -428,9 +428,9 @@ function Doctor() {
               <div>
                 <Star size={21} />
                 <strong>
-                  {extra?.["profile_rating"] == null
+                  {doctorRating.data?.rating == null
                     ? "—"
-                    : Number(extra["profile_rating"]).toLocaleString(bn ? "bn-BD" : "en-US", {
+                    : doctorRating.data.rating.toLocaleString(bn ? "bn-BD" : "en-US", {
                         maximumFractionDigits: 1,
                       })}
                 </strong>
@@ -439,9 +439,7 @@ function Doctor() {
               <div>
                 <MessageSquare size={21} />
                 <strong>
-                  {extra?.["profile_review_count"] == null
-                    ? "—"
-                    : Number(extra["profile_review_count"]).toLocaleString(bn ? "bn-BD" : "en-US")}
+                  {(doctorRating.data?.count ?? 0).toLocaleString(bn ? "bn-BD" : "en-US")}
                 </strong>
                 <span>{bn ? "রিভিউ" : "Reviews"}</span>
               </div>
@@ -453,7 +451,7 @@ function Doctor() {
                 role="tablist"
                 aria-label={bn ? "ডাক্তারের বিস্তারিত" : "Doctor information"}
               >
-                {(["info", "experience"] as const).map((t) => (
+                {(["info", "experience", "reviews"] as const).map((t) => (
                   <button
                     type="button"
                     role="tab"
@@ -461,17 +459,23 @@ function Doctor() {
                     key={t}
                     onClick={() => setTab(t)}
                   >
-                    {t === "info"
+                    {t === "reviews"
                       ? bn
-                        ? "পরিচিতি"
-                        : "About"
-                      : bn
-                        ? "যোগ্যতা ও অভিজ্ঞতা"
-                        : "Qualifications"}
+                        ? "রিভিউ"
+                        : "Reviews"
+                      : t === "info"
+                        ? bn
+                          ? "পরিচিতি"
+                          : "About"
+                        : bn
+                          ? "যোগ্যতা ও অভিজ্ঞতা"
+                          : "Qualifications"}
                   </button>
                 ))}
               </div>
-              {tab === "info" ? (
+              {tab === "reviews" ? (
+                <DoctorReviews key={d.id} id={d.id} bn={bn} />
+              ) : tab === "info" ? (
                 <>
                   <div className="doctor-profile-text">
                     {pick(d, "bio", lang) && (
@@ -582,30 +586,6 @@ function Doctor() {
                       <ArrowUpRight size={16} />
                     </button>
                   ))}
-                </div>
-              </div>
-              <div className="doctor-date-panel">
-                <CalendarDays size={24} />
-                <div>
-                  <h3>{bn ? "তারিখ ও সময়" : "Appointment date & time"}</h3>
-                  {booking ? (
-                    <p>
-                      {bookingDate(booking.preferred_date, bn)}
-                      {booking.preferred_time ? ` · ${bookingTime(booking.preferred_time)}` : ""}
-                    </p>
-                  ) : (
-                    <p>
-                      {bn
-                        ? "বুকিংয়ের পরে সিরিয়াল অনুযায়ী তারিখ ও সময় নিশ্চিত করা হবে।"
-                        : "Date and time are confirmed by serial after booking."}
-                    </p>
-                  )}
-                  {mode === "in_person" && contentText(d, "in_person_schedule", lang) && (
-                    <p>{contentText(d, "in_person_schedule", lang)}</p>
-                  )}
-                  {mode === "phone" && contentText(d, "schedule", lang) && (
-                    <p>{contentText(d, "schedule", lang)}</p>
-                  )}
                 </div>
               </div>
               {text("consultation_note") && (

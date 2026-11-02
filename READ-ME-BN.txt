@@ -1,10 +1,17 @@
-Doctor details — reference layout
+Doctor Reviews + actual rating + profile booking date removal
 
-আগের Doctor Reference + Booking Placement updates বসানো থাকতে হবে।
-শুধু src/doctor.css GitHub-এর matching file Replace → Commit → Lovable Publish/Update।
-নতুন SQL নেই।
+আগের Doctor updates-এর ওপর বসাতে হবে।
+১. ZIP Extract করুন। src-এর matching ২টি file Replace এবং নতুন components/DoctorReviews.tsx Add করুন। পুরো src মুছবেন না। Commit করুন।
+২. Supabase SQL Editor-এ setup/DOCTOR-CUSTOMER-REVIEWS.sql পুরোটা নতুন query-তে Run করুন।
+৩. Lovable Publish/Update করুন।
+৪. Doctor profile → রিভিউ tab। Login করে star, নাম ও নিজের অভিজ্ঞতা লিখে জমা দিন।
 
-Patients, Experience, Rating, Reviews: এক সারিতে icon, সংখ্যা ও নাম; আলাদা metric card নেই।
-About, education ও অন্যান্য details: আলাদা card/background/border/shadow বাদ; শুধু headline তারপর description। Details-এর বড় icon box বাদ।
-Booking card, brand green ও আগের font size update রাখা আছে।
-এই ZIP শুধু CSS; নতুন APK নয়। APK-তে UI বদলাতে rebuild প্রয়োজন।
+- পরিচিতি / যোগ্যতা ও অভিজ্ঞতা / রিভিউ — ৩টি tab।
+- একই account-এর একই Doctor-এ একটি review; আবার জমা দিলে আপডেট।
+- Public visitor review পড়তে পারবেন। লেখা দিতে login প্রয়োজন। নাম ও review text প্রকাশ্য; account UUID প্রকাশ্য view-তে নেই।
+- Doctor rating এবং review count শুধুই এই review-এর aggregate। পুরোনো Admin-recorded rating display-তে ব্যবহার হবে না। Rating সব review-এর গড়; বাড়তে/কমতে পারে।
+- এটি open customer review, appointment verified review নয়। নতুন review সরাসরি প্রকাশিত হয়; moderation queue এই update-এ নেই।
+- Doctor profile-এর পুরোনো booking date/time panel বাদ। Booking form-এর Admin-controlled selector এবং My Booking date/time অক্ষত।
+- Details-এর no-box headline/description এবং readable fonts রাখা আছে।
+- SQL rerun, login requirement, duplicate prevention, average/count, invalid stars এবং public view privacy পরীক্ষা হয়েছে; Build ও TypeScript check সফল। Live deploy করা হয়নি।
+- APK-তে UI পেতে নতুন build প্রয়োজন।
