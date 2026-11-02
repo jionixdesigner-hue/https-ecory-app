@@ -55,7 +55,7 @@ export function AdminDoctorBookings() {
     refetchInterval: 60000,
     queryFn: async () => {
       const values = await Promise.all(
-        ["all", "pending", "confirmed", "cancelled"].map(async (status) => {
+        ["all", "requested", "confirmed", "cancelled"].map(async (status) => {
           let query = uiClient.from("doctor_bookings").select("id", { count: "exact", head: true });
           if (status !== "all") query = query.eq("status", status);
           const result = await query;
