@@ -1,13 +1,13 @@
-Doctor booking banner ও profile reference update
+Booking bar-এর সঠিক জায়গা সংশোধন
 
-আগের Doctor date/time ও compact card updates-এর ওপর বসাবেন।
-১. Extract করে src-এর matching ৩টি file GitHub-এ Replace → Commit।
-২. SQL Editor-এ setup/DOCTOR-PROFILE-METRICS.sql Run করুন। এটি rating ও review count-এর দুটি optional field যোগ করবে।
-৩. Lovable Publish/Update করুন।
-৪. Admin → Doctor → Edit: actual patients, experience, verified average rating ও verified review count দিন। Rating ০–৫; সংখ্যা না থাকলে ফাঁকা রাখুন।
+আগের Doctor Reference Booking Profile update-এর ওপর বসাবেন।
+১. ZIP Extract। src-এর matching ৩টি file GitHub-এ Replace।
+২. Commit → Lovable Publish/Update।
+৩. এই সংশোধনের জন্য নতুন SQL নেই। আগে metrics SQL না চালিয়ে থাকলে আগের ZIP-এর SQL চালাতে হবে।
 
-বুকিং banner-এ শেষ booking-এর Doctor photo, নাম, তারিখ/সময়, বুকিং বিস্তারিত, profile এবং সব booking-এর link থাকবে। আপনার নিজের booking থাকলেই দেখাবে।
-Reschedule নিজে থেকে হবে না: reference-এর মতো action layout রাখা হয়েছে, কাজের button actual booking details-এ যায়। আগের Admin confirmation চালু থাকবে।
-Profile-এ Patients, Experience, Rating, Reviews ৪টি icon metric; না দেওয়া data-এ —। About, qualifications, location, consultation type ও booking controls আগের মতো আছে। Brand colour Ecory green।
-Doctor rating/review count Admin recorded verified metrics, স্বয়ংক্রিয় customer review calculation নয়। Product reviews-এর সঙ্গে যুক্ত নয়।
-Build ও TypeScript check সফল। এই turn-এ browser/live database পরীক্ষা হয়নি; live deployment করা হয়নি। নতুন APK-তে UI পেতে rebuild দরকার।
+Doctor list: আগের সাধারণ My Booking entry bar, Ecory brand green। বুকিং থাকলেই দেখাবে।
+My Booking-এ ক্লিকের পর booking list: প্রতিটি booking card-এ reference-এর মতো photo, doctor name, status, date/time, fee ও details/profile action।
+Doctor profile-এর details, metrics, date/time এবং payment আগের মতো আছে।
+Reference-এর Reschedule button-এর বদলে actual Booking Details action রয়েছে; নতুন rescheduling বা booking পরিবর্তন যুক্ত হয়নি।
+Build ও TypeScript সফল; live deploy/browser পরীক্ষা এই turn-এ হয়নি। APK-এর UI update-এর জন্য rebuild প্রয়োজন।
+Font update: Doctor list name ১৫–১৬px, ছোট tagline ১২–১৩px; profile description ১৫px; booking date/time ১৪px, actions ১৩px। Medium heading ও regular description বজায় আছে।

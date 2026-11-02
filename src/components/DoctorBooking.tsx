@@ -1,3 +1,14 @@
+import {
+  CalendarDays,
+  Clock3,
+  ArrowUpRight,
+  UserRound,
+  Phone,
+  MapPin,
+  CalendarCheck2,
+} from "lucide-react";
+import { RequestedDoctorSchedule } from "./RequestedDoctorSchedule";
+import "@/doctor.css";
 import { DoctorSchedulePicker } from "./DoctorSchedulePicker";
 import { doctorSchedule } from "@/lib/doctor-schedule";
 import { bookingDate, bookingTime, bookingStatus } from "@/lib/booking-format";
@@ -291,10 +302,14 @@ export function DoctorBooking({
     </div>
   );
 }
-export function MyDoctorBookings({ bn, doctorId }: { bn: boolean; doctorId?: string | undefined }) {
+export function MyDoctorBookings({ bn, doctorId }: { bn: boolean; doctorId?: string }) {
   const { user } = useSession();
   const { data: doctors = [] } = useTable("doctors");
-  const { data = [], error } = useQuery({
+  const {
+    data = [],
+    error,
+    isLoading,
+  } = useQuery({
     queryKey: ["my-doctor-bookings", user?.id, doctorId],
     enabled: !!user,
     refetchInterval: 15000,
@@ -308,47 +323,112 @@ export function MyDoctorBookings({ bn, doctorId }: { bn: boolean; doctorId?: str
     },
   });
   if (!user) return null;
+  if (isLoading) return <p role="status">{bn ? "বুকিং লোড হচ্ছে…" : "Loading bookings…"}</p>;
   return (
-    <section className="mt-6 space-y-3">
+    <section className="doctor-booking-list" aria-label={bn ? "আমার বুকিং" : "My bookings"}>
       {error && (
-        <p>
+        <div className="doctor-booking-empty" role="alert">
           {bn
-            ? "Booking তালিকা লোড হয়নি। পরে চেষ্টা করুন।"
+            ? "বুকিং তালিকা লোড হয়নি। পরে চেষ্টা করুন।"
             : "Could not load bookings. Try again later."}
-        </p>
-      )}
-      {!error && !data.length && <p>{bn ? "এখনো কোনো booking নেই।" : "No bookings yet."}</p>}
-      {data.map((b) => (
-        <div key={b.id} className="rounded-xl border bg-white p-3 text-sm">
-          <strong>{b.patient_name}</strong>
-          <p>
-            {contentText(
-              doctors.find((d) => d.id === b.doctor_id) || { name: "Doctor", name_en: "Doctor" },
-              "name",
-              bn ? "bn" : "en",
-            )}
-          </p>
-          <p>
-            {bookingDate(b.preferred_date, bn)} · {bookingTime(b.preferred_time)}
-          </p>
-          <p className="mt-2">
-            <span
-              className={`inline-block rounded-full border px-3 py-1 font-semibold ${b.status === "cancelled" ? "border-red-200 bg-red-50" : b.status === "confirmed" || b.status === "completed" ? "border-green-200 bg-green-50" : "border-amber-200 bg-amber-50"}`}
-            >
-              {bookingStatus(b.status, bn)}
-            </span>
-            <span className="ml-2">{bookingStatus(b.payment_status, bn)}</span>
-          </p>
-          <Link
-            to="/doctor-booking/$id"
-            params={{ id: b.id }}
-            className="mt-2 inline-block font-semibold underline"
-          >
-            {bn ? "বুকিং বিস্তারিত" : "Booking details"}
-          </Link>
-          {b.admin_note && <p>{b.admin_note}</p>}
         </div>
-      ))}
+      )}
+      {!error && !data.length && (
+        <div className="doctor-booking-empty">
+          <CalendarCheck2 size={30} />
+          <p>{bn ? "এখনো কোনো বুকিং নেই।" : "No bookings yet."}</p>
+          <Link to="/doctor">
+            {bn ? "ডাক্তার দেখুন" : "Find a doctor"}
+            <ArrowUpRight size={16} />
+          </Link>
+        </div>
+      )}
+      {data.map((b) => {
+        const doctor = doctors.find((d) => d.id === b.doctor_id);
+        const name = contentText(
+          doctor || { name: "ডাক্তার", name_en: "Doctor" },
+          "name",
+          bn ? "bn" : "en",
+        );
+        return (
+          <article key={b.id} className="doctor-booking-card doctor-booking-reference">
+            <div className="doctor-booking-card-top">
+              <div className="doctor-booking-avatar">
+                {doctor?.photo ? (
+                  <img src={doctor.photo} alt={name} loading="lazy" />
+                ) : (
+                  <UserRound size={25} />
+                )}
+              </div>
+              <div className="doctor-booking-identity">
+                <h3>{name}</h3>
+                <p>
+                  <UserRound size={13} />
+                  {b.patient_name}
+                </p>
+                <span>
+                  {b.consultation_mode === "phone" ? <Phone size={12} /> : <MapPin size={12} />}{" "}
+                  {b.consultation_mode === "phone"
+                    ? bn
+                      ? "ফোনে পরামর্শ"
+                      : "Phone consultation"
+                    : bn
+                      ? "সরাসরি সাক্ষাৎ"
+                      : "In-person visit"}
+                </span>
+              </div>
+              <Link
+                to="/doctor"
+                search={{ doctor: b.doctor_id }}
+                className="doctor-booking-profile-link"
+              >
+                {bn ? "প্রোফাইল" : "Profile"}
+              </Link>
+            </div>
+            <div className="doctor-booking-status-row">
+              <span className="doctor-booking-status" data-status={b.status}>
+                {bookingStatus(b.status, bn)}
+              </span>
+              <span className="doctor-booking-payment">{bookingStatus(b.payment_status, bn)}</span>
+            </div>
+            <div className="doctor-booking-appointment">
+              <div>
+                <CalendarDays size={16} />
+                <span>
+                  <small>{bn ? "তারিখ" : "Date"}</small>
+                  {bookingDate(b.preferred_date, bn)}
+                </span>
+              </div>
+              <div>
+                <Clock3 size={16} />
+                <span>
+                  <small>{bn ? "সময়" : "Time"}</small>
+                  {b.preferred_time
+                    ? bookingTime(b.preferred_time)
+                    : bn
+                      ? "জানানো হবে"
+                      : "To be confirmed"}
+                </span>
+              </div>
+            </div>
+            <RequestedDoctorSchedule booking={b} bn={bn} />
+            {b.admin_note && <p className="doctor-booking-note">{b.admin_note}</p>}
+            <div className="doctor-booking-card-bottom">
+              <div>
+                <small>{bn ? "পরামর্শ ফি" : "Consultation fee"}</small>
+                <strong>{b.fee === 0 ? (bn ? "বিনামূল্যে" : "Free") : BDT(b.fee || 0)}</strong>
+              </div>
+              <Link to="/doctor-booking/$id" params={{ id: b.id }}>
+                {bn ? "বুকিং বিস্তারিত" : "Booking details"}
+                <ArrowUpRight size={17} />
+              </Link>
+              <Link to="/doctor" search={{ doctor: b.doctor_id }}>
+                {bn ? "প্রোফাইল দেখুন" : "View profile"}
+              </Link>
+            </div>
+          </article>
+        );
+      })}
     </section>
   );
 }

@@ -318,61 +318,25 @@ function Doctor() {
                   : "No doctors match your search."}
               </p>
             )}
-            {existing.data &&
-              (() => {
-                const currentBooking = existing.data!;
-                const booked = doctors.find((x) => x.id === currentBooking.doctor_id);
-                return (
-                  <section className="doctor-appointment-banner doctor-directory-bookings">
-                    <div className="doctor-appointment-person">
-                      {booked?.photo ? (
-                        <img src={booked.photo} alt="" />
-                      ) : (
-                        <Stethoscope size={27} />
-                      )}
-                      <div>
-                        <strong>{booked ? title(booked) : bn ? "আমার বুকিং" : "My booking"}</strong>
-                        <small>
-                          {booked
-                            ? pick(booked, "specialty", lang)
-                            : bookingStatus(currentBooking.status, bn)}
-                        </small>
-                      </div>
-                      <Link to="/doctor-bookings" search={{ doctor: undefined }} className="doctor-appointment-all">
-                        {bn ? "সব বুকিং" : "View all"}
-                      </Link>
-                    </div>
-                    <div className="doctor-appointment-schedule">
-                      <div>
-                        <CalendarDays size={17} />
-                        <span>
-                          <small>{bn ? "তারিখ" : "Date"}</small>
-                          {bookingDate(currentBooking.preferred_date, bn)}
-                        </span>
-                      </div>
-                      <div>
-                        <Clock3 size={17} />
-                        <span>
-                          <small>{bn ? "সময়" : "Time"}</small>
-                          {currentBooking.preferred_time
-                            ? bookingTime(currentBooking.preferred_time)
-                            : bn
-                              ? "জানানো হবে"
-                              : "To be confirmed"}
-                        </span>
-                      </div>
-                    </div>
-                    <div className="doctor-appointment-actions">
-                      <Link to="/doctor-booking/$id" params={{ id: currentBooking.id }}>
-                        {bn ? "বুকিং বিস্তারিত" : "Booking details"}
-                      </Link>
-                      <Link to="/doctor" search={{ doctor: currentBooking.doctor_id }}>
-                        {bn ? "প্রোফাইল দেখুন" : "View profile"}
-                      </Link>
-                    </div>
-                  </section>
-                );
-              })()}
+            {existing.data && (
+              <Link
+                to="/doctor-bookings"
+                className="doctor-my-booking doctor-directory-bookings doctor-bookings-entry"
+              >
+                <span className="doctor-booking-icon">
+                  <CalendarDays size={23} />
+                </span>
+                <span>
+                  <strong>{bn ? "আমার বুকিং" : "My bookings"}</strong>
+                  <small>
+                    {bn
+                      ? "আপনার পরামর্শের বুকিং ও আপডেট দেখুন"
+                      : "View your consultations and updates"}
+                  </small>
+                </span>
+                <ArrowUpRight size={20} />
+              </Link>
+            )}
             <section className="doctor-directory-services">
               <span className="doctor-panel-grip" aria-hidden />
               <h2>{bn ? "আপনার যত্ন, আপনার সুবিধায়" : "Choose your way to consult"}</h2>

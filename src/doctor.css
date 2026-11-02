@@ -1189,3 +1189,233 @@
   font-size: 24px;
   line-height: 1.35;
 }
+
+/* The directory retains a simple entry; reference cards live only in booking history. */
+.doctor-directory-bookings.doctor-bookings-entry {
+  background: #86bf3c;
+  color: #fff;
+  border-color: #86bf3c;
+}
+.doctor-bookings-entry .doctor-booking-icon {
+  background: #ffffff26;
+  color: #fff;
+}
+.doctor-bookings-entry small,
+.doctor-bookings-entry strong {
+  color: #fff;
+}
+.doctor-booking-reference {
+  background: linear-gradient(120deg, #6fa332, #86bf3c);
+  color: #fff;
+  border: none;
+  border-radius: 24px;
+  padding: 16px;
+  box-shadow: 0 6px 18px #49782315;
+}
+.doctor-booking-reference .doctor-booking-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid #ffffff70;
+  background: #ffffff25;
+  color: #fff;
+}
+.doctor-booking-reference .doctor-booking-identity h3 {
+  font-size: 14px;
+  color: #fff;
+  margin-bottom: 2px;
+}
+.doctor-booking-reference .doctor-booking-identity p,
+.doctor-booking-reference .doctor-booking-identity > span {
+  color: #fff;
+  font-size: 11px;
+}
+.doctor-booking-profile-link {
+  margin-left: auto;
+  background: #fff;
+  color: #4e7929;
+  padding: 7px 10px;
+  border-radius: 99px;
+  font-size: 11px;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+.doctor-booking-reference .doctor-booking-appointment {
+  background: transparent;
+  border-top: 1px solid #ffffff30;
+  border-radius: 0;
+  margin-top: 10px;
+  padding: 12px 0 0;
+}
+.doctor-booking-reference .doctor-booking-appointment > div,
+.doctor-booking-reference .doctor-booking-appointment span,
+.doctor-booking-reference .doctor-booking-appointment small {
+  color: #fff;
+}
+.doctor-booking-reference .doctor-booking-status-row {
+  margin: 11px 0 0;
+  gap: 6px;
+}
+.doctor-booking-reference .doctor-booking-status,
+.doctor-booking-reference .doctor-booking-payment {
+  font-size: 10px;
+  padding: 4px 8px;
+}
+.doctor-booking-reference .doctor-booking-card-bottom {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  border: none;
+  padding-top: 0;
+  margin-top: 12px;
+}
+.doctor-booking-reference .doctor-booking-card-bottom > div {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.doctor-booking-reference .doctor-booking-card-bottom small,
+.doctor-booking-reference .doctor-booking-card-bottom strong {
+  color: #fff;
+}
+.doctor-booking-reference .doctor-booking-card-bottom strong {
+  font-size: 14px;
+  margin: 0;
+}
+.doctor-booking-reference .doctor-booking-card-bottom > a {
+  background: #fff;
+  color: #4e7929;
+  font-size: 12px;
+  padding: 9px 6px;
+}
+.doctor-booking-reference .doctor-booking-card-bottom > a:last-child {
+  background: #ffffff26;
+  color: #fff;
+  border: 1px solid #ffffff50;
+}
+.doctor-booking-reference .doctor-booking-note {
+  background: #ffffff20;
+  color: #fff;
+  font-size: 12px;
+}
+
+/* Readable doctor typography, scoped to these views. */
+.ecory-consumer .doctor-directory-grid .doctor-card-caption h3 {
+  font-size: 16px;
+  line-height: 1.5;
+  font-weight: 500;
+}
+.doctor-directory-grid .doctor-card-caption > p {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.doctor-card-bottom span:not(.doctor-open-arrow) {
+  font-size: 12px;
+}
+.doctor-card-bottom strong {
+  font-size: 17px;
+}
+.ecory-consumer .doctor-hero-copy h2 {
+  font-size: 25px;
+  line-height: 1.4;
+}
+.doctor-hero-copy p {
+  font-size: 14px;
+  line-height: 1.65;
+}
+.doctor-profile-kicker {
+  font-size: 11px;
+}
+.doctor-profile-tabs button {
+  font-size: 14px;
+  line-height: 1.5;
+  padding: 11px 8px;
+}
+.ecory-consumer .doctor-detail-card h3 {
+  font-size: 17px;
+}
+.doctor-detail-card p,
+.doctor-profile-text p,
+.doctor-location p {
+  font-size: 15px;
+  line-height: 1.85;
+}
+.doctor-reference-stats strong {
+  font-size: 16px;
+}
+.doctor-reference-stats span {
+  font-size: 12px;
+}
+.doctor-date-panel p,
+.doctor-admin-note,
+.doctor-slot-note,
+.doctor-manual-schedule {
+  font-size: 14px;
+  line-height: 1.75;
+}
+.doctor-mode-grid button span {
+  font-size: 14px;
+}
+.doctor-mode-grid button strong {
+  font-size: 18px;
+}
+.doctor-directory-services > p,
+.doctor-directory-services article p {
+  font-size: 13px;
+  line-height: 1.7;
+}
+.doctor-bookings-entry strong {
+  font-size: 16px;
+}
+.doctor-directory-bookings small {
+  font-size: 13px;
+}
+.doctor-booking-reference .doctor-booking-identity h3 {
+  font-size: 16px;
+  line-height: 1.5;
+}
+.doctor-booking-reference .doctor-booking-identity p,
+.doctor-booking-reference .doctor-booking-identity > span {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.doctor-booking-reference .doctor-booking-status,
+.doctor-booking-reference .doctor-booking-payment {
+  font-size: 12px;
+}
+.doctor-booking-reference .doctor-booking-appointment span {
+  font-size: 14px;
+}
+.doctor-booking-reference .doctor-booking-appointment small {
+  font-size: 12px;
+}
+.doctor-booking-reference .doctor-booking-card-bottom small {
+  font-size: 12px;
+}
+.doctor-booking-reference .doctor-booking-card-bottom strong {
+  font-size: 16px;
+}
+.doctor-booking-reference .doctor-booking-card-bottom > a,
+.doctor-booking-profile-link {
+  font-size: 13px;
+}
+.doctor-booking-reference .doctor-booking-note {
+  font-size: 14px;
+  line-height: 1.7;
+}
+@media (max-width: 350px) {
+  .ecory-consumer .doctor-directory-grid .doctor-card-caption h3 {
+    font-size: 15px;
+  }
+  .doctor-directory-grid .doctor-card-caption > p {
+    font-size: 12px;
+  }
+  .doctor-booking-profile-link {
+    padding: 7px 8px;
+    font-size: 12px;
+  }
+  .doctor-booking-reference .doctor-booking-card-top {
+    gap: 8px;
+  }
+}
