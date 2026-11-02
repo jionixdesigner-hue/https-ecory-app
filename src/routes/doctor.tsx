@@ -338,7 +338,7 @@ function Doctor() {
                             : bookingStatus(currentBooking.status, bn)}
                         </small>
                       </div>
-                      <Link to="/doctor-bookings" className="doctor-appointment-all">
+                      <Link to="/doctor-bookings" search={{ doctor: undefined }} className="doctor-appointment-all">
                         {bn ? "সব বুকিং" : "View all"}
                       </Link>
                     </div>

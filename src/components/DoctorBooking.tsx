@@ -291,7 +291,7 @@ export function DoctorBooking({
     </div>
   );
 }
-export function MyDoctorBookings({ bn, doctorId }: { bn: boolean; doctorId?: string }) {
+export function MyDoctorBookings({ bn, doctorId }: { bn: boolean; doctorId?: string | undefined }) {
   const { user } = useSession();
   const { data: doctors = [] } = useTable("doctors");
   const { data = [], error } = useQuery({
