@@ -1,17 +1,24 @@
-Doctor Reviews + actual rating + profile booking date removal
+Ecory Doctor — স্বাধীন তারিখ/সময় ও Reference UI
 
-আগের Doctor updates-এর ওপর বসাতে হবে।
-১. ZIP Extract করুন। src-এর matching ২টি file Replace এবং নতুন components/DoctorReviews.tsx Add করুন। পুরো src মুছবেন না। Commit করুন।
-২. Supabase SQL Editor-এ setup/DOCTOR-CUSTOMER-REVIEWS.sql পুরোটা নতুন query-তে Run করুন।
-৩. Lovable Publish/Update করুন।
-৪. Doctor profile → রিভিউ tab। Login করে star, নাম ও নিজের অভিজ্ঞতা লিখে জমা দিন।
+১. ZIP Extract করুন। বর্তমান project backup রাখুন। src-এর matching ১০টি file Replace/Add → Commit করুন। পুরো src মুছবেন না।
+২. Supabase SQL Editor-এ setup/DOCTOR-INDEPENDENT-DATE-TIME.sql নতুন query-তে পুরোটা Run করুন। আগে পুরোনো date/time SQL চালালেও এই নতুনটি চালাতে হবে।
+৩. আগের Doctor review SQL চালানো না থাকলে OPTIONAL-DOCTOR-CUSTOMER-REVIEWS.sql-ও Run করুন; আগে চালালে দরকার নেই।
+৪. Lovable Publish/Update করে Admin refresh করুন।
+৫. Admin → Doctor → Edit → বুকিংয়ে তারিখ ও সময় নির্বাচন। প্রতিটি checkbox আলাদা; Save করুন।
 
-- পরিচিতি / যোগ্যতা ও অভিজ্ঞতা / রিভিউ — ৩টি tab।
-- একই account-এর একই Doctor-এ একটি review; আবার জমা দিলে আপডেট।
-- Public visitor review পড়তে পারবেন। লেখা দিতে login প্রয়োজন। নাম ও review text প্রকাশ্য; account UUID প্রকাশ্য view-তে নেই।
-- Doctor rating এবং review count শুধুই এই review-এর aggregate। পুরোনো Admin-recorded rating display-তে ব্যবহার হবে না। Rating সব review-এর গড়; বাড়তে/কমতে পারে।
-- এটি open customer review, appointment verified review নয়। নতুন review সরাসরি প্রকাশিত হয়; moderation queue এই update-এ নেই।
-- Doctor profile-এর পুরোনো booking date/time panel বাদ। Booking form-এর Admin-controlled selector এবং My Booking date/time অক্ষত।
-- Details-এর no-box headline/description এবং readable fonts রাখা আছে।
-- SQL rerun, login requirement, duplicate prevention, average/count, invalid stars এবং public view privacy পরীক্ষা হয়েছে; Build ও TypeScript check সফল। Live deploy করা হয়নি।
-- APK-তে UI পেতে নতুন build প্রয়োজন।
+কোন ব্যবস্থা কী করবে
+- তারিখ ON / সময় ON: রোগী নিজের তারিখ ও সময় বেছে নেবেন।
+- তারিখ ON / সময় OFF: শুধু তারিখ চাইবে। সময় আপনারা জানাবেন।
+- তারিখ OFF / সময় ON: শুধু সময় চাইবে। তারিখ আপনারা জানাবেন।
+- দুটো OFF: কোনো date/time selection নেই; শুধু রোগীর form।
+
+তারিখ/সময়ের তালিকা Admin-এ লেখা লাগবে না। পুরোনো dates/times arrays থেকে restriction হবে না।
+গ্রাহক ৭ দিনের date cards, আগের/পরের controls, calendar date input, 12-hour time ruler এবং exact time input পাবেন। ভবিষ্যতের যেকোনো বৈধ তারিখ/সময় অনুরোধ করতে পারবেন। দুটো চালু থাকলে অতীত সময় গ্রহণ হবে না। সময় একা চালু থাকলে সেটি শুধু clock time-এর অনুরোধ, কোনো দিন নিশ্চিত করে না।
+গ্রাহকের নির্বাচন requested_date/requested_time-এ থাকবে; এটি final appointment বা reserved slot নয়। আগের Admin confirmation, serial, payment security ও SMS ব্যবস্থা অক্ষত।
+
+UI
+Statistics: একটিমাত্র সাদা rounded panel-এ চার icon; নিচে একটিমাত্র details panel। প্রতিটি about paragraph আলাদা box নয়। Reference-style date card/ruler, Ecory green, হালকা নিরপেক্ষ shared shadow। Product PNG-তে shadow যোগ হয়নি।
+Profile-এর পুরোনো booking date panel নেই। My Booking entry ও actual booking list আগের জায়গায় আছে।
+Doctor real review tab ও actual average rating update আছে।
+
+যাচাই: Build/TypeScript সফল। আলাদা database-এ চার toggle mode, arbitrary time/date, disabled fields strip, invalid/past rejection ও migration rerun পরীক্ষা সফল। Mock browser-এ selector/৩২০–৪৩০px width/no horizontal overflow/চার stats/profile date removal পরীক্ষা হয়েছে। Live database বা GitHub-এ নিজে থেকে বসানো হয়নি। ZIP APK নয়; APK-তে UI পেতে rebuild লাগবে।

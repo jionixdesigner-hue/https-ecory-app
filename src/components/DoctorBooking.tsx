@@ -10,7 +10,7 @@ import {
 import { RequestedDoctorSchedule } from "./RequestedDoctorSchedule";
 import "@/doctor.css";
 import { DoctorSchedulePicker } from "./DoctorSchedulePicker";
-import { doctorSchedule } from "@/lib/doctor-schedule";
+import { doctorSchedule, validBookingChoice } from "@/lib/doctor-schedule";
 import { bookingDate, bookingTime, bookingStatus } from "@/lib/booking-format";
 import { useState, useEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -68,6 +68,14 @@ export function DoctorBooking({
     }
     if (config.time_enabled && !selectedTime) {
       toast.error(bn ? "সময় নির্বাচন করুন" : "Select a time");
+      return;
+    }
+    if (!validBookingChoice(config, selectedDate, selectedTime)) {
+      toast.error(
+        bn
+          ? "সঠিক বর্তমান বা ভবিষ্যতের তারিখ/সময় দিন"
+          : "Choose a valid current or future date/time",
+      );
       return;
     }
     const f = new FormData(e.currentTarget);

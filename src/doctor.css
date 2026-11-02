@@ -1584,3 +1584,167 @@
   gap: 14px;
   margin: 12px 0;
 }
+
+/* Quiet shared surfaces: statistics above, continuous details below. */
+.doctor-reference-stats {
+  background: #fff;
+  border: 1px solid #e4e9df;
+  border-radius: 18px;
+  padding: 18px 8px;
+  margin: 14px 0 12px;
+  box-shadow: 0 3px 12px #263c1805;
+}
+.doctor-profile-sheet {
+  background: #fff;
+  border: 1px solid #e4e9df;
+  border-radius: 20px;
+  padding: 18px 15px;
+  box-shadow: 0 3px 12px #263c1805;
+}
+.doctor-profile-hero {
+  border-radius: 22px;
+  box-shadow: none;
+  background: #f1f5eb;
+}
+.doctor-reference-picker {
+  border: 1px solid #e5e9e0;
+  background: #fff;
+  border-radius: 18px;
+  padding: 16px;
+  margin: 14px 0;
+}
+.doctor-picker-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  margin: 0 0 12px;
+}
+.doctor-picker-heading h4 {
+  margin: 0;
+  display: flex;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.doctor-picker-heading > div {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  font-size: 12px;
+}
+.doctor-picker-heading button {
+  padding: 4px;
+  background: transparent;
+  border: 0;
+  color: #435c32;
+}
+.doctor-picker-heading > strong {
+  font-size: 13px;
+  font-weight: 500;
+}
+.doctor-reference-picker .doctor-date-options {
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 0 0 6px;
+}
+.doctor-reference-picker .doctor-date-options button {
+  min-width: 59px;
+  min-height: 72px;
+  flex-shrink: 0;
+  border: 1px solid #e1e7dc;
+  border-radius: 13px;
+  background: #fff;
+  padding: 9px 6px;
+  color: #34452b;
+  box-shadow: none;
+}
+.doctor-reference-picker .doctor-date-options button[aria-pressed="true"] {
+  background: #eef6e3;
+  border-color: #86bf3c;
+  color: #3f6621;
+}
+.doctor-reference-picker .doctor-date-options strong {
+  font-size: 20px;
+  font-weight: 500;
+}
+.doctor-reference-picker .doctor-date-options span {
+  font-size: 11px;
+}
+.doctor-exact-choice {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+  font-size: 12px;
+  margin: 8px 0 20px;
+  color: #31442a;
+}
+.doctor-exact-choice input {
+  max-width: 155px;
+  width: 50%;
+  padding: 8px;
+  border-radius: 9px;
+  border: 1px solid #dce5d4;
+  background: #fff;
+  color: #263720;
+  font-size: 14px;
+  min-width: 0;
+}
+.doctor-reference-picker .doctor-time-ruler {
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+  padding: 4px 0 10px;
+  scroll-snap-type: x proximity;
+  border: 0;
+  background: transparent;
+}
+.doctor-reference-picker .doctor-time-ruler button {
+  flex: 0 0 83px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  padding: 5px;
+  color: #4c603f;
+  scroll-snap-align: center;
+  min-height: 66px;
+}
+.doctor-reference-picker .doctor-time-ruler button > span {
+  display: block;
+  width: 100%;
+  height: 28px;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 8px,
+    #b3beaa 8px 9px,
+    transparent 9px 16px
+  );
+  border: 0;
+  border-radius: 0;
+  margin-bottom: 8px;
+}
+.doctor-reference-picker .doctor-time-ruler button[aria-pressed="true"] {
+  background: #edf5e4;
+  color: #426927;
+}
+.doctor-reference-picker .doctor-time-ruler button[aria-pressed="true"] > span {
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 8px,
+    #6da333 8px 10px,
+    transparent 10px 16px
+  );
+}
+.doctor-reference-picker .doctor-time-ruler strong {
+  font-size: 12px;
+  font-weight: 500;
+}
+.doctor-reference-picker button:disabled {
+  opacity: 0.35;
+}
+@media (prefers-reduced-motion: reduce) {
+  .doctor-reference-picker * {
+    scroll-behavior: auto;
+  }
+}

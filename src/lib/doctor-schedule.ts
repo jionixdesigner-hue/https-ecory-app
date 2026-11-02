@@ -24,24 +24,31 @@ export const dhakaToday = () =>
     month: "2-digit",
     day: "2-digit",
   }).format(new Date());
-export function scheduleError(value: unknown): string | null {
-  const s = doctorSchedule(value);
-  if (s.time_enabled && !s.date_enabled) return "সময় নির্বাচন চালু করলে তারিখও চালু রাখুন";
+// Date/time are independent customer choices; no Admin slot list is required.
+export function scheduleError(_value: unknown): string | null {
+  return null;
+}
+export function shiftBookingDay(value: string, days: number): string {
+  const d = new Date(value + "T12:00:00Z");
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+export function validBookingChoice(config: unknown, date: string, time: string): boolean {
+  const s = doctorSchedule(config);
   if (
     s.date_enabled &&
-    (!s.dates.length ||
-      s.dates.some(
-        (d) =>
-          !/^\d{4}-\d{2}-\d{2}$/.test(d) ||
-          Number.isNaN(Date.parse(d + "T12:00:00Z")) ||
-          new Date(d + "T12:00:00Z").toISOString().slice(0, 10) !== d,
-      ))
+    (!/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+      Number.isNaN(Date.parse(date + "T12:00:00Z")) ||
+      new Date(date + "T12:00:00Z").toISOString().slice(0, 10) !== date ||
+      date < dhakaToday())
   )
-    return "সঠিক তারিখ দিন: YYYY-MM-DD, প্রতি লাইনে একটি";
+    return false;
+  if (s.time_enabled && !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return false;
   if (
+    s.date_enabled &&
     s.time_enabled &&
-    (!s.times.length || s.times.some((t) => !/^([01]\d|2[0-3]):[0-5]\d$/.test(t)))
+    new Date(`${date}T${time}:00+06:00`).getTime() <= Date.now()
   )
-    return "সঠিক সময় দিন: 24-hour HH:mm, প্রতি লাইনে একটি";
-  return null;
+    return false;
+  return true;
 }

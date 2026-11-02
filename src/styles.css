@@ -1746,3 +1746,41 @@
   line-height: 1.6;
   white-space: normal;
 }
+
+/* Stable product action hover: keep one paint layer and a fixed hit area. */
+.ecory-consumer .product-card .ecory-card-action {
+  background-image: none;
+  background-color: #86bf3c;
+  border-color: #86bf3c;
+  color: #fff;
+  transform: none;
+  scale: 1;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+.ecory-consumer .product-card .ecory-card-action:not(:disabled):hover {
+  background-image: none;
+  background-color: #79ae35;
+  transform: none;
+  scale: 1;
+}
+.ecory-consumer .product-card .ecory-card-action:not(:disabled):active {
+  background-image: none;
+  background-color: #6c9e2e;
+  transform: none;
+  scale: 1;
+  box-shadow: inset 0 1px 3px #294c1b20;
+}
+
+/* Neutral, restrained depth for shared app surfaces. */
+.ecory-consumer {
+  --ecory-surface-shadow: 0 2px 8px rgb(24 34 20 / 4%);
+}
+.ecory-consumer .product-card {
+  box-shadow: 0 2px 8px rgb(24 34 20 / 4%);
+}
+.ecory-consumer .ecory-action-primary {
+  box-shadow: 0 1px 3px rgb(24 34 20 / 7%);
+}
