@@ -1017,3 +1017,175 @@
   font-size: 12px;
   line-height: 1.6;
 }
+
+/* Compact directory proportions, without stretching portrait assets. */
+.doctor-directory-grid .doctor-card-photo {
+  height: 155px;
+  flex-shrink: 0;
+}
+.doctor-directory-grid .doctor-card-caption {
+  padding: 10px 11px 12px;
+  margin-top: -12px;
+}
+.doctor-directory-grid .doctor-card-caption > p {
+  min-height: 0;
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.doctor-directory-grid .doctor-card-bottom {
+  padding-top: 9px;
+  margin-top: auto;
+}
+.doctor-directory-grid .doctor-card-profile-link {
+  height: 100%;
+}
+.ecory-consumer .doctor-directory-grid .doctor-card-caption h3 {
+  font-size: 14px;
+  line-height: 1.45;
+  margin-bottom: 4px;
+}
+@media (max-width: 350px) {
+  .doctor-directory-grid .doctor-card-photo {
+    height: 135px;
+  }
+  .doctor-directory-grid .doctor-card-caption {
+    padding: 9px;
+  }
+  .ecory-consumer .doctor-directory-grid .doctor-card-caption h3 {
+    font-size: 13px;
+  }
+}
+
+/* Reference appointment banner, using Ecory brand shades. */
+.doctor-appointment-banner {
+  padding: 16px;
+  border-radius: 25px;
+  background: linear-gradient(120deg, #6fa332, #86bf3c);
+  color: #fff;
+  margin: 20px 0;
+  box-shadow: 0 7px 20px #466c2514;
+}
+.doctor-appointment-person {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.doctor-appointment-person img {
+  width: 38px;
+  height: 38px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2px solid #ffffff70;
+}
+.doctor-appointment-person > div {
+  flex: 1;
+  min-width: 0;
+}
+.doctor-appointment-person strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.doctor-appointment-person small {
+  display: block;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.doctor-appointment-all {
+  background: #fff;
+  color: #4c7727;
+  border-radius: 99px;
+  padding: 7px 10px;
+  font-size: 11px;
+  flex-shrink: 0;
+  text-decoration: none;
+}
+.doctor-appointment-schedule {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 10px;
+  border-top: 1px solid #ffffff30;
+  margin-top: 12px;
+  padding-top: 14px;
+}
+.doctor-appointment-schedule > div {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+.doctor-appointment-schedule span {
+  font-size: 12px;
+  line-height: 1.6;
+}
+.doctor-appointment-schedule small {
+  display: block;
+  font-size: 10px;
+}
+.doctor-appointment-actions {
+  display: flex;
+  gap: 9px;
+  margin-top: 14px;
+}
+.doctor-appointment-actions a {
+  flex: 1;
+  text-align: center;
+  border-radius: 99px;
+  padding: 10px 6px;
+  background: #ffffff25;
+  border: 1px solid #ffffff60;
+  color: #fff;
+  text-decoration: none;
+  font-size: 12px;
+}
+.doctor-appointment-actions a:first-child {
+  background: #fff;
+  color: #4c7727;
+}
+.doctor-reference-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding: 17px 8px;
+  background: #fff;
+  border-radius: 23px;
+  box-shadow: 0 5px 18px #26421807;
+  margin: 12px 0;
+}
+.doctor-reference-stats > div {
+  min-width: 0;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+.doctor-reference-stats svg {
+  color: #527b30;
+  background: #f0f5e9;
+  box-sizing: content-box;
+  padding: 10px;
+  border-radius: 50%;
+}
+.doctor-reference-stats strong {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.doctor-reference-stats span {
+  font-size: 10px;
+  color: #263620;
+}
+.doctor-profile-hero {
+  background: linear-gradient(140deg, #f8faf5, #eaf2df);
+  min-height: 320px;
+}
+.doctor-hero-copy {
+  max-width: 54%;
+}
+.ecory-consumer .doctor-hero-copy h2 {
+  font-size: 24px;
+  line-height: 1.35;
+}

@@ -1,6 +1,8 @@
 import "@/doctor.css";
 import { bookingDate, bookingTime, bookingStatus } from "@/lib/booking-format";
 import {
+  Star,
+  MessageSquare,
   Search,
   SlidersHorizontal,
   ArrowUpRight,
@@ -316,22 +318,61 @@ function Doctor() {
                   : "No doctors match your search."}
               </p>
             )}
-            {existing.data && (
-              <Link to="/doctor-bookings" className="doctor-my-booking doctor-directory-bookings">
-                <span className="doctor-booking-icon">
-                  <CalendarDays size={23} />
-                </span>
-                <span>
-                  <strong>{bn ? "আমার বুকিং" : "My bookings"}</strong>
-                  <small>
-                    {bn
-                      ? "আপনার পরামর্শের বুকিং ও আপডেট দেখুন"
-                      : "View your consultations and updates"}
-                  </small>
-                </span>
-                <ArrowUpRight size={20} />
-              </Link>
-            )}
+            {existing.data &&
+              (() => {
+                const currentBooking = existing.data!;
+                const booked = doctors.find((x) => x.id === currentBooking.doctor_id);
+                return (
+                  <section className="doctor-appointment-banner doctor-directory-bookings">
+                    <div className="doctor-appointment-person">
+                      {booked?.photo ? (
+                        <img src={booked.photo} alt="" />
+                      ) : (
+                        <Stethoscope size={27} />
+                      )}
+                      <div>
+                        <strong>{booked ? title(booked) : bn ? "আমার বুকিং" : "My booking"}</strong>
+                        <small>
+                          {booked
+                            ? pick(booked, "specialty", lang)
+                            : bookingStatus(currentBooking.status, bn)}
+                        </small>
+                      </div>
+                      <Link to="/doctor-bookings" className="doctor-appointment-all">
+                        {bn ? "সব বুকিং" : "View all"}
+                      </Link>
+                    </div>
+                    <div className="doctor-appointment-schedule">
+                      <div>
+                        <CalendarDays size={17} />
+                        <span>
+                          <small>{bn ? "তারিখ" : "Date"}</small>
+                          {bookingDate(currentBooking.preferred_date, bn)}
+                        </span>
+                      </div>
+                      <div>
+                        <Clock3 size={17} />
+                        <span>
+                          <small>{bn ? "সময়" : "Time"}</small>
+                          {currentBooking.preferred_time
+                            ? bookingTime(currentBooking.preferred_time)
+                            : bn
+                              ? "জানানো হবে"
+                              : "To be confirmed"}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="doctor-appointment-actions">
+                      <Link to="/doctor-booking/$id" params={{ id: currentBooking.id }}>
+                        {bn ? "বুকিং বিস্তারিত" : "Booking details"}
+                      </Link>
+                      <Link to="/doctor" search={{ doctor: currentBooking.doctor_id }}>
+                        {bn ? "প্রোফাইল দেখুন" : "View profile"}
+                      </Link>
+                    </div>
+                  </section>
+                );
+              })()}
             <section className="doctor-directory-services">
               <span className="doctor-panel-grip" aria-hidden />
               <h2>{bn ? "আপনার যত্ন, আপনার সুবিধায়" : "Choose your way to consult"}</h2>
@@ -405,31 +446,41 @@ function Doctor() {
                 </button>
               </div>
             </section>
-            <div className="doctor-profile-stat-panel">
-              {text("experience") && (
-                <div>
-                  <GraduationCap size={20} />
-                  <strong>{text("experience")}</strong>
-                  <span>{bn ? "অভিজ্ঞতা" : "Experience"}</span>
-                </div>
-              )}
-              {d.patients_seen != null && (
-                <div>
-                  <Users size={20} />
-                  <strong>{d.patients_seen.toLocaleString(bn ? "bn-BD" : "en-US")}</strong>
-                  <span>{bn ? "রোগী দেখেছেন" : "Patients seen"}</span>
-                </div>
-              )}
-              {d.consultation_minutes != null && (
-                <div>
-                  <Clock3 size={20} />
-                  <strong>
-                    {d.consultation_minutes.toLocaleString(bn ? "bn-BD" : "en-US")}{" "}
-                    {bn ? "মিনিট" : "min"}
-                  </strong>
-                  <span>{bn ? "গড় পরামর্শকাল" : "Average consultation"}</span>
-                </div>
-              )}
+            <div className="doctor-profile-stat-panel doctor-reference-stats">
+              <div>
+                <Users size={21} />
+                <strong>
+                  {d.patients_seen == null
+                    ? "—"
+                    : d.patients_seen.toLocaleString(bn ? "bn-BD" : "en-US")}
+                </strong>
+                <span>{bn ? "রোগী" : "Patients"}</span>
+              </div>
+              <div>
+                <GraduationCap size={21} />
+                <strong>{text("experience") || "—"}</strong>
+                <span>{bn ? "অভিজ্ঞতা" : "Experience"}</span>
+              </div>
+              <div>
+                <Star size={21} />
+                <strong>
+                  {extra?.["profile_rating"] == null
+                    ? "—"
+                    : Number(extra["profile_rating"]).toLocaleString(bn ? "bn-BD" : "en-US", {
+                        maximumFractionDigits: 1,
+                      })}
+                </strong>
+                <span>{bn ? "রেটিং" : "Rating"}</span>
+              </div>
+              <div>
+                <MessageSquare size={21} />
+                <strong>
+                  {extra?.["profile_review_count"] == null
+                    ? "—"
+                    : Number(extra["profile_review_count"]).toLocaleString(bn ? "bn-BD" : "en-US")}
+                </strong>
+                <span>{bn ? "রিভিউ" : "Reviews"}</span>
+              </div>
             </div>
             <section className="doctor-profile-sheet" id="doctor-profile-info">
               <span className="doctor-panel-grip" aria-hidden />

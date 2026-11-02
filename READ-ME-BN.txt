@@ -1,15 +1,13 @@
-Doctor Card ও Details UI সংশোধন
+Doctor booking banner ও profile reference update
 
-আগের Doctor Date/Time update-এর ওপর বসাতে হবে।
-১. Extract করে src-এর matching ২টি file GitHub-এ Replace করুন। পুরো src মুছবেন না।
-২. Commit → Lovable Publish/Update।
-৩. নতুন SQL লাগবে না।
+আগের Doctor date/time ও compact card updates-এর ওপর বসাবেন।
+১. Extract করে src-এর matching ৩টি file GitHub-এ Replace → Commit।
+২. SQL Editor-এ setup/DOCTOR-PROFILE-METRICS.sql Run করুন। এটি rating ও review count-এর দুটি optional field যোগ করবে।
+৩. Lovable Publish/Update করুন।
+৪. Admin → Doctor → Edit: actual patients, experience, verified average rating ও verified review count দিন। Rating ০–৫; সংখ্যা না থাকলে ফাঁকা রাখুন।
 
-পরিবর্তন:
-- Card-এর নিচের রঙিন অংশ সাদা। আলাদা Book button ও list page-এর booking form বাদ।
-- Card/arrow চাপলে Doctor profile খুলবে; profile থেকে আগের মতো বুকিং হবে।
-- My Booking bar শুধু Doctor directory-তে; ব্যবহারকারীর booking থাকলেই দেখা যাবে। Profile-এ bar নেই।
-- About, consultation areas, location, education ও experience অংশ আলাদা icon card-এ পরিষ্কারভাবে সাজানো।
-- Date/time controls, admin settings এবং payment verification আগের মতোই আছে।
-
-বর্তমান Capacitor config-এ webDir dist-android; APK-তে UI পেতে rebuild প্রয়োজন। ZIP source update, APK নয়। Live app-এ নিজে থেকে বসানো হয়নি।
+বুকিং banner-এ শেষ booking-এর Doctor photo, নাম, তারিখ/সময়, বুকিং বিস্তারিত, profile এবং সব booking-এর link থাকবে। আপনার নিজের booking থাকলেই দেখাবে।
+Reschedule নিজে থেকে হবে না: reference-এর মতো action layout রাখা হয়েছে, কাজের button actual booking details-এ যায়। আগের Admin confirmation চালু থাকবে।
+Profile-এ Patients, Experience, Rating, Reviews ৪টি icon metric; না দেওয়া data-এ —। About, qualifications, location, consultation type ও booking controls আগের মতো আছে। Brand colour Ecory green।
+Doctor rating/review count Admin recorded verified metrics, স্বয়ংক্রিয় customer review calculation নয়। Product reviews-এর সঙ্গে যুক্ত নয়।
+Build ও TypeScript check সফল। এই turn-এ browser/live database পরীক্ষা হয়নি; live deployment করা হয়নি। নতুন APK-তে UI পেতে rebuild দরকার।

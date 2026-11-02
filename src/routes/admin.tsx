@@ -721,6 +721,28 @@ function Upload({
     setBusy(true);
     setWarn(undefined);
     try {
+      if (folder === "doctor-portraits") {
+        const url = URL.createObjectURL(f);
+        try {
+          const dimensions = await new Promise<{ width: number; height: number }>(
+            (resolve, reject) => {
+              const image = new Image();
+              image.onload = () =>
+                resolve({ width: image.naturalWidth, height: image.naturalHeight });
+              image.onerror = () => reject(new Error("ছবিটি পড়া যায়নি। JPG বা PNG ছবি দিন।"));
+              image.src = url;
+            },
+          );
+          if (Math.abs(dimensions.width / dimensions.height - 3 / 4) > 0.015)
+            throw new Error(
+              "Doctor-এর ছবি ৩:৪ ratio-তে দিন। প্রস্তাবিত মাপ ৯০০×১২০০px। ছবি crop করে আবার আপলোড করুন।",
+            );
+          if (dimensions.width < 600 || dimensions.height < 800)
+            throw new Error("ছবি অন্তত ৬০০×৮০০px হতে হবে। পরিষ্কার ফলের জন্য ৯০০×১২০০px দিন।");
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+      }
       const r = await uploadMedia(f, folder);
       onChange(r.url);
       setWarn(r.warning);
@@ -765,7 +787,7 @@ function Upload({
           {folder.startsWith("products") || folder === "variants"
             ? "১:১ • ১২০০×১২০০px transparent PNG; label অক্ষত রাখুন"
             : folder === "doctor-portraits"
-              ? "৩:৪ • ৯০০×১২০০px বা বেশি; মুখ ও কাঁধের পাশে নিরাপদ জায়গা রাখুন"
+              ? "৩:৪ portrait আবশ্যক • প্রস্তাবিত ৯০০×১২০০px, ন্যূনতম ৬০০×৮০০px • JPG/PNG; মুখ ও কাঁধ মাঝখানে রাখুন। অন্য ratio আপলোড হবে না।"
               : folder === "doctor-certificates"
                 ? "মূল document ratio অক্ষত রাখুন; অন্তত ১৬০০px লম্বা দিক"
                 : folder.startsWith("banners")
@@ -2680,6 +2702,16 @@ const CFG: Record<CT, { title: string; sortable?: boolean; fields: F[]; note?: s
       },
       { key: "followup_fee", label: "ফলো-আপ ফি ৳ (0 = ফ্রি)", type: "number" },
       { key: "followup_days", label: "ফলো-আপ কত দিনের মধ্যে", type: "number" },
+      {
+        key: "profile_rating",
+        label: "ডাক্তারের যাচাইকৃত গড় রেটিং (০–৫, তথ্য না থাকলে ফাঁকা)",
+        type: "number",
+      },
+      {
+        key: "profile_review_count",
+        label: "যাচাইকৃত রিভিউ সংখ্যা (তথ্য না থাকলে ফাঁকা)",
+        type: "number",
+      },
       { key: "patients_seen", label: "রোগী দেখেছেন (প্রকৃত সংখ্যা)", type: "number" },
       { key: "joined_on", label: "যোগদানের তারিখ", type: "date" },
       { key: "doctor_code", label: "Doctor কোড" },
@@ -2832,6 +2864,15 @@ function Crud({ table }: { table: CT }) {
         return void toast.error("আগের দাম অফার মূল্যের চেয়ে বেশি দিন");
     }
     if (table === "doctors") {
+      if (
+        rest["profile_rating"] != null &&
+        (!Number.isFinite(Number(rest["profile_rating"])) ||
+          Number(rest["profile_rating"]) < 0 ||
+          Number(rest["profile_rating"]) > 5)
+      )
+        return void toast.error("রেটিং ০ থেকে ৫-এর মধ্যে দিন");
+      if (rest["profile_review_count"] != null && Number(rest["profile_review_count"]) < 0)
+        return void toast.error("রিভিউ সংখ্যা ঋণাত্মক হতে পারে না");
       const scheduleIssue = scheduleError(rest["booking_schedule"]);
       if (scheduleIssue) return void toast.error(scheduleIssue);
       if (rest["consultation_free"] === true) rest["consultation_fee"] = 0;
@@ -2960,12 +3001,16 @@ function Crud({ table }: { table: CT }) {
                             "followup_fee",
                             "followup_days",
                             "patients_seen",
+                            "profile_rating",
+                            "profile_review_count",
                             "consultation_minutes",
                           ].includes(f.key)) ||
                           table === "offers") &&
                           !s.trim()
                           ? null
-                          : num(s),
+                          : f.key === "profile_rating"
+                            ? Number(s)
+                            : num(s),
                       )
                     }
                   />
