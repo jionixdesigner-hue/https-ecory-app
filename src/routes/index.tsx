@@ -107,7 +107,7 @@ function Home() {
 
   return (
     <Shell commerceActions>
-      <div className="flex items-center gap-2 rounded-full bg-card py-3 pl-5 pr-3 shadow-pill">
+      <div className="ecory-home-search flex items-center gap-2 rounded-full bg-card py-3 pl-5 pr-3 shadow-pill">
         <EditableIcon name="icon_search">
           <Search className="h-5 w-5 shrink-0 text-muted-foreground" />
         </EditableIcon>
@@ -174,7 +174,7 @@ function Home() {
           <Link
             key={x.to}
             to={x.to}
-            className="flex min-w-0 items-center justify-center gap-1.5 rounded-lg border border-primary/20 bg-white px-1 py-3 text-center"
+            className="ecory-home-shortcut flex min-w-0 items-center justify-center gap-1.5 rounded-lg border border-primary/20 bg-white px-1 py-3 text-center"
           >
             <span className="flex h-6 w-6 shrink-0 items-center justify-center text-accent-foreground">
               {ui?.shortcuts[x.key]?.image ? (

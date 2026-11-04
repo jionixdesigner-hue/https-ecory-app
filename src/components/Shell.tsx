@@ -1,4 +1,5 @@
 import { parentPage } from "@/lib/page-parent";
+import "@/compact.css";
 import { useAppBack } from "@/lib/app-back";
 import { DataConnectionNotice } from "./DataConnectionNotice";
 import { configuredMenu, NAV_DEFAULTS } from "@/lib/app-menus";
@@ -164,10 +165,10 @@ export function Shell({
     <div
       ref={readableTextRef}
       style={typeStyle}
-      className="ecory-consumer flex min-h-screen justify-center bg-background"
+      className="ecory-consumer ecory-compact flex min-h-screen justify-center bg-background"
     >
       <div className="relative flex h-[100dvh] w-full max-w-md flex-col overflow-hidden bg-background md:my-6 md:h-[calc(100dvh-3rem)] md:rounded-4xl md:shadow-soft">
-        <header className="relative flex min-h-16 shrink-0 items-center justify-between gap-3 px-5 pb-2 pt-4">
+        <header className="ecory-app-header relative flex min-h-16 shrink-0 items-center justify-between gap-3 px-5 pb-2 pt-4">
           {title ? (
             <Button
               variant="secondary"
@@ -299,14 +300,14 @@ export function Shell({
           </div>
         </header>
 
-        <main ref={mainScrollRef} className="overscroll-soft min-h-0 flex-1 overflow-y-auto px-5 pb-6 pt-2">
+        <main ref={mainScrollRef} className="ecory-app-content overscroll-soft min-h-0 flex-1 overflow-y-auto px-5 pb-6 pt-2">
           <DataConnectionNotice />
           {children}
         </main>
 
         {bottomBar && (
           <div
-            className={`relative z-30 shrink-0 px-4 pt-2 ${isProductPage ? "pb-[max(1rem,env(safe-area-inset-bottom))]" : ""}`}
+            className={`ecory-app-bottom-bar relative z-30 shrink-0 px-4 pt-2 ${isProductPage ? "pb-[max(1rem,env(safe-area-inset-bottom))]" : ""}`}
           >
             {bottomBar}
           </div>
@@ -319,7 +320,7 @@ export function Shell({
         )}
 
         {!isProductPage && !hideNavigation && (
-          <nav className="shrink-0 bg-background px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
+          <nav className="ecory-app-navigation shrink-0 bg-background px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
             <div className="flex items-stretch justify-between gap-1 overflow-x-auto rounded-full border border-border/60 bg-card p-1.5 shadow-soft">
               {nav.map((n) => {
                 const active = pathname === n.to.split(/[?#]/)[0];

@@ -236,7 +236,7 @@ export function EntryOffer() {
         onPointerDownOutside={(e) => {
           if (busy) e.preventDefault();
         }}
-        className={`ecory-spin-modal ${won ? "is-winner" : ""} ${busy ? "is-spinning" : ""}`}
+        className={`ecory-spin-modal ecory-compact-overlay ${won ? "is-winner" : ""} ${busy ? "is-spinning" : ""}`}
       >
         {won ? (
           <>

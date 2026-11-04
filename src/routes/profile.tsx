@@ -205,7 +205,7 @@ function Profile() {
       to?: string,
       extra?: ReactNode,
     ) => {
-      const cls = "flex w-full items-center gap-3 px-4 py-3.5 text-left text-sm font-semibold";
+      const cls = "ecory-profile-menu-row flex w-full items-center gap-3 px-4 py-3.5 text-left text-sm font-semibold";
       const inner = (
         <>
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-soft text-accent-foreground">

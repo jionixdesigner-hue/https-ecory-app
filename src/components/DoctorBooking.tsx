@@ -310,7 +310,7 @@ export function DoctorBooking({
     </div>
   );
 }
-export function MyDoctorBookings({ bn, doctorId }: { bn: boolean; doctorId?: string }) {
+export function MyDoctorBookings({ bn, doctorId }: { bn: boolean; doctorId?: string | undefined }) {
   const { user } = useSession();
   const { data: doctors = [] } = useTable("doctors");
   const {
@@ -345,7 +345,7 @@ export function MyDoctorBookings({ bn, doctorId }: { bn: boolean; doctorId?: str
         <div className="doctor-booking-empty">
           <CalendarCheck2 size={30} />
           <p>{bn ? "এখনো কোনো বুকিং নেই।" : "No bookings yet."}</p>
-          <Link to="/doctor">
+          <Link to="/doctor" search={{ doctor: undefined }}>
             {bn ? "ডাক্তার দেখুন" : "Find a doctor"}
             <ArrowUpRight size={16} />
           </Link>
