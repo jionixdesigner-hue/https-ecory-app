@@ -1,0 +1,23 @@
+/* Loaded by the APK entry only. Keep the published website unchanged. */
+html.ecory-native {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+/* A short card summary must not set the height of its entire grid row.
+   Full purpose/details remain available inside the product profile. */
+.ecory-native .ecory-consumer .product-card .ecory-product-purpose {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  overflow: hidden;
+  line-height: 1.45;
+}
+@media (max-width: 380px) {
+  .ecory-native .ecory-consumer .product-card .ecory-product-name {
+    font-size: clamp(14px, 4vw, var(--ecory-product-size, 16px));
+  }
+  .ecory-native .ecory-consumer .doctor-directory-grid .doctor-card-caption h3 {
+    font-size: 15px;
+    line-height: 1.4;
+  }
+}
