@@ -30,7 +30,7 @@ export function CategoryRail({
               <UploadedIcon src={c.icon || undefined} className="h-9 w-9 shrink-0"><img src={CATEGORY_ICONS[c.key]} alt="" className="h-9 w-9 shrink-0 object-contain" /></UploadedIcon>
             </>
           );
-          const cls = `flex min-h-16 items-center gap-2 rounded-xl border px-3 py-2 transition-colors ${active === c.key ? "border-primary bg-primary text-ink" : "border-transparent bg-[#ECEDE9] text-foreground"}`;
+          const cls = `ecory-category-tile flex min-h-16 items-center gap-2 rounded-xl border px-3 py-2 transition-colors ${active === c.key ? "border-primary bg-primary text-ink" : "border-transparent bg-[#ECEDE9] text-foreground"}`;
           return onSelect ? (
             <button key={c.key} type="button" aria-pressed={active === c.key} onClick={() => onSelect(c.key)} className={cls}>
               {body}

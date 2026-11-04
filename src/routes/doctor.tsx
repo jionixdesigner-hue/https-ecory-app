@@ -321,6 +321,7 @@ function Doctor() {
             {existing.data && (
               <Link
                 to="/doctor-bookings"
+                search={{ doctor: undefined }}
                 className="doctor-my-booking doctor-directory-bookings doctor-bookings-entry"
               >
                 <span className="doctor-booking-icon">
