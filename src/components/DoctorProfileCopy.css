@@ -55,6 +55,25 @@
   background: var(--color-accent-foreground);
 }
 .ecory-consumer .doctor-profile-sheet .doctor-fact-label { display: block; font-weight: 500; color: var(--color-foreground); }
+.ecory-consumer .doctor-profile-sheet :is(.doctor-facts-education, .doctor-facts-list, .doctor-facts-certification) > .doctor-facts-list {
+  gap: 0;
+}
+.ecory-consumer .doctor-profile-sheet :is(.doctor-facts-education, .doctor-facts-list, .doctor-facts-certification) > .doctor-facts-list > li {
+  margin-left: 4px;
+  padding: 0 0 15px 19px;
+  border-left: 1px solid color-mix(in oklch, var(--color-accent-foreground) 18%, transparent);
+}
+.ecory-consumer .doctor-profile-sheet :is(.doctor-facts-education, .doctor-facts-list, .doctor-facts-certification) > .doctor-facts-list > li:last-child {
+  border-left-color: transparent;
+  padding-bottom: 0;
+}
+.ecory-consumer .doctor-profile-sheet :is(.doctor-facts-education, .doctor-facts-list, .doctor-facts-certification) > .doctor-facts-list > li::before {
+  top: 8px;
+  left: -4px;
+  width: 7px;
+  height: 7px;
+  box-shadow: 0 0 0 3px var(--color-card);
+}
 .ecory-consumer .doctor-profile-sheet .doctor-registration-row { display: flex; flex-wrap: wrap; gap: 5px 10px; margin: 4px 0 0; font-size: .8125rem; line-height: 1.6; }
 .ecory-consumer .doctor-profile-sheet .doctor-registration-row dt { color: var(--color-muted-foreground); }
 .ecory-consumer .doctor-profile-sheet .doctor-registration-row dd { margin: 0; font-weight: 500; color: var(--color-accent-foreground); }
