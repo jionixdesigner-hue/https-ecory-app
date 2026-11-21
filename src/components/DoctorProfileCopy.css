@@ -1,4 +1,85 @@
 /* Editorial detail hierarchy without separate boxes for every section. */
+.ecory-consumer .doctor-hero-atmosphere {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: #24372b;
+}
+.ecory-consumer .doctor-hero-atmosphere img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(26px) brightness(.5);
+  transform: scale(1.2);
+}
+.ecory-consumer .doctor-hero-atmosphere::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(7 15 11 / 74%), rgb(7 15 11 / 32%) 58%, transparent 88%);
+}
+.ecory-consumer .doctor-profile-hero:has(.doctor-hero-atmosphere) .doctor-hero-photo img {
+  mask-image: linear-gradient(90deg, transparent 0%, #000 24%);
+}
+.ecory-consumer .doctor-profile-hero:has(.doctor-hero-atmosphere) .doctor-hero-copy h2,
+.ecory-consumer.ecory-compact .doctor-profile-hero:has(.doctor-hero-atmosphere) .doctor-hero-copy h2 { color: #fff; }
+.ecory-consumer .doctor-profile-hero:has(.doctor-hero-atmosphere) .doctor-hero-designation { color: #f4f7f3; }
+.ecory-consumer .doctor-profile-hero:has(.doctor-hero-atmosphere) .doctor-specialty { color: #e1eddd; border-color: rgb(255 255 255 / 20%); }
+.ecory-consumer .doctor-profile-hero:has(.doctor-hero-atmosphere) .doctor-profile-kicker { color: #fff; background: rgb(255 255 255 / 14%); }
+.ecory-consumer .doctor-profile-hero:has(.doctor-hero-atmosphere) .doctor-hero-actions { background: var(--color-card); }
+.ecory-consumer .doctor-profile-sheet .doctor-facts-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 12px;
+}
+.ecory-consumer .doctor-profile-sheet .doctor-facts-list > li {
+  position: relative;
+  padding-left: 17px;
+  color: color-mix(in oklch, var(--color-foreground) 85%, var(--color-card));
+  font-size: .875rem;
+  line-height: 1.8;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+.ecory-consumer .doctor-profile-sheet .doctor-facts-list > li::before {
+  content: "";
+  position: absolute;
+  top: .7em;
+  left: 1px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--color-accent-foreground);
+}
+.ecory-consumer .doctor-profile-sheet .doctor-fact-label { display: block; font-weight: 500; color: var(--color-foreground); }
+.ecory-consumer .doctor-profile-sheet :is(.doctor-facts-education, .doctor-facts-list, .doctor-facts-certification) > .doctor-facts-list {
+  gap: 0;
+}
+.ecory-consumer .doctor-profile-sheet :is(.doctor-facts-education, .doctor-facts-list, .doctor-facts-certification) > .doctor-facts-list > li {
+  margin-left: 4px;
+  padding: 0 0 15px 19px;
+  border-left: 1px solid color-mix(in oklch, var(--color-accent-foreground) 18%, transparent);
+}
+.ecory-consumer .doctor-profile-sheet :is(.doctor-facts-education, .doctor-facts-list, .doctor-facts-certification) > .doctor-facts-list > li:last-child {
+  border-left-color: transparent;
+  padding-bottom: 0;
+}
+.ecory-consumer .doctor-profile-sheet :is(.doctor-facts-education, .doctor-facts-list, .doctor-facts-certification) > .doctor-facts-list > li::before {
+  top: 8px;
+  left: -4px;
+  width: 7px;
+  height: 7px;
+  box-shadow: 0 0 0 3px var(--color-card);
+}
+.ecory-consumer .doctor-profile-sheet .doctor-registration-row { display: flex; flex-wrap: wrap; gap: 5px 10px; margin: 4px 0 0; font-size: .8125rem; line-height: 1.6; }
+.ecory-consumer .doctor-profile-sheet .doctor-registration-row dt { color: var(--color-muted-foreground); }
+.ecory-consumer .doctor-profile-sheet .doctor-registration-row dd { margin: 0; font-weight: 500; color: var(--color-accent-foreground); }
+.ecory-consumer .doctor-profile-sheet .doctor-facts-note { margin: 0 0 10px; font-size: .75rem; color: var(--color-muted-foreground); }
+.ecory-consumer .doctor-profile-sheet p.doctor-experience-value,
+.ecory-consumer.ecory-compact .doctor-profile-sheet p.doctor-experience-value { font-size: 1.125rem; font-weight: 500; line-height: 1.5; color: var(--color-accent-foreground); margin: 0; }
 .ecory-consumer .doctor-profile-hero,
 .ecory-consumer.ecory-compact .doctor-profile-hero {
   display: grid;

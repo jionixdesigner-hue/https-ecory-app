@@ -1,6 +1,6 @@
 import { DoctorReviews, useDoctorRating } from "@/components/DoctorReviews";
 import { DoctorCertificates } from "@/components/DoctorCertificates";
-import { DoctorProfileParagraphs, DoctorServiceList } from "@/components/DoctorProfileCopy";
+import { DoctorProfileFacts, DoctorServiceList } from "@/components/DoctorProfileCopy";
 import "@/doctor.css";
 import {
   Star,
@@ -369,6 +369,7 @@ function Doctor() {
         {d && (
           <>
             <section className="doctor-profile-hero">
+              {d.photo && <div className="doctor-hero-atmosphere" aria-hidden="true"><img src={d.photo} alt="" /></div>}
               <div className="doctor-hero-photo">
                 {d.photo ? (
                   <img src={d.photo} alt={title(d)} style={{ objectPosition: position(d) }} />
@@ -490,8 +491,8 @@ function Doctor() {
                           <Stethoscope size={19} />
                         </span>
                         <div>
-                          <h3>{bn ? "ডাক্তারের সম্পর্কে" : "About the doctor"}</h3>
-                          <DoctorProfileParagraphs value={pick(d, "bio", lang)} />
+                          <h3>{bn ? "পেশাগত পরিচিতি" : "Professional profile"}</h3>
+                          <DoctorProfileFacts value={pick(d, "bio", lang)} variant="bio" bn={bn} />
                         </div>
                       </section>
                     )}
@@ -547,7 +548,7 @@ function Doctor() {
                         </span>
                         <div>
                           <h3>{label}</h3>
-                          <DoctorProfileParagraphs value={value || ""} />
+                          <DoctorProfileFacts value={value || ""} bn={bn} variant={label === (bn ? "অভিজ্ঞতা" : "Experience") ? "experience" : label === (bn ? "শিক্ষাগত যোগ্যতা" : "Education") ? "education" : label === (bn ? "পেশাগত সনদ" : "Certification") ? "certification" : "list"} />
                         </div>
                       </section>
                     ))}
@@ -622,3 +623,4 @@ function Doctor() {
     </Shell>
   );
 }
+
