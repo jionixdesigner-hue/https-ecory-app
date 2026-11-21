@@ -379,8 +379,11 @@ function Doctor() {
               <div className="doctor-hero-copy">
                 <span className="doctor-profile-kicker">ECORY CARE</span>
                 <h2>{title(d)}</h2>
-                {text("designation") && <p>{text("designation")}</p>}
-                <p>{contentText(d, "degree", lang)}</p>
+                {text("designation") ? (
+                  <p className="doctor-hero-designation">{text("designation")}</p>
+                ) : (
+                  <p className="doctor-hero-designation">{contentText(d, "degree", lang)}</p>
+                )}
                 <p className="doctor-specialty">{pick(d, "specialty", lang)}</p>
               </div>
               <div className="doctor-hero-actions">
