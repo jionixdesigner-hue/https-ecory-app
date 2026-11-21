@@ -1,0 +1,54 @@
+/* Editorial detail hierarchy without separate boxes for every section. */
+.ecory-consumer .doctor-profile-sheet .doctor-profile-text,
+.ecory-consumer.ecory-compact .doctor-profile-sheet .doctor-profile-text { padding: 2px 3px 0; }
+.ecory-consumer .doctor-profile-sheet .doctor-detail-card,
+.ecory-consumer.ecory-compact .doctor-profile-sheet .doctor-detail-card {
+  display: block;
+  margin: 0;
+  padding: 17px 0;
+  border: 0;
+  border-bottom: 1px solid color-mix(in oklch, var(--color-foreground) 7%, transparent);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.ecory-consumer .doctor-profile-sheet .doctor-detail-card:last-child { border-bottom: 0; }
+.ecory-consumer .doctor-profile-sheet .doctor-detail-icon { display: none; }
+.ecory-consumer .doctor-profile-sheet .doctor-detail-card h3,
+.ecory-consumer.ecory-compact .doctor-profile-sheet .doctor-detail-card h3 {
+  margin: 0 0 8px;
+  color: var(--color-foreground);
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.ecory-consumer .doctor-profile-sheet .doctor-detail-copy p,
+.ecory-consumer.ecory-compact .doctor-profile-sheet .doctor-detail-copy p,
+.ecory-consumer .doctor-profile-sheet .doctor-service-list li {
+  margin: 0;
+  color: color-mix(in oklch, var(--color-foreground) 80%, var(--color-card));
+  font-size: .875rem;
+  font-weight: 400;
+  line-height: 1.85;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.ecory-consumer .doctor-profile-sheet .doctor-detail-copy p + p { margin-top: 10px; }
+.ecory-consumer .doctor-profile-sheet .doctor-service-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0 0 0 17px;
+  list-style: disc;
+}
+.ecory-consumer .doctor-profile-sheet .doctor-service-list li::marker { color: var(--color-accent-foreground); font-size: .7em; }
+.ecory-consumer .doctor-profile-sheet .doctor-location,
+.ecory-consumer.ecory-compact .doctor-profile-sheet .doctor-location {
+  margin: 0;
+  padding: 16px 0 8px;
+  gap: 9px;
+  border: 0;
+  background: transparent;
+}
+.ecory-consumer .doctor-profile-sheet .doctor-location svg { width: 17px; height: 17px; color: var(--color-accent-foreground); }
+.ecory-consumer .doctor-profile-sheet .doctor-location p { color: var(--color-muted-foreground); font-size: .8125rem; line-height: 1.75; }
