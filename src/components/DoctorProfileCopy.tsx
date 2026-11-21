@@ -8,6 +8,10 @@ function lines(value: string) {
 
 export function DoctorProfileFacts({ value, variant = "list", bn }: { value: string; variant?: Variant; bn: boolean }) {
   if (variant === "experience") return <p className="doctor-experience-value">{value}</p>;
+  if (variant === "bio") {
+    const paragraphs = value.split(/\r?\n\s*\r?\n/).map((paragraph) => paragraph.replace(/\s*\r?\n\s*/g, " ").trim()).filter(Boolean);
+    return <div className="doctor-profile-bio">{paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>;
+  }
   let note = "";
   let clean = value;
   if (variant === "certification") {
