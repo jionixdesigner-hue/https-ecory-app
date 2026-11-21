@@ -14,12 +14,17 @@ export function DoctorProfileFacts({ value, variant = "list", bn }: { value: str
     const prefix = clean.match(/^(প্রদত্ত তথ্য অনুযায়ী|As provided):\s*/i);
     if (prefix) { note = prefix[1] || ""; clean = clean.slice(prefix[0].length); }
   }
-  const items = variant === "certification" ? clean.split(/;|\n/).map((s) => s.trim()).filter(Boolean) : lines(clean);
+  const certificateMatches = variant === "certification"
+    ? [...clean.matchAll(/([^;\n]+?)\s*[—-]?\s*(?:রেজিস্ট্রেশন(?: নম্বর)?|Registration(?: No\.?)?)\s*[:：]?\s*((?:[A-Z]{2,8}\s*[-–]?\s*)?[০-৯0-9]+)[।.]?/gi)]
+    : [];
+  const items = variant === "certification" && certificateMatches.length
+    ? certificateMatches.map((match) => `${match[1]?.trim()} — ${bn ? "রেজিস্ট্রেশন" : "Registration"}: ${match[2]?.replace(/\s+/g, "")}`)
+    : variant === "certification" ? clean.split(/;|\n/).map((s) => s.trim()).filter(Boolean) : lines(clean);
   return <div className={`doctor-facts doctor-facts-${variant}`}>
     {note && <p className="doctor-facts-note">{note}</p>}
     <ul className="doctor-facts-list">
       {items.map((item, index) => {
-        const registration = item.match(/\s*[—-]?\s*(?:রেজিস্ট্রেশন(?: নম্বর)?|Registration No\.?)\s*[:：]\s*([০-৯0-9]+)[।.]?$/i);
+        const registration = item.match(/\s*[—-]?\s*(?:রেজিস্ট্রেশন(?: নম্বর)?|Registration(?: No\.?)?)\s*[:：]?\s*((?:[A-Z]{2,8}\s*[-–]?\s*)?[০-৯0-9]+)[।.]?$/i);
         if (registration && registration.index !== undefined) {
           return <li key={index} className="doctor-credential-fact">
             <span className="doctor-fact-label">{item.slice(0, registration.index).replace(/[\s—-]+$/, "")}</span>
