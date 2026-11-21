@@ -29,15 +29,13 @@ function Certs() {
     <Shell title={t("certs")}>
       <div className="grid grid-cols-2 gap-3">
         {data.map((c) => (
-          <div key={c.id} className="overflow-hidden rounded-3xl bg-card shadow-pill">
+          <a key={c.id} href={c.doc_url || c.image || undefined} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-3xl bg-card shadow-pill focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
             {c.image ? (
-              <a href={c.image} target="_blank" rel="noreferrer">
                 <img
                   src={c.image}
                   alt={contentText(c, "title", lang)}
                   className="aspect-[3/4] w-full object-cover"
                 />
-              </a>
             ) : (
               <div className="flex aspect-[3/4] items-center justify-center bg-primary-soft">
                 <EditableIcon name="icon_badge_check"><BadgeCheck className="h-14 w-14 text-accent-foreground" /></EditableIcon>
@@ -49,8 +47,9 @@ function Certs() {
                 {contentText(c, "issuer", lang)}
                 {c.cert_no ? ` · ${t("certNo")} ${c.cert_no}` : ""}
               </p>
+              {c.doc_url && <p className="mt-2 text-xs font-medium text-accent-foreground">{lang === "bn" ? "সম্পূর্ণ PDF দেখুন ↗" : "View full PDF ↗"}</p>}
             </div>
-          </div>
+          </a>
         ))}
       </div>
     </Shell>
