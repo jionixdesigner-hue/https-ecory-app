@@ -3,10 +3,12 @@ import { NumberText } from "@/components/NumberText";
 import { EditableIcon } from "@/lib/presentation";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Bookmark, BookmarkCheck, Clock, Leaf, Search } from "lucide-react";
+import { Bookmark, BookmarkCheck, Clock, Search, HeartPulse, Sprout, Wheat, Utensils, ShieldCheck } from "lucide-react";
 import { Shell } from "@/components/Shell";
 import { pick, useStore, useTable } from "@/lib/store";
 import { POST_CATEGORIES, catLabel, readMinutes, useBookmarks } from "@/lib/bookmarks";
+
+import "./tips.css";
 
 type Kind = "tip" | "article" | "saved";
 export const Route = createFileRoute("/tips")({
@@ -34,6 +36,26 @@ export const Route = createFileRoute("/tips")({
   component: Tips,
 });
 
+const shortCategory = (key: string | null, bn: boolean) => {
+  const labels: Record<string, [string, string]> = {
+    digestion: ["হজম", "Digestion"],
+    herbs: ["ভেষজ", "Herbs"],
+    seeds: ["পুষ্টি", "Nutrition"],
+    foods: ["খাবার", "Food"],
+    daily: ["যত্ন", "Care"],
+  };
+  return key && labels[key] ? labels[key][bn ? 0 : 1] : bn ? "সব" : "All";
+};
+
+function TipIcon({ category }: { category: string }) {
+  const Icon = category === "digestion" ? HeartPulse
+    : category === "herbs" ? Sprout
+    : category === "seeds" ? Wheat
+    : category === "foods" ? Utensils
+    : ShieldCheck;
+  return <Icon aria-hidden="true" className="h-[18px] w-[18px]" strokeWidth={1.6} />;
+}
+
 function Tips() {
   const { t, lang } = useStore();
   const bn = lang === "bn";
@@ -49,7 +71,7 @@ function Tips() {
 
   return (
     <Shell title={tab === "tip" ? t("healthTips") : t("articles")}>
-      <div className="grid w-full min-w-0 grid-cols-3 gap-1 rounded-2xl bg-card p-1 shadow-pill">
+      <div className="ecory-tips-tabs grid w-full min-w-0 grid-cols-3 gap-1 rounded-2xl bg-card p-1 shadow-pill">
         <Link to="/tips" search={{}} className={tabCls(tab === "tip")}>
           {t("healthTips")}
         </Link>
@@ -62,7 +84,7 @@ function Tips() {
         </Link>
       </div>
 
-      <label className="mt-3 flex items-center gap-2 rounded-full bg-card px-4 py-2.5 shadow-pill">
+      <label className="ecory-tips-search mt-3 flex items-center gap-2 rounded-full bg-card px-4 py-2.5 shadow-pill">
         <EditableIcon name="icon_search">
           <Search className="h-4 w-4 text-muted-foreground" />
         </EditableIcon>
@@ -75,7 +97,7 @@ function Tips() {
       </label>
       {tab === "tip" && (
         <div
-          className="mt-3 grid w-full min-w-0 grid-cols-2 gap-2 sm:grid-cols-3"
+          className="ecory-tip-categories"
           aria-label={bn ? "হেলথ টিপসের ক্যাটাগরি" : "Health tip categories"}
         >
           {[{ key: null, bn: "সব", en: "All" }, ...POST_CATEGORIES].map((c) => (
@@ -83,15 +105,16 @@ function Tips() {
               key={c.key ?? "all"}
               onClick={() => setCat(c.key)}
               aria-pressed={cat === c.key}
-              className={`min-w-0 rounded-xl px-2 py-2 text-center text-xs font-semibold leading-5 whitespace-normal break-words ${cat === c.key ? "bg-primary text-primary-foreground" : "bg-[oklch(0.94_0.004_110)] text-black"}`}
+              title={bn ? c.bn : c.en}
+              className={`ecory-tip-category ${cat === c.key ? "is-active" : ""}`}
             >
-              {bn ? c.bn : c.en}
+              {shortCategory(c.key, bn)}
             </button>
           ))}
         </div>
       )}
 
-      <div className="mt-4 space-y-3">
+      <div className="ecory-tips-list mt-4 space-y-3">
         {!list.length && (
           <p className="rounded-3xl bg-card p-6 text-center text-sm text-muted-foreground shadow-pill">
             {tab === "saved"
@@ -105,32 +128,28 @@ function Tips() {
         )}
         {tab === "tip"
           ? list.map((p) => (
-              <article key={p.id} className="rounded-3xl bg-card p-4 shadow-pill">
+              <article key={p.id} className="ecory-health-tip">
                 {p.image && (
                   <img
                     src={p.image}
                     alt={pick(p, "title", lang)}
                     loading="lazy"
                     decoding="async"
-                    className="mb-3 aspect-video w-full rounded-xl object-cover"
+                    className="ecory-health-tip-image"
                   />
                 )}
-                <div className="flex items-start gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary-soft">
-                    <EditableIcon name="icon_leaf">
-                      <Leaf className="h-5 w-5 text-accent-foreground" />
-                    </EditableIcon>
+                <header className="ecory-health-tip-header">
+                  <span className="ecory-health-tip-icon">
+                    <TipIcon category={p.category} />
                   </span>
                   <div className="min-w-0">
-                    <p className="text-[10.5px] font-bold text-primary">
-                      {catLabel(p.category, bn)}
-                    </p>
-                    <h2 className="font-bold leading-snug">{pick(p, "title", lang)}</h2>
-                    <p className="mt-1 text-sm leading-7 text-muted-foreground">
-                      <NumberText value={pick(p, "body", lang)} />
-                    </p>
+                    <p className="ecory-health-tip-category">{catLabel(p.category, bn)}</p>
+                    <h2 className="ecory-health-tip-title">{pick(p, "title", lang)}</h2>
                   </div>
-                </div>
+                </header>
+                <p className="ecory-health-tip-summary">
+                  <NumberText value={pick(p, "excerpt", lang) || pick(p, "body", lang)} />
+                </p>
               </article>
             ))
           : list.map((p) => (
