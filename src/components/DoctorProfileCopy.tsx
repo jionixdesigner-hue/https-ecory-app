@@ -1,22 +1,35 @@
 import "./DoctorProfileCopy.css";
 
-export function DoctorProfileParagraphs({ value }: { value: string }) {
-  const paragraphs = value.split(/\n\s*\n/).filter((part) => part.trim()).flatMap((part) => {
-    if (part.length < 320 || part.includes("\n")) return [part];
-    const sentences = part.split(/(?<=[।.!?])\s+/);
-    const chunks: string[] = [];
-    let current = "";
-    for (const sentence of sentences) {
-      if (current && current.length + sentence.length > 260) {
-        chunks.push(current);
-        current = "";
-      }
-      current += `${current ? " " : ""}${sentence}`;
-    }
-    if (current) chunks.push(current);
-    return chunks;
-  });
-  return <div className="doctor-detail-copy">{paragraphs.map((part, i) => <p key={i}>{part}</p>)}</div>;
+type Variant = "bio" | "education" | "experience" | "certification" | "list";
+
+function lines(value: string) {
+  return value.split(/\r?\n/).flatMap((line) => line.trim().split(/(?<=[।!?])\s+|(?<=\.)\s+(?=[A-Z])/)).map((line) => line.trim()).filter(Boolean);
+}
+
+export function DoctorProfileFacts({ value, variant = "list", bn }: { value: string; variant?: Variant; bn: boolean }) {
+  if (variant === "experience") return <p className="doctor-experience-value">{value}</p>;
+  let note = "";
+  let clean = value;
+  if (variant === "certification") {
+    const prefix = clean.match(/^(প্রদত্ত তথ্য অনুযায়ী|As provided):\s*/i);
+    if (prefix) { note = prefix[1] || ""; clean = clean.slice(prefix[0].length); }
+  }
+  const items = variant === "certification" ? clean.split(/;|\n/).map((s) => s.trim()).filter(Boolean) : lines(clean);
+  return <div className={`doctor-facts doctor-facts-${variant}`}>
+    {note && <p className="doctor-facts-note">{note}</p>}
+    <ul className="doctor-facts-list">
+      {items.map((item, index) => {
+        const registration = item.match(/\s*[—-]?\s*(?:রেজিস্ট্রেশন(?: নম্বর)?|Registration No\.?)\s*[:：]\s*([০-৯0-9]+)[।.]?$/i);
+        if (registration && registration.index !== undefined) {
+          return <li key={index} className="doctor-credential-fact">
+            <span className="doctor-fact-label">{item.slice(0, registration.index).replace(/[\s—-]+$/, "")}</span>
+            <dl className="doctor-registration-row"><dt>{bn ? "রেজিস্ট্রেশন" : "Registration"}</dt><dd>{registration[1]}</dd></dl>
+          </li>;
+        }
+        return <li key={index}><span>{item}</span></li>;
+      })}
+    </ul>
+  </div>;
 }
 
 export function DoctorServiceList({ value }: { value: string }) {
