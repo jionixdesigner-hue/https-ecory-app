@@ -1,4 +1,79 @@
 /* Editorial detail hierarchy without separate boxes for every section. */
+.ecory-consumer .doctor-profile-hero,
+.ecory-consumer.ecory-compact .doctor-profile-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  min-height: 0;
+  border-radius: 24px;
+  background: var(--color-primary-soft);
+  border: 1px solid color-mix(in oklch, var(--color-foreground) 8%, transparent);
+}
+.ecory-consumer .doctor-profile-hero .doctor-hero-photo {
+  position: relative;
+  inset: auto;
+  grid-column: 2;
+  grid-row: 1;
+  z-index: 0;
+  min-height: 245px;
+  overflow: hidden;
+}
+.ecory-consumer .doctor-profile-hero .doctor-hero-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mask-image: none;
+}
+.ecory-consumer .doctor-profile-hero .doctor-hero-copy {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: center;
+  width: auto;
+  max-width: none;
+  min-height: 0;
+  padding: 20px 14px 22px 17px;
+  background: transparent;
+}
+.ecory-consumer .doctor-profile-hero .doctor-profile-kicker {
+  display: inline-block;
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: var(--color-card);
+  color: var(--color-accent-foreground);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: .08em;
+}
+.ecory-consumer.ecory-compact .doctor-profile-hero .doctor-hero-copy h2,
+.ecory-consumer .doctor-profile-hero .doctor-hero-copy h2 {
+  margin: 11px 0 9px;
+  color: var(--color-foreground);
+  font-size: 1.375rem;
+  font-weight: 500;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.ecory-consumer .doctor-profile-hero .doctor-hero-designation {
+  margin: 0;
+  color: color-mix(in oklch, var(--color-foreground) 85%, var(--color-card));
+  font-size: .8125rem;
+  font-weight: 500;
+  line-height: 1.7;
+}
+.ecory-consumer .doctor-profile-hero .doctor-specialty {
+  margin: 10px 0 0;
+  padding-top: 9px;
+  border-top: 1px solid color-mix(in oklch, var(--color-foreground) 10%, transparent);
+  font-size: .75rem;
+  line-height: 1.65;
+  color: var(--color-accent-foreground);
+}
+.ecory-consumer .doctor-profile-hero .doctor-hero-actions {
+  grid-column: 1 / -1;
+  border-radius: 0;
+  background: color-mix(in oklch, var(--color-card) 65%, transparent);
+}
 .ecory-consumer .doctor-profile-sheet .doctor-profile-text,
 .ecory-consumer.ecory-compact .doctor-profile-sheet .doctor-profile-text { padding: 2px 3px 0; }
 .ecory-consumer .doctor-profile-sheet .doctor-detail-card,
