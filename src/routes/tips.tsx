@@ -105,10 +105,10 @@ function Tips() {
               key={c.key ?? "all"}
               onClick={() => setCat(c.key)}
               aria-pressed={cat === c.key}
-              title={shortCategory(c.key, bn)}
+              title={bn ? c.bn : c.en}
               className={`ecory-tip-category ${cat === c.key ? "is-active" : ""}`}
             >
-              {bn ? c.bn : c.en}
+              {shortCategory(c.key, bn)}
             </button>
           ))}
         </div>
