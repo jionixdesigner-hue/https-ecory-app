@@ -27,6 +27,7 @@
 .ecory-consumer .doctor-profile-hero:has(.doctor-hero-atmosphere) .doctor-hero-designation { color: #f4f7f3; }
 .ecory-consumer .doctor-profile-hero:has(.doctor-hero-atmosphere) .doctor-specialty { color: #e1eddd; border-color: rgb(255 255 255 / 20%); }
 .ecory-consumer .doctor-profile-hero:has(.doctor-hero-atmosphere) .doctor-profile-kicker { color: #fff; background: rgb(255 255 255 / 14%); }
+.ecory-consumer .doctor-profile-hero:has(.doctor-hero-atmosphere) .doctor-hero-actions { background: var(--color-card); }
 .ecory-consumer .doctor-profile-sheet .doctor-facts-list {
   margin: 0;
   padding: 0;
