@@ -1,4 +1,6 @@
 import { DoctorReviews, useDoctorRating } from "@/components/DoctorReviews";
+import { DoctorCertificates } from "@/components/DoctorCertificates";
+import { DoctorProfileParagraphs, DoctorServiceList } from "@/components/DoctorProfileCopy";
 import "@/doctor.css";
 import {
   Star,
@@ -486,7 +488,7 @@ function Doctor() {
                         </span>
                         <div>
                           <h3>{bn ? "ডাক্তারের সম্পর্কে" : "About the doctor"}</h3>
-                          <p>{pick(d, "bio", lang)}</p>
+                          <DoctorProfileParagraphs value={pick(d, "bio", lang)} />
                         </div>
                       </section>
                     )}
@@ -497,11 +499,7 @@ function Doctor() {
                         </span>
                         <div>
                           <h3>{bn ? "যেসব বিষয়ে পরামর্শ" : "Consultation areas"}</h3>
-                          <p>
-                            {bn
-                              ? text("services")
-                              : String(extra?.["services_en"] || extra?.["services_bn"] || "")}
-                          </p>
+                          <DoctorServiceList value={bn ? text("services") : String(extra?.["services_en"] || extra?.["services_bn"] || "")} />
                         </div>
                       </section>
                     )}
@@ -546,17 +544,11 @@ function Doctor() {
                         </span>
                         <div>
                           <h3>{label}</h3>
-                          <p>{value}</p>
+                          <DoctorProfileParagraphs value={value || ""} />
                         </div>
                       </section>
                     ))}
-                  {!!extra?.["certification_image"] && (
-                    <img
-                      src={String(extra["certification_image"])}
-                      alt={bn ? "পেশাগত সনদ" : "Professional certificate"}
-                      className="doctor-certificate-image"
-                    />
-                  )}
+                  <DoctorCertificates images={extra?.["certification_image"]} bn={bn} />
                 </div>
               )}
               <div className="doctor-consultation-panel">
