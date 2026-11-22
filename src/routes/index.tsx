@@ -2,7 +2,7 @@ import { notificationPath } from "@/lib/notification-links";
 import { EntryOffer } from "@/components/EntryOffer";
 import { UploadedIcon, EditableIcon, usePresentation } from "@/lib/presentation";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Search, Camera, Stethoscope, BadgeCheck, HeartPulse, Tags } from "lucide-react";
 import { Shell } from "@/components/Shell";
 import { OfferTicker } from "@/components/OfferTicker";
@@ -120,7 +120,7 @@ function Home() {
       </div>
 
       {BANNERS.length > 0 && (
-        <section className="relative mt-5 select-none">
+        <section className="ecory-home-banner relative mt-5 select-none" style={{ "--banner-notch-width": `${BANNERS.length * 16 + 48}px` } as CSSProperties}>
           <div
             className="banner-mask relative aspect-[2.15/1] touch-pan-y overflow-hidden rounded-[1.75rem]"
             onPointerDown={onPointerDown}
@@ -151,7 +151,7 @@ function Home() {
               ))}
             </div>
           </div>
-          <div className="ecory-banner-pagination" style={{ gridTemplateColumns: `repeat(${BANNERS.length}, minmax(0, 1fr))` }}>
+          <div className="ecory-banner-pagination">
             {BANNERS.map((_, i) => (
               <button
                 key={i}

@@ -185,8 +185,8 @@
   border-inline-start: 1px solid #ffffff55; white-space: nowrap; line-height: 1.5;
 }
 .ecory-consumer.ecory-compact .ecory-home-shortcuts { gap: 10px; margin-block: 14px; }
-.ecory-consumer.ecory-compact .ecory-home-shortcut { border-radius: 16px; min-height: 46px; padding: 10px 12px; gap: 9px; }
-.ecory-consumer .offer-ticker { border-radius: 14px; overflow: hidden; border: 0; }
+.ecory-consumer.ecory-compact .ecory-home-shortcut { border-radius: 8px; min-height: 46px; padding: 10px 12px; gap: 9px; }
+.ecory-consumer .offer-ticker { border-radius: 8px; overflow: hidden; border: 0; }
 .ecory-consumer :is(input,textarea,select):focus-visible { outline: none; outline-offset: 0; }
 .ecory-menu-row { min-height: 48px; transition: background .15s ease; }
 .ecory-menu-row .ecory-menu-label { font-size: 14px; line-height: 1.6; font-weight: 500 !important; letter-spacing: .01em; color: #263524; }
@@ -227,11 +227,20 @@
   scroll-padding-bottom: calc(184px + env(safe-area-inset-bottom));
 }
 
-.ecory-consumer.ecory-compact .banner-mask { border-radius: 18px; }
-.ecory-banner-pagination {
-  display: grid; gap: 7px; padding-inline: 10px; margin-top: 2px;
+
+/* Smooth bottom-centre cradle. Its width follows the number of slides. */
+.ecory-consumer.ecory-compact .ecory-home-banner .banner-mask {
+  border-radius: 22px;
+  --notch-width: min(var(--banner-notch-width, 128px), calc(100% - 24px));
+  --curve: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 18' preserveAspectRatio='none'%3E%3Cpath d='M0 0H128V18H112C101 18 106 2 90 2H38C22 2 27 18 16 18H0Z'/%3E%3C/svg%3E");
+  -webkit-mask: linear-gradient(#000,#000) top/100% calc(100% - 18px) no-repeat, var(--curve) bottom center/var(--notch-width) 18px no-repeat, linear-gradient(#000,#000) bottom left/calc((100% - var(--notch-width))/2 + 1px) 18px no-repeat, linear-gradient(#000,#000) bottom right/calc((100% - var(--notch-width))/2 + 1px) 18px no-repeat;
+  mask: linear-gradient(#000,#000) top/100% calc(100% - 18px) no-repeat, var(--curve) bottom center/var(--notch-width) 18px no-repeat, linear-gradient(#000,#000) bottom left/calc((100% - var(--notch-width))/2 + 1px) 18px no-repeat, linear-gradient(#000,#000) bottom right/calc((100% - var(--notch-width))/2 + 1px) 18px no-repeat;
 }
-.ecory-banner-page { display: flex; align-items: center; min-width: 0; height: 22px; padding: 0; border: 0; background: transparent; cursor: pointer; }
-.ecory-banner-page > span { display: block; width: 100%; height: 4px; border-radius: 999px; background: #cdd4c6; transition: background-color .2s ease; }
-.ecory-banner-page[aria-current="true"] > span { background: #86bf3c; }
-.ecory-banner-page:focus-visible { outline: 2px solid #668f3c; outline-offset: 2px; border-radius: 6px; }
+.ecory-banner-pagination {
+  position: absolute; z-index: 20; bottom: -2px; left: 50%; transform: translateX(-50%);
+  display: flex; justify-content: center; max-width: calc(100% - 50px); flex-wrap: wrap;
+}
+.ecory-banner-page { display: flex; align-items: center; justify-content: center; flex: 0 0 16px; width: 16px; height: 20px; padding: 0; border: 0; background: transparent; cursor: pointer; border-radius: 999px; }
+.ecory-banner-page > span { display: block; width: 6px; height: 6px; border-radius: 50%; background: #afb5a9; transition: background-color .2s ease, transform .2s ease; }
+.ecory-banner-page[aria-current="true"] > span { background: #86bf3c; transform: scale(1.15); }
+.ecory-banner-page:focus-visible { outline: 2px solid #668f3c; outline-offset: 0; }
