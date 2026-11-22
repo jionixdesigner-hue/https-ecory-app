@@ -80,7 +80,7 @@
 .ecory-consumer.ecory-compact .ecory-text-review { padding: 14px 4px; }
 .ecory-consumer.ecory-compact .ecory-review-copy { line-height: 1.65; }
 .ecory-consumer.ecory-compact .ecory-item-row { padding: 10px; border-radius: 12px; }
-.ecory-consumer.ecory-compact .ecory-order-bar { min-height: 58px; padding: 6px 10px; gap: 8px; }
+.ecory-consumer.ecory-compact .ecory-order-bar { min-height: 62px; padding: 8px 8px 8px 24px; gap: 12px; }
 .ecory-consumer.ecory-compact .ecory-floating-action { min-height: 44px; padding: 8px 12px; }
 .ecory-consumer.ecory-compact .offer-ticker { min-height: 40px; margin-top: 10px; }
 .ecory-consumer.ecory-compact .offer-ticker > div { padding-block: 6px; }
