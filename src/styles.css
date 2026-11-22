@@ -1815,7 +1815,7 @@
   outline: none !important;
   outline-offset: 0 !important;
 }
-:is(input:not([type="checkbox"]):not([type="radio"]), textarea, select):not([aria-invalid="true"]):is(:focus, :focus-visible),
+:is(input:not([type="checkbox"]):not([type="radio"]), textarea, select):not([aria-invalid="true"]):not(.ecory-auth-field *):is(:focus, :focus-visible),
 .ecory-auth-field:not(.ecory-field-invalid):focus-within {
   border-color: #a7d574 !important;
   box-shadow: 0 0 0 2px #99db6314, 0 0 9px #99db6312 !important;
