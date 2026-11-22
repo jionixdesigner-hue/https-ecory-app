@@ -137,7 +137,7 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
       return void toast.error(bn ? "সঠিক মোবাইল নম্বর দিন" : "Enter a valid mobile number");
     setBusy(true);
     try {
-      if (!sent && "phone" in identity && mode === "up" && !settings?.phone_auth_enabled) await requirePhonePasswordSetup();
+      if (!sent && "phone" in identity && mode === "up") await requirePhonePasswordSetup(settings?.phone_auth_enabled === true);
       if (sent) {
         const { error } = await supabase.auth.verifyOtp(
           "phone" in identity
@@ -212,6 +212,28 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
       toast.error(accountMissing
         ? (bn ? "অ্যাকাউন্ট পাওয়া যায়নি। আগে অ্যাকাউন্ট খুলুন।" : "Account not found. Please create an account first.")
         : error.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const resendCode = async () => {
+    if (!destination || busy || cooldown > 0) return;
+    setBusy(true);
+    try {
+      const result = mode === "up"
+        ? await supabase.auth.resend("phone" in destination
+          ? { type: "sms", phone: destination.phone }
+          : { type: "signup", email: destination.email })
+        : await supabase.auth.signInWithOtp({
+          ...destination,
+          options: { shouldCreateUser: false, emailRedirectTo: `${window.location.origin}/profile` },
+        });
+      if (result.error) throw result.error;
+      setToken("");
+      setCooldown(60);
+      toast.success(bn ? "নতুন কোড পাঠানো হয়েছে" : "A new code has been sent");
+    } catch (e) {
+      toast.error((e as Error).message);
     } finally {
       setBusy(false);
     }
@@ -297,18 +319,18 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
             <button
               type="button"
               disabled={busy || cooldown > 0}
-              onClick={() => {
-                setSent(false);
-                setToken("");
-              }}
+              onClick={() => void resendCode()}
               className="text-xs underline disabled:opacity-50"
             >
               {cooldown
                 ? `${bn ? "আবার চেষ্টা" : "Try again"} (${cooldown}s)`
                 : bn
-                  ? "নম্বর / ইমেইল বদলান বা আবার পাঠান"
-                  : "Change email / phone or resend"}
+                  ? "আবার কোড পাঠান"
+                  : "Resend code"}
             </button>
+            <button type="button" disabled={busy} className="ml-4 text-xs underline" onClick={() => {
+              setSent(false); setToken(""); setDestination(null);
+            }}>{bn ? "নম্বর / ইমেইল বদলান" : "Change email / phone"}</button>
           </>
         ) : (
           <>
