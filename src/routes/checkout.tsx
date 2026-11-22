@@ -1,3 +1,4 @@
+import { markInvalid } from "@/lib/field-validation";
 import { readGuestClaim, saveGuestClaim } from "@/lib/spin";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
@@ -392,6 +393,11 @@ function Checkout() {
       (!upazila && !f.locality.trim())
     ) {
       setEditing(true);
+      requestAnimationFrame(() => {
+        const invalid = [!f.name.trim() && "name", !/^01\d{9}$/.test(f.phone) && "phone", f.address.trim().length < 5 && "address", !district && "district", !upazila && !f.locality.trim() && (f.upazila === "other" ? "locality" : "upazila")].filter(Boolean);
+        for (const name of invalid) markInvalid(document.querySelector(`[data-checkout-field="${name}"]`));
+        (document.querySelector('[data-checkout-field][aria-invalid="true"]') as HTMLElement | null)?.focus();
+      });
       toast.error(
         bn
           ? "নাম, ১১ সংখ্যার ফোন, জেলা, উপজেলা/থানা ও পূর্ণ ঠিকানা দিন"
@@ -737,7 +743,7 @@ function Checkout() {
                   <input
                     className={`${field} mt-1`}
                     maxLength={100}
-                    value={f.name}
+                    data-checkout-field="name" value={f.name}
                     onChange={(e) => setF({ ...f, name: e.target.value })}
                   />
                 </label>
@@ -747,7 +753,7 @@ function Checkout() {
                     className={`${field} mt-1`}
                     inputMode="tel"
                     maxLength={11}
-                    value={f.phone}
+                    data-checkout-field="phone" value={f.phone}
                     onChange={(e) =>
                       setF({
                         ...f,
@@ -764,7 +770,7 @@ function Checkout() {
                     className={`${field} mt-1`}
                     rows={2}
                     maxLength={400}
-                    value={f.address}
+                    data-checkout-field="address" value={f.address}
                     onChange={(e) => {
                       setPendingCode("");
                       setF({ ...f, address: e.target.value });
@@ -776,7 +782,7 @@ function Checkout() {
                     {bn ? "শহর / জেলা" : "City / District"}
                     <select
                       className={`${field} mt-1`}
-                      value={f.district}
+                      data-checkout-field="district" value={f.district}
                       onChange={(e) => {
                         setPendingCode("");
                         setF({ ...f, district: e.target.value, upazila: "", locality: "" });
@@ -796,7 +802,7 @@ function Checkout() {
                     {bn ? "উপজেলা / থানা" : "Upazila / Area"}
                     <select
                       className={`${field} mt-1`}
-                      value={f.upazila}
+                      data-checkout-field="upazila" value={f.upazila}
                       disabled={!f.district}
                       onChange={(e) => {
                         setPendingCode("");
@@ -820,7 +826,7 @@ function Checkout() {
                     {bn ? "থানা / এলাকার নাম" : "Thana / Local area"}
                     <input
                       className={`${field} mt-1`}
-                      value={f.locality}
+                      data-checkout-field="locality" value={f.locality}
                       onChange={(e) => setF({ ...f, locality: e.target.value })}
                     />
                   </label>
@@ -830,7 +836,7 @@ function Checkout() {
                   <input
                     type="email"
                     className={`${field} mt-1`}
-                    value={f.email}
+                    data-checkout-field="email" value={f.email}
                     onChange={(e) => setF({ ...f, email: e.target.value })}
                   />
                 </label>

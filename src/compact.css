@@ -154,3 +154,49 @@
   .ecory-consumer.ecory-compact .doctor-card-photo { height: 132px; }
   .ecory-consumer.ecory-compact .doctor-card-caption { padding: 9px; }
 }
+
+/* Full-height content with a floating, translucent navigation dock. */
+.ecory-consumer .ecory-app-frame { height: 100dvh; }
+.ecory-consumer.ecory-compact .ecory-app-navigation {
+  position: absolute; z-index: 30; inset-inline: 0;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  padding: 0 14px; background: transparent; pointer-events: none;
+}
+.ecory-consumer.ecory-compact .ecory-app-navigation > div {
+  pointer-events: auto; padding: 5px; border-radius: 999px;
+  background: rgba(255,255,255,.76); border: 1px solid rgba(255,255,255,.88);
+  backdrop-filter: blur(20px) saturate(150%); -webkit-backdrop-filter: blur(20px) saturate(150%);
+  box-shadow: 0 5px 24px #24341a16;
+}
+.ecory-consumer.ecory-compact .ecory-app-frame[data-has-dock="true"] > main.ecory-app-content {
+  padding-bottom: calc(104px + env(safe-area-inset-bottom));
+  scroll-padding-bottom: calc(104px + env(safe-area-inset-bottom));
+}
+.ecory-consumer.ecory-compact .ecory-app-bottom-bar {
+  position: absolute; inset-inline: 0; bottom: max(12px, env(safe-area-inset-bottom));
+  padding: 0 16px; background: transparent;
+}
+.ecory-consumer.ecory-compact .ecory-order-action {
+  min-height: 54px; padding: 14px 24px; gap: 10px; box-sizing: border-box;
+}
+.ecory-order-label { white-space: nowrap; }
+.ecory-consumer .ecory-order-price {
+  margin-inline-start: 4px; padding-inline: 16px 4px;
+  border-inline-start: 1px solid #ffffff55; white-space: nowrap; line-height: 1.5;
+}
+.ecory-consumer.ecory-compact .ecory-home-shortcuts { gap: 10px; margin-block: 14px; }
+.ecory-consumer.ecory-compact .ecory-home-shortcut { border-radius: 16px; min-height: 46px; padding: 10px 12px; gap: 9px; }
+.ecory-consumer .offer-ticker { border-radius: 14px; overflow: hidden; border: 0; }
+.ecory-consumer :is(input,textarea,select):focus-visible { outline: none; outline-offset: 0; }
+.ecory-menu-row { min-height: 48px; transition: background .15s ease; }
+.ecory-menu-row .ecory-menu-label { font-size: 14px; line-height: 1.6; font-weight: 500 !important; letter-spacing: .01em; color: #263524; }
+.ecory-consumer .doctor-directory-grid .doctor-card-photo { height: 140px; }
+.ecory-consumer .doctor-directory-grid .doctor-card-caption { padding: 9px 10px 10px; }
+.ecory-consumer .doctor-directory-grid .doctor-card-bottom { padding-top: 6px; gap: 4px; }
+.ecory-consumer .doctor-hero-photo { inset: 0 0 0 32%; }
+.ecory-consumer .doctor-hero-photo img { height: 100%; width: 100%; object-fit: cover; }
+@media (max-width:350px) {
+  .ecory-consumer.ecory-compact .ecory-order-action { padding-inline: 18px; gap: 8px; }
+  .ecory-consumer .ecory-order-price { padding-inline-start: 12px; }
+  .ecory-consumer .doctor-directory-grid .doctor-card-photo { height: 128px; }
+}

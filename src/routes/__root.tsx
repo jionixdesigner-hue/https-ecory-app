@@ -10,6 +10,7 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
+import { installFieldValidation } from "@/lib/field-validation";
 import { AppStartup } from "@/components/AppStartup";
 import { persistPublicQueries } from "@/lib/public-query-cache";
 import { PresentationProvider } from "@/lib/presentation";
@@ -128,6 +129,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  useEffect(installFieldValidation, []);
   useEffect(() => persistPublicQueries(queryClient), [queryClient]);
 
   return (

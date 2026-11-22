@@ -1784,3 +1784,15 @@
 .ecory-consumer .ecory-action-primary {
   box-shadow: 0 1px 3px rgb(24 34 20 / 7%);
 }
+
+/* One enclosing field, one clear error state after validation. */
+:where(input,textarea,select)[aria-invalid="true"],
+.ecory-field-invalid {
+  border-color: #dc5c63 !important;
+  box-shadow: 0 0 0 3px #dc5c6314 !important;
+  background-color: #fff8f8 !important;
+}
+.ecory-field-invalid :is(input,textarea,select)[aria-invalid="true"] {
+  box-shadow: none !important; background: transparent !important;
+}
+.ecory-field-invalid:focus-within { border-color: #ce404b !important; }
