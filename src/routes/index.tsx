@@ -151,17 +151,19 @@ function Home() {
               ))}
             </div>
           </div>
-          <div className="pointer-events-none absolute bottom-0 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1">
+          <div className="ecory-banner-pagination" style={{ gridTemplateColumns: `repeat(${BANNERS.length}, minmax(0, 1fr))` }}>
             {BANNERS.map((_, i) => (
               <button
                 key={i}
+                type="button"
                 aria-label={`Slide ${i + 1}`}
+                aria-current={i === slide ? "true" : undefined}
                 onClick={() => {
                   lastInteraction.current = Date.now();
                   setSlide(i);
                 }}
-                className={`pointer-events-auto h-1.5 rounded-full transition-all duration-300 ${i === slide ? "w-4 bg-primary" : "w-1.5 bg-muted-foreground/30"}`}
-              />
+                className="ecory-banner-page"
+              ><span aria-hidden="true" /></button>
             ))}
           </div>
         </section>

@@ -200,9 +200,10 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
     } catch (e) {
       const error = e as Error & { code?: string };
       if (error.code === "invalid_credentials") {
-        // Auth intentionally does not reveal which credential mismatched.
-        // Keep valid-looking fields neutral instead of blaming both inputs.
-        setAuthError(bn ? "ইমেইল/নম্বর অথবা পাসওয়ার্ড মেলেনি। আবার যাচাই করুন।" : "Email/phone or password did not match. Please check your details.");
+        // Password is the retry target; the response does not identify a bad email.
+        markInvalid(formRef.current?.elements.namedItem("password") as Element | null,
+          bn ? "লগইনের তথ্য আবার যাচাই করুন" : "Please check your login details");
+        toast.error(bn ? "লগইনের তথ্য মেলেনি। আবার যাচাই করুন।" : "Login details did not match. Please try again.");
         return;
       }
       const accountMissing = mode === "in" && method === "otp" &&

@@ -1785,23 +1785,27 @@
   box-shadow: 0 1px 3px rgb(24 34 20 / 7%);
 }
 
-/* Restrained error treatment, shared by customer and admin controls. */
+/* Highlight the input surface itself, with a soft red wash and a fine full outline. */
 :where(input,textarea,select)[aria-invalid="true"],
 .ecory-field-invalid {
-  border-color: #c66b73 !important;
-  background: linear-gradient(110deg, #fff9f9, #fffdfd) !important;
-  box-shadow: inset 3px 0 0 #c7777e, 0 2px 8px #843e4510 !important;
+  border-color: #d65b70 !important;
+  background: linear-gradient(115deg, #ffe9ed 0%, #fff3f5 55%, #fff8f9 100%) !important;
+  box-shadow: 0 0 0 3px #d65b7010, 0 3px 12px #9b334710, inset 0 1px 0 #ffffffb3 !important;
   transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
 }
 .ecory-field-invalid :is(input,textarea,select)[aria-invalid="true"] {
+  border-color: transparent !important;
   box-shadow: none !important; background: transparent !important;
 }
-.ecory-field-invalid:focus-within { border-color: #af505d !important; box-shadow: inset 3px 0 0 #af505d, 0 0 0 3px #af505d0a !important; }
-.ecory-field-error {
-  display: flex; align-items: flex-start; gap: 6px;
-  margin: 6px 4px 13px !important; color: #a54f5b;
-  font-size: 12px !important; line-height: 1.6;
+.ecory-field-invalid:focus-within {
+  border-color: #c8455f !important;
+  box-shadow: 0 0 0 3px #c8455f15, 0 4px 14px #9b334711, inset 0 1px 0 #ffffffb3 !important;
 }
-.ecory-field-error::before { content: "!"; display: inline-flex; justify-content: center; align-items: center; flex: 0 0 14px; height: 14px; margin-top: 2px; border: 1px solid #c58189; border-radius: 50%; font: 10px/1 sans-serif; }
+/* Keep accessible descriptions without adding labels or columns to form grids. */
+.ecory-field-error {
+  position: absolute !important; width: 1px !important; height: 1px !important;
+  padding: 0 !important; margin: -1px !important; overflow: hidden !important;
+  clip-path: inset(50%) !important; white-space: nowrap !important; border: 0 !important;
+}
 .ecory-auth-error { display: flex; gap: 9px; align-items: flex-start; padding: 12px 13px; border: 1px solid #dec4c8; border-radius: 14px; background: #fcf7f7; color: #8f4854; font-size: 13px; line-height: 1.6; }
 .ecory-auth-error svg { flex-shrink: 0; margin-top: 2px; }

@@ -1,13 +1,13 @@
 let nextErrorId = 0;
 const controls = "input,textarea,select";
 /** Target one control; do not paint a group containing other valid controls. */
-export function markInvalid(field: Element | null, message = "Please check this field") {
+export function markInvalid(field: Element | null, message = "এই তথ্যটি সঠিকভাবে দিন") {
   if (!(field instanceof HTMLElement)) return;
   clearInvalid(field);
   field.setAttribute("aria-invalid", "true");
   const label = field.closest("label");
   const wrapper = label && label.querySelectorAll(controls).length === 1 &&
-    getComputedStyle(label).borderStyle !== "none" ? label : field;
+    parseFloat(getComputedStyle(label).borderTopWidth) > 0 ? label : field;
   wrapper.classList.add("ecory-field-invalid");
   const feedback = document.createElement("span");
   feedback.id = `ecory-field-error-${++nextErrorId}`;
