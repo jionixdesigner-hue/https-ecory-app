@@ -1,5 +1,7 @@
 import {
   CalendarDays,
+  CreditCard,
+  Wallet,
   Clock3,
   ArrowUpRight,
   UserRound,
@@ -20,7 +22,8 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { useSession } from "@/lib/auth";
 import { BDT, useTable, contentText, useSettings } from "@/lib/store";
-import { uiClient } from "@/lib/presentation";
+import { OrderAction } from "./OrderAction";
+import { EditableIcon, uiClient } from "@/lib/presentation";
 import { toast } from "sonner";
 import {
   doctorPaymentLink,
@@ -62,17 +65,26 @@ export function DoctorBooking({
     mode === "phone"
       ? doctor.consultation_free || fee === 0
       : doctor.in_person_free || fee === 0;
-  const doctorLink = safeDoctorPaymentLink(doctor.consultation_payment_url);
-  const linkMode = !!doctorLink || doctorPaymentMode(settings) === "link";
-  const paymentLink =
-    doctorLink || (linkMode ? doctorPaymentLink(settings) : "");
-  const methods = (
-    linkMode ? (paymentLink ? ["bkash"] : []) : ["bkash", "nagad", "online"]
-  ).filter(
-    (m) =>
-      linkMode ||
-      (settings?.payments as Record<string, boolean> | undefined)?.[m] === true,
-  );
+  const linkMode = doctorPaymentMode(settings) === "link";
+  const paymentLink = linkMode
+    ? safeDoctorPaymentLink(doctor.consultation_payment_url) ||
+      doctorPaymentLink(settings)
+    : "";
+  const directBkash =
+    !linkMode &&
+    !!settings &&
+    "doctor_gateway_provider" in settings &&
+    settings.doctor_gateway_provider === "bkash";
+  const methods =
+    linkMode || directBkash
+      ? paymentLink || directBkash
+        ? ["bkash"]
+        : []
+      : ["bkash", "nagad", "online"].filter(
+          (m) =>
+            (settings?.payments as Record<string, boolean> | undefined)?.[m] ===
+            true,
+        );
   useEffect(() => {
     if (methods.length && !methods.includes(method)) setMethod(methods[0]!);
   }, [methods.join(","), method]);
@@ -167,7 +179,6 @@ export function DoctorBooking({
         p_patient: patient,
       });
       if (r.error) throw r.error;
-      setLocked(true);
       if (r.data.booking_id) {
         await qc.invalidateQueries({ queryKey: ["my-doctor-bookings"] });
         await qc.invalidateQueries({ queryKey: ["my-doctor-bookings-exists"] });
@@ -190,10 +201,13 @@ export function DoctorBooking({
         target.protocol !== "https:" ||
         !(
           target.hostname === "sslcommerz.com" ||
-          target.hostname.endsWith(".sslcommerz.com")
+          target.hostname.endsWith(".sslcommerz.com") ||
+          target.hostname.endsWith(".bka.sh") ||
+          target.hostname.endsWith(".bkash.com")
         )
       )
         throw Error("Invalid payment URL");
+      setLocked(true);
       if (popup) popup.location.href = target.href;
       else window.location.assign(target.href);
       toast.info(
@@ -325,7 +339,7 @@ export function DoctorBooking({
               </fieldset>
               {!free && (
                 <>
-                  {!paymentLink && (
+                  {!linkMode && !directBkash && (
                     <label className="block text-sm">
                       Email
                       <input
@@ -337,65 +351,92 @@ export function DoctorBooking({
                       />
                     </label>
                   )}
-                  <div className="space-y-2 rounded-xl border p-3">
-                    <h4 className="text-sm font-semibold">
-                      {bn ? "পেমেন্ট মাধ্যম" : "Payment method"}
+                  <section
+                    className="ecory-section"
+                    aria-label={bn ? "পেমেন্ট পদ্ধতি" : "Payment method"}
+                  >
+                    <h4 className="ecory-section-title mb-4">
+                      {bn ? "পেমেন্ট পদ্ধতি" : "Payment method"}
                     </h4>
-                    {methods.map((m) => (
-                      <label
-                        key={m}
-                        className="flex items-center gap-2 rounded-lg border p-2"
-                      >
-                        <input
-                          type="radio"
-                          checked={method === m}
-                          onChange={() => setMethod(m)}
-                        />
-                        {linkMode
-                          ? bn
-                            ? "পেমেন্ট লিংক"
-                            : "Payment link"
-                          : m === "bkash"
-                            ? "bKash"
-                            : m === "nagad"
-                              ? "Nagad"
-                              : bn
-                                ? "কার্ড / অনলাইন"
-                                : "Card / online"}
-                      </label>
-                    ))}
-                    {!methods.length && (
-                      <p className="text-sm">
-                        {bn
-                          ? "পেমেন্ট মাধ্যম চালু হয়নি"
-                          : "Payment methods unavailable"}
-                      </p>
-                    )}
-                  </div>
+                    <div className="space-y-3">
+                      {methods.map((m) => (
+                        <button
+                          key={m}
+                          type="button"
+                          aria-pressed={method === m}
+                          disabled={busy || locked}
+                          onClick={() => setMethod(m)}
+                          className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left ${method === m ? "border-primary bg-primary-soft" : "border-border/60 bg-white"}`}
+                        >
+                          <span
+                            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border bg-white ${m === "bkash" ? "text-[#d12053]" : "text-accent-foreground"}`}
+                          >
+                            <EditableIcon
+                              name={`payment_${m}`}
+                              className="h-8 w-8"
+                            >
+                              {m === "online" ? (
+                                <CreditCard size={24} />
+                              ) : (
+                                <Wallet size={24} />
+                              )}
+                            </EditableIcon>
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-sm font-semibold">
+                              {m === "bkash"
+                                ? "bKash"
+                                : m === "nagad"
+                                  ? "Nagad"
+                                  : bn
+                                    ? "অনলাইন পেমেন্ট"
+                                    : "Online payment"}
+                            </span>
+                            {m === "bkash" && (
+                              <span className="mt-1 block text-[11px] leading-relaxed text-muted-foreground">
+                                {bn
+                                  ? "বিকাশ মোবাইল ওয়ালেট দিয়ে নিরাপদ পেমেন্ট"
+                                  : "Pay securely with your bKash wallet"}
+                              </span>
+                            )}
+                          </span>
+                          <span
+                            aria-hidden="true"
+                            className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${method === m ? "border-primary" : "border-muted-foreground/40"}`}
+                          >
+                            {method === m && (
+                              <span className="h-2.5 w-2.5 rounded-full bg-primary" />
+                            )}
+                          </span>
+                        </button>
+                      ))}
+                      {!methods.length && (
+                        <p className="text-sm">
+                          {bn
+                            ? "পেমেন্ট পদ্ধতি চালু হয়নি"
+                            : "Payment methods unavailable"}
+                        </p>
+                      )}
+                    </div>
+                  </section>
                 </>
               )}
-              <div className="flex justify-between rounded-xl bg-primary-soft p-3">
-                <span>{bn ? "মোট" : "Total"}</span>
-                <strong className="ecory-price">
-                  {BDT(free ? 0 : fee || 0)}
-                </strong>
+              <div className="sticky bottom-2 z-10 rounded-full bg-white p-1 shadow-pill">
+                <OrderAction
+                  busy={busy}
+                  disabled={locked || (!free && !methods.length)}
+                  label={
+                    free
+                      ? bn
+                        ? "বুকিং অনুরোধ পাঠান"
+                        : "Request booking"
+                      : bn
+                        ? "পেমেন্ট করুন"
+                        : "Pay now"
+                  }
+                  {...(!free && fee != null ? { total: fee } : {})}
+                />
               </div>
-              <button
-                disabled={busy || (!free && !methods.length)}
-                className="w-full rounded-full bg-primary p-3 font-semibold text-white disabled:opacity-50"
-              >
-                {busy
-                  ? bn
-                    ? "অপেক্ষা করুন…"
-                    : "Please wait…"
-                  : free
-                    ? bn
-                      ? "বুকিং অনুরোধ পাঠান"
-                      : "Request booking"
-                    : bn
-                      ? "পেমেন্ট করুন"
-                      : "Pay now"}
-              </button>
             </form>
           )}
         </section>

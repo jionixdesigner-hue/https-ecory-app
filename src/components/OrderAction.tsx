@@ -6,8 +6,10 @@ export function OrderAction({
   busy = false,
   disabled = false,
   total,
+  label,
 }: {
-  onClick: () => void;
+  onClick?: () => void;
+  label?: string;
   busy?: boolean;
   disabled?: boolean;
   total?: number;
@@ -15,10 +17,10 @@ export function OrderAction({
   const { lang } = useStore();
   return (
     <button
-      type="button"
+      type={onClick ? "button" : "submit"}
       disabled={busy || disabled}
       onClick={onClick}
-      className="ecory-primary-action ecory-order-action flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 font-semibold text-primary-foreground disabled:opacity-50"
+      className="ecory-primary-action flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 font-semibold text-primary-foreground disabled:opacity-50"
     >
       {busy ? (
         <EditableIcon name="icon_loader2">
@@ -31,8 +33,12 @@ export function OrderAction({
           </EditableIcon>
         </EditableIcon>
       )}
-      <span className="ecory-order-label">{lang === "bn" ? "অর্ডার করুন" : "Order Now"}</span>
-      {total !== undefined && <span className="ecory-order-price tabular-nums">{BDT(total)}</span>}
+      <span>{label ?? (lang === "bn" ? "অর্ডার করুন" : "Order Now")}</span>
+      {total !== undefined && (
+        <span className="border-l border-current/25 pl-3 tabular-nums">
+          {BDT(total)}
+        </span>
+      )}
     </button>
   );
 }

@@ -1,7 +1,9 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { bkashConfig, bkashRequest } from "../_shared/doctor-bkash.ts";
 const cors = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization,apikey,content-type,x-client-info",
+  "Access-Control-Allow-Headers":
+    "authorization,apikey,content-type,x-client-info",
 };
 const json = (x: unknown, s = 200) =>
   new Response(JSON.stringify(x), {
@@ -21,18 +23,32 @@ Deno.serve(async (req) => {
     if (!bearer) return json({ error: "Sign in first" }, 401);
     const { data: user, error: authError } = await db.auth.getUser(bearer);
     if (authError || !user.user) return json({ error: "Sign in first" }, 401);
-    const enabled = Deno.env.get("PAYMENT_ENABLED") === "true";
-    const store = Deno.env.get("SSLCOMMERZ_STORE_ID"),
-      password = Deno.env.get("SSLCOMMERZ_STORE_PASSWORD");
-    if (!enabled || !store || !password)
-      return json({ error: "Payment gateway is not configured" }, 503);
     const input = await req.json();
-    if (input.action === "ready") return json({ ready: true });
+    const { data: settings } = await db
+      .from("site_settings")
+      .select("payments, doctor_payment_mode, doctor_gateway_provider")
+      .eq("id", 1)
+      .single();
+    const provider =
+      input.action === "ready" && input.provider === "bkash"
+        ? "bkash"
+        : input.action === "ready" && input.provider === "sslcommerz"
+          ? "sslcommerz"
+          : settings?.doctor_gateway_provider;
+    const config = provider === "bkash" ? bkashConfig() : null;
+    const store = Deno.env.get("SSLCOMMERZ_STORE_ID");
+    const password = Deno.env.get("SSLCOMMERZ_STORE_PASSWORD");
+    const ready =
+      provider === "bkash"
+        ? !!config
+        : Deno.env.get("PAYMENT_ENABLED") === "true" && !!store && !!password;
+    if (input.action === "ready") return json({ ready });
+    if (!ready)
+      return json({ error: "Payment gateway is not configured" }, 503);
     const { intent_id, email, method } = input;
     if (
       typeof intent_id !== "string" ||
-      typeof email !== "string" ||
-      !/^\S+@\S+\.\S+$/.test(email) ||
+      (!config && (typeof email !== "string" || !/^\S+@\S+\.\S+$/.test(email))) ||
       !["bkash", "online", "nagad"].includes(method)
     )
       return json({ error: "Invalid request" }, 400);
@@ -44,14 +60,9 @@ Deno.serve(async (req) => {
       .maybeSingle();
     if (error || !i || i.booking_id || i.amount <= 0)
       return json({ error: "Checkout not available" }, 404);
-    const { data: settings } = await db
-      .from("site_settings")
-      .select("payments, doctor_payment_mode")
-      .eq("id", 1)
-      .single();
     if (settings?.doctor_payment_mode !== "gateway")
       return json({ error: "Payment Gateway mode is disabled" }, 400);
-    if (settings.payments?.[method] !== true)
+    if (config ? method !== "bkash" : settings.payments?.[method] !== true)
       return json({ error: "Payment method disabled" }, 400);
     const { data: old } = await db
       .from("doctor_payment_sessions")
@@ -67,9 +78,13 @@ Deno.serve(async (req) => {
           },
           409,
         );
-      if (old.status === "pending" && old.gateway_url) return json({ url: old.gateway_url });
+      if (old.status === "pending" && old.gateway_url)
+        return json({ url: old.gateway_url });
       return json(
-        { error: "Payment is processing. Check My bookings or contact support before retrying." },
+        {
+          error:
+            "Payment is processing. Check My bookings or contact support before retrying.",
+        },
         409,
       );
     }
@@ -80,17 +95,64 @@ Deno.serve(async (req) => {
       amount: i.amount,
       method,
       status: "creating",
+      provider: config ? "bkash" : "sslcommerz",
     };
     const ins = await db.from("doctor_payment_sessions").insert(session);
-    if (ins.error) return json({ error: "Payment already being prepared" }, 409);
+    if (ins.error)
+      return json({ error: "Payment already being prepared" }, 409);
     const base =
       Deno.env.get("SSLCOMMERZ_LIVE") === "true"
         ? "https://securepay.sslcommerz.com"
         : "https://sandbox.sslcommerz.com";
     const callback = `${Deno.env.get("SUPABASE_URL")}/functions/v1/doctor-payment-callback?session=${session.id}`;
+    if (config) {
+      try {
+        const payment = await bkashRequest(config, "create", {
+          mode: "0011",
+          payerReference: session.transaction_id,
+          merchantInvoiceNumber: session.transaction_id,
+          callbackURL: callback,
+          amount: String(session.amount),
+          currency: "BDT",
+          intent: "sale",
+        });
+        const target = new URL(payment.bKashURL);
+        if (
+          payment.statusCode !== "0000" ||
+          !payment.paymentID ||
+          target.protocol !== "https:" ||
+          !(
+            target.hostname.endsWith(".bka.sh") ||
+            target.hostname.endsWith(".bkash.com")
+          )
+        )
+          throw new Error("Invalid bKash checkout response");
+        const saved = await db
+          .from("doctor_payment_sessions")
+          .update({
+            status: "pending",
+            gateway_url: target.href,
+            provider_session: payment.paymentID,
+          })
+          .eq("id", session.id);
+        if (saved.error) throw saved.error;
+        return json({ url: target.href });
+      } catch {
+        // No checkout URL was returned to the customer.
+        await db
+          .from("doctor_payment_sessions")
+          .delete()
+          .eq("id", session.id)
+          .eq("status", "creating");
+        return json(
+          { error: "bKash could not prepare checkout. Try again." },
+          502,
+        );
+      }
+    }
     const form = new URLSearchParams({
-      store_id: store,
-      store_passwd: password,
+      store_id: store!,
+      store_passwd: password!,
       total_amount: String(i.amount),
       currency: "BDT",
       tran_id: session.transaction_id,
@@ -122,16 +184,33 @@ Deno.serve(async (req) => {
       !response.ok ||
       gateway.status !== "SUCCESS" ||
       target.protocol !== "https:" ||
-      !(target.hostname === "sslcommerz.com" || target.hostname.endsWith(".sslcommerz.com"))
+      !(
+        target.hostname === "sslcommerz.com" ||
+        target.hostname.endsWith(".sslcommerz.com")
+      )
     )
-      return json({ error: "Provider could not prepare checkout. Contact support." }, 502);
+      return json(
+        { error: "Provider could not prepare checkout. Contact support." },
+        502,
+      );
     const saved = await db
       .from("doctor_payment_sessions")
-      .update({ status: "pending", gateway_url: target.href, provider_session: gateway.sessionkey })
+      .update({
+        status: "pending",
+        gateway_url: target.href,
+        provider_session: gateway.sessionkey,
+      })
       .eq("id", session.id);
-    if (saved.error) return json({ error: "Could not save payment session" }, 500);
+    if (saved.error)
+      return json({ error: "Could not save payment session" }, 500);
     return json({ url: target.href });
   } catch {
-    return json({ error: "Payment service unavailable. Check My bookings before retrying." }, 500);
+    return json(
+      {
+        error:
+          "Payment service unavailable. Check My bookings before retrying.",
+      },
+      500,
+    );
   }
 });

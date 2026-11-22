@@ -1,4 +1,4 @@
-import { markInvalid } from "@/lib/field-validation";
+import { safeDoctorPaymentLink } from "@/lib/doctor-payment-link";
 import { readGuestClaim, saveGuestClaim } from "@/lib/spin";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
@@ -393,11 +393,6 @@ function Checkout() {
       (!upazila && !f.locality.trim())
     ) {
       setEditing(true);
-      requestAnimationFrame(() => {
-        const invalid = [!f.name.trim() && "name", !/^01\d{9}$/.test(f.phone) && "phone", f.address.trim().length < 5 && "address", !district && "district", !upazila && !f.locality.trim() && (f.upazila === "other" ? "locality" : "upazila")].filter(Boolean);
-        for (const name of invalid) markInvalid(document.querySelector(`[data-checkout-field="${name}"]`));
-        (document.querySelector('[data-checkout-field][aria-invalid="true"]') as HTMLElement | null)?.focus();
-      });
       toast.error(
         bn
           ? "নাম, ১১ সংখ্যার ফোন, জেলা, উপজেলা/থানা ও পূর্ণ ঠিকানা দিন"
@@ -518,36 +513,59 @@ function Checkout() {
       .catch(() => {});
     return data as string;
   };
+  const shopBkashLink =
+    s && "shop_bkash_payment_link" in s
+      ? safeDoctorPaymentLink(s.shop_bkash_payment_link)
+      : "";
+  const [completedPaymentLink, setCompletedPaymentLink] = useState("");
   const startPayment = async (method: "bkash" | "online" | "nagad") => {
     if (lock.current || !validate()) return;
-    // A real gateway session supplies the provider URL; never collect PIN/OTP in Ecory.
-    if (!/^\S+@\S+\.\S+$/.test(f.email)) {
+    const directLink = method === "bkash" ? shopBkashLink : "";
+    if (method === "bkash" && !directLink) {
+      toast.error(bn ? "শপের bKash পেমেন্ট লিংক এখনও সেট করা হয়নি।" : "The shop bKash payment link has not been configured.");
+      return;
+    }
+    if (method !== "bkash" && !/^\S+@\S+\.\S+$/.test(f.email)) {
       setEditing(true);
       toast.info(
-        bn ? "অনলাইন পেমেন্টের রসিদের জন্য Email দিন" : "Enter your email for the payment receipt",
+        bn
+          ? "অনলাইন পেমেন্টের রসিদের জন্য Email দিন"
+          : "Enter your email for the payment receipt",
       );
       return;
     }
     lock.current = true;
     setBusy(true);
     setPay(method);
-    const popup = window.open("about:blank", "ecory-payment", "width=460,height=720");
+    const popup = window.open(
+      "about:blank",
+      "ecory-payment",
+      "width=460,height=720",
+    );
     try {
-      const { data: ready, error: readyError } = await supabase.functions.invoke("payment-start", {
-        body: { action: "ready" },
-      });
-      if (readyError || !ready?.ready)
-        throw new Error(
-          bn
-            ? "এই পেমেন্ট পদ্ধতি এখন চালু নেই। ক্যাশ অন ডেলিভারি বেছে নিন।"
-            : "This payment method is currently unavailable. Choose Cash on Delivery.",
-        );
+      if (!directLink) {
+        const { data: ready, error: readyError } =
+          await supabase.functions.invoke("payment-start", {
+            body: { action: "ready" },
+          });
+        if (readyError || !ready?.ready)
+          throw new Error(
+            bn
+              ? "এই পেমেন্ট পদ্ধতি এখন চালু নেই। ক্যাশ অন ডেলিভারি বেছে নিন।"
+              : "This payment method is currently unavailable. Choose Cash on Delivery.",
+          );
+      }
       const fingerprint = JSON.stringify({
         method,
         name: f.name,
         phone: f.phone,
         address: fullAddress,
-        items: lines.map((l) => ({ id: l.id, variant: l.variant?.id, qty: l.qty, price: l.price })),
+        items: lines.map((l) => ({
+          id: l.id,
+          variant: l.variant?.id,
+          qty: l.qty,
+          price: l.price,
+        })),
         fee,
         promo: promoApplied?.code || spinApplied?.code,
         discount: promoDiscount,
@@ -559,17 +577,32 @@ function Checkout() {
       setPendingCode(code);
       paymentFingerprint.current = fingerprint;
       await persistAddress();
+      if (directLink) {
+        if (!direct) clear();
+        setCompletedPaymentLink(directLink);
+        setDone(code);
+        if (popup) {
+          popup.opener = null;
+          popup.location.href = directLink;
+        } else window.location.assign(directLink);
+        return;
+      }
       const { data, error } = await supabase.functions.invoke("payment-start", {
         body: { code, phone: f.phone, email: f.email, method },
       });
       if (error || !data?.url)
         throw new Error(
-          bn ? "পেমেন্ট খোলা যায়নি। পুনরায় চেষ্টা করুন।" : "Could not open payment. Please retry.",
+          bn
+            ? "পেমেন্ট খোলা যায়নি। পুনরায় চেষ্টা করুন।"
+            : "Could not open payment. Please retry.",
         );
       const u = new URL(data.url);
       if (
         u.protocol !== "https:" ||
-        !(u.hostname.endsWith(".sslcommerz.com") || u.hostname === "sslcommerz.com")
+        !(
+          u.hostname.endsWith(".sslcommerz.com") ||
+          u.hostname === "sslcommerz.com"
+        )
       )
         throw new Error("Invalid payment URL");
       if (popup) popup.location.href = u.href;
@@ -624,6 +657,23 @@ function Checkout() {
           </EditableIcon>
           <h2 className="mt-4 text-xl font-semibold">{t("orderDone")}</h2>
           <p className="mt-3 font-semibold">{done}</p>
+          {completedPaymentLink && (
+            <div className="mt-3 space-y-2">
+              <p>
+                {bn
+                  ? "অর্ডার সেভ হয়েছে। পেমেন্ট যাচাইয়ের জন্য TrxID সংরক্ষণ করুন।"
+                  : "Order saved. Keep your TrxID for payment verification."}
+              </p>
+              <a
+                href={completedPaymentLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block underline"
+              >
+                {bn ? "bKash পেমেন্ট লিংক" : "bKash payment link"}
+              </a>
+            </div>
+          )}
           <Link
             to="/track"
             search={{ code: done }}
@@ -666,6 +716,9 @@ function Checkout() {
         lines.length ? (
           <OrderAction
             total={subtotal - promoDiscount + (district ? fee : 0)}
+            {...(pay === "bkash" && shopBkashLink
+              ? { label: bn ? "পেমেন্ট করুন" : "Pay now" }
+              : {})}
             onClick={() => void submit()}
             busy={busy}
             disabled={
@@ -743,7 +796,7 @@ function Checkout() {
                   <input
                     className={`${field} mt-1`}
                     maxLength={100}
-                    data-checkout-field="name" value={f.name}
+                    value={f.name}
                     onChange={(e) => setF({ ...f, name: e.target.value })}
                   />
                 </label>
@@ -753,7 +806,7 @@ function Checkout() {
                     className={`${field} mt-1`}
                     inputMode="tel"
                     maxLength={11}
-                    data-checkout-field="phone" value={f.phone}
+                    value={f.phone}
                     onChange={(e) =>
                       setF({
                         ...f,
@@ -770,7 +823,7 @@ function Checkout() {
                     className={`${field} mt-1`}
                     rows={2}
                     maxLength={400}
-                    data-checkout-field="address" value={f.address}
+                    value={f.address}
                     onChange={(e) => {
                       setPendingCode("");
                       setF({ ...f, address: e.target.value });
@@ -782,7 +835,7 @@ function Checkout() {
                     {bn ? "শহর / জেলা" : "City / District"}
                     <select
                       className={`${field} mt-1`}
-                      data-checkout-field="district" value={f.district}
+                      value={f.district}
                       onChange={(e) => {
                         setPendingCode("");
                         setF({ ...f, district: e.target.value, upazila: "", locality: "" });
@@ -802,7 +855,7 @@ function Checkout() {
                     {bn ? "উপজেলা / থানা" : "Upazila / Area"}
                     <select
                       className={`${field} mt-1`}
-                      data-checkout-field="upazila" value={f.upazila}
+                      value={f.upazila}
                       disabled={!f.district}
                       onChange={(e) => {
                         setPendingCode("");
@@ -826,7 +879,7 @@ function Checkout() {
                     {bn ? "থানা / এলাকার নাম" : "Thana / Local area"}
                     <input
                       className={`${field} mt-1`}
-                      data-checkout-field="locality" value={f.locality}
+                      value={f.locality}
                       onChange={(e) => setF({ ...f, locality: e.target.value })}
                     />
                   </label>
@@ -836,7 +889,7 @@ function Checkout() {
                   <input
                     type="email"
                     className={`${field} mt-1`}
-                    data-checkout-field="email" value={f.email}
+                    value={f.email}
                     onChange={(e) => setF({ ...f, email: e.target.value })}
                   />
                 </label>
@@ -1077,7 +1130,8 @@ function Checkout() {
                   disabled={busy || promoBusy}
                   onClick={() => {
                     setPay(m.key);
-                    if (m.key !== "cod") void startPayment(m.key);
+                    if (m.key !== "cod" && m.key !== "bkash")
+                      void startPayment(m.key);
                   }}
                   className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left ${pay === m.key ? "border-primary bg-primary-soft" : "border-border/60 bg-white"}`}
                 >
