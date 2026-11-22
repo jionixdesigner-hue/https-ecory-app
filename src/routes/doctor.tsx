@@ -42,11 +42,13 @@ export const Route = createFileRoute("/doctor")({
   }),
   validateSearch: (s: Record<string, unknown>) => ({
     doctor: typeof s["doctor"] === "string" ? s["doctor"] : undefined,
+    ...(s["book"] === "phone" || s["book"] === "in_person" ? { book: s["book"] } : {}),
   }),
   component: Doctor,
 });
 function Doctor() {
-  const { doctor: id } = Route.useSearch();
+  const { doctor: id, book } = Route.useSearch();
+  const navigate = Route.useNavigate();
   const { lang } = useStore(),
     bn = lang === "bn";
   const { user } = useSession();
@@ -54,7 +56,6 @@ function Doctor() {
   const { data: doctors = [], isLoading, error, refetch } = useTable("doctors");
   const [mode, setMode] = useState<"phone" | "in_person">("phone"),
     [tab, setTab] = useState<"info" | "experience" | "reviews">("info"),
-    [open, setOpen] = useState(0),
     [calling, setCalling] = useState(false),
     [saved, setSaved] = useState<string[]>([]),
     [search, setSearch] = useState(""),
@@ -63,7 +64,6 @@ function Doctor() {
   useEffect(() => {
     setMode("phone");
     setTab("info");
-    setOpen(0);
   }, [id]);
   useEffect(() => {
     try {
@@ -117,18 +117,8 @@ function Doctor() {
           : "Unavailable"
         : BDT(v);
   const title = (row: (typeof doctors)[number]) => contentText(row, "name", lang) || row.name;
-  function start() {
-    setTab("info");
-    setOpen((x) => x + 1);
-    requestAnimationFrame(() =>
-      document
-        .getElementById("doctor-checkout")
-        ?.scrollIntoView({ behavior: "smooth", block: "start" }),
-    );
-  }
-  function choose(m: "phone" | "in_person") {
-    setMode(m);
-    setOpen(0);
+  function start(consultationMode: "phone" | "in_person") {
+    if (d) void navigate({ search: { doctor: d.id, book: consultationMode } });
   }
   async function call() {
     if (!d || calling) return;
@@ -141,14 +131,7 @@ function Doctor() {
             ? "আগে বুকিং করুন। ফি থাকলে পেমেন্টের পরে কল করতে পারবেন।"
             : "Book first. Paid consultations require verified payment.",
         );
-        choose("phone");
-        setOpen((x) => x + 1);
-        setTab("info");
-        requestAnimationFrame(() =>
-          document
-            .getElementById("doctor-checkout")
-            ?.scrollIntoView({ behavior: "smooth", block: "start" }),
-        );
+        start("phone");
         return;
       }
       window.location.href = "tel:" + String(q.data).replace(/[^+\d]/g, "");
@@ -185,6 +168,17 @@ function Doctor() {
           .toLocaleLowerCase()
           .includes(search.trim().toLocaleLowerCase())),
   );
+  if (d && book) {
+    return (
+      <Shell
+        title={bn ? "ডাক্তার বুকিং" : "Doctor booking"}
+        onBack={() => void navigate({ search: { doctor: d.id } })}
+        hideNavigation
+      >
+        <DoctorBooking key={d.id + book} doctor={d} bn={bn} mode={book} hideTrigger />
+      </Shell>
+    );
+  }
   const footer = d ? (
     <div className="ecory-doctor-footer">
       <div>
@@ -194,7 +188,7 @@ function Doctor() {
       <button
         type="button"
         disabled={fee == null && !free}
-        onClick={start}
+        onClick={() => start(mode)}
         className="ecory-doctor-book-cta"
       >
         {bn ? "বুক করুন" : "Book consultation"}
@@ -205,7 +199,6 @@ function Doctor() {
   return (
     <Shell
       title={bn ? "ডাক্তার" : "Doctor"}
-      onBack={open ? () => setOpen(0) : undefined}
       hideNavigation={!!d}
       bottomBar={footer}
       headerAction={
@@ -301,7 +294,7 @@ function Doctor() {
                       <p>{pick(x, "specialty", lang) || contentText(x, "degree", lang)}</p>
                       <div className="doctor-card-bottom">
                         <div>
-                          <span>{bn ? "পরামর্শ ফি" : "Phone consultation"}</span>
+                          <span>{bn ? "ফোনে পরামর্শ" : "Phone consultation"}</span>
                           <strong>{price(x.consultation_fee, x.consultation_free)}</strong>
                         </div>
                         <span className="doctor-open-arrow" aria-hidden>
@@ -351,7 +344,7 @@ function Doctor() {
               <div>
                 <article>
                   <Phone size={25} />
-                  <h3>{bn ? "পরামর্শ ফি" : "Phone consultation"}</h3>
+                  <h3>{bn ? "ফোনে পরামর্শ" : "Phone consultation"}</h3>
                   <p>{bn ? "যেখান থেকেই কথা বলুন" : "Consult from wherever you are"}</p>
                 </article>
                 <article className="is-deep">
@@ -402,7 +395,7 @@ function Doctor() {
                 </button>
                 <button
                   type="button"
-                  aria-label={bn ? "পরামর্শ ফি" : "Phone consultation"}
+                  aria-label={bn ? "ফোনে পরামর্শ" : "Phone consultation"}
                   disabled={calling}
                   onClick={() => void call()}
                 >
@@ -563,13 +556,13 @@ function Doctor() {
                       type="button"
                       key={m}
                       aria-pressed={mode === m}
-                      onClick={() => choose(m)}
+                      onClick={() => setMode(m)}
                     >
                       {m === "phone" ? <Phone size={22} /> : <MapPin size={22} />}
                       <span>
                         {m === "phone"
                           ? bn
-                            ? "পরামর্শ ফি"
+                            ? "ফোনে পরামর্শ"
                             : "Phone consultation"
                           : bn
                             ? "সরাসরি দেখা"
@@ -606,16 +599,6 @@ function Doctor() {
                   <ArrowUpRight size={17} />
                 </button>
               )}
-              <div id="doctor-checkout">
-                <DoctorBooking
-                  key={d.id + mode}
-                  doctor={d}
-                  bn={bn}
-                  mode={mode}
-                  openRequest={open}
-                  hideTrigger
-                />
-              </div>
             </section>
           </>
         )}

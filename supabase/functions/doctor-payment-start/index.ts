@@ -46,10 +46,12 @@ Deno.serve(async (req) => {
       return json({ error: "Checkout not available" }, 404);
     const { data: settings } = await db
       .from("site_settings")
-      .select("payments")
+      .select("payments, doctor_payment_mode")
       .eq("id", 1)
       .single();
-    if (settings?.payments?.[method] !== true)
+    if (settings?.doctor_payment_mode !== "gateway")
+      return json({ error: "Payment Gateway mode is disabled" }, 400);
+    if (settings.payments?.[method] !== true)
       return json({ error: "Payment method disabled" }, 400);
     const { data: old } = await db
       .from("doctor_payment_sessions")

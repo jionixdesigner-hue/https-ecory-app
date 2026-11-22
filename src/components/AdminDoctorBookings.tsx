@@ -1,6 +1,11 @@
 import { RequestedDoctorSchedule } from "./RequestedDoctorSchedule";
 import { CalendarDays, Clock3, CircleCheck, Ban } from "lucide-react";
-import { bookingDate, bookingTime, bookingTimestamp, bookingStatus } from "@/lib/booking-format";
+import {
+  bookingDate,
+  bookingTime,
+  bookingTimestamp,
+  bookingStatus,
+} from "@/lib/booking-format";
 import { useQueryClient } from "@tanstack/react-query";
 import { useQuery } from "@/lib/query";
 import { uiClient } from "@/lib/presentation";
@@ -20,6 +25,8 @@ type Booking = {
   preferred_time: string | null;
   status: string;
   payment_status: string;
+  bkash_link_booking?: boolean;
+  bkash_submitted_trx?: string | null;
   admin_note: string;
   serial_number: string;
   sms_note: string;
@@ -38,6 +45,7 @@ export function AdminDoctorBookings() {
     isLoading,
   } = useQuery({
     queryKey: ["admin-doctor-bookings", page],
+    refetchInterval: 15000,
     queryFn: async () => {
       const r = await uiClient
         .from("doctor_bookings")
@@ -56,7 +64,9 @@ export function AdminDoctorBookings() {
     queryFn: async () => {
       const values = await Promise.all(
         ["all", "requested", "confirmed", "cancelled"].map(async (status) => {
-          let query = uiClient.from("doctor_bookings").select("id", { count: "exact", head: true });
+          let query = uiClient
+            .from("doctor_bookings")
+            .select("id", { count: "exact", head: true });
           if (status !== "all") query = query.eq("status", status);
           const result = await query;
           if (result.error) throw result.error;
@@ -89,7 +99,8 @@ export function AdminDoctorBookings() {
         })
         .eq("id", id)
         .select("id");
-      if (r.error || !r.data?.length) throw Error(r.error?.message || "সেভ হয়নি");
+      if (r.error || !r.data?.length)
+        throw Error(r.error?.message || "সেভ হয়নি");
       await qc.invalidateQueries({ queryKey: ["admin-doctor-bookings"] });
       await qc.invalidateQueries({ queryKey: ["admin-booking-metrics"] });
       await qc.invalidateQueries({ queryKey: ["doctor-booking", id] });
@@ -97,6 +108,33 @@ export function AdminDoctorBookings() {
       void uiClient.functions.invoke("customer-sms", { body: {} });
     } catch (e) {
       toast.error((e as Error).message);
+    } finally {
+      setBusy(null);
+    }
+  }
+  async function verifyPayment(
+    e: React.FormEvent<HTMLFormElement>,
+    id: string,
+  ) {
+    e.preventDefault();
+    if (busy) return;
+    const trx = String(
+      new FormData(e.currentTarget).get("trx_id") || "",
+    ).trim();
+    setBusy(id);
+    try {
+      const result = await uiClient.rpc("verify_doctor_bkash_link_payment", {
+        p_booking: id,
+        p_trx: trx,
+      });
+      if (result.error) throw result.error;
+      await qc.invalidateQueries({ queryKey: ["admin-doctor-bookings"] });
+      await qc.invalidateQueries({ queryKey: ["doctor-booking", id] });
+      toast.success("পেমেন্ট Paid হয়েছে");
+    } catch (error) {
+      toast.error(
+        (error as { message?: string }).message || "পেমেন্ট সেভ হয়নি",
+      );
     } finally {
       setBusy(null);
     }
@@ -159,15 +197,47 @@ export function AdminDoctorBookings() {
               {bookingStatus(b.payment_status, true)}
             </p>
             <p className="mt-1 text-xs">
-              Serial: {b.serial_number || "—"} · {bookingDate(b.preferred_date, true)}{" "}
+              Serial: {b.serial_number || "—"} ·{" "}
+              {bookingDate(b.preferred_date, true)}{" "}
               {bookingTime(b.preferred_time)}
             </p>
           </summary>
-          <form onSubmit={(e) => void save(e, b.id)} className="space-y-3 border-t p-3">
+          {b.bkash_link_booking &&
+            b.payment_status === "unpaid" &&
+            b.status !== "cancelled" && (
+              <form
+                onSubmit={(e) => void verifyPayment(e, b.id)}
+                className="space-y-2 border-t p-3"
+              >
+                <label className="block">
+                  Merchant Dashboard-এ {BDT(b.fee ?? 0)} মিলিয়ে TrxID দিন
+                  <input
+                    key={b.bkash_submitted_trx}
+                    defaultValue={b.bkash_submitted_trx ?? ""}
+                    name="trx_id"
+                    className={input}
+                    required
+                    minLength={8}
+                    maxLength={30}
+                  />
+                </label>
+                <button
+                  disabled={!!busy}
+                  className="rounded-lg bg-primary px-4 py-2 text-white"
+                >
+                  যাচাই করেছি · Paid করুন
+                </button>
+              </form>
+            )}
+          <form
+            onSubmit={(e) => void save(e, b.id)}
+            className="space-y-3 border-t p-3"
+          >
             <p>
               {b.phone} · {b.address}
             </p>
             <p>{b.concern}</p>
+            <p className="text-xs">Booking ID · {b.id}</p>
             <p className="text-xs">{bookingTimestamp(b.created_at, true)}</p>
             <div className="grid grid-cols-2 gap-3">
               <label>
@@ -182,11 +252,13 @@ export function AdminDoctorBookings() {
               <label>
                 অবস্থা
                 <select name="status" defaultValue={b.status} className={input}>
-                  {["requested", "confirmed", "completed", "cancelled"].map((s) => (
-                    <option key={s} value={s}>
-                      {bookingStatus(s, true)}
-                    </option>
-                  ))}
+                  {["requested", "confirmed", "completed", "cancelled"].map(
+                    (s) => (
+                      <option key={s} value={s}>
+                        {bookingStatus(s, true)}
+                      </option>
+                    ),
+                  )}
                 </select>
               </label>
               <label>
@@ -227,9 +299,12 @@ export function AdminDoctorBookings() {
               />
             </label>
             <p className="text-xs">
-              Payment: {bookingStatus(b.payment_status, true)} — online payment server-এ যাচাই হয়।
+              Payment: {bookingStatus(b.payment_status, true)}
             </p>
-            <button disabled={!!busy} className="rounded-lg bg-primary px-4 py-2 text-white">
+            <button
+              disabled={!!busy}
+              className="rounded-lg bg-primary px-4 py-2 text-white"
+            >
               {busy === b.id ? "সেভ হচ্ছে…" : "Schedule / Status সেভ করুন"}
             </button>
           </form>

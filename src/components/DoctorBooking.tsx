@@ -22,6 +22,11 @@ import { useSession } from "@/lib/auth";
 import { BDT, useTable, contentText, useSettings } from "@/lib/store";
 import { uiClient } from "@/lib/presentation";
 import { toast } from "sonner";
+import {
+  doctorPaymentLink,
+  doctorPaymentMode,
+  safeDoctorPaymentLink,
+} from "@/lib/doctor-payment-link";
 export function DoctorBooking({
   doctor,
   bn,
@@ -39,11 +44,13 @@ export function DoctorBooking({
   const qc = useQueryClient();
   const navigate = useNavigate();
   const { data: settings } = useSettings();
-  const [open, setOpen] = useState(false),
+  const [open, setOpen] = useState(hideTrigger),
     [busy, setBusy] = useState(false),
     [locked, setLocked] = useState(false);
   const id = useRef(crypto.randomUUID());
-  const config = doctorSchedule((doctor as unknown as Record<string, unknown>)["booking_schedule"]);
+  const config = doctorSchedule(
+    (doctor as unknown as Record<string, unknown>)["booking_schedule"],
+  );
   const [selectedDate, setSelectedDate] = useState(""),
     [selectedTime, setSelectedTime] = useState("");
   const [method, setMethod] = useState("bkash");
@@ -52,9 +59,19 @@ export function DoctorBooking({
   }, [openRequest]);
   const fee = mode === "phone" ? doctor.consultation_fee : doctor.in_person_fee;
   const free =
-    mode === "phone" ? doctor.consultation_free || fee === 0 : doctor.in_person_free || fee === 0;
-  const methods = ["bkash", "nagad", "online"].filter(
-    (m) => (settings?.payments as Record<string, boolean> | undefined)?.[m] === true,
+    mode === "phone"
+      ? doctor.consultation_free || fee === 0
+      : doctor.in_person_free || fee === 0;
+  const doctorLink = safeDoctorPaymentLink(doctor.consultation_payment_url);
+  const linkMode = !!doctorLink || doctorPaymentMode(settings) === "link";
+  const paymentLink =
+    doctorLink || (linkMode ? doctorPaymentLink(settings) : "");
+  const methods = (
+    linkMode ? (paymentLink ? ["bkash"] : []) : ["bkash", "nagad", "online"]
+  ).filter(
+    (m) =>
+      linkMode ||
+      (settings?.payments as Record<string, boolean> | undefined)?.[m] === true,
   );
   useEffect(() => {
     if (methods.length && !methods.includes(method)) setMethod(methods[0]!);
@@ -97,14 +114,51 @@ export function DoctorBooking({
       if (!free) {
         if (!methods.includes(method))
           throw Error(bn ? "পেমেন্ট এখন চালু নেই" : "Payment is unavailable");
+        if (paymentLink && method === "bkash") {
+          const booking = await uiClient.rpc(
+            "request_doctor_bkash_link_booking",
+            {
+              p_id: id.current,
+              p_doctor: doctor.id,
+              p_mode: mode,
+              p_patient: patient,
+            },
+          );
+          if (booking.error) throw booking.error;
+          const saved = await uiClient
+            .from("doctor_bookings")
+            .select("manual_payment_url, payment_status")
+            .eq("id", booking.data)
+            .single();
+          const url =
+            saved.data?.payment_status === "unpaid"
+              ? safeDoctorPaymentLink(saved.data.manual_payment_url)
+              : "";
+          await qc.invalidateQueries({ queryKey: ["my-doctor-bookings"] });
+          await qc.invalidateQueries({
+            queryKey: ["my-doctor-bookings-exists"],
+          });
+          await navigate({
+            to: "/doctor-booking/$id",
+            params: { id: booking.data },
+          });
+          if (url) window.location.assign(url);
+          return;
+        }
         const check = await supabase.functions.invoke("doctor-payment-start", {
           body: { action: "ready" },
         });
         if (check.error || !check.data?.ready)
           throw Error(
-            bn ? "এই পেমেন্ট পদ্ধতি এখন চালু নেই" : "This payment method is currently unavailable",
+            bn
+              ? "এই পেমেন্ট পদ্ধতি এখন চালু নেই"
+              : "This payment method is currently unavailable",
           );
-        popup = window.open("about:blank", "ecory-doctor-payment", "width=460,height=720");
+        popup = window.open(
+          "about:blank",
+          "ecory-doctor-payment",
+          "width=460,height=720",
+        );
       }
       const r = await uiClient.rpc("prepare_doctor_checkout", {
         p_id: id.current,
@@ -117,18 +171,27 @@ export function DoctorBooking({
       if (r.data.booking_id) {
         await qc.invalidateQueries({ queryKey: ["my-doctor-bookings"] });
         await qc.invalidateQueries({ queryKey: ["my-doctor-bookings-exists"] });
-        await navigate({ to: "/doctor-booking/$id", params: { id: r.data.booking_id } });
+        await navigate({
+          to: "/doctor-booking/$id",
+          params: { id: r.data.booking_id },
+        });
         return;
       }
       const payment = await supabase.functions.invoke("doctor-payment-start", {
         body: { intent_id: r.data.intent_id, email, method },
       });
       if (payment.error || !payment.data?.url)
-        throw Error(payment.data?.error || (bn ? "পেমেন্ট খোলা যায়নি" : "Unable to open payment"));
+        throw Error(
+          payment.data?.error ||
+            (bn ? "পেমেন্ট খোলা যায়নি" : "Unable to open payment"),
+        );
       const target = new URL(payment.data.url);
       if (
         target.protocol !== "https:" ||
-        !(target.hostname === "sslcommerz.com" || target.hostname.endsWith(".sslcommerz.com"))
+        !(
+          target.hostname === "sslcommerz.com" ||
+          target.hostname.endsWith(".sslcommerz.com")
+        )
       )
         throw Error("Invalid payment URL");
       if (popup) popup.location.href = target.href;
@@ -165,7 +228,9 @@ export function DoctorBooking({
               className="h-16 w-16 rounded-xl object-cover"
             />
             <div>
-              <h3 className="font-semibold">{contentText(doctor, "name", bn ? "bn" : "en")}</h3>
+              <h3 className="font-semibold">
+                {contentText(doctor, "name", bn ? "bn" : "en")}
+              </h3>
               <p className="text-xs">
                 {mode === "phone"
                   ? bn
@@ -228,7 +293,13 @@ export function DoctorBooking({
                   </label>
                   <label className="text-sm">
                     {bn ? "বয়স" : "Age"}
-                    <input className={input} name="age" type="number" min={0} max={120} />
+                    <input
+                      className={input}
+                      name="age"
+                      type="number"
+                      min={0}
+                      max={120}
+                    />
                   </label>
                 </div>
                 <label className="block text-sm">
@@ -244,40 +315,60 @@ export function DoctorBooking({
                 </label>
                 <label className="block text-sm">
                   {bn ? "সমস্যার বিবরণ" : "Concern"}
-                  <textarea className={input} name="concern" maxLength={2000} rows={3} />
+                  <textarea
+                    className={input}
+                    name="concern"
+                    maxLength={2000}
+                    rows={3}
+                  />
                 </label>
               </fieldset>
               {!free && (
                 <>
-                  <label className="block text-sm">
-                    Email
-                    <input
-                      className={input}
-                      name="email"
-                      type="email"
-                      required
-                      defaultValue={user.email || ""}
-                    />
-                  </label>
+                  {!paymentLink && (
+                    <label className="block text-sm">
+                      Email
+                      <input
+                        className={input}
+                        name="email"
+                        type="email"
+                        required
+                        defaultValue={user.email || ""}
+                      />
+                    </label>
+                  )}
                   <div className="space-y-2 rounded-xl border p-3">
                     <h4 className="text-sm font-semibold">
                       {bn ? "পেমেন্ট মাধ্যম" : "Payment method"}
                     </h4>
                     {methods.map((m) => (
-                      <label key={m} className="flex items-center gap-2 rounded-lg border p-2">
-                        <input type="radio" checked={method === m} onChange={() => setMethod(m)} />
-                        {m === "bkash"
-                          ? "bKash"
-                          : m === "nagad"
-                            ? "Nagad"
-                            : bn
-                              ? "কার্ড / অনলাইন"
-                              : "Card / online"}
+                      <label
+                        key={m}
+                        className="flex items-center gap-2 rounded-lg border p-2"
+                      >
+                        <input
+                          type="radio"
+                          checked={method === m}
+                          onChange={() => setMethod(m)}
+                        />
+                        {linkMode
+                          ? bn
+                            ? "পেমেন্ট লিংক"
+                            : "Payment link"
+                          : m === "bkash"
+                            ? "bKash"
+                            : m === "nagad"
+                              ? "Nagad"
+                              : bn
+                                ? "কার্ড / অনলাইন"
+                                : "Card / online"}
                       </label>
                     ))}
                     {!methods.length && (
                       <p className="text-sm">
-                        {bn ? "পেমেন্ট মাধ্যম চালু হয়নি" : "Payment methods unavailable"}
+                        {bn
+                          ? "পেমেন্ট মাধ্যম চালু হয়নি"
+                          : "Payment methods unavailable"}
                       </p>
                     )}
                   </div>
@@ -285,7 +376,9 @@ export function DoctorBooking({
               )}
               <div className="flex justify-between rounded-xl bg-primary-soft p-3">
                 <span>{bn ? "মোট" : "Total"}</span>
-                <strong className="ecory-price">{BDT(free ? 0 : fee || 0)}</strong>
+                <strong className="ecory-price">
+                  {BDT(free ? 0 : fee || 0)}
+                </strong>
               </div>
               <button
                 disabled={busy || (!free && !methods.length)}
@@ -300,8 +393,8 @@ export function DoctorBooking({
                       ? "বুকিং অনুরোধ পাঠান"
                       : "Request booking"
                     : bn
-                      ? "ফি দিন ও বুক করুন"
-                      : "Pay & book"}
+                      ? "পেমেন্ট করুন"
+                      : "Pay now"}
               </button>
             </form>
           )}
@@ -310,7 +403,13 @@ export function DoctorBooking({
     </div>
   );
 }
-export function MyDoctorBookings({ bn, doctorId }: { bn: boolean; doctorId?: string | undefined }) {
+export function MyDoctorBookings({
+  bn,
+  doctorId,
+}: {
+  bn: boolean;
+  doctorId?: string | undefined;
+}) {
   const { user } = useSession();
   const { data: doctors = [] } = useTable("doctors");
   const {
@@ -323,7 +422,10 @@ export function MyDoctorBookings({ bn, doctorId }: { bn: boolean; doctorId?: str
     refetchInterval: 15000,
     refetchOnWindowFocus: true,
     queryFn: async () => {
-      let request = supabase.from("doctor_bookings").select("*").eq("user_id", user!.id);
+      let request = supabase
+        .from("doctor_bookings")
+        .select("*")
+        .eq("user_id", user!.id);
       if (doctorId) request = request.eq("doctor_id", doctorId);
       const r = await request.order("created_at", { ascending: false });
       if (r.error) throw r.error;
@@ -331,9 +433,13 @@ export function MyDoctorBookings({ bn, doctorId }: { bn: boolean; doctorId?: str
     },
   });
   if (!user) return null;
-  if (isLoading) return <p role="status">{bn ? "বুকিং লোড হচ্ছে…" : "Loading bookings…"}</p>;
+  if (isLoading)
+    return <p role="status">{bn ? "বুকিং লোড হচ্ছে…" : "Loading bookings…"}</p>;
   return (
-    <section className="doctor-booking-list" aria-label={bn ? "আমার বুকিং" : "My bookings"}>
+    <section
+      className="doctor-booking-list"
+      aria-label={bn ? "আমার বুকিং" : "My bookings"}
+    >
       {error && (
         <div className="doctor-booking-empty" role="alert">
           {bn
@@ -359,7 +465,10 @@ export function MyDoctorBookings({ bn, doctorId }: { bn: boolean; doctorId?: str
           bn ? "bn" : "en",
         );
         return (
-          <article key={b.id} className="doctor-booking-card doctor-booking-reference">
+          <article
+            key={b.id}
+            className="doctor-booking-card doctor-booking-reference"
+          >
             <div className="doctor-booking-card-top">
               <div className="doctor-booking-avatar">
                 {doctor?.photo ? (
@@ -375,7 +484,11 @@ export function MyDoctorBookings({ bn, doctorId }: { bn: boolean; doctorId?: str
                   {b.patient_name}
                 </p>
                 <span>
-                  {b.consultation_mode === "phone" ? <Phone size={12} /> : <MapPin size={12} />}{" "}
+                  {b.consultation_mode === "phone" ? (
+                    <Phone size={12} />
+                  ) : (
+                    <MapPin size={12} />
+                  )}{" "}
                   {b.consultation_mode === "phone"
                     ? bn
                       ? "ফোনে পরামর্শ"
@@ -397,7 +510,9 @@ export function MyDoctorBookings({ bn, doctorId }: { bn: boolean; doctorId?: str
               <span className="doctor-booking-status" data-status={b.status}>
                 {bookingStatus(b.status, bn)}
               </span>
-              <span className="doctor-booking-payment">{bookingStatus(b.payment_status, bn)}</span>
+              <span className="doctor-booking-payment">
+                {bookingStatus(b.payment_status, bn)}
+              </span>
             </div>
             <div className="doctor-booking-appointment">
               <div>
@@ -420,11 +535,15 @@ export function MyDoctorBookings({ bn, doctorId }: { bn: boolean; doctorId?: str
               </div>
             </div>
             <RequestedDoctorSchedule booking={b} bn={bn} />
-            {b.admin_note && <p className="doctor-booking-note">{b.admin_note}</p>}
+            {b.admin_note && (
+              <p className="doctor-booking-note">{b.admin_note}</p>
+            )}
             <div className="doctor-booking-card-bottom">
               <div>
                 <small>{bn ? "পরামর্শ ফি" : "Consultation fee"}</small>
-                <strong>{b.fee === 0 ? (bn ? "বিনামূল্যে" : "Free") : BDT(b.fee || 0)}</strong>
+                <strong>
+                  {b.fee === 0 ? (bn ? "বিনামূল্যে" : "Free") : BDT(b.fee || 0)}
+                </strong>
               </div>
               <Link to="/doctor-booking/$id" params={{ id: b.id }}>
                 {bn ? "বুকিং বিস্তারিত" : "Booking details"}

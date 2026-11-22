@@ -58,6 +58,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { doctorPaymentMode, safeDoctorPaymentLink } from "@/lib/doctor-payment-link";
 import { BDT } from "@/lib/store";
 import { AdminNotifications } from "@/components/AdminNotifications";
 import { uploadMedia } from "@/lib/admin-upload";
@@ -2367,6 +2368,8 @@ function OrderCard({
 /* ---------------- settings ---------------- */
 function Settings() {
   const inv = useInvalidate();
+  const [checkingGateway, setCheckingGateway] = useState(false);
+  const [gatewayMessage, setGatewayMessage] = useState("");
   const [init, setInit] = useState<Row | null>(null);
   const [v, setV] = useState<Row | null>(null);
   useEffect(() => {
@@ -2388,7 +2391,23 @@ function Settings() {
     string,
     boolean
   >;
+  const paymentMode = doctorPaymentMode(v);
+  const linkInput = str(v["doctor_bkash_payment_link"]).trim();
+  const paymentLink = safeDoctorPaymentLink(linkInput);
+  const checkGateway = async () => {
+    setCheckingGateway(true);
+    try {
+      const result = await supabase.functions.invoke("doctor-payment-start", { body: { action: "ready" } });
+      setGatewayMessage(result.error || result.data?.ready !== true
+        ? "Gateway প্রস্তুত নেই। Supabase-এ gateway secrets ও Edge Function পরীক্ষা করুন।"
+        : "Gateway-এর সার্ভার কনফিগারেশন পাওয়া গেছে।");
+    } finally {
+      setCheckingGateway(false);
+    }
+  };
   const save = async () => {
+    if ((paymentMode === "link" || linkInput) && !paymentLink)
+      return void toast.error("সঠিক HTTPS পেমেন্ট লিংক দিন");
     if (
       str(v["play_store_url"]) &&
       !/^https:\/\/play\.google\.com\/store\/apps\/details\?id=/.test(str(v["play_store_url"]))
@@ -2409,7 +2428,7 @@ function Settings() {
     const { ticker_bn: _bn, ticker_en: _en, ticker_enabled: _enabled, ...contactSettings } = v;
     const { error } = await supabase
       .from("site_settings")
-      .upsert({ ...contactSettings, imo: imoValue, id: 1 } as never);
+      .upsert({ ...contactSettings, doctor_payment_mode: paymentMode, doctor_bkash_payment_link: paymentLink, imo: imoValue, id: 1 } as never);
     if (error) return void toast.error(error.message);
     toast.success("সেভ হয়েছে");
     setInit(v);
@@ -2483,6 +2502,48 @@ function Settings() {
       </div>
       {t("bkash", "বিকাশ নম্বর")}
       {t("nagad", "নগদ নম্বর")}
+      <section className="space-y-3 rounded-xl border p-4 sm:col-span-2">
+        <h3 className="font-bold">ডাক্তারের ফি পেমেন্ট</h3>
+        <fieldset className="flex flex-wrap gap-4">
+          <legend className="mb-2 text-sm">পেমেন্ট মোড</legend>
+          <label className="flex items-center gap-2">
+            <input type="radio" name="doctor-payment-mode" checked={paymentMode === "gateway"}
+              onChange={() => set("doctor_payment_mode", "gateway")} />
+            Payment Gateway
+          </label>
+          <label className="flex items-center gap-2">
+            <input type="radio" name="doctor-payment-mode" checked={paymentMode === "link"}
+              onChange={() => set("doctor_payment_mode", "link")} />
+            Payment Link
+          </label>
+        </fieldset>
+        {paymentMode === "gateway" ? (
+          <div className="space-y-2 text-sm">
+            <p>SSLCommerz চালাতে Supabase Edge Function Secrets-এ Store ID ও Store Password সেট করুন।</p>
+            <a className="mr-3 underline" target="_blank" rel="noopener noreferrer"
+              href="https://supabase.com/dashboard/project/zscgpczuneuqltbrgnck/functions/secrets">
+              Gateway সেটআপ খুলুন
+            </a>
+            <button type="button" className="rounded-lg border px-3 py-2" disabled={checkingGateway}
+              onClick={() => void checkGateway()}>
+              {checkingGateway ? "পরীক্ষা চলছে…" : "Gateway স্ট্যাটাস দেখুন"}
+            </button>
+            {gatewayMessage && <p role="status">{gatewayMessage}</p>}
+          </div>
+        ) : (
+          <div className="space-y-2">
+            <Field label="bKash বা অন্য Payment Link">
+              <Text v={v["doctor_bkash_payment_link"]} ph="https://" on={(value) => set("doctor_bkash_payment_link", value)} />
+            </Field>
+            {paymentLink && (
+              <a href={paymentLink} target="_blank" rel="noopener noreferrer" className="inline-block text-sm underline">
+                পেমেন্ট লিংক খুলুন
+              </a>
+            )}
+            <p className="text-sm">রোগী TrxID পাঠাবেন। এজেন্ট পেমেন্ট মিলিয়ে Paid করবেন।</p>
+          </div>
+        )}
+      </section>
       <Actions onSave={save} onCancel={() => confirmDiscard(dirty) && setV(init)} />
     </div>
   );
@@ -2681,7 +2742,7 @@ const CFG: Record<CT, { title: string; sortable?: boolean; fields: F[]; note?: s
       { key: "consultation_free", label: "ফোনে পরামর্শ বিনামূল্যে", type: "bool" },
       {
         key: "consultation_payment_url",
-        label: "Fee payment link (https://…, খালি হলে পরে ফি দেবেন)",
+        label: "ডাক্তারের পেমেন্ট লিংক (HTTPS, খালি হলে সাধারণ পেমেন্ট সেটিং চালু থাকবে)",
       },
       { key: "consultation_fee", label: "ফোনে পরামর্শ ফি ৳ (0 = বিনামূল্যে)", type: "number" },
       { key: "in_person_free", label: "সরাসরি পরামর্শ বিনামূল্যে", type: "bool" },
@@ -2864,6 +2925,10 @@ function Crud({ table }: { table: CT }) {
         return void toast.error("আগের দাম অফার মূল্যের চেয়ে বেশি দিন");
     }
     if (table === "doctors") {
+      const rawLink = str(rest["consultation_payment_url"]).trim();
+      const paymentLink = safeDoctorPaymentLink(rawLink);
+      if (rawLink && !paymentLink) return void toast.error("সঠিক HTTPS পেমেন্ট লিংক দিন");
+      rest["consultation_payment_url"] = paymentLink;
       if (
         rest["profile_rating"] != null &&
         (!Number.isFinite(Number(rest["profile_rating"])) ||
