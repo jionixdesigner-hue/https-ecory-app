@@ -1,9 +1,9 @@
-import { markInvalid } from "@/lib/field-validation";
+import { clearInvalid, markInvalid } from "@/lib/field-validation";
 import { EditableIcon } from "@/lib/presentation";
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Eye, EyeOff, Loader2, Mail, UserRound, MapPin, LockKeyhole } from "lucide-react";
+import { AlertCircle, Eye, EyeOff, Loader2, Mail, UserRound, MapPin, LockKeyhole } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { requirePhonePasswordSetup } from "@/lib/phone-password-auth";
@@ -31,6 +31,7 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
   });
   const [show, setShow] = useState(false),
     [showConfirm, setShowConfirm] = useState(false);
+  const [authError, setAuthError] = useState("");
   const [busy, setBusy] = useState(false),
     [sent, setSent] = useState(false),
     [token, setToken] = useState("");
@@ -43,6 +44,8 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
     return () => clearTimeout(timer);
   }, [cooldown]);
   const changeMode = (m: "in" | "up") => {
+    formRef.current?.querySelectorAll('[aria-invalid="true"]').forEach(clearInvalid);
+    setAuthError("");
     setMode(m);
     setSent(false);
     setToken("");
@@ -77,19 +80,21 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
     onDone();
   };
   const submit = async () => {
+    setAuthError("");
+    formRef.current?.querySelectorAll('[aria-invalid="true"]').forEach(clearInvalid);
     const errors: Partial<Record<keyof typeof f | "token", string>> = {};
     const message = bn ? "এই তথ্যটি সঠিকভাবে দিন" : "Please check this field";
     if (sent) {
-      if (!/^\d{6,10}$/.test(token)) errors.token = message;
+      if (!/^\d{6,10}$/.test(token)) errors.token = bn ? "পাঠানো কোডটি লিখুন" : "Enter the code you received";
     } else {
-      if (!loginIdentity(f.identity)) errors.identity = message;
-      if ((mode === "up" || method === "password") && f.password.length < 6) errors.password = message;
+      if (!loginIdentity(f.identity)) errors.identity = bn ? "সঠিক ইমেইল বা ফোন নম্বর দিন" : "Enter a valid email or phone number";
+      if ((mode === "up" || method === "password") && f.password.length < 6) errors.password = bn ? "কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন" : "Use at least 6 characters";
       if (mode === "up") {
-        if (!f.name.trim()) errors.name = message;
-        if (f.address.trim().length < 5) errors.address = message;
+        if (!f.name.trim()) errors.name = bn ? "আপনার পূর্ণ নাম দিন" : "Enter your full name";
+        if (f.address.trim().length < 5) errors.address = bn ? "আপনার পূর্ণ ঠিকানা দিন" : "Enter your full address";
         if (!f.confirm || f.password !== f.confirm) errors.confirm = bn ? "পাসওয়ার্ড মিলছে না" : "Passwords must match";
         if (!f.terms) errors.terms = message;
-        if (f.phone && !/^01\d{9}$/.test(f.phone)) errors.phone = message;
+        if (f.phone && !/^01\d{9}$/.test(f.phone)) errors.phone = bn ? "সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন" : "Enter a valid 11-digit mobile number";
       }
     }
     for (const [name, error] of Object.entries(errors)) markInvalid(formRef.current?.elements.namedItem(name) as Element | null, error);
@@ -195,7 +200,10 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
     } catch (e) {
       const error = e as Error & { code?: string };
       if (error.code === "invalid_credentials") {
-        for (const name of ["identity", "password"]) markInvalid(formRef.current?.elements.namedItem(name) as Element | null, bn ? "ইমেইল/নম্বর ও পাসওয়ার্ড যাচাই করুন" : "Check your login details");
+        // Auth intentionally does not reveal which credential mismatched.
+        // Keep valid-looking fields neutral instead of blaming both inputs.
+        setAuthError(bn ? "ইমেইল/নম্বর অথবা পাসওয়ার্ড মেলেনি। আবার যাচাই করুন।" : "Email/phone or password did not match. Please check your details.");
+        return;
       }
       const accountMissing = mode === "in" && method === "otp" &&
         (["user_not_found", "signup_disabled"].includes(error.code ?? "") ||
@@ -237,12 +245,14 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
       </p>
       <form
         ref={formRef}
+        onInput={() => setAuthError("")}
         className="ecory-auth-form mt-7 space-y-3.5 bg-white p-5"
         onSubmit={(e) => {
           e.preventDefault();
           void submit();
         }}
       >
+        {authError && <div className="ecory-auth-error" role="alert"><AlertCircle size={17} aria-hidden="true" /><p>{authError}</p></div>}
         {mode === "in" && !sent && (
           <div
             className="ecory-auth-tabs grid grid-cols-2 gap-1 bg-muted p-1"
@@ -255,7 +265,7 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
                 type="button"
                 role="tab"
                 aria-selected={method === m}
-                onClick={() => setMethod(m)}
+                onClick={() => { formRef.current?.querySelectorAll('[aria-invalid="true"]').forEach(clearInvalid); setAuthError(""); setMethod(m); }}
                 className={`ecory-auth-tab py-2.5 text-sm font-bold ${method === m ? "bg-primary text-ink" : ""}`}
               >
                 {m === "otp" ? "OTP" : bn ? "পাসওয়ার্ড" : "Password"}

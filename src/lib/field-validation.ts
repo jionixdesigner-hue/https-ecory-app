@@ -1,14 +1,36 @@
-/** Shared visual feedback; native constraints remain the source of truth. */
+let nextErrorId = 0;
+const controls = "input,textarea,select";
+/** Target one control; do not paint a group containing other valid controls. */
 export function markInvalid(field: Element | null, message = "Please check this field") {
   if (!(field instanceof HTMLElement)) return;
+  clearInvalid(field);
   field.setAttribute("aria-invalid", "true");
-  field.setAttribute("aria-description", message);
-  field.closest("label")?.classList.add("ecory-field-invalid");
+  const label = field.closest("label");
+  const wrapper = label && label.querySelectorAll(controls).length === 1 &&
+    getComputedStyle(label).borderStyle !== "none" ? label : field;
+  wrapper.classList.add("ecory-field-invalid");
+  const feedback = document.createElement("span");
+  feedback.id = `ecory-field-error-${++nextErrorId}`;
+  feedback.className = "ecory-field-error";
+  feedback.textContent = message;
+  wrapper.insertAdjacentElement("afterend", feedback);
+  field.dataset["ecoryErrorId"] = feedback.id;
+  field.setAttribute("aria-describedby", [field.getAttribute("aria-describedby"), feedback.id].filter(Boolean).join(" "));
 }
 export function clearInvalid(field: Element) {
+  const id = field.getAttribute("data-ecory-error-id");
+  if (id) {
+    document.getElementById(id)?.remove();
+    const remaining = (field.getAttribute("aria-describedby") || "").split(/\s+/).filter(value => value && value !== id).join(" ");
+    if (remaining) field.setAttribute("aria-describedby", remaining);
+    else field.removeAttribute("aria-describedby");
+    field.removeAttribute("data-ecory-error-id");
+  }
   field.removeAttribute("aria-invalid");
   field.removeAttribute("aria-description");
-  field.closest("label")?.classList.remove("ecory-field-invalid");
+  field.classList.remove("ecory-field-invalid");
+  const label = field.closest("label");
+  if (!label?.querySelector('[aria-invalid="true"]')) label?.classList.remove("ecory-field-invalid");
 }
 export function installFieldValidation() {
   const invalid = (event: Event) => {

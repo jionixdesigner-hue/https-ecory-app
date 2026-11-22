@@ -200,3 +200,21 @@
   .ecory-consumer .ecory-order-price { padding-inline-start: 12px; }
   .ecory-consumer .doctor-directory-grid .doctor-card-photo { height: 128px; }
 }
+
+/* The same softly outlined glass surface on every floating bottom bar. */
+.ecory-consumer.ecory-compact .ecory-app-navigation > div,
+.ecory-consumer.ecory-compact .ecory-app-bottom-bar {
+  background: rgba(255,255,255,.62);
+  border: 1px solid rgba(255,255,255,.6);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  backdrop-filter: blur(24px) saturate(140%);
+  box-shadow: 0 5px 22px #24341a12, inset 0 0 0 1px #74806b0a;
+  border-radius: 999px;
+}
+.ecory-consumer.ecory-compact .ecory-app-bottom-bar {
+  margin-inline: 16px; padding: 5px;
+}
+.ecory-consumer.ecory-compact .ecory-app-bottom-bar > :is(.ecory-order-bar,.ecory-doctor-footer) {
+  background: transparent; box-shadow: none; border: 0;
+}
+.ecory-consumer.ecory-compact .ecory-app-bottom-bar > .ecory-order-bar { padding-left: 19px; }
