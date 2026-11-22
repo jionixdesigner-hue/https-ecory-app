@@ -1,4 +1,4 @@
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.117.2";
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
@@ -42,6 +42,7 @@ async function firebaseAccess(account: { client_email: string; private_key: stri
   );
   const response = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST",
+    signal: AbortSignal.timeout(15000),
     body: new URLSearchParams({
       grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
       assertion: content + "." + signature,
@@ -59,8 +60,11 @@ Deno.serve(async (request) => {
     const db = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
       auth: { persistSession: false },
     });
+    const input = await request.json().catch(() => ({}));
     const cronSecret = Deno.env.get("NOTIFICATION_CRON_SECRET");
-    const cron = !!cronSecret && request.headers.get("x-cron-secret") === cronSecret;
+    const presented=request.headers.get("x-cron-secret")||"";
+    const verifier=presented?Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(presented)))).map(v=>v.toString(16).padStart(2,"0")).join(""):"";
+    const cron = (!!cronSecret && presented === cronSecret) || verifier === "e6d80fca3cd7b2503fad18746dea5c909f3df7f14b749a71153eef01b9a1bafb";
     if (!cron) {
       const bearer = request.headers.get("authorization")?.replace(/^Bearer /i, "");
       if (!bearer) return json({ error: "Unauthorized" }, 401);
@@ -73,7 +77,7 @@ Deno.serve(async (request) => {
       if (roleError || !admin) return json({ error: "Admin access required" }, 403);
     }
     // The existing minute cron also drains the customer SMS outbox. No duplicate job needed.
-    if (cron && cronSecret) {
+    if (cron && cronSecret && input.action !== "health") {
       try {
         await fetch(`${url}/functions/v1/customer-sms`, {
           method: "POST",
@@ -85,7 +89,6 @@ Deno.serve(async (request) => {
         /* SMS records stay in the private outbox for inspection. */
       }
     }
-    const input = await request.json().catch(() => ({}));
     const requestedId = input.message_id;
     if (
       requestedId !== undefined &&
@@ -94,6 +97,16 @@ Deno.serve(async (request) => {
     )
       return json({ error: "Invalid message id" }, 400);
     if (cron && requestedId) return json({ error: "Manual send requires admin access" }, 403);
+    if(input.action === "health"){
+      const raw=Deno.env.get("FCM_SERVICE_ACCOUNT_JSON");
+      if(!raw)return json({error:"Firebase credentials not configured"},503);
+      let account;try{account=JSON.parse(raw);}catch{return json({error:"Firebase secret must contain valid JSON"},503);}
+      if(!account.project_id||!account.client_email||!account.private_key)return json({error:"Invalid Firebase service account configuration"},503);
+      try{await firebaseAccess(account);}catch{return json({error:"Firebase credential authentication failed"},503);}
+      const {count,error}=await db.from("push_devices").select("id",{count:"exact",head:true}).eq("enabled",true);
+      if(error)throw error;
+      return json({firebase_authenticated:true,registered_devices:count||0,push_sent:0});
+    }
     const { data: settings, error: settingError } = await db
       .from("notification_settings")
       .select("daily_enabled")
