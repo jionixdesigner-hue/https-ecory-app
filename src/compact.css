@@ -218,3 +218,11 @@
   background: transparent; box-shadow: none; border: 0;
 }
 .ecory-consumer.ecory-compact .ecory-app-bottom-bar > .ecory-order-bar { padding-left: 19px; }
+/* Keep both controls usable on cart, favourites and profile editing views. */
+.ecory-consumer.ecory-compact .ecory-app-frame:has(> .ecory-app-navigation) > .ecory-app-bottom-bar {
+  bottom: calc(86px + env(safe-area-inset-bottom));
+}
+.ecory-consumer.ecory-compact .ecory-app-frame:has(> .ecory-app-navigation):has(> .ecory-app-bottom-bar) > main.ecory-app-content {
+  padding-bottom: calc(184px + env(safe-area-inset-bottom));
+  scroll-padding-bottom: calc(184px + env(safe-area-inset-bottom));
+}
