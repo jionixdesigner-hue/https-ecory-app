@@ -1,5 +1,6 @@
+import { markInvalid } from "@/lib/field-validation";
 import { EditableIcon } from "@/lib/presentation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Eye, EyeOff, Loader2, Mail, UserRound, MapPin, LockKeyhole } from "lucide-react";
@@ -12,6 +13,7 @@ import { BrandImage, useBranding } from "@/lib/branding";
 
 export function CustomerAuth({ onDone }: { onDone: () => void }) {
   const qc = useQueryClient();
+  const formRef = useRef<HTMLFormElement>(null);
   const { lang } = useStore(),
     bn = lang === "bn";
   const { data: settings } = useSettings();
@@ -75,6 +77,28 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
     onDone();
   };
   const submit = async () => {
+    const errors: Partial<Record<keyof typeof f | "token", string>> = {};
+    const message = bn ? "এই তথ্যটি সঠিকভাবে দিন" : "Please check this field";
+    if (sent) {
+      if (!/^\d{6,10}$/.test(token)) errors.token = message;
+    } else {
+      if (!loginIdentity(f.identity)) errors.identity = message;
+      if ((mode === "up" || method === "password") && f.password.length < 6) errors.password = message;
+      if (mode === "up") {
+        if (!f.name.trim()) errors.name = message;
+        if (f.address.trim().length < 5) errors.address = message;
+        if (!f.confirm || f.password !== f.confirm) errors.confirm = bn ? "পাসওয়ার্ড মিলছে না" : "Passwords must match";
+        if (!f.terms) errors.terms = message;
+        if (f.phone && !/^01\d{9}$/.test(f.phone)) errors.phone = message;
+      }
+    }
+    for (const [name, error] of Object.entries(errors)) markInvalid(formRef.current?.elements.namedItem(name) as Element | null, error);
+    if (Object.keys(errors).length) {
+      (formRef.current?.querySelector('[aria-invalid="true"]') as HTMLElement | null)?.focus();
+      toast.error(bn ? "লাল চিহ্নিত তথ্যগুলো ঠিক করুন" : "Please check the highlighted fields");
+      return;
+    }
+
     const identity = sent ? destination : loginIdentity(f.identity);
     if (!identity)
       return void toast.error(
@@ -170,6 +194,9 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
       }
     } catch (e) {
       const error = e as Error & { code?: string };
+      if (error.code === "invalid_credentials") {
+        for (const name of ["identity", "password"]) markInvalid(formRef.current?.elements.namedItem(name) as Element | null, bn ? "ইমেইল/নম্বর ও পাসওয়ার্ড যাচাই করুন" : "Check your login details");
+      }
       const accountMissing = mode === "in" && method === "otp" &&
         (["user_not_found", "signup_disabled"].includes(error.code ?? "") ||
           /signups? not allowed|user not found|account.*not found/i.test(error.message));
@@ -209,6 +236,7 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
             : "Sign in to continue shopping"}
       </p>
       <form
+        ref={formRef}
         className="ecory-auth-form mt-7 space-y-3.5 bg-white p-5"
         onSubmit={(e) => {
           e.preventDefault();
@@ -245,6 +273,7 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
               <EditableIcon name="icon_mail"><Mail size={18} /></EditableIcon>
               <input
                 aria-label="OTP"
+                name="token"
                 value={token}
                 onChange={(e) => setToken(e.target.value.replace(/\D/g, ""))}
                 inputMode="numeric"
@@ -279,7 +308,8 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
                   aria-label={bn ? "আপনার নাম" : "Full name"}
                   autoComplete="name"
                   maxLength={100}
-                  value={f.name}
+                  name="name"
+                value={f.name}
                   onChange={(e) => setF({ ...f, name: e.target.value })}
                   placeholder={bn ? "আপনার নাম" : "Full name"}
                   className="min-w-0 w-full bg-transparent py-3 text-sm outline-none"
@@ -292,6 +322,7 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
                 aria-label={bn ? "ইমেইল অথবা ফোন" : "Email or phone"}
                 autoComplete="username"
                 maxLength={255}
+                name="identity"
                 value={f.identity}
                 onChange={(e) => setF({ ...f, identity: e.target.value })}
                 placeholder={bn ? "ইমেইল অথবা ফোন" : "Email or Phone"}
@@ -307,7 +338,8 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
                     autoComplete="street-address"
                     rows={2}
                     maxLength={500}
-                    value={f.address}
+                    name="address"
+                value={f.address}
                     onChange={(e) => setF({ ...f, address: e.target.value })}
                     placeholder={bn ? "পূর্ণ ঠিকানা" : "Address"}
                     className="min-w-0 w-full bg-transparent py-3 text-sm outline-none"
@@ -318,7 +350,8 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
                     <input
                       aria-label={bn ? "ডেলিভারির মোবাইল (ঐচ্ছিক)" : "Delivery phone (optional)"}
                       inputMode="tel"
-                      value={f.phone}
+                      name="phone"
+                value={f.phone}
                       maxLength={11}
                       onChange={(e) => setF({ ...f, phone: e.target.value.replace(/\D/g, "") })}
                       placeholder={bn ? "ডেলিভারির মোবাইল (ঐচ্ছিক)" : "Delivery phone (optional)"}
@@ -335,7 +368,8 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
                   aria-label={bn ? "পাসওয়ার্ড" : "Password"}
                   autoComplete={mode === "up" ? "new-password" : "current-password"}
                   type={show ? "text" : "password"}
-                  value={f.password}
+                  name="password"
+                value={f.password}
                   onChange={(e) => setF({ ...f, password: e.target.value })}
                   placeholder={bn ? "পাসওয়ার্ড" : "Password"}
                   className="min-w-0 w-full bg-transparent py-3 text-sm outline-none"
@@ -365,7 +399,8 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
                     aria-label={bn ? "পাসওয়ার্ড নিশ্চিত করুন" : "Confirm Password"}
                     type={showConfirm ? "text" : "password"}
                     autoComplete="new-password"
-                    value={f.confirm}
+                    name="confirm"
+                value={f.confirm}
                     onChange={(e) => setF({ ...f, confirm: e.target.value })}
                     placeholder={bn ? "পাসওয়ার্ড নিশ্চিত করুন" : "Confirm Password"}
                     className="min-w-0 w-full bg-transparent py-3 text-sm outline-none"
@@ -383,6 +418,7 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
                 <label className="flex items-start gap-2 text-xs">
                   <input
                     type="checkbox"
+                    name="terms"
                     checked={f.terms}
                     onChange={(e) => setF({ ...f, terms: e.target.checked })}
                   />

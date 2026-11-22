@@ -167,7 +167,7 @@ export function Shell({
       style={typeStyle}
       className="ecory-consumer ecory-compact flex min-h-screen justify-center bg-background"
     >
-      <div className="relative flex h-[100dvh] w-full max-w-md flex-col overflow-hidden bg-background md:my-6 md:h-[calc(100dvh-3rem)] md:rounded-4xl md:shadow-soft">
+      <div data-has-dock={Boolean(bottomBar || (!isProductPage && !hideNavigation))} className="ecory-app-frame relative flex h-[100dvh] w-full max-w-md flex-col overflow-hidden bg-background">
         <header className="ecory-app-header relative flex min-h-16 shrink-0 items-center justify-between gap-3 px-5 pb-2 pt-4">
           {title ? (
             <Button
@@ -222,7 +222,7 @@ export function Shell({
                       <Link
                         to={item.to}
                         search={true}
-                        className="flex items-center gap-3 rounded-2xl px-3 py-3 text-sm font-semibold hover:bg-primary-soft"
+                        className="ecory-menu-row flex items-center gap-3 rounded-2xl px-3 py-3 text-sm font-semibold hover:bg-primary-soft"
                       >
                         <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-soft">
                           <EditableIcon
@@ -236,7 +236,7 @@ export function Shell({
                             <item.icon className="h-4 w-4 text-accent-foreground" />
                           </EditableIcon>
                         </span>
-                        {item.label}
+                        <span className="ecory-menu-label">{item.label}</span>
                       </Link>
                     </SheetClose>
                   ))}

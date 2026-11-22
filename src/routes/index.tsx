@@ -169,7 +169,7 @@ function Home() {
       <EntryOffer />
       <OfferTicker />
 
-      <div className="mt-4 grid grid-cols-2 gap-2">
+      <div className="ecory-home-shortcuts mt-4 grid grid-cols-2 gap-2">
         {shortcuts.map((x) => (
           <Link
             key={x.to}

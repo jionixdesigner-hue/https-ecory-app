@@ -301,7 +301,7 @@ function Doctor() {
                       <p>{pick(x, "specialty", lang) || contentText(x, "degree", lang)}</p>
                       <div className="doctor-card-bottom">
                         <div>
-                          <span>{bn ? "ফোনে পরামর্শ" : "Phone consultation"}</span>
+                          <span>{bn ? "পরামর্শ ফি" : "Phone consultation"}</span>
                           <strong>{price(x.consultation_fee, x.consultation_free)}</strong>
                         </div>
                         <span className="doctor-open-arrow" aria-hidden>
@@ -351,7 +351,7 @@ function Doctor() {
               <div>
                 <article>
                   <Phone size={25} />
-                  <h3>{bn ? "ফোনে পরামর্শ" : "Phone consultation"}</h3>
+                  <h3>{bn ? "পরামর্শ ফি" : "Phone consultation"}</h3>
                   <p>{bn ? "যেখান থেকেই কথা বলুন" : "Consult from wherever you are"}</p>
                 </article>
                 <article className="is-deep">
@@ -402,7 +402,7 @@ function Doctor() {
                 </button>
                 <button
                   type="button"
-                  aria-label={bn ? "ফোনে পরামর্শ" : "Phone consultation"}
+                  aria-label={bn ? "পরামর্শ ফি" : "Phone consultation"}
                   disabled={calling}
                   onClick={() => void call()}
                 >
@@ -569,7 +569,7 @@ function Doctor() {
                       <span>
                         {m === "phone"
                           ? bn
-                            ? "ফোনে পরামর্শ"
+                            ? "পরামর্শ ফি"
                             : "Phone consultation"
                           : bn
                             ? "সরাসরি দেখা"
