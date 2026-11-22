@@ -1373,7 +1373,7 @@
   scale: 0.985;
   transform: none;
 }
-.ecory-consumer :is(button, input, textarea, select, a):focus-visible {
+.ecory-consumer :is(button, a):focus-visible {
   outline: 2px solid #5e8f30;
   outline-offset: 3px;
 }
@@ -1809,3 +1809,23 @@
 }
 .ecory-auth-error { display: flex; gap: 9px; align-items: flex-start; padding: 12px 13px; border: 1px solid #dec4c8; border-radius: 14px; background: #fcf7f7; color: #8f4854; font-size: 13px; line-height: 1.6; }
 .ecory-auth-error svg { flex-shrink: 0; margin-top: 2px; }
+
+/* One rounded focus surface, including Android WebView text/password inputs. */
+:is(input:not([type="checkbox"]):not([type="radio"]), textarea, select):is(:focus, :focus-visible) {
+  outline: none !important;
+  outline-offset: 0 !important;
+}
+:is(input:not([type="checkbox"]):not([type="radio"]), textarea, select):not([aria-invalid="true"]):is(:focus, :focus-visible),
+.ecory-auth-field:not(.ecory-field-invalid):focus-within {
+  border-color: #a7d574 !important;
+  box-shadow: 0 0 0 2px #99db6314, 0 0 9px #99db6312 !important;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+/* Icon/password controls live inside the rounded label; only that label glows. */
+.ecory-auth-field :is(input, textarea):is(:focus, :focus-visible) {
+  outline: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
+}
