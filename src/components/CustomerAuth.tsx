@@ -17,6 +17,7 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
   const { data: settings } = useSettings();
   const { data: branding } = useBranding();
   const [mode, setMode] = useState<"in" | "up">("in");
+  const [method, setMethod] = useState<"otp" | "password">("password");
   const [f, setF] = useState({
     name: "",
     identity: "",
@@ -81,9 +82,15 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
           ? "সঠিক ইমেইল অথবা বাংলাদেশের ফোন নম্বর দিন"
           : "Enter a valid email or Bangladesh phone number",
       );
+    if ("phone" in identity && method === "otp" && mode === "in" && !settings?.phone_auth_enabled)
+      return void toast.error(
+        bn
+          ? "SMS OTP এখনো চালু হয়নি। নম্বর ও পাসওয়ার্ড দিয়ে লগইন করুন।"
+          : "SMS OTP is not enabled yet. Use your phone number and password.",
+      );
     if (sent && !/^\d{6,10}$/.test(token))
       return void toast.error(bn ? "পাঠানো OTP লিখুন" : "Enter the OTP you received");
-    if (!sent && f.password.length < 6)
+    if (!sent && (mode === "up" || method === "password") && f.password.length < 6)
       return void toast.error(
         bn ? "কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন" : "Password must have at least 6 characters",
       );
@@ -139,16 +146,36 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
               : "Use the code or email confirmation link to confirm your account",
           );
         }
-      } else {
+      } else if (method === "password") {
         const { error } = await supabase.auth.signInWithPassword({
           ...identity,
           password: f.password,
         });
         if (error) throw error;
         await complete();
+      } else {
+        const { error } = await supabase.auth.signInWithOtp({
+          ...identity,
+          options: {
+            shouldCreateUser: false,
+            emailRedirectTo: `${window.location.origin}/profile`,
+          },
+        });
+        if (error) throw error;
+        setDestination(identity);
+        setVerifyType("phone" in identity ? "sms" : "email");
+        setSent(true);
+        setCooldown(60);
+        toast.success(bn ? "কোড / লগইন লিংক পাঠানো হয়েছে" : "Code / sign-in link sent");
       }
     } catch (e) {
-      toast.error((e as Error).message);
+      const error = e as Error & { code?: string };
+      const accountMissing = mode === "in" && method === "otp" &&
+        (["user_not_found", "signup_disabled"].includes(error.code ?? "") ||
+          /signups? not allowed|user not found|account.*not found/i.test(error.message));
+      toast.error(accountMissing
+        ? (bn ? "অ্যাকাউন্ট পাওয়া যায়নি। আগে অ্যাকাউন্ট খুলুন।" : "Account not found. Please create an account first.")
+        : error.message);
     } finally {
       setBusy(false);
     }
@@ -188,6 +215,26 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
           void submit();
         }}
       >
+        {mode === "in" && !sent && (
+          <div
+            className="ecory-auth-tabs grid grid-cols-2 gap-1 bg-muted p-1"
+            role="tablist"
+            aria-label={bn ? "লগইন পদ্ধতি" : "Login method"}
+          >
+            {(["otp", "password"] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                role="tab"
+                aria-selected={method === m}
+                onClick={() => setMethod(m)}
+                className={`ecory-auth-tab py-2.5 text-sm font-bold ${method === m ? "bg-primary text-ink" : ""}`}
+              >
+                {m === "otp" ? "OTP" : bn ? "পাসওয়ার্ড" : "Password"}
+              </button>
+            ))}
+          </div>
+        )}
         {sent ? (
           <>
             <p className="break-all text-xs text-muted-foreground">
@@ -281,7 +328,7 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
                 ) : null}
               </>
             )}
-            {true && (
+            {(mode === "up" || method === "password") && (
               <label className={field}>
                 <EditableIcon name="icon_lock_keyhole"><LockKeyhole size={18} /></EditableIcon>
                 <input
@@ -363,7 +410,11 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
               ? bn
                 ? "অ্যাকাউন্ট খুলুন"
                 : "Create Account"
-              : bn
+              : method === "otp"
+                ? bn
+                  ? "OTP পাঠান"
+                  : "Send OTP"
+                : bn
                   ? "লগইন"
                   : "Log in"}
         </button>
