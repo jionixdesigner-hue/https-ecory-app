@@ -2218,21 +2218,14 @@ type ShopBkashReview = {
   phone: string;
 };
 
-const SHOP_PAYMENT_STATES = {
-  started: "পেমেন্ট ধাপ শুরু · TrxID নেই",
-  submitted: "TrxID জমা · যাচাই বাকি",
-  paid: "Paid · পেমেন্ট যাচাই হয়েছে",
-} as const;
-
-function ShopBkashReviews({ onApproved }: { onApproved: () => void }) {
-  const [state, setState] = useState<keyof typeof SHOP_PAYMENT_STATES>("submitted");
+function LegacyBkashReviews({ onApproved }: { onApproved: () => void }) {
   const [page, setPage] = useState(0);
   const [busy, setBusy] = useState("");
   const pending = useQuery({
-    queryKey: ["shop-bkash-verification", state, page],
+    queryKey: ["shop-bkash-verification", page],
     refetchInterval: 15000,
     queryFn: async (): Promise<ShopBkashReview[]> => {
-      const { data, error } = await uiClient.rpc("list_shop_bkash_payment_progress", { p_state: state, p_offset: page * 20 });
+      const { data, error } = await uiClient.rpc("list_shop_bkash_payment_progress", { p_state: "submitted", p_offset: page * 20 });
       if (error) throw error;
       return data || [];
     },
@@ -2255,32 +2248,28 @@ function ShopBkashReviews({ onApproved }: { onApproved: () => void }) {
     }
   }
   const rows = pending.data ?? [];
+  const legacyRows = rows.slice(0, 20).filter((payment) => !payment.order_code);
+  if (!legacyRows.length && page === 0 && rows.length <= 20 && !pending.isError) return null;
   return (
-    <section className="space-y-3 rounded-xl border p-4">
-      <h3 className="font-semibold">bKash পেমেন্টের অবস্থা</h3>
-      <select aria-label="bKash পেমেন্টের অবস্থা" value={state} className={input}
-        onChange={(e) => { setState(e.target.value as keyof typeof SHOP_PAYMENT_STATES); setPage(0); }}>
-        {Object.entries(SHOP_PAYMENT_STATES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-      </select>
-      {pending.isLoading && <p>লোড হচ্ছে…</p>}
+    <details className="space-y-3 rounded-xl border p-4">
+      <summary className="cursor-pointer font-semibold">অর্ডার নম্বরবিহীন আগের bKash জমা</summary>
       {pending.isError && (
         <button type="button" className="underline" onClick={() => void pending.refetch()}>
           পেমেন্ট তালিকা আবার দেখুন
         </button>
       )}
-      {pending.isSuccess && rows.length === 0 && <p>এই অবস্থায় কোনো পেমেন্ট নেই।</p>}
-      {rows.slice(0, 20).map((payment) => (
+      {pending.isSuccess && legacyRows.length === 0 && <p>এই পাতায় আগের জমা নেই।</p>}
+      {legacyRows.map((payment) => (
         <div key={payment.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3">
           <div className="space-y-1 text-sm">
             <p className="font-semibold">{payment.customer} · {payment.phone}</p>
-            <p>{state === "paid" ? "পরিশোধিত" : "পরিশোধযোগ্য"} · {BDT(payment.amount)}</p>
-            <p>{SHOP_PAYMENT_STATES[state]}</p>
+            <p>পরিশোধযোগ্য · {BDT(payment.amount)}</p>
             <p>TrxID · <span className="select-all font-mono">{payment.trx_id?.trim() || "N/A"}</span></p>
             {payment.order_code && <p>অর্ডার · {payment.order_code}</p>}
             <p className="text-muted-foreground">{new Date(payment.created_at).toLocaleString("bn-BD")}</p>
             <p className="break-all">রেফারেন্স · {payment.id}</p>
           </div>
-          {state === "submitted" && payment.trx_id && <button type="button" disabled={!!busy} onClick={() => void approve(payment)} className="rounded-lg bg-primary px-4 py-2 text-primary-foreground">
+          {payment.trx_id && <button type="button" disabled={!!busy} onClick={() => void approve(payment)} className="rounded-lg bg-primary px-4 py-2 text-primary-foreground">
             {busy === payment.id ? "যাচাই হচ্ছে…" : "পেমেন্ট যাচাই করুন"}
           </button>}
         </div>
@@ -2291,7 +2280,7 @@ function ShopBkashReviews({ onApproved }: { onApproved: () => void }) {
           <button type="button" disabled={rows.length <= 20 || pending.isFetching} onClick={() => setPage(page + 1)} className="rounded-lg border px-3 py-2">পরের পাতা</button>
         </div>
       )}
-    </section>
+    </details>
   );
 }
 
@@ -2331,7 +2320,7 @@ function Orders() {
   const list = data?.rows || [];
   const bkashCodes = list.filter((o) => o.payment_method === "bkash" && o.payment_status !== "paid").map((o) => o.code);
   const bkashDetails = useQuery({
-    queryKey: ["admin-order-bkash-details", bkashCodes],
+    queryKey: ["order-bkash-details", bkashCodes],
     enabled: bkashCodes.length > 0,
     refetchInterval: 15000,
     queryFn: async (): Promise<OrderBkashDetails[]> => {
@@ -2360,7 +2349,7 @@ function Orders() {
   return (
     <div className="space-y-3">
       <AdminBusinessDashboard overview />
-      <ShopBkashReviews onApproved={() => void refetch()} />
+      <LegacyBkashReviews onApproved={() => void refetch()} />
       <p className="text-xs text-muted-foreground">
         এখানে শুধু অ্যাপ থেকে নিশ্চিত হওয়া অর্ডার। WhatsApp জিজ্ঞাসা এখানে আসে না। অর্ডারের দাম ও
         আইটেম পরিবর্তনযোগ্য নয়।
@@ -2409,7 +2398,7 @@ function Orders() {
         </button>
       </div>
       {bkashDetails.isError && (
-        <button type="button" className="underline" onClick={() => void bkashDetails.refetch()}>অর্ডারের bKash তথ্য আবার লোড করুন</button>
+        <button type="button" className="underline" onClick={() => void bkashDetails.refetch()}>bKash তথ্য লোড হয়নি · আবার চেষ্টা করুন</button>
       )}
       {list.map((o) => (
         <OrderCard key={o.id} o={o} update={update}
