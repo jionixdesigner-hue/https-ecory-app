@@ -57,7 +57,6 @@ export const Route = createFileRoute("/checkout")({
   head: () => ({ meta: [{ title: "চেকআউট — ইকোরি" }, { name: "description", content: "ইকোরি পণ্যের অর্ডার ও পেমেন্ট সম্পন্ন করুন।" }, { property: "og:title", content: "চেকআউট — ইকোরি" }, { property: "og:description", content: "ইকোরি পণ্যের অর্ডার ও পেমেন্ট সম্পন্ন করুন।" }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
   component: Checkout,
 });
-const SHOP_BKASH_HISTORY_KEY = "ecoryShopBkashCheckout";
 type ShopBkashStatus = {
   reference: string;
   amount: number;
@@ -538,10 +537,6 @@ function CheckoutForm() {
       : "";
   const [bkashKey, setBkashKey] = useState("");
   const [trx, setTrx] = useState("");
-  useEffect(() => {
-    const savedKey = window.history.state?.[SHOP_BKASH_HISTORY_KEY];
-    if (typeof savedKey === "string") setBkashKey(savedKey);
-  }, []);
   const bkashStatus = useQuery({
     queryKey: ["shop-bkash-checkout", bkashKey],
     enabled: !!bkashKey,
@@ -553,9 +548,6 @@ function CheckoutForm() {
     },
   });
   const resetBkashScreen = () => {
-    const state = { ...window.history.state };
-    delete state[SHOP_BKASH_HISTORY_KEY];
-    window.history.replaceState(state, "");
     setBkashKey("");
     setTrx("");
   };
@@ -583,7 +575,6 @@ function CheckoutForm() {
       });
       if (error || !data) throw new Error(error?.message || "Could not prepare payment");
       if (window.history.state?.__TSR_key !== checkoutEntry) return;
-      window.history.replaceState({ ...window.history.state, [SHOP_BKASH_HISTORY_KEY]: key }, "");
       setBkashKey(key);
       void persistAddress();
     } catch (error) {
@@ -621,7 +612,6 @@ function CheckoutForm() {
     }
     lock.current = true;
     setBusy(true);
-    setPay(method);
     const popup = window.open(
       "about:blank",
       "ecory-payment",
@@ -902,9 +892,7 @@ function CheckoutForm() {
         lines.length ? (
           <OrderAction
             total={subtotal - promoDiscount + (district ? fee : 0)}
-            {...(pay === "bkash" && shopBkashLink
-              ? { label: bn ? "পেমেন্ট করুন" : "Pay now" }
-              : {})}
+            {...(pay !== "cod" ? { label: bn ? "পেমেন্ট করুন" : "Pay now" } : {})}
             onClick={() => void submit()}
             busy={busy}
             disabled={
@@ -1314,11 +1302,8 @@ function CheckoutForm() {
                   type="button"
                   key={m.key}
                   disabled={busy || promoBusy}
-                  onClick={() => {
-                    setPay(m.key);
-                    if (m.key !== "cod" && m.key !== "bkash")
-                      void startPayment(m.key);
-                  }}
+                  aria-pressed={pay === m.key}
+                  onClick={() => setPay(m.key)}
                   className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left ${pay === m.key ? "border-primary bg-primary-soft" : "border-border/60 bg-white"}`}
                 >
                   <span
