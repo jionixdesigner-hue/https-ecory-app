@@ -2272,7 +2272,8 @@ function ShopBkashReviews({ onApproved }: { onApproved: () => void }) {
           <div className="space-y-1 text-sm">
             <p className="font-semibold">{payment.customer} · {payment.phone}</p>
             <p>{state === "paid" ? "পরিশোধিত" : "পরিশোধযোগ্য"} · {BDT(payment.amount)}</p>
-            <p>{SHOP_PAYMENT_STATES[state]}{payment.trx_id ? ` · TrxID ${payment.trx_id}` : ""}</p>
+            <p>{SHOP_PAYMENT_STATES[state]}</p>
+            <p>TrxID · <span className="select-all font-mono">{payment.trx_id?.trim() || "N/A"}</span></p>
             {payment.order_code && <p>অর্ডার · {payment.order_code}</p>}
             <p className="text-muted-foreground">{new Date(payment.created_at).toLocaleString("bn-BD")}</p>
             <p className="break-all">রেফারেন্স · {payment.id}</p>
@@ -2483,17 +2484,20 @@ function OrderCard({
       </p>
       <p className="mt-1 font-semibold">
         {PAY[o.payment_method] ?? o.payment_method}
-        {o.trx_id ? ` · TrxID: ${o.trx_id}` : ""} · সাবটোটাল {BDT(o.subtotal)} + ডেলিভারি{" "}
+        {" · "}সাবটোটাল {BDT(o.subtotal)} + ডেলিভারি{" "}
         {BDT(o.delivery_fee)} = {BDT(o.total)}
       </p>
       <p className="mt-1 text-xs font-semibold">
         {o.payment_status === "paid" ? `Paid · ${BDT(o.paid_amount ?? o.total)}`
           : o.payment_method === "cod" ? "ক্যাশ অন ডেলিভারি" : "পেমেন্ট যাচাই হয়নি"}
       </p>
+      <p className="mt-1 text-xs">
+        <span className="font-semibold">TrxID · </span>
+        <span className="select-all font-mono">{payment?.trx_id.trim() || o.trx_id?.trim() || "N/A"}</span>
+      </p>
       {payment && o.status !== "cancelled" && (
         <details className="mt-2 rounded-lg border p-3">
           <summary className="cursor-pointer font-semibold">bKash পেমেন্ট বিস্তারিত</summary>
-          <p className="mt-2">TrxID · <span className="select-all font-mono">{payment.trx_id}</span></p>
           <p>Merchant Dashboard-এ মিলিয়ে দেখুন · {BDT(payment.amount)}</p>
           <button type="button" disabled={verifying} onClick={() => onVerify(payment)}
             className="mt-2 rounded-lg bg-primary px-3 py-2 text-primary-foreground disabled:opacity-50">
