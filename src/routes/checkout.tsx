@@ -62,6 +62,7 @@ type ShopBkashStatus = {
   amount: number;
   url: string;
   submitted: boolean;
+  paid?: boolean;
   order_code: string | null;
 };
 
@@ -717,8 +718,8 @@ function CheckoutForm() {
       setBusy(false);
     }
   };
-  const verifiedOrder = bkashKey ? bkashStatus.data?.order_code : undefined;
-  const orderCode = verifiedOrder || done;
+  const bkashOrder = bkashKey ? bkashStatus.data?.order_code : undefined;
+  const orderCode = bkashOrder || done;
   if (orderCode) {
     return (
       <Shell title={bn ? "অর্ডার সম্পন্ন" : "Order complete"} hideNavigation>
@@ -734,8 +735,10 @@ function CheckoutForm() {
                 {bn ? "অর্ডারের জন্য ধন্যবাদ!" : "Thank you for your order!"}
               </h2>
               <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-muted-foreground">
-                {verifiedOrder
-                  ? (bn ? "আপনার bKash পেমেন্ট যাচাই হয়েছে এবং অর্ডারটি গ্রহণ করা হয়েছে।" : "Your bKash payment was verified and your order has been placed.")
+                {bkashOrder
+                  ? (bkashStatus.data?.paid === false
+                    ? (bn ? "অর্ডার গ্রহণ করা হয়েছে। আপনার bKash পেমেন্ট যাচাই বাকি।" : "Order received. Your bKash payment is awaiting verification.")
+                    : (bn ? "আপনার bKash পেমেন্ট যাচাই হয়েছে এবং অর্ডারটি গ্রহণ করা হয়েছে।" : "Your bKash payment was verified and your order has been placed."))
                   : (bn ? "আপনার অর্ডারটি গ্রহণ করা হয়েছে। নিচে অর্ডারের আপডেট দেখতে পারবেন।" : "Your order has been received. You can track its progress below.")}
               </p>
             </div>
@@ -744,11 +747,11 @@ function CheckoutForm() {
                 <p className="text-xs font-medium text-muted-foreground">{bn ? "অর্ডার নম্বর" : "Order number"}</p>
                 <p className="mt-1 break-all text-lg font-bold tracking-wide">{orderCode}</p>
               </div>
-              <Link to="/track" search={{ code: orderCode }} onClick={verifiedOrder ? resetBkashScreen : undefined}
+              <Link to="/track" search={{ code: orderCode }} onClick={bkashOrder ? resetBkashScreen : undefined}
                 className="ecory-primary-action flex w-full items-center justify-center rounded-full bg-primary px-5 py-3 font-semibold text-primary-foreground">
                 {bn ? "অর্ডার ট্র্যাক করুন" : "Track order"}
               </Link>
-              <Link to="/" onClick={verifiedOrder ? resetBkashScreen : undefined} className="inline-block rounded-full px-4 py-2 text-sm font-medium text-muted-foreground underline-offset-4 hover:underline">
+              <Link to="/" onClick={bkashOrder ? resetBkashScreen : undefined} className="inline-block rounded-full px-4 py-2 text-sm font-medium text-muted-foreground underline-offset-4 hover:underline">
                 {bn ? "কেনাকাটা চালিয়ে যান" : "Continue shopping"}
               </Link>
             </div>

@@ -2237,7 +2237,7 @@ function ShopBkashReviews({ onApproved }: { onApproved: () => void }) {
   });
   async function approve(payment: ShopBkashReview) {
     if (!payment.trx_id || busy || !window.confirm(
-      `bKash Merchant-এ ${payment.trx_id} এবং ${BDT(payment.amount)} মিলেছে? অনুমোদন দিলে অর্ডার তৈরি হবে।`,
+      `bKash Merchant-এ ${payment.trx_id} এবং ${BDT(payment.amount)} মিলেছে? অনুমোদন দিলে পেমেন্ট Paid হবে।`,
     )) return;
     setBusy(payment.id);
     try {
@@ -2278,7 +2278,7 @@ function ShopBkashReviews({ onApproved }: { onApproved: () => void }) {
             <p className="break-all">রেফারেন্স · {payment.id}</p>
           </div>
           {state === "submitted" && payment.trx_id && <button type="button" disabled={!!busy} onClick={() => void approve(payment)} className="rounded-lg bg-primary px-4 py-2 text-primary-foreground">
-            {busy === payment.id ? "যাচাই হচ্ছে…" : "যাচাই করে অর্ডার তৈরি করুন"}
+            {busy === payment.id ? "যাচাই হচ্ছে…" : "পেমেন্ট যাচাই করুন"}
           </button>}
         </div>
       ))}
@@ -2292,12 +2292,20 @@ function ShopBkashReviews({ onApproved }: { onApproved: () => void }) {
   );
 }
 
+type OrderBkashDetails = {
+  order_code: string;
+  id: string;
+  trx_id: string;
+  amount: number;
+};
+
 function Orders() {
   const [f, setF] = useState("all");
   const [page, setPage] = useState(0);
   const pageSize = 30;
   const { data, refetch, isLoading, isError } = useQuery({
     queryKey: ["admin-orders", f, page],
+    refetchInterval: 15000,
     queryFn: async () => {
       let request = supabase.from("orders").select("*", { count: "exact" });
       if (f !== "all") request = request.eq("status", f);
@@ -2318,6 +2326,34 @@ function Orders() {
     }
   };
   const list = data?.rows || [];
+  const bkashCodes = list.filter((o) => o.payment_method === "bkash" && o.payment_status !== "paid").map((o) => o.code);
+  const bkashDetails = useQuery({
+    queryKey: ["admin-order-bkash-details", bkashCodes],
+    enabled: bkashCodes.length > 0,
+    refetchInterval: 15000,
+    queryFn: async (): Promise<OrderBkashDetails[]> => {
+      const { data, error } = await uiClient.rpc("admin_order_bkash_details", { p_codes: bkashCodes });
+      if (error) throw error;
+      return data || [];
+    },
+  });
+  const queryClient = useQueryClient();
+  const [verifying, setVerifying] = useState("");
+  async function verifyOrderPayment(payment: OrderBkashDetails) {
+    if (verifying || !window.confirm(`Merchant Dashboard-এ ${payment.trx_id} ও ${BDT(payment.amount)} মিলেছে?`)) return;
+    setVerifying(payment.id);
+    try {
+      const { error } = await uiClient.rpc("approve_shop_bkash_checkout", { p_id: payment.id, p_trx: payment.trx_id });
+      if (error) throw error;
+      toast.success("পেমেন্ট যাচাই হয়েছে");
+      await refetch();
+      await queryClient.invalidateQueries({ queryKey: ["shop-bkash-verification"] });
+    } catch (error) {
+      toast.error((error as { message?: string }).message || "পেমেন্ট যাচাই করা যায়নি");
+    } finally {
+      setVerifying("");
+    }
+  }
   return (
     <div className="space-y-3">
       <AdminBusinessDashboard overview />
@@ -2369,8 +2405,13 @@ function Orders() {
           পরের পাতা
         </button>
       </div>
+      {bkashDetails.isError && (
+        <button type="button" className="underline" onClick={() => void bkashDetails.refetch()}>অর্ডারের bKash তথ্য আবার লোড করুন</button>
+      )}
       {list.map((o) => (
-        <OrderCard key={o.id} o={o} update={update} />
+        <OrderCard key={o.id} o={o} update={update}
+          payment={bkashDetails.data?.find((payment) => payment.order_code === o.code)}
+          verifying={!!verifying} onVerify={verifyOrderPayment} />
       ))}
     </div>
   );
@@ -2378,7 +2419,13 @@ function Orders() {
 function OrderCard({
   o,
   update,
+  payment,
+  verifying,
+  onVerify,
 }: {
+  payment: OrderBkashDetails | undefined;
+  verifying: boolean;
+  onVerify: (payment: OrderBkashDetails) => void;
   o: {
     id: string;
     code: string;
@@ -2443,6 +2490,17 @@ function OrderCard({
         {o.payment_status === "paid" ? `Paid · ${BDT(o.paid_amount ?? o.total)}`
           : o.payment_method === "cod" ? "ক্যাশ অন ডেলিভারি" : "পেমেন্ট যাচাই হয়নি"}
       </p>
+      {payment && o.status !== "cancelled" && (
+        <details className="mt-2 rounded-lg border p-3">
+          <summary className="cursor-pointer font-semibold">bKash পেমেন্ট বিস্তারিত</summary>
+          <p className="mt-2">TrxID · <span className="select-all font-mono">{payment.trx_id}</span></p>
+          <p>Merchant Dashboard-এ মিলিয়ে দেখুন · {BDT(payment.amount)}</p>
+          <button type="button" disabled={verifying} onClick={() => onVerify(payment)}
+            className="mt-2 rounded-lg bg-primary px-3 py-2 text-primary-foreground disabled:opacity-50">
+            পেমেন্ট যাচাই করুন
+          </button>
+        </details>
+      )}
       {o.note && <p className="text-muted-foreground">নোট: {o.note}</p>}
       <div className="mt-2 flex gap-2">
         <input
