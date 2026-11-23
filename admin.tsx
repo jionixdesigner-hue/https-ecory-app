@@ -587,6 +587,7 @@ function Panel({ email }: { email: string }) {
                       <Crud table={t} />
                       {t === "doctors" && (
                         <>
+                          <DoctorPaymentSettings />
                           <AdminDoctorBookings />
                         </>
                       )}
@@ -2205,6 +2206,76 @@ const STATUS_BN: Record<string, string> = {
   cancelled: "বাতিল",
 };
 const PAY: Record<string, string> = { cod: "COD", bkash: "বিকাশ", nagad: "নগদ", online: "অনলাইন" };
+type ShopBkashReview = {
+  id: string;
+  amount: number;
+  trx_id: string;
+  customer: string;
+  phone: string;
+};
+
+function ShopBkashReviews({ onApproved }: { onApproved: () => void }) {
+  const [page, setPage] = useState(0);
+  const [busy, setBusy] = useState("");
+  const pending = useQuery({
+    queryKey: ["shop-bkash-verification", page],
+    refetchInterval: 15000,
+    queryFn: async (): Promise<ShopBkashReview[]> => {
+      const { data, error } = await uiClient.rpc("list_shop_bkash_for_verification", { p_offset: page * 20 });
+      if (error) throw error;
+      return data || [];
+    },
+  });
+  async function approve(payment: ShopBkashReview) {
+    if (busy || !window.confirm(
+      `bKash Merchant-এ ${payment.trx_id} এবং ${BDT(payment.amount)} মিলেছে? অনুমোদন দিলে অর্ডার তৈরি হবে।`,
+    )) return;
+    setBusy(payment.id);
+    try {
+      const { data, error } = await uiClient.rpc("approve_shop_bkash_checkout", { p_id: payment.id, p_trx: payment.trx_id });
+      if (error) throw error;
+      toast.success(`পেমেন্ট যাচাই হয়েছে। অর্ডার ${data}`);
+      await pending.refetch();
+      onApproved();
+    } catch (error) {
+      toast.error((error as { message?: string }).message || "অনুমোদন হয়নি");
+    } finally {
+      setBusy("");
+    }
+  }
+  const rows = pending.data ?? [];
+  return (
+    <section className="space-y-3 rounded-xl border p-4">
+      <h3 className="font-semibold">bKash পেমেন্ট যাচাই</h3>
+      {pending.isLoading && <p>লোড হচ্ছে…</p>}
+      {pending.isError && (
+        <button type="button" className="underline" onClick={() => void pending.refetch()}>
+          পেমেন্ট তালিকা আবার দেখুন
+        </button>
+      )}
+      {pending.isSuccess && rows.length === 0 && <p>যাচাইয়ের অপেক্ষায় কোনো পেমেন্ট নেই।</p>}
+      {rows.slice(0, 20).map((payment) => (
+        <div key={payment.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3">
+          <div className="space-y-1 text-sm">
+            <p className="font-semibold">{payment.customer} · {payment.phone}</p>
+            <p>{BDT(payment.amount)} · TrxID {payment.trx_id}</p>
+            <p className="break-all">রেফারেন্স · {payment.id}</p>
+          </div>
+          <button type="button" disabled={!!busy} onClick={() => void approve(payment)} className="rounded-lg bg-primary px-4 py-2 text-primary-foreground">
+            {busy === payment.id ? "যাচাই হচ্ছে…" : "যাচাই করে অর্ডার তৈরি করুন"}
+          </button>
+        </div>
+      ))}
+      {(page > 0 || rows.length > 20) && (
+        <div className="flex gap-2">
+          <button type="button" disabled={page === 0 || pending.isFetching} onClick={() => setPage(page - 1)} className="rounded-lg border px-3 py-2">আগের পাতা</button>
+          <button type="button" disabled={rows.length <= 20 || pending.isFetching} onClick={() => setPage(page + 1)} className="rounded-lg border px-3 py-2">পরের পাতা</button>
+        </div>
+      )}
+    </section>
+  );
+}
+
 function Orders() {
   const [f, setF] = useState("all");
   const [page, setPage] = useState(0);
@@ -2234,6 +2305,7 @@ function Orders() {
   return (
     <div className="space-y-3">
       <AdminBusinessDashboard overview />
+      <ShopBkashReviews onApproved={() => void refetch()} />
       <p className="text-xs text-muted-foreground">
         এখানে শুধু অ্যাপ থেকে নিশ্চিত হওয়া অর্ডার। WhatsApp জিজ্ঞাসা এখানে আসে না। অর্ডারের দাম ও
         আইটেম পরিবর্তনযোগ্য নয়।
@@ -2377,10 +2449,11 @@ function Settings() {
       .from("site_settings")
       .select("*")
       .eq("id", 1)
-      .maybeSingle()
-      .then(({ data }) => {
-        setInit(data ?? { id: 1 });
-        setV(data ?? { id: 1 });
+      .single()
+      .then(({ data, error }) => {
+        if (error) return void toast.error(error.message);
+        setInit(data);
+        setV(data);
       });
   }, []);
   const dirty = JSON.stringify(v) !== JSON.stringify(init);
@@ -2391,16 +2464,12 @@ function Settings() {
     string,
     boolean
   >;
-  const paymentMode = doctorPaymentMode(v);
-  const gatewayProvider = v["doctor_gateway_provider"] === "sslcommerz" ? "sslcommerz" : "bkash";
-  const linkInput = str(v["doctor_bkash_payment_link"]).trim();
-  const paymentLink = safeDoctorPaymentLink(linkInput);
   const shopLinkInput = str(v["shop_bkash_payment_link"]).trim();
   const shopLink = safeDoctorPaymentLink(shopLinkInput);
-  const checkGateway = async () => {
+  const checkShopGateway = async () => {
     setCheckingGateway(true);
     try {
-      const result = await supabase.functions.invoke("doctor-payment-start", { body: { action: "ready", provider: gatewayProvider } });
+      const result = await supabase.functions.invoke("payment-start", { body: { action: "ready" } });
       setGatewayMessage(result.error || result.data?.ready !== true
         ? "Gateway প্রস্তুত নেই। Supabase-এ gateway secrets ও Edge Function পরীক্ষা করুন।"
         : "Gateway-এর সার্ভার কনফিগারেশন পাওয়া গেছে।");
@@ -2410,8 +2479,6 @@ function Settings() {
   };
   const save = async () => {
     if (shopLinkInput && !shopLink) return void toast.error("শপের জন্য সঠিক HTTPS bKash লিংক দিন");
-    if ((paymentMode === "link" || linkInput) && !paymentLink)
-      return void toast.error("সঠিক HTTPS পেমেন্ট লিংক দিন");
     if (
       str(v["play_store_url"]) &&
       !/^https:\/\/play\.google\.com\/store\/apps\/details\?id=/.test(str(v["play_store_url"]))
@@ -2430,12 +2497,17 @@ function Settings() {
     if (!(Number(v["fee_dhaka"]) >= 0) || !(Number(v["fee_outside"]) >= 0))
       return void toast.error("ডেলিভারি চার্জ ঠিক করুন");
     const { ticker_bn: _bn, ticker_en: _en, ticker_enabled: _enabled, ...contactSettings } = v;
-    const { error } = await supabase
-      .from("site_settings")
-      .upsert({ ...contactSettings, doctor_payment_mode: paymentMode, doctor_gateway_provider: gatewayProvider, shop_bkash_payment_link: shopLink, doctor_bkash_payment_link: paymentLink, imo: imoValue, id: 1 } as never);
+    const changed = Object.fromEntries(
+      Object.entries({ ...contactSettings, shop_bkash_payment_link: shopLink, imo: imoValue })
+        .filter(([key, value]) => key !== "id" && JSON.stringify(value) !== JSON.stringify(init?.[key])),
+    );
+    if (!Object.keys(changed).length) return;
+    const { error } = await supabase.from("site_settings").update(changed as never).eq("id", 1);
     if (error) return void toast.error(error.message);
     toast.success("সেভ হয়েছে");
-    setInit(v);
+    const saved = { ...v, ...changed };
+    setV(saved);
+    setInit(saved);
     inv("settings");
   };
   const t = (k: string, l: string, ph?: string) => (
@@ -2507,6 +2579,81 @@ function Settings() {
       </div>
       {t("shop_bkash_payment_link", "প্রোডাক্টের bKash Payment Link", "https://")}
       {t("nagad", "নগদ নম্বর")}
+      <div className="space-y-2 rounded-xl border p-4 text-sm sm:col-span-2">
+        <p className="font-semibold">প্রোডাক্ট Payment Gateway · SSLCommerz</p>
+        <a className="mr-3 underline" target="_blank" rel="noopener noreferrer"
+          href="https://supabase.com/dashboard/project/zscgpczuneuqltbrgnck/functions/secrets">
+          Gateway সেটআপ খুলুন
+        </a>
+        <button type="button" className="rounded-lg border px-3 py-2" disabled={checkingGateway}
+          onClick={() => void checkShopGateway()}>
+          {checkingGateway ? "পরীক্ষা চলছে…" : "Gateway স্ট্যাটাস দেখুন"}
+        </button>
+        {gatewayMessage && <p role="status">{gatewayMessage}</p>}
+      </div>
+      <Actions onSave={save} onCancel={() => confirmDiscard(dirty) && setV(init)} />
+    </div>
+  );
+}
+
+function DoctorPaymentSettings() {
+  const inv = useInvalidate();
+  const [init, setInit] = useState<Row | null>(null);
+  const [v, setV] = useState<Row | null>(null);
+  const [checkingGateway, setCheckingGateway] = useState(false);
+  const [gatewayMessage, setGatewayMessage] = useState("");
+  const [saving, setSaving] = useState(false);
+  useEffect(() => {
+    void supabase.from("site_settings").select("*").eq("id", 1).single().then(({ data, error }) => {
+      if (error) return void toast.error(error.message);
+      setInit(data);
+      setV(data);
+    });
+  }, []);
+  const dirty = JSON.stringify(v) !== JSON.stringify(init);
+  useDirtyGuard(dirty);
+  if (!v) return null;
+  const set = (key: string, value: unknown) => setV({ ...v, [key]: value });
+  const paymentMode = doctorPaymentMode(v);
+  const gatewayProvider = v["doctor_gateway_provider"] === "sslcommerz" ? "sslcommerz" : "bkash";
+  const linkInput = str(v["doctor_bkash_payment_link"]).trim();
+  const paymentLink = safeDoctorPaymentLink(linkInput);
+  async function checkGateway() {
+    setCheckingGateway(true);
+    try {
+      const result = await supabase.functions.invoke("doctor-payment-start", {
+        body: { action: "ready", provider: gatewayProvider },
+      });
+      setGatewayMessage(result.error || result.data?.ready !== true
+        ? "Gateway প্রস্তুত নেই। Supabase-এ secrets ও Edge Function পরীক্ষা করুন।"
+        : "Gateway-এর সার্ভার কনফিগারেশন পাওয়া গেছে।");
+    } finally {
+      setCheckingGateway(false);
+    }
+  }
+  async function save() {
+    if ((paymentMode === "link" || linkInput) && !paymentLink)
+      return void toast.error("সঠিক HTTPS পেমেন্ট লিংক দিন");
+    const update = {
+      doctor_payment_mode: paymentMode,
+      doctor_gateway_provider: gatewayProvider,
+      doctor_bkash_payment_link: paymentLink,
+    };
+    setSaving(true);
+    try {
+      const { error } = await supabase.from("site_settings").update(update as never).eq("id", 1);
+      if (error) return void toast.error(error.message);
+      const saved = { ...v, ...update };
+      setV(saved);
+      setInit(saved);
+      inv("settings");
+      toast.success("ডাক্তারের পেমেন্ট সেটিং সেভ হয়েছে");
+    } finally {
+      setSaving(false);
+    }
+  }
+  return (
+    <div className="my-4 space-y-3">
       <section className="space-y-3 rounded-xl border p-4 sm:col-span-2">
         <h3 className="font-bold">ডাক্তারের ফি পেমেন্ট</h3>
         <fieldset className="flex flex-wrap gap-4">
@@ -2560,7 +2707,7 @@ function Settings() {
           </div>
         )}
       </section>
-      <Actions onSave={save} onCancel={() => confirmDiscard(dirty) && setV(init)} />
+      <Actions onSave={save} saving={saving} onCancel={() => confirmDiscard(dirty) && setV(init)} />
     </div>
   );
 }

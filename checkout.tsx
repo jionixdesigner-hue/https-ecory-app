@@ -1,3 +1,4 @@
+import { useQuery } from "@/lib/query";
 import { safeDoctorPaymentLink } from "@/lib/doctor-payment-link";
 import { readGuestClaim, saveGuestClaim } from "@/lib/spin";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
@@ -53,6 +54,15 @@ export const Route = createFileRoute("/checkout")({
   head: () => ({ meta: [{ title: "চেকআউট — ইকোরি" }, { name: "description", content: "ইকোরি পণ্যের অর্ডার ও পেমেন্ট সম্পন্ন করুন।" }, { property: "og:title", content: "চেকআউট — ইকোরি" }, { property: "og:description", content: "ইকোরি পণ্যের অর্ডার ও পেমেন্ট সম্পন্ন করুন।" }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
   component: Checkout,
 });
+const SHOP_BKASH_CHECKOUT_KEY = "ecory-shop-bkash-checkout";
+type ShopBkashStatus = {
+  reference: string;
+  amount: number;
+  url: string;
+  submitted: boolean;
+  order_code: string | null;
+};
+
 function Checkout() {
   const search = Route.useSearch();
   const navigate = useNavigate();
@@ -517,17 +527,82 @@ function Checkout() {
     s && "shop_bkash_payment_link" in s
       ? safeDoctorPaymentLink(s.shop_bkash_payment_link)
       : "";
-  const [completedPaymentLink, setCompletedPaymentLink] = useState("");
-  const startPayment = async (method: "bkash" | "online" | "nagad") => {
+  const [bkashKey, setBkashKey] = useState("");
+  const [trx, setTrx] = useState("");
+  useEffect(() => {
+    setBkashKey(window.localStorage.getItem(SHOP_BKASH_CHECKOUT_KEY) || "");
+  }, []);
+  const bkashStatus = useQuery({
+    queryKey: ["shop-bkash-checkout", bkashKey],
+    enabled: !!bkashKey,
+    refetchInterval: 7000,
+    queryFn: async (): Promise<ShopBkashStatus | null> => {
+      const { data, error } = await uiClient.rpc("shop_bkash_checkout_status", { p_key: bkashKey });
+      if (error) throw error;
+      return data;
+    },
+  });
+  const resetBkashScreen = () => {
+    window.localStorage.removeItem(SHOP_BKASH_CHECKOUT_KEY);
+    setBkashKey("");
+    setTrx("");
+  };
+  const startBkash = async () => {
     if (lock.current || !validate()) return;
-    const directLink = method === "bkash" ? shopBkashLink : "";
-    if (!directLink && !/^\S+@\S+\.\S+$/.test(f.email)) {
+    if (!shopBkashLink) {
+      toast.error(bn ? "শপের bKash পেমেন্ট লিংক এখনও সেট করা হয়নি।" : "The shop bKash payment link is unavailable.");
+      return;
+    }
+    lock.current = true;
+    setBusy(true);
+    try {
+      const key = crypto.randomUUID();
+      const { data, error } = await uiClient.rpc("start_shop_bkash_checkout", {
+        p_key: key,
+        p_checkout: {
+          name: f.name.trim(), phone: f.phone, address: fullAddress, area, note: f.note.trim(),
+          items: lines.map((l) => ({ id: l.id, qty: l.qty, variantId: l.variant?.id })),
+          offer: search.offer || null, qty: lines[0]?.qty ?? 1,
+          promo: spinApplied?.code || promoApplied?.code || null,
+          discount: spinApplied?.discount ?? promoApplied?.discount ?? null,
+          award: spinApplied?.id ?? null, token: spinApplied?.token ?? null,
+        },
+      });
+      if (error || !data) throw new Error(error?.message || "Could not prepare payment");
+      window.localStorage.setItem(SHOP_BKASH_CHECKOUT_KEY, key);
+      setBkashKey(key);
+      void persistAddress();
+    } catch (error) {
+      toast.error((error as Error).message);
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  };
+  const submitBkashTrx = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (lock.current || !bkashKey) return;
+    lock.current = true;
+    setBusy(true);
+    try {
+      const { error } = await uiClient.rpc("submit_shop_bkash_trx", {
+        p_key: bkashKey, p_trx: trx,
+      });
+      if (error) throw error;
+      await bkashStatus.refetch();
+      setTrx("");
+    } catch (error) {
+      toast.error((error as Error).message);
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  };
+  const startPayment = async (method: "online" | "nagad") => {
+    if (lock.current || !validate()) return;
+    if (!/^\S+@\S+\.\S+$/.test(f.email)) {
       setEditing(true);
-      toast.info(
-        bn
-          ? "অনলাইন পেমেন্টের রসিদের জন্য Email দিন"
-          : "Enter your email for the payment receipt",
-      );
+      toast.info(bn ? "অনলাইন পেমেন্টের রসিদের জন্য Email দিন" : "Enter your email for the payment receipt");
       return;
     }
     lock.current = true;
@@ -539,7 +614,7 @@ function Checkout() {
       "width=460,height=720",
     );
     try {
-      if (!directLink) {
+      {
         const { data: ready, error: readyError } =
           await supabase.functions.invoke("payment-start", {
             body: { action: "ready" },
@@ -573,16 +648,6 @@ function Checkout() {
       setPendingCode(code);
       paymentFingerprint.current = fingerprint;
       await persistAddress();
-      if (directLink) {
-        if (!direct) clear();
-        setCompletedPaymentLink(directLink);
-        setDone(code);
-        if (popup) {
-          popup.opener = null;
-          popup.location.href = directLink;
-        } else window.location.assign(directLink);
-        return;
-      }
       const { data, error } = await supabase.functions.invoke("payment-start", {
         body: { code, phone: f.phone, email: f.email, method },
       });
@@ -625,6 +690,10 @@ function Checkout() {
       );
       return;
     }
+    if (pay === "bkash") {
+      await startBkash();
+      return;
+    }
     if (pay !== "cod") {
       await startPayment(pay);
       return;
@@ -644,6 +713,55 @@ function Checkout() {
       setBusy(false);
     }
   };
+  if (bkashKey) {
+    const request = bkashStatus.data;
+    const url = safeDoctorPaymentLink(request?.url);
+    return (
+      <Shell title={bn ? "bKash পেমেন্ট" : "bKash payment"} hideNavigation>
+        <section className="ecory-section mt-4 space-y-3">
+          {bkashStatus.isLoading && <p>{bn ? "পেমেন্ট লোড হচ্ছে…" : "Loading payment…"}</p>}
+          {bkashStatus.isError && (
+            <button type="button" className="underline" onClick={() => void bkashStatus.refetch()}>
+              {bn ? "পেমেন্টের তথ্য আবার দেখুন" : "Retry loading payment"}
+            </button>
+          )}
+          {request === null && <button type="button" onClick={resetBkashScreen}>{bn ? "চেকআউটে ফিরুন" : "Return to checkout"}</button>}
+          {request?.order_code ? (
+            <>
+              <h2 className="ecory-section-title">{bn ? "পেমেন্ট যাচাই হয়েছে, অর্ডার সম্পন্ন" : "Payment verified and order placed"}</h2>
+              <p>{request.order_code}</p>
+              <Link to="/track" search={{ code: request.order_code }} onClick={resetBkashScreen} className="underline">
+                {t("track")}
+              </Link>
+            </>
+          ) : request && (
+            <>
+              <h2 className="ecory-section-title">{bn ? "পরিশোধযোগ্য" : "Amount to pay"} · {BDT(request.amount)}</h2>
+              <p className="break-all text-sm">{bn ? "পেমেন্ট রেফারেন্স" : "Payment reference"} · {request.reference}</p>
+              {request.submitted ? (
+                <p role="status">{bn ? "TrxID জমা হয়েছে। যাচাই হলে অর্ডার নম্বর এখানে দেখা যাবে।" : "TrxID submitted. Your order number will appear once verified."}</p>
+              ) : (
+                <>
+                  <p className="text-sm">{bn ? "bKash-এ এই পরিমাণ টাকা দিন এবং Payment Reference-এ উপরের রেফারেন্সটি লিখুন। এরপর এখানে ফিরে TrxID জমা দিন।" : "Pay this amount on bKash and enter the reference above. Then return here and submit your TrxID."}</p>
+                  {url && <a className="inline-flex rounded-full bg-primary px-5 py-3 font-semibold" href={url} target="_blank" rel="noopener noreferrer">{bn ? "bKash পেমেন্ট খুলুন" : "Open bKash payment"}</a>}
+                </>
+              )}
+              <form onSubmit={submitBkashTrx} className="space-y-2">
+                <label className="block text-sm">
+                  bKash TrxID
+                  <input className="ecory-field mt-1 w-full rounded-lg border p-3" required minLength={8} maxLength={30}
+                    autoComplete="off" autoCapitalize="characters" value={trx} onChange={(event) => setTrx(event.target.value)} />
+                </label>
+                <button type="submit" disabled={busy} className="rounded-full border px-4 py-2">
+                  {request.submitted ? (bn ? "TrxID সংশোধন করুন" : "Update TrxID") : (bn ? "TrxID জমা দিন" : "Submit TrxID")}
+                </button>
+              </form>
+            </>
+          )}
+        </section>
+      </Shell>
+    );
+  }
   if (done)
     return (
       <Shell title={t("checkout")} hideNavigation>
@@ -653,23 +771,6 @@ function Checkout() {
           </EditableIcon>
           <h2 className="mt-4 text-xl font-semibold">{t("orderDone")}</h2>
           <p className="mt-3 font-semibold">{done}</p>
-          {completedPaymentLink && (
-            <div className="mt-3 space-y-2">
-              <p>
-                {bn
-                  ? "অর্ডার সেভ হয়েছে। পেমেন্ট যাচাইয়ের জন্য TrxID সংরক্ষণ করুন।"
-                  : "Order saved. Keep your TrxID for payment verification."}
-              </p>
-              <a
-                href={completedPaymentLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block underline"
-              >
-                {bn ? "bKash পেমেন্ট লিংক" : "bKash payment link"}
-              </a>
-            </div>
-          )}
           <Link
             to="/track"
             search={{ code: done }}
@@ -1126,7 +1227,7 @@ function Checkout() {
                   disabled={busy || promoBusy}
                   onClick={() => {
                     setPay(m.key);
-                    if (m.key !== "cod" && !(m.key === "bkash" && shopBkashLink))
+                    if (m.key !== "cod" && m.key !== "bkash")
                       void startPayment(m.key);
                   }}
                   className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left ${pay === m.key ? "border-primary bg-primary-soft" : "border-border/60 bg-white"}`}
