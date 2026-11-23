@@ -2206,6 +2206,92 @@ const STATUS_BN: Record<string, string> = {
   cancelled: "বাতিল",
 };
 const PAY: Record<string, string> = { cod: "COD", bkash: "বিকাশ", nagad: "নগদ", online: "অনলাইন" };
+type ShopBkashReview = {
+  id: string;
+  amount: number;
+  trx_id: string | null;
+  order_code: string | null;
+  created_at: string;
+  customer: string;
+  phone: string;
+};
+
+const SHOP_PAYMENT_STATES = {
+  started: "পেমেন্ট ধাপ শুরু · TrxID নেই",
+  submitted: "TrxID জমা · যাচাই বাকি",
+  paid: "Paid · পেমেন্ট যাচাই হয়েছে",
+} as const;
+
+function ShopBkashReviews({ onApproved }: { onApproved: () => void }) {
+  const [state, setState] = useState<keyof typeof SHOP_PAYMENT_STATES>("submitted");
+  const [page, setPage] = useState(0);
+  const [busy, setBusy] = useState("");
+  const pending = useQuery({
+    queryKey: ["shop-bkash-verification", state, page],
+    refetchInterval: 15000,
+    queryFn: async (): Promise<ShopBkashReview[]> => {
+      const { data, error } = await uiClient.rpc("list_shop_bkash_payment_progress", { p_state: state, p_offset: page * 20 });
+      if (error) throw error;
+      return data || [];
+    },
+  });
+  async function approve(payment: ShopBkashReview) {
+    if (!payment.trx_id || busy || !window.confirm(
+      `bKash Merchant-এ ${payment.trx_id} এবং ${BDT(payment.amount)} মিলেছে? অনুমোদন দিলে অর্ডার তৈরি হবে।`,
+    )) return;
+    setBusy(payment.id);
+    try {
+      const { data, error } = await uiClient.rpc("approve_shop_bkash_checkout", { p_id: payment.id, p_trx: payment.trx_id });
+      if (error) throw error;
+      toast.success(`পেমেন্ট যাচাই হয়েছে। অর্ডার ${data}`);
+      await pending.refetch();
+      onApproved();
+    } catch (error) {
+      toast.error((error as { message?: string }).message || "অনুমোদন হয়নি");
+    } finally {
+      setBusy("");
+    }
+  }
+  const rows = pending.data ?? [];
+  return (
+    <section className="space-y-3 rounded-xl border p-4">
+      <h3 className="font-semibold">bKash পেমেন্টের অবস্থা</h3>
+      <select aria-label="bKash পেমেন্টের অবস্থা" value={state} className={input}
+        onChange={(e) => { setState(e.target.value as keyof typeof SHOP_PAYMENT_STATES); setPage(0); }}>
+        {Object.entries(SHOP_PAYMENT_STATES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+      </select>
+      {pending.isLoading && <p>লোড হচ্ছে…</p>}
+      {pending.isError && (
+        <button type="button" className="underline" onClick={() => void pending.refetch()}>
+          পেমেন্ট তালিকা আবার দেখুন
+        </button>
+      )}
+      {pending.isSuccess && rows.length === 0 && <p>এই অবস্থায় কোনো পেমেন্ট নেই।</p>}
+      {rows.slice(0, 20).map((payment) => (
+        <div key={payment.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3">
+          <div className="space-y-1 text-sm">
+            <p className="font-semibold">{payment.customer} · {payment.phone}</p>
+            <p>{state === "paid" ? "পরিশোধিত" : "পরিশোধযোগ্য"} · {BDT(payment.amount)}</p>
+            <p>{SHOP_PAYMENT_STATES[state]}{payment.trx_id ? ` · TrxID ${payment.trx_id}` : ""}</p>
+            {payment.order_code && <p>অর্ডার · {payment.order_code}</p>}
+            <p className="text-muted-foreground">{new Date(payment.created_at).toLocaleString("bn-BD")}</p>
+            <p className="break-all">রেফারেন্স · {payment.id}</p>
+          </div>
+          {state === "submitted" && payment.trx_id && <button type="button" disabled={!!busy} onClick={() => void approve(payment)} className="rounded-lg bg-primary px-4 py-2 text-primary-foreground">
+            {busy === payment.id ? "যাচাই হচ্ছে…" : "যাচাই করে অর্ডার তৈরি করুন"}
+          </button>}
+        </div>
+      ))}
+      {(page > 0 || rows.length > 20) && (
+        <div className="flex gap-2">
+          <button type="button" disabled={page === 0 || pending.isFetching} onClick={() => setPage(page - 1)} className="rounded-lg border px-3 py-2">আগের পাতা</button>
+          <button type="button" disabled={rows.length <= 20 || pending.isFetching} onClick={() => setPage(page + 1)} className="rounded-lg border px-3 py-2">পরের পাতা</button>
+        </div>
+      )}
+    </section>
+  );
+}
+
 function Orders() {
   const [f, setF] = useState("all");
   const [page, setPage] = useState(0);
@@ -2235,6 +2321,7 @@ function Orders() {
   return (
     <div className="space-y-3">
       <AdminBusinessDashboard overview />
+      <ShopBkashReviews onApproved={() => void refetch()} />
       <p className="text-xs text-muted-foreground">
         এখানে শুধু অ্যাপ থেকে নিশ্চিত হওয়া অর্ডার। WhatsApp জিজ্ঞাসা এখানে আসে না। অর্ডারের দাম ও
         আইটেম পরিবর্তনযোগ্য নয়।
@@ -2304,6 +2391,8 @@ function OrderCard({
     area: string;
     items: unknown;
     payment_method: string;
+    payment_status?: string;
+    paid_amount?: number | null;
     trx_id: string | null;
     subtotal: number;
     delivery_fee: number;
@@ -2349,6 +2438,10 @@ function OrderCard({
         {PAY[o.payment_method] ?? o.payment_method}
         {o.trx_id ? ` · TrxID: ${o.trx_id}` : ""} · সাবটোটাল {BDT(o.subtotal)} + ডেলিভারি{" "}
         {BDT(o.delivery_fee)} = {BDT(o.total)}
+      </p>
+      <p className="mt-1 text-xs font-semibold">
+        {o.payment_status === "paid" ? `Paid · ${BDT(o.paid_amount ?? o.total)}`
+          : o.payment_method === "cod" ? "ক্যাশ অন ডেলিভারি" : "পেমেন্ট যাচাই হয়নি"}
       </p>
       {o.note && <p className="text-muted-foreground">নোট: {o.note}</p>}
       <div className="mt-2 flex gap-2">

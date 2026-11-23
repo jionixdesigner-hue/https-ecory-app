@@ -33,6 +33,58 @@ type Booking = {
   fee: number | null;
   created_at: string;
 };
+function bookingPaymentLabel(booking: Booking) {
+  if (booking.payment_status === "paid") return "Paid · পেমেন্ট যাচাই হয়েছে";
+  if (booking.bkash_link_booking && booking.payment_status === "unpaid")
+    return booking.bkash_submitted_trx ? "TrxID জমা · যাচাই বাকি" : "পেমেন্ট ধাপ শুরু · TrxID নেই";
+  return bookingStatus(booking.payment_status, true);
+}
+
+type DoctorPaymentAttempt = {
+  id: string;
+  doctor_id: string;
+  amount: number;
+  patient_name: string;
+  phone: string;
+  method: string;
+  created_at: string;
+};
+
+function DoctorGatewayPayments({ doctorNames }: { doctorNames: Record<string, string> }) {
+  const [page, setPage] = useState(0);
+  const pending = useQuery({
+    queryKey: ["doctor-gateway-payment-progress", page],
+    refetchInterval: 15000,
+    queryFn: async (): Promise<DoctorPaymentAttempt[]> => {
+      const { data, error } = await uiClient.rpc("list_doctor_gateway_payment_progress", { p_offset: page * 20 });
+      if (error) throw error;
+      return data || [];
+    },
+  });
+  const rows = pending.data ?? [];
+  return (
+    <details className="rounded-xl border bg-white p-3">
+      <summary className="cursor-pointer font-semibold">ডাক্তার Gateway · পেমেন্ট যাচাই হয়নি</summary>
+      {pending.isLoading && <p className="mt-2">লোড হচ্ছে…</p>}
+      {pending.isError && <button type="button" className="mt-2 underline" onClick={() => void pending.refetch()}>আবার চেষ্টা করুন</button>}
+      {pending.isSuccess && !rows.length && <p className="mt-2 text-sm">এই অবস্থায় কোনো পেমেন্ট নেই।</p>}
+      <div className="mt-2 space-y-2">
+        {rows.slice(0, 20).map((row) => (
+          <div key={row.id} className="rounded-lg border p-3 text-sm">
+            <p className="font-semibold">{row.patient_name} · {row.phone}</p>
+            <p>{doctorNames[row.doctor_id] || row.doctor_id} · {row.method === "bkash" ? "bKash" : row.method}</p>
+            <p>পরিশোধযোগ্য · {BDT(row.amount)} · {new Date(row.created_at).toLocaleString("bn-BD")}</p>
+          </div>
+        ))}
+      </div>
+      {(page > 0 || rows.length > 20) && <div className="mt-2 flex gap-3 text-sm">
+        <button type="button" disabled={!page || pending.isFetching} onClick={() => setPage(page - 1)}>আগের পাতা</button>
+        <button type="button" disabled={rows.length <= 20 || pending.isFetching} onClick={() => setPage(page + 1)}>পরের পাতা</button>
+      </div>}
+    </details>
+  );
+}
+
 export function AdminDoctorBookings() {
   const qc = useQueryClient();
   const [page, setPage] = useState(0);
@@ -182,6 +234,7 @@ export function AdminDoctorBookings() {
           পরের পাতা
         </button>
       </div>
+      <DoctorGatewayPayments doctorNames={Object.fromEntries(doctors.map((doctor) => [doctor.id, doctor.name]))} />
       {data.map((b) => (
         <details key={b.id} className="rounded-xl border bg-white text-sm">
           <summary className="cursor-pointer p-3">
@@ -194,7 +247,7 @@ export function AdminDoctorBookings() {
               {doctors.find((d) => d.id === b.doctor_id)?.name} ·{" "}
               {b.consultation_mode === "phone" ? "ফোনে" : "সরাসরি"} ·{" "}
               {b.fee === 0 ? "বিনামূল্যে" : BDT(b.fee || 0)} ·{" "}
-              {bookingStatus(b.payment_status, true)}
+              {bookingPaymentLabel(b)}
             </p>
             <p className="mt-1 text-xs">
               Serial: {b.serial_number || "—"} ·{" "}
@@ -299,7 +352,7 @@ export function AdminDoctorBookings() {
               />
             </label>
             <p className="text-xs">
-              Payment: {bookingStatus(b.payment_status, true)}
+              Payment: {bookingPaymentLabel(b)}
             </p>
             <button
               disabled={!!busy}
