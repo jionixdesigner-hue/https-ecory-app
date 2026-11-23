@@ -2516,3 +2516,52 @@ body[data-ecory-admin] [role="dialog"] {
     grid-template-columns: 1fr;
   }
 }
+
+/* Keep the workspace heading and navigation in view while the panel scrolls. */
+.ecory-admin .admin-frame {
+  height: calc(100dvh - 40px);
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+}
+.ecory-admin .admin-sidebar {
+  position: relative;
+  top: auto;
+  min-height: 0;
+  max-height: 100%;
+}
+.ecory-admin .admin-workspace {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.ecory-admin .admin-header {
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+  margin-bottom: 0;
+  background: #fff;
+  border-bottom-color: #cbd8c8;
+}
+.admin-workspace-scroll {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding-top: 16px;
+}
+@media (max-width: 960px) {
+  .ecory-admin .admin-frame { height: calc(100dvh - 20px); }
+}
+@media (max-width: 700px) {
+  .ecory-admin .admin-frame {
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - 16px);
+  }
+  .ecory-admin .admin-sidebar { flex-shrink: 0; }
+  .ecory-admin .admin-sidebar.is-open .admin-nav {
+    max-height: 30dvh;
+    overflow-y: auto;
+  }
+  .ecory-admin .admin-workspace { flex: 1; }
+}

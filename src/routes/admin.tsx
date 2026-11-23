@@ -518,84 +518,86 @@ function Panel({ email }: { email: string }) {
               </Link>
             </div>
           </header>
-          <div className="admin-workspace-notice">
-            <DataConnectionNotice admin />
-          </div>
-          <AdminUiNames showControls={tab === "branding"} />
-          {tab !== "dash" && (
-            <button
-              type="button"
-              className="admin-back-link"
-              onClick={() => {
-                if (!handleAppBack()) setTab("dash");
-              }}
-              aria-label="অ্যাডমিনে ফিরে যান"
+          <div key={tab} className="admin-workspace-scroll">
+            <div className="admin-workspace-notice">
+              <DataConnectionNotice admin />
+            </div>
+            <AdminUiNames showControls={tab === "branding"} />
+            {tab !== "dash" && (
+              <button
+                type="button"
+                className="admin-back-link"
+                onClick={() => {
+                  if (!handleAppBack()) setTab("dash");
+                }}
+                aria-label="অ্যাডমিনে ফিরে যান"
+              >
+                <ChevronLeft size={16} />
+                ফিরে যান
+              </button>
+            )}
+            <main
+              className="admin-content"
+              data-admin-scope={tab}
+              aria-label={activeLabel}
+              onClickCapture={rememberAdminEditor}
             >
-              <ChevronLeft size={16} />
-              ফিরে যান
-            </button>
-          )}
-          <main
-            className="admin-content"
-            data-admin-scope={tab}
-            aria-label={activeLabel}
-            onClickCapture={rememberAdminEditor}
-          >
-            <div className="admin-section-heading sr-only">
-              <h2>{activeLabel}</h2>
-            </div>
-            <div key={tab} className="admin-section-body admin-section-enter">
-              {tab === "dash" && <Dashboard go={setTab} />}
-              {tab === "order_summary" && <AdminBusinessDashboard />}
-              {tab === "spin_portal" && <AdminEntryOffer />}
-              {tab === "spin_participants" && <AdminSpinParticipants />}
-              {tab === "products" && <Products />}
-              {tab === "categories" && <Categories />}
-              {tab === "banners" && <Banners />}
-              {tab === "orders" && <Orders />}
-              {tab === "customers" && <AdminCustomers />}
-              {tab === "notifications" && <AdminNotifications />}
-              {tab === "settings" && (
-                <>
-                  <AdminCustomerSms />
-                  <Settings />
-                </>
-              )}
-              {tab === "promos" && <AdminPromoCodes />}
-              {tab === "branding" && (
-                <div className="space-y-8">
-                  <AdminBranding />
-                  <AdminPresentation />
-                </div>
-              )}
-              {tab === "navigation" && <AdminAppMenus key="navigation" section="nav_items" />}
-              {tab === "profile_menu" && (
-                <AdminAppMenus key="profile_menu" section="profile_items" />
-              )}
-              {tab === "history" && <History />}
-              {(
-                ["offers", "posts", "reviews", "certifications", "doctors", "outlets"] as const
-              ).map(
-                (t) =>
-                  tab === t && (
-                    <div key={t}>
-                      {t === "offers" && (
-                        <>
-                          <OfferLinkEditor />
-                        </>
-                      )}
-                      <Crud table={t} />
-                      {t === "doctors" && (
-                        <>
-                          <DoctorPaymentSettings />
-                          <AdminDoctorBookings />
-                        </>
-                      )}
-                    </div>
-                  ),
-              )}
-            </div>
-          </main>
+              <div className="admin-section-heading sr-only">
+                <h2>{activeLabel}</h2>
+              </div>
+              <div key={tab} className="admin-section-body admin-section-enter">
+                {tab === "dash" && <Dashboard go={setTab} />}
+                {tab === "order_summary" && <AdminBusinessDashboard />}
+                {tab === "spin_portal" && <AdminEntryOffer />}
+                {tab === "spin_participants" && <AdminSpinParticipants />}
+                {tab === "products" && <Products />}
+                {tab === "categories" && <Categories />}
+                {tab === "banners" && <Banners />}
+                {tab === "orders" && <Orders />}
+                {tab === "customers" && <AdminCustomers />}
+                {tab === "notifications" && <AdminNotifications />}
+                {tab === "settings" && (
+                  <>
+                    <AdminCustomerSms />
+                    <Settings />
+                  </>
+                )}
+                {tab === "promos" && <AdminPromoCodes />}
+                {tab === "branding" && (
+                  <div className="space-y-8">
+                    <AdminBranding />
+                    <AdminPresentation />
+                  </div>
+                )}
+                {tab === "navigation" && <AdminAppMenus key="navigation" section="nav_items" />}
+                {tab === "profile_menu" && (
+                  <AdminAppMenus key="profile_menu" section="profile_items" />
+                )}
+                {tab === "history" && <History />}
+                {(
+                  ["offers", "posts", "reviews", "certifications", "doctors", "outlets"] as const
+                ).map(
+                  (t) =>
+                    tab === t && (
+                      <div key={t}>
+                        {t === "offers" && (
+                          <>
+                            <OfferLinkEditor />
+                          </>
+                        )}
+                        <Crud table={t} />
+                        {t === "doctors" && (
+                          <>
+                            <DoctorPaymentSettings />
+                            <AdminDoctorBookings />
+                          </>
+                        )}
+                      </div>
+                    ),
+                )}
+              </div>
+            </main>
+          </div>
         </div>
       </div>
     </div>
