@@ -1,7 +1,7 @@
 import { useQuery } from "@/lib/query";
 import { safeDoctorPaymentLink } from "@/lib/doctor-payment-link";
 import { readGuestClaim, saveGuestClaim } from "@/lib/spin";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import {
   CheckCircle2,
@@ -57,7 +57,7 @@ export const Route = createFileRoute("/checkout")({
   head: () => ({ meta: [{ title: "চেকআউট — ইকোরি" }, { name: "description", content: "ইকোরি পণ্যের অর্ডার ও পেমেন্ট সম্পন্ন করুন।" }, { property: "og:title", content: "চেকআউট — ইকোরি" }, { property: "og:description", content: "ইকোরি পণ্যের অর্ডার ও পেমেন্ট সম্পন্ন করুন।" }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
   component: Checkout,
 });
-const SHOP_BKASH_CHECKOUT_KEY = "ecory-shop-bkash-checkout";
+const SHOP_BKASH_HISTORY_KEY = "ecoryShopBkashCheckout";
 type ShopBkashStatus = {
   reference: string;
   amount: number;
@@ -67,8 +67,14 @@ type ShopBkashStatus = {
 };
 
 function Checkout() {
+  const entry = useRouterState({
+    select: (state) => state.location.state.__TSR_key ?? state.location.href,
+  });
+  return <CheckoutForm key={entry} />;
+}
+
+function CheckoutForm() {
   const search = Route.useSearch();
-  const navigate = useNavigate();
   const { lang, t, cart, clear, setQty, setVariant } = useStore();
   const bn = lang === "bn";
   const [promoOpen, setPromoOpen] = useState(false);
@@ -533,7 +539,8 @@ function Checkout() {
   const [bkashKey, setBkashKey] = useState("");
   const [trx, setTrx] = useState("");
   useEffect(() => {
-    setBkashKey(window.localStorage.getItem(SHOP_BKASH_CHECKOUT_KEY) || "");
+    const savedKey = window.history.state?.[SHOP_BKASH_HISTORY_KEY];
+    if (typeof savedKey === "string") setBkashKey(savedKey);
   }, []);
   const bkashStatus = useQuery({
     queryKey: ["shop-bkash-checkout", bkashKey],
@@ -546,7 +553,9 @@ function Checkout() {
     },
   });
   const resetBkashScreen = () => {
-    window.localStorage.removeItem(SHOP_BKASH_CHECKOUT_KEY);
+    const state = { ...window.history.state };
+    delete state[SHOP_BKASH_HISTORY_KEY];
+    window.history.replaceState(state, "");
     setBkashKey("");
     setTrx("");
   };
@@ -559,6 +568,7 @@ function Checkout() {
     lock.current = true;
     setBusy(true);
     try {
+      const checkoutEntry = window.history.state?.__TSR_key;
       const key = crypto.randomUUID();
       const { data, error } = await uiClient.rpc("start_shop_bkash_checkout", {
         p_key: key,
@@ -572,7 +582,8 @@ function Checkout() {
         },
       });
       if (error || !data) throw new Error(error?.message || "Could not prepare payment");
-      window.localStorage.setItem(SHOP_BKASH_CHECKOUT_KEY, key);
+      if (window.history.state?.__TSR_key !== checkoutEntry) return;
+      window.history.replaceState({ ...window.history.state, [SHOP_BKASH_HISTORY_KEY]: key }, "");
       setBkashKey(key);
       void persistAddress();
     } catch (error) {
