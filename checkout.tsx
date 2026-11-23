@@ -5,6 +5,9 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import {
   CheckCircle2,
+  ArrowUpRight,
+  Copy,
+  Clock3,
   CreditCard,
   MapPin,
   Banknote,
@@ -713,74 +716,149 @@ function Checkout() {
       setBusy(false);
     }
   };
-  if (bkashKey) {
-    const request = bkashStatus.data;
-    const url = safeDoctorPaymentLink(request?.url);
+  const verifiedOrder = bkashKey ? bkashStatus.data?.order_code : undefined;
+  const orderCode = verifiedOrder || done;
+  if (orderCode) {
     return (
-      <Shell title={bn ? "bKash পেমেন্ট" : "bKash payment"} hideNavigation>
-        <section className="ecory-section mt-4 space-y-3">
-          {bkashStatus.isLoading && <p>{bn ? "পেমেন্ট লোড হচ্ছে…" : "Loading payment…"}</p>}
-          {bkashStatus.isError && (
-            <button type="button" className="underline" onClick={() => void bkashStatus.refetch()}>
-              {bn ? "পেমেন্টের তথ্য আবার দেখুন" : "Retry loading payment"}
-            </button>
-          )}
-          {request === null && <button type="button" onClick={resetBkashScreen}>{bn ? "চেকআউটে ফিরুন" : "Return to checkout"}</button>}
-          {request?.order_code ? (
-            <>
-              <h2 className="ecory-section-title">{bn ? "পেমেন্ট যাচাই হয়েছে, অর্ডার সম্পন্ন" : "Payment verified and order placed"}</h2>
-              <p>{request.order_code}</p>
-              <Link to="/track" search={{ code: request.order_code }} onClick={resetBkashScreen} className="underline">
-                {t("track")}
+      <Shell title={bn ? "অর্ডার সম্পন্ন" : "Order complete"} hideNavigation>
+        <div className="mx-auto w-full max-w-md px-3 py-7 sm:py-10">
+          <section className="overflow-hidden rounded-[28px] border border-primary/15 bg-card text-center shadow-pill">
+            <div className="bg-primary-soft px-6 pb-7 pt-8">
+              <div className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-full bg-white text-primary shadow-sm ring-4 ring-primary/10">
+                <EditableIcon name="icon_check_circle2">
+                  <CheckCircle2 size={32} />
+                </EditableIcon>
+              </div>
+              <h2 className="text-2xl font-bold tracking-tight">
+                {bn ? "অর্ডারের জন্য ধন্যবাদ!" : "Thank you for your order!"}
+              </h2>
+              <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-muted-foreground">
+                {verifiedOrder
+                  ? (bn ? "আপনার bKash পেমেন্ট যাচাই হয়েছে এবং অর্ডারটি গ্রহণ করা হয়েছে।" : "Your bKash payment was verified and your order has been placed.")
+                  : (bn ? "আপনার অর্ডারটি গ্রহণ করা হয়েছে। নিচে অর্ডারের আপডেট দেখতে পারবেন।" : "Your order has been received. You can track its progress below.")}
+              </p>
+            </div>
+            <div className="space-y-4 p-5">
+              <div className="rounded-2xl border bg-background px-4 py-3">
+                <p className="text-xs font-medium text-muted-foreground">{bn ? "অর্ডার নম্বর" : "Order number"}</p>
+                <p className="mt-1 break-all text-lg font-bold tracking-wide">{orderCode}</p>
+              </div>
+              <Link to="/track" search={{ code: orderCode }} onClick={verifiedOrder ? resetBkashScreen : undefined}
+                className="ecory-primary-action flex w-full items-center justify-center rounded-full bg-primary px-5 py-3 font-semibold text-primary-foreground">
+                {bn ? "অর্ডার ট্র্যাক করুন" : "Track order"}
               </Link>
-            </>
-          ) : request && (
-            <>
-              <h2 className="ecory-section-title">{bn ? "পরিশোধযোগ্য" : "Amount to pay"} · {BDT(request.amount)}</h2>
-              <p className="break-all text-sm">{bn ? "পেমেন্ট রেফারেন্স" : "Payment reference"} · {request.reference}</p>
-              {request.submitted ? (
-                <p role="status">{bn ? "TrxID জমা হয়েছে। যাচাই হলে অর্ডার নম্বর এখানে দেখা যাবে।" : "TrxID submitted. Your order number will appear once verified."}</p>
-              ) : (
-                <>
-                  <p className="text-sm">{bn ? "bKash-এ এই পরিমাণ টাকা দিন এবং Payment Reference-এ উপরের রেফারেন্সটি লিখুন। এরপর এখানে ফিরে TrxID জমা দিন।" : "Pay this amount on bKash and enter the reference above. Then return here and submit your TrxID."}</p>
-                  {url && <a className="inline-flex rounded-full bg-primary px-5 py-3 font-semibold" href={url} target="_blank" rel="noopener noreferrer">{bn ? "bKash পেমেন্ট খুলুন" : "Open bKash payment"}</a>}
-                </>
-              )}
-              <form onSubmit={submitBkashTrx} className="space-y-2">
-                <label className="block text-sm">
-                  bKash TrxID
-                  <input className="ecory-field mt-1 w-full rounded-lg border p-3" required minLength={8} maxLength={30}
-                    autoComplete="off" autoCapitalize="characters" value={trx} onChange={(event) => setTrx(event.target.value)} />
-                </label>
-                <button type="submit" disabled={busy} className="rounded-full border px-4 py-2">
-                  {request.submitted ? (bn ? "TrxID সংশোধন করুন" : "Update TrxID") : (bn ? "TrxID জমা দিন" : "Submit TrxID")}
-                </button>
-              </form>
-            </>
-          )}
-        </section>
+              <Link to="/" onClick={verifiedOrder ? resetBkashScreen : undefined} className="inline-block rounded-full px-4 py-2 text-sm font-medium text-muted-foreground underline-offset-4 hover:underline">
+                {bn ? "কেনাকাটা চালিয়ে যান" : "Continue shopping"}
+              </Link>
+            </div>
+          </section>
+        </div>
       </Shell>
     );
   }
-  if (done)
+  if (bkashKey) {
+    const request = bkashStatus.data;
+    const url = safeDoctorPaymentLink(request?.url);
+    async function copyReference(reference: string) {
+      try {
+        await navigator.clipboard.writeText(reference);
+        toast.success(bn ? "পেমেন্ট রেফারেন্স কপি হয়েছে" : "Payment reference copied");
+      } catch {
+        toast.info(bn ? "রেফারেন্সটি সিলেক্ট করে কপি করুন" : "Select the reference to copy it");
+      }
+    }
     return (
-      <Shell title={t("checkout")} hideNavigation>
-        <section className="ecory-section mt-8 text-center">
-          <EditableIcon name="icon_check_circle2">
-            <CheckCircle2 className="mx-auto h-14 w-14 text-primary" />
-          </EditableIcon>
-          <h2 className="mt-4 text-xl font-semibold">{t("orderDone")}</h2>
-          <p className="mt-3 font-semibold">{done}</p>
-          <Link
-            to="/track"
-            search={{ code: done }}
-            className="mt-5 inline-flex rounded-full bg-primary px-6 py-3 font-semibold"
-          >
-            {t("track")}
-          </Link>
-        </section>
+      <Shell title={bn ? "bKash পেমেন্ট" : "bKash payment"} hideNavigation>
+        <div className="mx-auto w-full max-w-md px-3 pb-8 pt-5">
+          <section className="overflow-hidden rounded-3xl border border-[#eedfe5] bg-white text-[#251920] shadow-[0_14px_38px_-24px_#68153666]">
+            <header className="bg-linear-to-br from-[#fff1f6] via-white to-[#f8f6f9] px-5 pb-5 pt-6 sm:px-6">
+              <h2 className="text-xl font-bold tracking-tight">{bn ? "bKash পেমেন্ট" : "bKash payment"}</h2>
+              {request && (
+                <div className="mt-4 rounded-2xl bg-[#36172a] px-5 pb-4 pt-4 text-white">
+                  <p className="text-sm font-medium text-[#f4ccdf]">{bn ? "মোট পরিশোধযোগ্য" : "Total to pay"}</p>
+                  <p className="mt-1 text-4xl font-bold leading-tight tabular-nums">{BDT(request.amount)}</p>
+                </div>
+              )}
+            </header>
+            <div className="space-y-5 px-5 pb-6 pt-4 sm:px-6">
+              {bkashStatus.isLoading && <p role="status">{bn ? "পেমেন্ট লোড হচ্ছে…" : "Loading payment…"}</p>}
+              {bkashStatus.isError && (
+                <button type="button" className="underline" onClick={() => void bkashStatus.refetch()}>
+                  {bn ? "পেমেন্টের তথ্য আবার দেখুন" : "Retry loading payment"}
+                </button>
+              )}
+              {request === null && (
+                <button type="button" className="underline" onClick={resetBkashScreen}>
+                  {bn ? "চেকআউটে ফিরুন" : "Return to checkout"}
+                </button>
+              )}
+              {request && (
+                <>
+                  <div className="flex min-w-0 items-center gap-3 rounded-2xl border border-[#eedfe5] bg-[#fdf9fb] p-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-semibold text-[#694555]">{bn ? "পেমেন্ট রেফারেন্স" : "Payment reference"}</p>
+                      <p className="mt-1 select-all break-all font-mono text-xs leading-relaxed">{request.reference}</p>
+                    </div>
+                    <button type="button" onClick={() => void copyReference(request.reference)}
+                      aria-label={bn ? "পেমেন্ট রেফারেন্স কপি করুন" : "Copy payment reference"}
+                      className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-[#eedfe5] bg-white px-3 text-xs font-semibold text-[#8c174b] hover:bg-[#fff0f6]">
+                      <Copy size={15} aria-hidden="true" /> {bn ? "কপি" : "Copy"}
+                    </button>
+                  </div>
+                  {request.submitted ? (
+                    <div role="status" className="flex gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-sm text-amber-950">
+                      <Clock3 size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
+                      <div>
+                        <p className="font-bold">{bn ? "পেমেন্ট যাচাই চলছে" : "Payment under review"}</p>
+                        <p className="mt-1 leading-relaxed">{bn ? "TrxID পেয়েছি। পেমেন্ট মিললে এখানেই অর্ডার নম্বর দেখবেন।" : "We received your TrxID. Your order number will appear here once verified."}</p>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      <p className="text-sm leading-relaxed text-[#684957]">
+                        {bn ? "bKash পেজে উপরের টাকার অঙ্ক দিন। Payment Reference ঘরে রেফারেন্সটি পেস্ট করুন।" : "Enter the amount above on the bKash page and paste the reference into the Payment Reference field."}
+                      </p>
+                      {url && (
+                        <a href={url} target="_blank" rel="noopener noreferrer"
+                          className="flex min-h-14 w-full items-center gap-3 rounded-2xl bg-[#c51258] px-3.5 py-2 text-white shadow-[0_8px_18px_-8px_#c51258a0] hover:bg-[#a90f4a]">
+                          <span className="grid h-9 min-w-9 shrink-0 place-items-center rounded-lg bg-white px-1 text-[#b60d50]">
+                            <EditableIcon name="payment_bkash" className="h-7 w-7">
+                              <span className="text-[9px] font-bold">bKash</span>
+                            </EditableIcon>
+                          </span>
+                          <span className="flex-1 text-center font-bold">{bn ? "bKash-এ পেমেন্ট করুন" : "Pay with bKash"}</span>
+                          <ArrowUpRight size={19} aria-hidden="true" />
+                        </a>
+                      )}
+                    </div>
+                  )}
+                  <form onSubmit={submitBkashTrx} className="space-y-3 border-t border-[#eedfe5] pt-4">
+                    <div>
+                      <label htmlFor="shop-bkash-trx" className="block text-base font-bold">
+                        {bn ? "bKash ট্রানজ্যাকশন আইডি (TrxID)" : "bKash Transaction ID (TrxID)"}
+                      </label>
+                      <p id="shop-bkash-trx-help" className="mt-1 text-sm leading-relaxed text-[#684957]">
+                        {bn ? "পেমেন্টের পর bKash-এর কনফার্মেশন স্ক্রিন বা SMS থেকে TrxID কপি করে এখানে দিন।" : "After paying, copy the TrxID from the bKash confirmation screen or SMS and enter it here."}
+                      </p>
+                    </div>
+                    <input id="shop-bkash-trx" aria-describedby="shop-bkash-trx-help"
+                      className="min-h-12 w-full rounded-xl border border-[#dccbd4] bg-white px-3.5 py-2.5 font-mono text-sm uppercase outline-none focus:border-[#c51258] focus:ring-2 focus:ring-[#c51258]/20"
+                      placeholder={bn ? "এখানে TrxID লিখুন" : "Enter your TrxID"} required minLength={8} maxLength={30}
+                      autoComplete="off" autoCapitalize="characters" spellCheck={false}
+                      value={trx} onChange={(event) => setTrx(event.target.value)} />
+                    <button type="submit" disabled={busy}
+                      className="min-h-12 w-full rounded-xl border border-[#e5c7d5] bg-[#fff4f8] px-4 py-2.5 font-bold text-[#8c174b] hover:bg-[#ffe8f1] disabled:opacity-50">
+                      {busy ? (bn ? "জমা হচ্ছে…" : "Submitting…") : request.submitted ? (bn ? "TrxID সংশোধন করুন" : "Update TrxID") : (bn ? "যাচাইয়ের জন্য TrxID জমা দিন" : "Submit TrxID for verification")}
+                    </button>
+                  </form>
+                </>
+              )}
+            </div>
+          </section>
+        </div>
       </Shell>
     );
+  }
   const field =
     "ecory-field w-full rounded-lg border bg-white px-3 py-3 text-sm outline-none focus:border-primary";
   const payOptions = [
