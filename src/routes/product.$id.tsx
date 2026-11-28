@@ -144,10 +144,10 @@ export function ProductDetails({
             type="button"
             onClick={() => void shareProduct()}
             aria-label={lang === "bn" ? "প্রোডাক্ট শেয়ার করুন" : "Share product"}
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-card"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-card"
           >
             <EditableIcon name="icon_share2">
-              <Share2 size={20} />
+              <Share2 size={17} />
             </EditableIcon>
           </button>
         ) : undefined
@@ -176,7 +176,7 @@ export function ProductDetails({
       {isLoading && !productOverride ? null : !p ? (
         <p className="py-10 text-center text-muted-foreground">—</p>
       ) : (
-        <div className="pb-4">
+        <div className="ecory-product-detail pb-4">
           {shareUrl && (
             <div className="mb-3 rounded-lg border bg-white p-3">
               <label className="text-xs font-bold">
@@ -215,27 +215,29 @@ export function ProductDetails({
               </Button>
             </ProductImageBox>
           </div>
-          <h2 className="ecory-product-detail-title mt-2 text-base font-extrabold leading-snug">
-            {pick(p, "name", lang)}
-            {productPurpose(p, lang) && (
-              <span className="ecory-product-detail-purpose text-sm font-normal">
-                ({productPurpose(p, lang)})
-              </span>
-            )}
-          </h2>
+          <div className="mt-1.5 grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-2">
+            <h2 className="ecory-product-detail-title min-w-0 break-words text-base font-extrabold leading-snug">
+              {pick(p, "name", lang)}
+              {productPurpose(p, lang) && (
+                <span className="ecory-product-detail-purpose text-sm font-normal">
+                  ({productPurpose(p, lang)})
+                </span>
+              )}
+            </h2>
+            <div className="inline-flex items-center gap-1 justify-self-end whitespace-nowrap rounded-full bg-primary-soft px-2 py-1 text-xs text-accent-foreground">
+              <EditableIcon name="icon_star" className="h-3.5 w-3.5">
+                <Star size={13} className="fill-primary text-primary" />
+              </EditableIcon>
+              {stats.rating?.toFixed(1) ?? "—"} · {stats.count} {t("reviews")}
+            </div>
+          </div>
           {variant && (
-            <p className="ecory-number mt-1 text-[11px] font-semibold text-muted-foreground">
+            <p className="ecory-number mt-0.5 text-[11px] font-semibold text-muted-foreground">
               <NumberText value={lang === "bn" ? variant.label_bn : variant.label_en} />
             </p>
           )}
-          <div className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
-            <EditableIcon name="icon_star">
-              <Star size={12} className="text-primary fill-primary" />
-            </EditableIcon>
-            {stats.rating?.toFixed(1) ?? "—"} · {stats.count} {t("reviews")}
-          </div>
           <div
-            className={`mt-2 grid items-center gap-2 py-2 ${oldPrice ? "grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]" : "grid-cols-1"}`}
+            className={`mt-1.5 grid items-center gap-2 py-1 ${oldPrice ? "grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]" : "grid-cols-1"}`}
           >
             <div className="min-w-0 text-left">
               <p className="text-[10px] text-muted-foreground">
@@ -270,7 +272,7 @@ export function ProductDetails({
               </>
             )}
           </div>
-          <div className="mt-3 flex items-center justify-between gap-2">
+          <div className="mt-1.5 flex items-center justify-between gap-2">
             {variants.length > 0 ? (
               <h3 className="text-sm font-bold">{t("selectPack")}</h3>
             ) : (
@@ -284,7 +286,7 @@ export function ProductDetails({
                   .getElementById("product-detail-tabs")
                   ?.scrollIntoView({ behavior: "smooth", block: "start" });
               }}
-              className="ecory-review-button min-h-10 min-w-[130px] shrink-0 rounded-lg border border-primary px-4 py-2 text-[13px] font-bold text-accent-foreground"
+              className="ecory-review-button min-h-9 shrink-0 rounded-full px-3 py-1 text-xs font-bold"
             >
               {lang === "bn" ? "কাস্টমার রিভিউ" : "Customer Review"}
             </button>
@@ -292,7 +294,7 @@ export function ProductDetails({
 
           {variants.length > 0 && (
             <section>
-              <div className="ecory-variant-grid mt-2">
+              <div className="ecory-variant-grid mt-1.5">
                 {variants.map((v) => (
                   <button
                     key={v.id}
