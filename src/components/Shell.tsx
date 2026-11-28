@@ -1,5 +1,4 @@
 import { parentPage } from "@/lib/page-parent";
-import "@/compact.css";
 import { useAppBack } from "@/lib/app-back";
 import { DataConnectionNotice } from "./DataConnectionNotice";
 import { configuredMenu, NAV_DEFAULTS } from "@/lib/app-menus";
@@ -7,7 +6,7 @@ import { useReadableText } from "@/lib/use-readable-text";
 import { EditableIcon, FONT_CONTROLS, usePresentation, UploadedIcon } from "@/lib/presentation";
 import type { CSSProperties } from "react";
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import {
   Home,
   ShoppingBag,
@@ -50,6 +49,7 @@ export function Shell({
   onBack,
   hideNavigation = false,
   headerAction,
+  showHeaderTitle = false,
 }: {
   children: ReactNode;
   title?: string;
@@ -58,6 +58,7 @@ export function Shell({
   onBack?: (() => void) | undefined;
   hideNavigation?: boolean;
   headerAction?: ReactNode;
+  showHeaderTitle?: boolean;
 }) {
   const { data: branding } = useBranding();
   const { data: ui } = usePresentation();
@@ -93,18 +94,6 @@ export function Shell({
   }, [ui?.fonts]);
   const isProductPage = /^\/product\/[^/]+\/?$/.test(pathname);
   const searchStr = useRouterState({ select: (state) => state.location.searchStr });
-  const mainScrollRef = useRef<HTMLElement>(null);
-  useLayoutEffect(() => {
-    const container = mainScrollRef.current;
-    if (!container) return;
-    // Routes share this inner scroller. A new product/offer must start at its image,
-    // even when React reuses the same Shell and the document itself never scrolls.
-    const reset = () => container.scrollTo({ top: 0, left: 0, behavior: "instant" });
-    reset();
-    // Keep the reset after the router's navigation/scroll-restoration work as well.
-    const frame = requestAnimationFrame(reset);
-    return () => cancelAnimationFrame(frame);
-  }, [pathname, searchStr]);
   const goBack = () => {
     if (onBack) return onBack();
     void router.navigate({ to: parentPage(pathname, searchStr) || "/", replace: true });
@@ -165,16 +154,16 @@ export function Shell({
     <div
       ref={readableTextRef}
       style={typeStyle}
-      className="ecory-consumer ecory-compact flex min-h-screen justify-center bg-background"
+      className="ecory-consumer flex min-h-screen justify-center bg-background"
     >
-      <div data-has-dock={Boolean(bottomBar || (!isProductPage && !hideNavigation))} className="ecory-app-frame relative flex h-[100dvh] w-full max-w-md flex-col overflow-hidden bg-background">
-        <header className="ecory-app-header relative flex min-h-16 shrink-0 items-center justify-between gap-3 px-5 pb-2 pt-4">
+      <div className="relative flex h-[100dvh] w-full max-w-md flex-col overflow-hidden bg-background md:my-6 md:h-[calc(100dvh-3rem)] md:rounded-4xl md:shadow-soft">
+        <header className={`relative flex shrink-0 items-center justify-between px-5 ${isProductPage ? "min-h-12 gap-2 py-1" : "min-h-16 gap-3 pb-2 pt-4"}`}>
           {title ? (
             <Button
               variant="secondary"
               size="icon"
               onClick={goBack}
-              className="ecory-back-button rounded-full bg-card shadow-pill"
+              className={`ecory-back-button rounded-full bg-card shadow-pill ${isProductPage ? "h-9 w-9" : ""}`}
               aria-label={t("back")}
             >
               <EditableIcon name="header_back">
@@ -222,7 +211,7 @@ export function Shell({
                       <Link
                         to={item.to}
                         search={true}
-                        className="ecory-menu-row flex items-center gap-3 rounded-2xl px-3 py-3 text-sm font-semibold hover:bg-primary-soft"
+                        className="flex items-center gap-3 rounded-2xl px-3 py-3 text-sm font-semibold hover:bg-primary-soft"
                       >
                         <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-soft">
                           <EditableIcon
@@ -236,7 +225,7 @@ export function Shell({
                             <item.icon className="h-4 w-4 text-accent-foreground" />
                           </EditableIcon>
                         </span>
-                        <span className="ecory-menu-label">{item.label}</span>
+                        {item.label}
                       </Link>
                     </SheetClose>
                   ))}
@@ -245,7 +234,13 @@ export function Shell({
             </Sheet>
           )}
           {title ? (
-            <span className="min-w-0 flex-1" aria-hidden="true" />
+            showHeaderTitle ? (
+              <h1 className="pointer-events-none absolute inset-x-24 truncate text-center text-base font-bold">
+                {title}
+              </h1>
+            ) : (
+              <span className="min-w-0 flex-1" aria-hidden="true" />
+            )
           ) : (
             <Link to="/" className="flex min-w-0 flex-1 justify-center">
               <BrandImage
@@ -282,7 +277,7 @@ export function Shell({
                   to="/cart"
                   data-cart-target="header"
                   aria-label={t("cart")}
-                  className="relative flex h-10 w-10 items-center justify-center rounded-full bg-card shadow-pill"
+                  className={`relative flex items-center justify-center rounded-full bg-card shadow-pill ${isProductPage ? "h-9 w-9" : "h-10 w-10"}`}
                 >
                   <EditableIcon name="header_cart">
                     <EditableIcon name="icon_shopping_cart">
@@ -300,14 +295,14 @@ export function Shell({
           </div>
         </header>
 
-        <main ref={mainScrollRef} className="ecory-app-content overscroll-soft min-h-0 flex-1 overflow-y-auto px-5 pb-6 pt-2">
+        <main className={`overscroll-soft min-h-0 flex-1 overflow-y-auto px-5 pb-6 ${isProductPage ? "pt-1" : "pt-2"}`}>
           <DataConnectionNotice />
           {children}
         </main>
 
         {bottomBar && (
           <div
-            className={`ecory-app-bottom-bar relative z-30 shrink-0 px-4 pt-2 ${isProductPage ? "pb-[max(1rem,env(safe-area-inset-bottom))]" : ""}`}
+            className={`relative z-30 shrink-0 px-4 pt-2 ${isProductPage ? "pb-[max(1rem,env(safe-area-inset-bottom))]" : ""}`}
           >
             {bottomBar}
           </div>
@@ -320,7 +315,7 @@ export function Shell({
         )}
 
         {!isProductPage && !hideNavigation && (
-          <nav className="ecory-app-navigation shrink-0 bg-background px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
+          <nav className="shrink-0 bg-background px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
             <div className="flex items-stretch justify-between gap-1 overflow-x-auto rounded-full border border-border/60 bg-card p-1.5 shadow-soft">
               {nav.map((n) => {
                 const active = pathname === n.to.split(/[?#]/)[0];
@@ -362,4 +357,3 @@ export function Shell({
     </div>
   );
 }
-

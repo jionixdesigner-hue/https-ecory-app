@@ -196,7 +196,15 @@ function Profile() {
       </>
     );
   else {
-    const name = profile.data?.full_name || user?.email?.split("@")[0] || "";
+    const name = profile.data?.full_name?.trim() || (bn ? "আমার প্রোফাইল" : "My profile");
+    const registrationMode = user?.user_metadata?.phone_verification_mode;
+    const registeredWithPhone =
+      registrationMode === "otp_requested" || registrationMode === "password_only_unverified";
+    const accountContact = user
+      ? registeredWithPhone
+        ? user.phone || user.user_metadata?.phone
+        : user.email || user.phone
+      : undefined;
     const initials = name.slice(0, 2).toUpperCase();
     const row = (
       icon: ReactNode,
@@ -208,7 +216,7 @@ function Profile() {
       const cls = "ecory-profile-menu-row flex w-full items-center gap-3 px-4 py-3.5 text-left text-sm font-semibold";
       const inner = (
         <>
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-soft text-accent-foreground">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-neutral-100 text-neutral-700">
             {icon}
           </span>
           <span className="flex-1">{label}</span>
@@ -231,39 +239,26 @@ function Profile() {
     };
     body = (
       <>
-        <section className="rounded-3xl bg-card p-5 shadow-pill">
-          {user ? (
-            <div className="flex items-center gap-4">
+        {user ? (
+          <section className="flex flex-col items-center rounded-[28px] border border-black/5 bg-white px-5 pb-6 pt-5 text-center">
+            <div className="mb-3 rounded-full border border-neutral-200 bg-neutral-50 p-1">
               {profile.data?.avatar ? (
-                <img
-                  src={profile.data.avatar}
-                  alt=""
-                  className="h-16 w-16 rounded-full object-cover"
-                />
+                <img src={profile.data.avatar} alt="" className="h-24 w-24 rounded-full object-cover" />
               ) : (
-                <span className="flex h-16 w-16 items-center justify-center rounded-full bg-primary text-xl font-extrabold text-primary-foreground">
-                  {initials || (
-                    <EditableIcon name="icon_user_round">
-                      <UserRound />
-                    </EditableIcon>
-                  )}
+                <span className="flex h-24 w-24 items-center justify-center rounded-full bg-neutral-100 text-2xl font-bold text-neutral-600">
+                  {initials || <UserRound />}
                 </span>
               )}
-              <div className="min-w-0 flex-1">
-                <h2 className="truncate text-lg font-extrabold">{name}</h2>
-                <p className="text-sm text-muted-foreground">{profile.data?.phone || user.email}</p>
-                <button
-                  onClick={() => setView("edit")}
-                  className="mt-2 inline-flex items-center gap-1 rounded-full bg-primary-soft px-3 py-1.5 text-xs font-bold text-accent-foreground"
-                >
-                  <EditableIcon name="icon_pencil">
-                    <Pencil className="h-3 w-3" />
-                  </EditableIcon>
-                  {bn ? "এডিট প্রোফাইল" : "Edit profile"}
-                </button>
-              </div>
             </div>
-          ) : (
+            <h2 className="w-full break-words text-2xl font-extrabold leading-snug text-neutral-950">{name}</h2>
+            {typeof accountContact === "string" && accountContact.trim() && (
+              <p dir="ltr" className="mt-1 w-full break-words text-sm text-neutral-500">
+                {accountContact}
+              </p>
+            )}
+          </section>
+        ) : (
+          <section className="rounded-3xl border border-black/5 bg-white p-5">
             <div className="flex items-center gap-4">
               <span className="flex h-16 w-16 items-center justify-center rounded-full bg-secondary">
                 <EditableIcon name="icon_user_round">
@@ -284,9 +279,9 @@ function Profile() {
                 </button>
               </div>
             </div>
-          )}
-        </section>
-        <section className="mt-4 divide-y divide-border overflow-hidden rounded-2xl bg-card shadow-pill">
+          </section>
+        )}
+        <section className="mt-4 divide-y divide-neutral-100 overflow-hidden rounded-[22px] border border-black/5 bg-white">
           {configuredMenu(ui?.profile_items, PROFILE_DEFAULTS, true)
             .filter((x) => x.visible && (x.target !== "/doctor-bookings" || bookingExists.data))
             .map((x) => {
@@ -401,13 +396,13 @@ function Profile() {
             </button>
           </div>
         )}
-        <section className="mt-4 overflow-hidden rounded-2xl bg-card shadow-pill">
+        <section className="mt-4 divide-y divide-neutral-100 overflow-hidden rounded-[22px] border border-black/5 bg-white">
           {row(<ShieldCheck className="h-4 w-4" />, bn ? "গোপনীয়তা নীতি" : "Privacy Policy", undefined, "/privacy")}
           {row(<Trash2 className="h-4 w-4" />, bn ? "অ্যাকাউন্ট ও তথ্য মুছে দেওয়ার আবেদন" : "Delete account and data", undefined, "/delete-account")}
         </section>
         <SocialLinks bn={bn} />
         {user && (
-          <section className="mt-4 overflow-hidden rounded-3xl bg-card shadow-pill">
+          <section className="mt-4 overflow-hidden rounded-[22px] border border-black/5 bg-white">
             {row(
               <EditableIcon name="icon_log_out">
                 <LogOut className="h-4 w-4" />
@@ -422,6 +417,17 @@ function Profile() {
   }
   return (
     <Shell
+      showHeaderTitle
+      headerAction={ready && user && view === "home" ? (
+        <button
+          type="button"
+          onClick={() => setView("edit")}
+          className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3 text-xs font-bold text-neutral-800"
+        >
+          <EditableIcon name="icon_pencil"><Pencil className="h-3.5 w-3.5" /></EditableIcon>
+          {bn ? "এডিট" : "Edit"}
+        </button>
+      ) : undefined}
       title={
         view === "spin"
           ? bn
