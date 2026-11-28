@@ -10,14 +10,13 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
-import { installFieldValidation } from "@/lib/field-validation";
-import { AppStartup } from "@/components/AppStartup";
 import { persistPublicQueries } from "@/lib/public-query-cache";
 import { PresentationProvider } from "@/lib/presentation";
 import { StoreProvider } from "@/lib/store";
 import { BrandingHead } from "@/lib/branding";
 import { Toaster } from "@/components/ui/sonner";
 import appCss from "../styles.css?url";
+import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
   return (
@@ -44,6 +43,9 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
+  useEffect(() => {
+    reportLovableError(error, { boundary: "tanstack_root_error_component" });
+  }, [error]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -129,7 +131,6 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  useEffect(installFieldValidation, []);
   useEffect(() => persistPublicQueries(queryClient), [queryClient]);
 
   return (
@@ -138,9 +139,7 @@ function RootComponent() {
       <PresentationProvider>
         <StoreProvider>
           <BrandingHead />
-          <AppStartup>
-            <Outlet />
-          </AppStartup>
+          <Outlet />
           <Toaster position="top-center" />
         </StoreProvider>
       </PresentationProvider>

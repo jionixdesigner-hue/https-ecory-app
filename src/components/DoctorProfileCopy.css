@@ -84,6 +84,7 @@
 .ecory-consumer.ecory-compact .doctor-profile-hero {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
   min-height: 0;
   border-radius: 24px;
   background: var(--color-primary-soft);

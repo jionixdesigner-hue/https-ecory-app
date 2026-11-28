@@ -523,7 +523,9 @@
   align-items: center;
   gap: 10px;
   border: 1px solid #e1e9d8;
-  background: #fffffff5;
+  background: rgb(255 255 255 / 72%);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
   border-radius: 30px;
   padding: 8px 8px 8px 19px;
   box-shadow: 0 5px 16px #2342220b;
@@ -1747,37 +1749,4 @@
   .doctor-reference-picker * {
     scroll-behavior: auto;
   }
-}
-
-/* Keep the main profile card compact while allowing longer names and bios to wrap. */
-.ecory-consumer .ecory-doctors .doctor-profile-hero {
-  display: grid;
-  grid-template-rows: 1fr auto;
-  min-height: 0;
-}
-
-.ecory-consumer .ecory-doctors .doctor-hero-photo {
-  grid-area: 1 / 1;
-  inset: 0 0 0 32%;
-}
-
-.ecory-consumer .ecory-doctors .doctor-hero-copy {
-  grid-area: 1 / 1;
-  min-height: 192px;
-  padding-block: 15px 12px;
-}
-
-.ecory-consumer .ecory-doctors .doctor-hero-copy h2 {
-  margin: 5px 0 4px;
-  line-height: 1.25;
-}
-
-.ecory-consumer .ecory-doctors .doctor-hero-copy > p {
-  margin: 3px 0;
-  line-height: 1.45;
-}
-
-.ecory-consumer .ecory-doctors .doctor-hero-actions {
-  grid-area: 2 / 1;
-  padding-block: 6px;
 }

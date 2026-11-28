@@ -6,7 +6,7 @@ import { useReadableText } from "@/lib/use-readable-text";
 import { EditableIcon, FONT_CONTROLS, usePresentation, UploadedIcon } from "@/lib/presentation";
 import type { CSSProperties } from "react";
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import {
   Home,
   ShoppingBag,
@@ -60,6 +60,18 @@ export function Shell({
   headerAction?: ReactNode;
   showHeaderTitle?: boolean;
 }) {
+  const contentRef = useRef<HTMLElement>(null);
+  const dockRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const content = contentRef.current;
+    const dock = dockRef.current;
+    if (!content || !dock) return;
+    const update = () => content.style.setProperty("--ecory-dock-height", `${dock.offsetHeight}px`);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(dock);
+    return () => observer.disconnect();
+  }, []);
   const { data: branding } = useBranding();
   const { data: ui } = usePresentation();
   const typeStyle = Object.fromEntries(
@@ -178,7 +190,7 @@ export function Shell({
                 <Button
                   variant="secondary"
                   size="icon"
-                  className="rounded-full bg-card shadow-pill"
+                  className="ecory-menu-toggle rounded-full bg-card shadow-pill"
                   aria-label={t("menu")}
                 >
                   <EditableIcon name="header_menu">
@@ -295,18 +307,10 @@ export function Shell({
           </div>
         </header>
 
-        <main className={`overscroll-soft min-h-0 flex-1 overflow-y-auto px-5 pb-6 ${isProductPage ? "pt-1" : "pt-2"}`}>
+        <main ref={contentRef} className={`ecory-docked-content overscroll-soft min-h-0 flex-1 overflow-y-auto px-5 ${isProductPage ? "pt-1" : "pt-2"}`}>
           <DataConnectionNotice />
           {children}
         </main>
-
-        {bottomBar && (
-          <div
-            className={`relative z-30 shrink-0 px-4 pt-2 ${isProductPage ? "pb-[max(1rem,env(safe-area-inset-bottom))]" : ""}`}
-          >
-            {bottomBar}
-          </div>
-        )}
 
         {pathname === "/" && (
           <div className="absolute bottom-28 right-4 z-20">
@@ -314,9 +318,15 @@ export function Shell({
           </div>
         )}
 
+        <div ref={dockRef} className="ecory-dock">
+          {bottomBar && (
+            <div className="ecory-dock-actions">
+              <div className="ecory-glass-surface">{bottomBar}</div>
+            </div>
+          )}
         {!isProductPage && !hideNavigation && (
-          <nav className="shrink-0 bg-background px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
-            <div className="flex items-stretch justify-between gap-1 overflow-x-auto rounded-full border border-border/60 bg-card p-1.5 shadow-soft">
+          <nav className="ecory-dock-nav">
+            <div className="ecory-glass-surface flex items-stretch justify-between gap-1 overflow-x-auto p-1.5 shadow-soft">
               {nav.map((n) => {
                 const active = pathname === n.to.split(/[?#]/)[0];
                 const external = n.to.startsWith("https:");
@@ -353,6 +363,7 @@ export function Shell({
             </div>
           </nav>
         )}
+        </div>
       </div>
     </div>
   );
