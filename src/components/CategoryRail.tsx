@@ -10,27 +10,36 @@ export function CategoryRail({
   active,
   onSelect,
   excludeOffers = true,
+  compact = false,
 }: {
   lang: Lang;
   active?: string | null;
   onSelect?: (key: string) => void;
   excludeOffers?: boolean;
+  compact?: boolean;
 }) {
   const { data: cats = [] } = useCategories();
   const [expanded, setExpanded] = useState(false);
   const categories = excludeOffers ? cats.filter(c => !/offer|অফার/i.test(`${c.key} ${c.bn} ${c.en}`)) : cats;
-  const visible = expanded ? categories : categories.slice(0, 4);
+  const visible = compact || expanded ? categories : categories.slice(0, 4);
+  const iconSize = compact ? "h-5 w-5" : "h-9 w-9";
   return (
     <div>
-      <div className="grid grid-cols-2 gap-2">
+      <div
+        className={compact ? "grid gap-1.5" : "grid grid-cols-2 gap-2"}
+        style={compact ? { gridTemplateColumns: `repeat(${Math.max(1, Math.ceil(categories.length / 2))}, minmax(0, 1fr))` } : undefined}
+      >
         {visible.map((c) => {
           const body = (
             <>
-              <span className="min-w-0 flex-1 text-left text-xs font-bold">{c[lang]}</span>
-              <UploadedIcon src={c.icon || undefined} className="h-9 w-9 shrink-0"><img src={CATEGORY_ICONS[c.key]} alt="" className="h-9 w-9 shrink-0 object-contain" /></UploadedIcon>
+              <span className={compact ? "w-full break-words text-center text-[11px] font-bold leading-tight" : "min-w-0 flex-1 text-left text-xs font-bold"}>{c[lang]}</span>
+              <UploadedIcon src={c.icon || undefined} className={`${iconSize} shrink-0`}><img src={CATEGORY_ICONS[c.key]} alt="" className={`${iconSize} shrink-0 object-contain`} /></UploadedIcon>
             </>
           );
-          const cls = `ecory-category-tile flex min-h-16 items-center gap-2 rounded-xl border px-3 py-2 transition-colors ${active === c.key ? "border-primary bg-primary text-ink" : "border-transparent bg-[#ECEDE9] text-foreground"}`;
+          const layout = compact
+            ? "flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1"
+            : "ecory-category-tile flex min-h-16 items-center gap-2 rounded-xl px-3 py-2";
+          const cls = `${layout} border transition-colors ${active === c.key ? "border-primary bg-primary text-ink" : "border-transparent bg-[#ECEDE9] text-foreground"}`;
           return onSelect ? (
             <button key={c.key} type="button" aria-pressed={active === c.key} onClick={() => onSelect(c.key)} className={cls}>
               {body}
@@ -42,7 +51,7 @@ export function CategoryRail({
           );
         })}
       </div>
-      {categories.length > 4 && (
+      {!compact && categories.length > 4 && (
         <button
           type="button"
           aria-expanded={expanded}

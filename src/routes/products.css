@@ -1,0 +1,24 @@
+/* Keep catalogue cards compact in both the web and Android layouts. */
+.ecory-consumer .ecory-products-grid .product-card .ecory-product-media {
+  aspect-ratio: 1.22;
+  padding: 7%;
+}
+
+.ecory-consumer .ecory-products-grid .product-card .ecory-product-copy {
+  padding: 4px 5px 2px;
+}
+
+.ecory-consumer .ecory-products-grid .product-card .ecory-product-name {
+  margin-bottom: 1px;
+  line-height: 1.3;
+}
+
+.ecory-consumer .ecory-products-grid .product-card .ecory-product-purpose {
+  -webkit-line-clamp: 1;
+  margin-bottom: 2px;
+  line-height: 1.35;
+}
+
+.ecory-consumer .ecory-products-grid .product-card .ecory-card-action {
+  padding-block: 5px;
+}
