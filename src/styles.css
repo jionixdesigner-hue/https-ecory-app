@@ -1849,3 +1849,19 @@
   height: 2.5rem;
   border-radius: 50%;
 }
+
+html.dark { color-scheme: dark; }
+.dark .ecory-consumer :is(.bg-white, .ecory-category-tile:not([aria-pressed="true"]), .doctor-profile-sheet, .doctor-reference-stats, .doctor-card-caption) {
+  background: var(--card);
+  color: var(--card-foreground);
+}
+.dark .ecory-consumer .ecory-dock .ecory-glass-surface {
+  background: color-mix(in srgb, var(--card) 72%, transparent);
+  border-color: var(--border);
+}
+.dark .ecory-consumer :is(.ecory-detail-text, del, [class*="text-muted-foreground"], [class*="text-neutral-"], [class*="text-gray-"], [class*="text-black"]) {
+  color: var(--foreground) !important;
+}
+.dark .ecory-consumer :is([class*="bg-neutral-"], [class*="bg-\[\#edf5e2\]"]) {
+  background-color: var(--secondary);
+}

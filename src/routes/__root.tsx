@@ -132,6 +132,13 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   useEffect(() => persistPublicQueries(queryClient), [queryClient]);
+  useEffect(() => {
+    try {
+      document.documentElement.classList.toggle("dark", localStorage.getItem("ecory-theme") === "dark");
+    } catch {
+      // Default to light when storage is unavailable.
+    }
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>

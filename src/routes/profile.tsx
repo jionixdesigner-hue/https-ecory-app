@@ -14,6 +14,7 @@ import {
   BadgeCheck,
   ChevronRight,
   Globe,
+  Moon,
   Heart,
   Loader2,
   LogOut,
@@ -62,9 +63,32 @@ type View = "spin" | "home" | "auth" | "edit" | "orders" | "addresses" | "suppor
 const input =
   "w-full rounded-2xl bg-card px-4 py-3 text-sm shadow-pill outline-none focus:ring-2 focus:ring-ring";
 
+const PROFILE_GROUPS = [
+  { bn: "আমার কার্যক্রম", en: "Activity", targets: ["action:orders", "/doctor-bookings", "action:spin", "action:addresses", "/favourites"] },
+  { bn: "সেটিংস", en: "Settings", targets: ["action:language"] },
+  { bn: "সহায়তা ও তথ্য", en: "Help and information", targets: [] },
+];
+
 function Profile() {
   const { lang, setLang, cart } = useStore();
   const bn = lang === "bn";
+  const [darkMode, setDarkMode] = useState(false);
+  useEffect(() => {
+    try {
+      setDarkMode(localStorage.getItem("ecory-theme") === "dark");
+    } catch {
+      setDarkMode(document.documentElement.classList.contains("dark"));
+    }
+  }, []);
+  function changeTheme(dark: boolean) {
+    setDarkMode(dark);
+    document.documentElement.classList.toggle("dark", dark);
+    try {
+      localStorage.setItem("ecory-theme", dark ? "dark" : "light");
+    } catch {
+      // The theme can still be changed for this session.
+    }
+  }
   const { data: ui } = usePresentation();
   const { user, ready } = useSession();
   const { data: settings } = useSettings();
@@ -228,7 +252,9 @@ function Profile() {
           )}
         </>
       );
-      return to ? (
+      return !to && !onClick && extra ? (
+        <div className={menuRow}>{inner}</div>
+      ) : to ? (
         <Link to={to} className={menuRow}>
           {inner}
         </Link>
@@ -282,10 +308,20 @@ function Profile() {
             </div>
           </section>
         )}
-        <section className={`${menuGroup} [&>*+*]:border-t [&>*+*]:border-neutral-100`}>
-          {configuredMenu(ui?.profile_items, PROFILE_DEFAULTS, true)
-            .filter((x) => x.visible && (x.target !== "/doctor-bookings" || bookingExists.data))
-            .map((x) => {
+        {PROFILE_GROUPS.map((group, index) => {
+          const items = configuredMenu(ui?.profile_items, PROFILE_DEFAULTS, true).filter((item) =>
+            item.visible &&
+            (item.target !== "/doctor-bookings" || bookingExists.data) &&
+            (index === 2
+              ? !PROFILE_GROUPS.slice(0, 2).some((entry) => entry.targets.includes(item.target))
+              : group.targets.includes(item.target)),
+          );
+          if (!items.length && index !== 1) return null;
+          return (
+            <section key={group.en} className="mt-5">
+              <h3 className="mb-2 px-2 text-xs font-semibold text-muted-foreground">{bn ? group.bn : group.en}</h3>
+              <div className={`${menuGroup} !mt-0 [&>*+*]:border-t [&>*+*]:border-border`}>
+                {items.map((x) => {
               const fallback =
                 (
                   {
@@ -380,7 +416,25 @@ function Profile() {
                 </div>
               );
             })}
-        </section>
+                {index === 1 && row(
+                  <Moon className="h-4 w-4" />,
+                  bn ? "থিম" : "Theme",
+                  undefined,
+                  undefined,
+                  <div role="group" aria-label={bn ? "থিম" : "Theme"} className="flex shrink-0 rounded-full bg-secondary p-1 text-xs">
+                    {[false, true].map((dark) => (
+                      <button key={String(dark)} type="button" aria-pressed={darkMode === dark}
+                        onClick={() => changeTheme(dark)}
+                        className={`rounded-full px-2.5 py-1.5 ${darkMode === dark ? "bg-primary text-primary-foreground" : ""}`}>
+                        {bn ? (dark ? "ডার্ক" : "লাইট") : (dark ? "Dark" : "Light")}
+                      </button>
+                    ))}
+                  </div>,
+                )}
+              </div>
+            </section>
+          );
+        })}
         {appShareUrl && (
           <div className="mt-3 rounded-lg border bg-white p-3">
             <label className="text-xs">
