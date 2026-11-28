@@ -1,6 +1,10 @@
+import { DoctorReviews, useDoctorRating } from "@/components/DoctorReviews";
+import { DoctorCertificates } from "@/components/DoctorCertificates";
+import { DoctorProfileFacts, DoctorServiceList } from "@/components/DoctorProfileCopy";
 import "@/doctor.css";
-import { bookingDate, bookingTime, bookingStatus } from "@/lib/booking-format";
 import {
+  Star,
+  MessageSquare,
   Search,
   SlidersHorizontal,
   ArrowUpRight,
@@ -38,18 +42,20 @@ export const Route = createFileRoute("/doctor")({
   }),
   validateSearch: (s: Record<string, unknown>) => ({
     doctor: typeof s["doctor"] === "string" ? s["doctor"] : undefined,
+    ...(s["book"] === "phone" || s["book"] === "in_person" ? { book: s["book"] } : {}),
   }),
   component: Doctor,
 });
 function Doctor() {
-  const { doctor: id } = Route.useSearch();
+  const { doctor: id, book } = Route.useSearch();
+  const navigate = Route.useNavigate();
   const { lang } = useStore(),
     bn = lang === "bn";
   const { user } = useSession();
+  const doctorRating = useDoctorRating(id);
   const { data: doctors = [], isLoading, error, refetch } = useTable("doctors");
   const [mode, setMode] = useState<"phone" | "in_person">("phone"),
-    [tab, setTab] = useState<"info" | "experience">("info"),
-    [open, setOpen] = useState(0),
+    [tab, setTab] = useState<"info" | "experience" | "reviews">("info"),
     [calling, setCalling] = useState(false),
     [saved, setSaved] = useState<string[]>([]),
     [search, setSearch] = useState(""),
@@ -58,7 +64,6 @@ function Doctor() {
   useEffect(() => {
     setMode("phone");
     setTab("info");
-    setOpen(0);
   }, [id]);
   useEffect(() => {
     try {
@@ -99,7 +104,6 @@ function Doctor() {
       } | null;
     },
   });
-  const booking = existing.data?.doctor_id === id ? existing.data : null;
   const fee = d ? (mode === "phone" ? d.consultation_fee : d.in_person_fee) : null;
   const free = (!!d && (mode === "phone" ? d.consultation_free : d.in_person_free)) || fee === 0;
   const price = (v: number | null, f: boolean) =>
@@ -113,18 +117,8 @@ function Doctor() {
           : "Unavailable"
         : BDT(v);
   const title = (row: (typeof doctors)[number]) => contentText(row, "name", lang) || row.name;
-  function start() {
-    setTab("info");
-    setOpen((x) => x + 1);
-    requestAnimationFrame(() =>
-      document
-        .getElementById("doctor-checkout")
-        ?.scrollIntoView({ behavior: "smooth", block: "start" }),
-    );
-  }
-  function choose(m: "phone" | "in_person") {
-    setMode(m);
-    setOpen(0);
+  function start(consultationMode: "phone" | "in_person") {
+    if (d) void navigate({ search: { doctor: d.id, book: consultationMode } });
   }
   async function call() {
     if (!d || calling) return;
@@ -137,14 +131,7 @@ function Doctor() {
             ? "আগে বুকিং করুন। ফি থাকলে পেমেন্টের পরে কল করতে পারবেন।"
             : "Book first. Paid consultations require verified payment.",
         );
-        choose("phone");
-        setOpen((x) => x + 1);
-        setTab("info");
-        requestAnimationFrame(() =>
-          document
-            .getElementById("doctor-checkout")
-            ?.scrollIntoView({ behavior: "smooth", block: "start" }),
-        );
+        start("phone");
         return;
       }
       window.location.href = "tel:" + String(q.data).replace(/[^+\d]/g, "");
@@ -181,6 +168,17 @@ function Doctor() {
           .toLocaleLowerCase()
           .includes(search.trim().toLocaleLowerCase())),
   );
+  if (d && book) {
+    return (
+      <Shell
+        title={bn ? "ডাক্তার বুকিং" : "Doctor booking"}
+        onBack={() => void navigate({ search: { doctor: d.id } })}
+        hideNavigation
+      >
+        <DoctorBooking key={d.id + book} doctor={d} bn={bn} mode={book} hideTrigger />
+      </Shell>
+    );
+  }
   const footer = d ? (
     <div className="ecory-doctor-footer">
       <div>
@@ -190,7 +188,7 @@ function Doctor() {
       <button
         type="button"
         disabled={fee == null && !free}
-        onClick={start}
+        onClick={() => start(mode)}
         className="ecory-doctor-book-cta"
       >
         {bn ? "বুক করুন" : "Book consultation"}
@@ -201,7 +199,6 @@ function Doctor() {
   return (
     <Shell
       title={bn ? "ডাক্তার" : "Doctor"}
-      onBack={open ? () => setOpen(0) : undefined}
       hideNavigation={!!d}
       bottomBar={footer}
       headerAction={
@@ -297,7 +294,7 @@ function Doctor() {
                       <p>{pick(x, "specialty", lang) || contentText(x, "degree", lang)}</p>
                       <div className="doctor-card-bottom">
                         <div>
-                          <span>{bn ? "ফোনে পরামর্শ" : "Phone consultation"}</span>
+                          <span>{bn ? "পরামর্শ ফি" : "Consultation fee"}</span>
                           <strong>{price(x.consultation_fee, x.consultation_free)}</strong>
                         </div>
                         <span className="doctor-open-arrow" aria-hidden>
@@ -317,7 +314,11 @@ function Doctor() {
               </p>
             )}
             {existing.data && (
-              <Link to="/doctor-bookings" className="doctor-my-booking doctor-directory-bookings">
+              <Link
+                to="/doctor-bookings"
+                search={{ doctor: undefined }}
+                className="doctor-my-booking doctor-directory-bookings doctor-bookings-entry"
+              >
                 <span className="doctor-booking-icon">
                   <CalendarDays size={23} />
                 </span>
@@ -361,6 +362,7 @@ function Doctor() {
         {d && (
           <>
             <section className="doctor-profile-hero">
+              {d.photo && <div className="doctor-hero-atmosphere" aria-hidden="true"><img src={d.photo} alt="" /></div>}
               <div className="doctor-hero-photo">
                 {d.photo ? (
                   <img src={d.photo} alt={title(d)} style={{ objectPosition: position(d) }} />
@@ -371,8 +373,11 @@ function Doctor() {
               <div className="doctor-hero-copy">
                 <span className="doctor-profile-kicker">ECORY CARE</span>
                 <h2>{title(d)}</h2>
-                {text("designation") && <p>{text("designation")}</p>}
-                <p>{contentText(d, "degree", lang)}</p>
+                {text("designation") ? (
+                  <p className="doctor-hero-designation">{text("designation")}</p>
+                ) : (
+                  <p className="doctor-hero-designation">{contentText(d, "degree", lang)}</p>
+                )}
                 <p className="doctor-specialty">{pick(d, "specialty", lang)}</p>
               </div>
               <div className="doctor-hero-actions">
@@ -405,31 +410,39 @@ function Doctor() {
                 </button>
               </div>
             </section>
-            <div className="doctor-profile-stat-panel">
-              {text("experience") && (
-                <div>
-                  <GraduationCap size={20} />
-                  <strong>{text("experience")}</strong>
-                  <span>{bn ? "অভিজ্ঞতা" : "Experience"}</span>
-                </div>
-              )}
-              {d.patients_seen != null && (
-                <div>
-                  <Users size={20} />
-                  <strong>{d.patients_seen.toLocaleString(bn ? "bn-BD" : "en-US")}</strong>
-                  <span>{bn ? "রোগী দেখেছেন" : "Patients seen"}</span>
-                </div>
-              )}
-              {d.consultation_minutes != null && (
-                <div>
-                  <Clock3 size={20} />
-                  <strong>
-                    {d.consultation_minutes.toLocaleString(bn ? "bn-BD" : "en-US")}{" "}
-                    {bn ? "মিনিট" : "min"}
-                  </strong>
-                  <span>{bn ? "গড় পরামর্শকাল" : "Average consultation"}</span>
-                </div>
-              )}
+            <div className="doctor-profile-stat-panel doctor-reference-stats">
+              <div>
+                <Users size={21} />
+                <strong>
+                  {d.patients_seen == null
+                    ? "—"
+                    : d.patients_seen.toLocaleString(bn ? "bn-BD" : "en-US")}
+                </strong>
+                <span>{bn ? "রোগী" : "Patients"}</span>
+              </div>
+              <div>
+                <GraduationCap size={21} />
+                <strong>{text("experience") || "—"}</strong>
+                <span>{bn ? "অভিজ্ঞতা" : "Experience"}</span>
+              </div>
+              <div>
+                <Star size={21} />
+                <strong>
+                  {doctorRating.data?.rating == null
+                    ? "—"
+                    : doctorRating.data.rating.toLocaleString(bn ? "bn-BD" : "en-US", {
+                        maximumFractionDigits: 1,
+                      })}
+                </strong>
+                <span>{bn ? "রেটিং" : "Rating"}</span>
+              </div>
+              <div>
+                <MessageSquare size={21} />
+                <strong>
+                  {(doctorRating.data?.count ?? 0).toLocaleString(bn ? "bn-BD" : "en-US")}
+                </strong>
+                <span>{bn ? "রিভিউ" : "Reviews"}</span>
+              </div>
             </div>
             <section className="doctor-profile-sheet" id="doctor-profile-info">
               <span className="doctor-panel-grip" aria-hidden />
@@ -438,7 +451,7 @@ function Doctor() {
                 role="tablist"
                 aria-label={bn ? "ডাক্তারের বিস্তারিত" : "Doctor information"}
               >
-                {(["info", "experience"] as const).map((t) => (
+                {(["info", "experience", "reviews"] as const).map((t) => (
                   <button
                     type="button"
                     role="tab"
@@ -446,17 +459,23 @@ function Doctor() {
                     key={t}
                     onClick={() => setTab(t)}
                   >
-                    {t === "info"
+                    {t === "reviews"
                       ? bn
-                        ? "পরিচিতি"
-                        : "About"
-                      : bn
-                        ? "যোগ্যতা ও অভিজ্ঞতা"
-                        : "Qualifications"}
+                        ? "রিভিউ"
+                        : "Reviews"
+                      : t === "info"
+                        ? bn
+                          ? "পরিচিতি"
+                          : "About"
+                        : bn
+                          ? "যোগ্যতা ও অভিজ্ঞতা"
+                          : "Qualifications"}
                   </button>
                 ))}
               </div>
-              {tab === "info" ? (
+              {tab === "reviews" ? (
+                <DoctorReviews key={d.id} id={d.id} bn={bn} />
+              ) : tab === "info" ? (
                 <>
                   <div className="doctor-profile-text">
                     {pick(d, "bio", lang) && (
@@ -465,8 +484,8 @@ function Doctor() {
                           <Stethoscope size={19} />
                         </span>
                         <div>
-                          <h3>{bn ? "ডাক্তারের সম্পর্কে" : "About the doctor"}</h3>
-                          <p>{pick(d, "bio", lang)}</p>
+                          <h3>{bn ? "পেশাগত পরিচিতি" : "Professional profile"}</h3>
+                          <DoctorProfileFacts value={pick(d, "bio", lang)} variant="bio" bn={bn} />
                         </div>
                       </section>
                     )}
@@ -477,11 +496,7 @@ function Doctor() {
                         </span>
                         <div>
                           <h3>{bn ? "যেসব বিষয়ে পরামর্শ" : "Consultation areas"}</h3>
-                          <p>
-                            {bn
-                              ? text("services")
-                              : String(extra?.["services_en"] || extra?.["services_bn"] || "")}
-                          </p>
+                          <DoctorServiceList value={bn ? text("services") : String(extra?.["services_en"] || extra?.["services_bn"] || "")} />
                         </div>
                       </section>
                     )}
@@ -526,17 +541,11 @@ function Doctor() {
                         </span>
                         <div>
                           <h3>{label}</h3>
-                          <p>{value}</p>
+                          <DoctorProfileFacts value={value || ""} bn={bn} variant={label === (bn ? "অভিজ্ঞতা" : "Experience") ? "experience" : label === (bn ? "শিক্ষাগত যোগ্যতা" : "Education") ? "education" : label === (bn ? "পেশাগত সনদ" : "Certification") ? "certification" : "list"} />
                         </div>
                       </section>
                     ))}
-                  {!!extra?.["certification_image"] && (
-                    <img
-                      src={String(extra["certification_image"])}
-                      alt={bn ? "পেশাগত সনদ" : "Professional certificate"}
-                      className="doctor-certificate-image"
-                    />
-                  )}
+                  <DoctorCertificates images={extra?.["certification_image"]} bn={bn} />
                 </div>
               )}
               <div className="doctor-consultation-panel">
@@ -547,7 +556,7 @@ function Doctor() {
                       type="button"
                       key={m}
                       aria-pressed={mode === m}
-                      onClick={() => choose(m)}
+                      onClick={() => setMode(m)}
                     >
                       {m === "phone" ? <Phone size={22} /> : <MapPin size={22} />}
                       <span>
@@ -567,30 +576,6 @@ function Doctor() {
                       <ArrowUpRight size={16} />
                     </button>
                   ))}
-                </div>
-              </div>
-              <div className="doctor-date-panel">
-                <CalendarDays size={24} />
-                <div>
-                  <h3>{bn ? "তারিখ ও সময়" : "Appointment date & time"}</h3>
-                  {booking ? (
-                    <p>
-                      {bookingDate(booking.preferred_date, bn)}
-                      {booking.preferred_time ? ` · ${bookingTime(booking.preferred_time)}` : ""}
-                    </p>
-                  ) : (
-                    <p>
-                      {bn
-                        ? "বুকিংয়ের পরে সিরিয়াল অনুযায়ী তারিখ ও সময় নিশ্চিত করা হবে।"
-                        : "Date and time are confirmed by serial after booking."}
-                    </p>
-                  )}
-                  {mode === "in_person" && contentText(d, "in_person_schedule", lang) && (
-                    <p>{contentText(d, "in_person_schedule", lang)}</p>
-                  )}
-                  {mode === "phone" && contentText(d, "schedule", lang) && (
-                    <p>{contentText(d, "schedule", lang)}</p>
-                  )}
                 </div>
               </div>
               {text("consultation_note") && (
@@ -614,16 +599,6 @@ function Doctor() {
                   <ArrowUpRight size={17} />
                 </button>
               )}
-              <div id="doctor-checkout">
-                <DoctorBooking
-                  key={d.id + mode}
-                  doctor={d}
-                  bn={bn}
-                  mode={mode}
-                  openRequest={open}
-                  hideTrigger
-                />
-              </div>
             </section>
           </>
         )}
@@ -631,3 +606,4 @@ function Doctor() {
     </Shell>
   );
 }
+

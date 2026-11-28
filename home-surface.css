@@ -1,0 +1,11 @@
+.ecory-consumer .ecory-home-banner,
+.ecory-consumer .ecory-home-offer .offer-ticker,
+.ecory-consumer .ecory-home-categories .ecory-category-tile {
+  border-radius: 10px;
+}
+
+.ecory-category-preview-tile {
+  opacity: 0.45;
+  filter: blur(0.6px);
+  mask-image: linear-gradient(to bottom, #000 5%, transparent 95%);
+}
