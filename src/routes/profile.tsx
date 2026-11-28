@@ -206,6 +206,8 @@ function Profile() {
         : user.email || user.phone
       : undefined;
     const initials = name.slice(0, 2).toUpperCase();
+    const menuGroup = "mt-6 overflow-hidden rounded-3xl border border-neutral-200/60 bg-white";
+    const menuRow = "relative flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left text-sm font-medium";
     const row = (
       icon: ReactNode,
       label: string,
@@ -213,13 +215,12 @@ function Profile() {
       to?: string,
       extra?: ReactNode,
     ) => {
-      const cls = "ecory-profile-menu-row flex w-full items-center gap-3 px-4 py-3.5 text-left text-sm font-semibold";
       const inner = (
         <>
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-neutral-100 text-neutral-700">
+          <span className="flex h-9 w-9 items-center justify-center shrink-0 rounded-xl bg-[#edf5e2] text-[#405938]">
             {icon}
           </span>
-          <span className="flex-1">{label}</span>
+          <span className="min-w-0 flex-1">{label}</span>
           {extra ?? (
             <EditableIcon name="icon_chevron_right">
               <ChevronRight className="h-4 w-4 text-muted-foreground" />
@@ -228,11 +229,11 @@ function Profile() {
         </>
       );
       return to ? (
-        <Link to={to} className={cls}>
+        <Link to={to} className={menuRow}>
           {inner}
         </Link>
       ) : (
-        <button onClick={onClick} className={cls}>
+        <button onClick={onClick} className={menuRow}>
           {inner}
         </button>
       );
@@ -240,8 +241,8 @@ function Profile() {
     body = (
       <>
         {user ? (
-          <section className="flex flex-col items-center rounded-[28px] border border-black/5 bg-white px-5 pb-6 pt-5 text-center">
-            <div className="mb-3 rounded-full border border-neutral-200 bg-neutral-50 p-1">
+          <div className="flex flex-col items-center bg-transparent px-4 pb-5 pt-7 text-center">
+            <div className="mb-4">
               {profile.data?.avatar ? (
                 <img src={profile.data.avatar} alt="" className="h-24 w-24 rounded-full object-cover" />
               ) : (
@@ -250,13 +251,13 @@ function Profile() {
                 </span>
               )}
             </div>
-            <h2 className="w-full break-words text-2xl font-extrabold leading-snug text-neutral-950">{name}</h2>
+            <h2 className="w-full break-words text-[26px] font-extrabold leading-snug text-neutral-950">{name}</h2>
             {typeof accountContact === "string" && accountContact.trim() && (
               <p dir="ltr" className="mt-1 w-full break-words text-sm text-neutral-500">
                 {accountContact}
               </p>
             )}
-          </section>
+          </div>
         ) : (
           <section className="rounded-3xl border border-black/5 bg-white p-5">
             <div className="flex items-center gap-4">
@@ -281,7 +282,7 @@ function Profile() {
             </div>
           </section>
         )}
-        <section className="mt-4 divide-y divide-neutral-100 overflow-hidden rounded-[22px] border border-black/5 bg-white">
+        <section className={`${menuGroup} [&>*+*]:border-t [&>*+*]:border-neutral-100`}>
           {configuredMenu(ui?.profile_items, PROFILE_DEFAULTS, true)
             .filter((x) => x.visible && (x.target !== "/doctor-bookings" || bookingExists.data))
             .map((x) => {
@@ -349,10 +350,10 @@ function Profile() {
                     href={x.target}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-3 px-4 py-3.5 text-sm font-semibold"
+                    className={menuRow}
                   >
-                    {icon}
-                    <span className="flex-1">{label}</span>
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#edf5e2] text-[#405938]">{icon}</span>
+                    <span className="min-w-0 flex-1">{label}</span>
                     <ChevronRight size={16} />
                   </a>
                 );
@@ -360,10 +361,10 @@ function Profile() {
                 return (
                   <div
                     key={x.id}
-                    className="flex items-center gap-3 px-4 py-3.5 text-sm font-semibold"
+                    className={menuRow}
                   >
-                    {icon}
-                    <span className="flex-1">{label}</span>
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#edf5e2] text-[#405938]">{icon}</span>
+                    <span className="min-w-0 flex-1">{label}</span>
                     {extra}
                   </div>
                 );
@@ -396,13 +397,13 @@ function Profile() {
             </button>
           </div>
         )}
-        <section className="mt-4 divide-y divide-neutral-100 overflow-hidden rounded-[22px] border border-black/5 bg-white">
+        <section className={`${menuGroup} [&>*+*]:border-t [&>*+*]:border-neutral-100`}>
           {row(<ShieldCheck className="h-4 w-4" />, bn ? "গোপনীয়তা নীতি" : "Privacy Policy", undefined, "/privacy")}
           {row(<Trash2 className="h-4 w-4" />, bn ? "অ্যাকাউন্ট ও তথ্য মুছে দেওয়ার আবেদন" : "Delete account and data", undefined, "/delete-account")}
         </section>
         <SocialLinks bn={bn} />
         {user && (
-          <section className="mt-4 overflow-hidden rounded-[22px] border border-black/5 bg-white">
+          <section className={menuGroup}>
             {row(
               <EditableIcon name="icon_log_out">
                 <LogOut className="h-4 w-4" />
