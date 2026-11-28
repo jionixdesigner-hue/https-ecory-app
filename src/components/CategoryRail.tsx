@@ -21,15 +21,16 @@ export function CategoryRail({
   const { data: cats = [] } = useCategories();
   const [expanded, setExpanded] = useState(false);
   const categories = excludeOffers ? cats.filter(c => !/offer|অফার/i.test(`${c.key} ${c.bn} ${c.en}`)) : cats;
-  const visible = compact || expanded ? categories : categories.slice(0, 4);
+  const visible = compact || expanded ? categories : categories.slice(0, 6);
+  const hasPreview = !compact && !expanded && categories.length > 4;
   const iconSize = compact ? "h-5 w-5" : "h-9 w-9";
   return (
-    <div>
+    <div className={compact ? undefined : "ecory-home-categories relative"}>
       <div
         className={compact ? "grid gap-1.5" : "grid grid-cols-2 gap-2"}
         style={compact ? { gridTemplateColumns: `repeat(${Math.max(1, Math.ceil(categories.length / 2))}, minmax(0, 1fr))` } : undefined}
       >
-        {visible.map((c) => {
+        {visible.map((c, index) => {
           const body = (
             <>
               <span className={compact ? "w-full break-words text-center text-[11px] font-bold leading-tight" : "min-w-0 flex-1 text-left text-xs font-bold"}>{c[lang]}</span>
@@ -40,6 +41,9 @@ export function CategoryRail({
             ? "flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1"
             : "ecory-category-tile flex min-h-16 items-center gap-2 rounded-xl px-3 py-2";
           const cls = `${layout} border transition-colors ${active === c.key ? "border-primary bg-primary text-ink" : "border-transparent bg-[#ECEDE9] text-foreground"}`;
+          if (hasPreview && index >= 4) {
+            return <div key={c.key} aria-hidden="true" className={`${cls} ecory-category-preview-tile`}>{body}</div>;
+          }
           return onSelect ? (
             <button key={c.key} type="button" aria-pressed={active === c.key} onClick={() => onSelect(c.key)} className={cls}>
               {body}
@@ -56,7 +60,7 @@ export function CategoryRail({
           type="button"
           aria-expanded={expanded}
           onClick={() => setExpanded(!expanded)}
-          className="mx-auto mt-3 flex items-center gap-2 rounded-lg border bg-white px-5 py-2 text-xs font-bold"
+          className={`z-10 flex items-center gap-2 rounded-full border bg-white px-5 py-2 text-xs font-bold shadow-sm ${hasPreview ? "absolute bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap" : "mx-auto mt-3"}`}
         >
           {lang === "bn"
             ? expanded

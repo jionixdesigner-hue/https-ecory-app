@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Search, Camera, Stethoscope, BadgeCheck, HeartPulse, Tags } from "lucide-react";
 import { Shell } from "@/components/Shell";
 import { OfferTicker } from "@/components/OfferTicker";
+import "./home-surface.css";
 import { CategoryRail } from "@/components/CategoryRail";
 import { ProductCard } from "@/components/ProductCard";
 import { ReviewGallery } from "@/components/ReviewGallery";
@@ -122,7 +123,7 @@ function Home() {
       {BANNERS.length > 0 && (
         <section className="ecory-home-banner relative mt-5 select-none" style={{ "--banner-notch-width": `${BANNERS.length * 16 + 48}px` } as CSSProperties}>
           <div
-            className="banner-mask relative aspect-[2.15/1] touch-pan-y overflow-hidden rounded-[1.75rem]"
+            className="ecory-home-banner relative aspect-[2.15/1] touch-pan-y overflow-hidden"
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
@@ -169,7 +170,7 @@ function Home() {
         </section>
       )}
       <EntryOffer />
-      <OfferTicker />
+      <div className="ecory-home-offer"><OfferTicker /></div>
 
       <div className="ecory-home-shortcuts mt-4 grid grid-cols-2 gap-2">
         {shortcuts.map((x) => (

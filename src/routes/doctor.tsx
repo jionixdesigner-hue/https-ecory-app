@@ -294,7 +294,7 @@ function Doctor() {
                       <p>{pick(x, "specialty", lang) || contentText(x, "degree", lang)}</p>
                       <div className="doctor-card-bottom">
                         <div>
-                          <span>{bn ? "ফোনে পরামর্শ" : "Phone consultation"}</span>
+                          <span>{bn ? "পরামর্শ ফি" : "Consultation fee"}</span>
                           <strong>{price(x.consultation_fee, x.consultation_free)}</strong>
                         </div>
                         <span className="doctor-open-arrow" aria-hidden>
