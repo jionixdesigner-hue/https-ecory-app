@@ -1751,7 +1751,6 @@
   }
 }
 
-/* Give the floating booking bar breathing room above the system edge. */
-.ecory-dock:has(.ecory-doctor-footer) {
+.ecory-consumer .ecory-dock:has(.ecory-doctor-footer) {
   padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
 }
