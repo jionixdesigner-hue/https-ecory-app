@@ -38,8 +38,8 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-ink: var(--ink);
-  --font-sans: "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Ecory Tatsam Digits", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Ecory Tatsam Digits", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
@@ -265,8 +265,8 @@
 
 /* One font for Bangla/Latin labels, taka glyphs and digits in the consumer app. */
 .ecory-consumer {
-  --font-sans: "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Ecory Tatsam Digits", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Ecory Tatsam Digits", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
   font-family: var(--font-sans);
 }
 .ecory-consumer .ecory-price {
@@ -352,8 +352,8 @@
 
 /* Language-specific typography. */
 .ecory-consumer:lang(en) {
-  --font-sans: "Open Sans", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Open Sans", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Ecory Tatsam Digits", "Open Sans", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Ecory Tatsam Digits", "Open Sans", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
 }
 .ecory-consumer:lang(en) h1,
 .ecory-consumer:lang(en) h2,
@@ -1218,26 +1218,25 @@
 }
 
 /* Consumer refinement: quiet surfaces, readable regular typography and one
-   Bengali digit face. No text-node mutation or whole-line bolding. */
+   digit family. No text-node mutation or whole-line bolding. */
 @font-face {
-  font-family: "Ecory Bengali One Regular";
+  font-family: "Ecory Tatsam Digits";
   src: url("/fonts/ecory-tatsam-book.ttf") format("truetype");
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  unicode-range: U+09E7;
+  unicode-range: U+0030-0039, U+09E6-09EF;
 }
 @font-face {
-  font-family: "Ecory Bengali One Regular";
+  font-family: "Ecory Tatsam Digits";
   src: url("/fonts/ecory-tatsam-medium.ttf") format("truetype");
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  unicode-range: U+09E7;
+  unicode-range: U+0030-0039, U+09E6-09EF;
 }
 .ecory-consumer {
-  --ecory-one-font: "Ecory Bengali One Regular";
-  font-family: var(--ecory-one-font), var(--font-sans);
+  font-family: var(--font-sans);
   font-weight: 400;
   color: #202820;
 }
@@ -1267,7 +1266,7 @@
     legend,
     time
   ) {
-  font-family: var(--ecory-one-font), var(--font-sans);
+  font-family: var(--font-sans);
   font-weight: 400 !important;
   font-synthesis: none;
 }
