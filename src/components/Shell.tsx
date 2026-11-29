@@ -73,7 +73,7 @@ export function Shell({
     return () => observer.disconnect();
   }, []);
   const { data: branding } = useBranding();
-  const { data: ui } = usePresentation();
+  const { data: ui, isLoading: presentationLoading } = usePresentation();
   const typeStyle = Object.fromEntries(
     FONT_CONTROLS.map((f) => [
       `--ecory-${f.key}-size`,
@@ -116,7 +116,7 @@ export function Shell({
     .filter((x) => x.visible)
     .map((x) => ({
       ...x,
-      iconSource: x.target.split(/[?#]/)[0] === "/doctor" ? "" : x.icon,
+      iconSource: x.icon,
       to: x.target,
       label: lang === "bn" ? x.bn : x.en,
       icon: x.target.split(/[?#]/)[0] === "/doctor" ? Stethoscope :
@@ -347,19 +347,17 @@ export function Shell({
                     aria-current={active ? "page" : undefined}
                   >
                     <span className={`ecory-nav-icon absolute flex h-7 w-7 items-center justify-center ${isDoctor ? "!transition-none" : ""}`}>
-                      {isDoctor ? (
-                        <Stethoscope aria-hidden="true" className="h-5 w-5 shrink-0" />
-                      ) : (
-                      <UploadedIcon
-                        src={
-                          n.iconSource.startsWith("https:") ? n.iconSource : ui?.icons[n.iconSource]
-                        }
-                        monochrome
-                      >
-                        <n.icon
-                          className={`h-5 w-5 transition-colors duration-200 ${active ? "text-primary-foreground" : "text-muted-foreground"}`}
-                        />
-                      </UploadedIcon>
+                      {(!isDoctor || !presentationLoading || ui) && (
+                        <UploadedIcon
+                          src={
+                            n.iconSource.startsWith("https:")
+                              ? n.iconSource
+                              : ui?.icons[n.iconSource] || (isDoctor ? ui?.icons.nav_doctor : undefined)
+                          }
+                          monochrome
+                        >
+                          <n.icon className={`h-5 w-5 shrink-0 ${active ? "text-primary-foreground" : "text-muted-foreground"}`} />
+                        </UploadedIcon>
                       )}
                     </span>
                     <span
