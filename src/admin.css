@@ -539,7 +539,6 @@ body[data-ecory-admin] [role="dialog"] button {
   padding: 21px;
   background: #fff;
   box-shadow: var(--admin-shadow);
-  animation: admin-enter 160ms ease-out;
 }
 .admin-editor-heading {
   display: flex;
@@ -1119,19 +1118,6 @@ body[data-ecory-admin] [role="dialog"] button {
 body[data-ecory-admin] [role="dialog"] .bg-primary {
   background: #10594f;
   color: #fff;
-}
-.admin-section-enter {
-  animation: admin-enter 170ms ease-out;
-}
-@keyframes admin-enter {
-  from {
-    opacity: 0.75;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 .admin-mobile-toggle {
   display: none;
@@ -2565,3 +2551,87 @@ body[data-ecory-admin] [role="dialog"] {
   }
   .ecory-admin .admin-workspace { flex: 1; }
 }
+
+/* Compact admin forms and order list. */
+.ecory-admin .admin-editor {
+  padding: clamp(12px, 2vw, 18px);
+  border-radius: 12px;
+  box-shadow: none;
+}
+.ecory-admin .admin-editor-heading {
+  margin-bottom: 12px;
+  padding-bottom: 9px;
+}
+.ecory-admin .admin-editor-heading h3 { font-size: 15px; }
+.ecory-admin .admin-form-section-label {
+  gap: 8px;
+  margin: 3px 0 0;
+  padding: 4px 0 7px;
+}
+.ecory-admin .admin-form-section-label > span { width: 25px; height: 25px; }
+.ecory-admin .admin-form-actions { margin-top: 10px; padding-block: 8px; }
+.ecory-admin .admin-section-body :is(form, .admin-editor-fields) :is(.gap-4, .gap-5, .gap-6),
+.ecory-admin .admin-section-body :is(form, .admin-editor-fields):is(.gap-4, .gap-5, .gap-6) {
+  gap: 10px;
+}
+.ecory-admin .admin-section-body :is(.space-y-4, .space-y-5, .space-y-6) > :not([hidden]) ~ :not([hidden]) {
+  margin-block-start: 10px;
+}
+.ecory-admin .admin-section-body :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea) {
+  padding: 6px 9px;
+  border-radius: 7px;
+  box-shadow: none;
+}
+.ecory-admin .admin-section-body :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select) {
+  min-height: 34px;
+}
+.ecory-admin .admin-section-body textarea { min-height: 58px; }
+.ecory-admin .admin-section-body textarea:is([rows="6"], [rows="8"]) { min-height: 90px; }
+.ecory-admin .admin-section-body details { border-radius: 9px; }
+.ecory-admin .admin-section-body details > summary {
+  padding: 7px 10px;
+  font-size: 12px;
+  border-radius: 8px;
+}
+.ecory-admin .admin-section-body details[open] > summary { border-radius: 8px 8px 0 0; }
+.ecory-admin .admin-section-body details > :is(div, section, form):is(.p-4, .p-5, .p-6) { padding: 10px; }
+
+.admin-order-list {
+  overflow-x: auto;
+  border: 1px solid #dfe8e3;
+  border-radius: 10px;
+  background: #fff;
+}
+.admin-order-columns {
+  display: grid;
+  grid-template-columns: minmax(110px, .9fr) minmax(130px, 1.4fr) minmax(70px, .6fr) minmax(100px, .9fr) minmax(115px, 1fr) 82px;
+  align-items: center;
+  gap: 12px;
+  min-width: 690px;
+  padding: 6px 12px;
+  font-size: 12px;
+}
+.admin-order-labels { background: #edf3f0; color: #435d52; font-weight: 650; }
+.admin-order-entry { border-top: 1px solid #e6ede9; }
+.admin-order-row:hover { background: #f7faf8; }
+.admin-order-cell { display: grid; gap: 1px; min-width: 0; }
+.admin-order-cell strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-order-cell :is(small, a) { color: #52675e; font-size: 11px; }
+.ecory-admin .admin-order-row select { width: 100%; }
+.ecory-admin .admin-order-toggle {
+  min-height: 30px;
+  padding: 4px 7px;
+  border: 1px solid #d9e6de;
+  border-radius: 7px;
+  color: #225d47;
+  background: #f3f8f5;
+  white-space: nowrap;
+}
+.admin-order-details {
+  min-width: 0;
+  padding: 9px 12px 12px;
+  border-top: 1px solid #e6ede9;
+  background: #f8faf9;
+  font-size: 12px;
+}
+.admin-order-details p { overflow-wrap: anywhere; }

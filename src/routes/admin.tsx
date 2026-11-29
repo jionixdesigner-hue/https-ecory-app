@@ -2400,11 +2400,18 @@ function Orders() {
       {bkashDetails.isError && (
         <button type="button" className="underline" onClick={() => void bkashDetails.refetch()}>bKash তথ্য লোড হয়নি · আবার চেষ্টা করুন</button>
       )}
-      {list.map((o) => (
-        <OrderCard key={o.id} o={o} update={update}
-          payment={bkashDetails.data?.find((payment) => payment.order_code === o.code)}
-          verifying={!!verifying} onVerify={verifyOrderPayment} />
-      ))}
+      {list.length > 0 && (
+        <div className="admin-order-list" role="region" aria-label="অর্ডার তালিকা" tabIndex={0}>
+          <div className="admin-order-columns admin-order-labels" aria-hidden="true">
+            <span>অর্ডার</span><span>গ্রাহক</span><span>মোট</span><span>পেমেন্ট</span><span>স্ট্যাটাস</span><span />
+          </div>
+          {list.map((o) => (
+            <OrderCard key={o.id} o={o} update={update}
+              payment={bkashDetails.data?.find((payment) => payment.order_code === o.code)}
+              verifying={!!verifying} onVerify={verifyOrderPayment} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -2441,30 +2448,48 @@ function OrderCard({
   update: (id: string, p: { status?: string; tracking?: string }) => void;
 }) {
   const [tr, setTr] = useState(o.tracking ?? "");
+  const [expanded, setExpanded] = useState(false);
+  const paymentLabel = PAY[o.payment_method] ?? o.payment_method;
   return (
-    <div className="rounded-2xl bg-card p-4 text-sm shadow-pill">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="font-bold">
-          {o.code} · {new Date(o.created_at).toLocaleString("bn-BD")}
-        </p>
+    <div className="admin-order-entry">
+      <div className="admin-order-columns admin-order-row">
+        <div className="admin-order-cell">
+          <strong>{o.code}</strong>
+          <small>{new Date(o.created_at).toLocaleDateString("bn-BD")}</small>
+        </div>
+        <div className="admin-order-cell">
+          <strong title={o.customer_name}>{o.customer_name}</strong>
+          <a href={`tel:${o.phone}`}>{o.phone}</a>
+        </div>
+        <strong>{BDT(o.total)}</strong>
+        <div className="admin-order-cell">
+          <strong>{paymentLabel}</strong>
+          <small>{o.payment_status === "paid" ? "পরিশোধিত" : o.payment_method === "cod" ? "ডেলিভারির সময়" : "যাচাই বাকি"}</small>
+        </div>
         <select
-          className={`${input} w-auto`}
+          className={input}
+          aria-label={`${o.code} অর্ডারের স্ট্যাটাস`}
           value={o.status}
           onChange={(e) => update(o.id, { status: e.target.value })}
         >
-          {STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {STATUS_BN[s]}
-            </option>
+          {STATUSES.map((status) => (
+            <option key={status} value={status}>{STATUS_BN[status]}</option>
           ))}
         </select>
+        <button
+          type="button"
+          className="admin-order-toggle"
+          aria-expanded={expanded}
+          aria-controls={`order-details-${o.id}`}
+          onClick={() => setExpanded(!expanded)}
+        >
+          {expanded ? "বন্ধ করুন" : "বিস্তারিত"}
+        </button>
       </div>
-      <p className="mt-1">
-        {o.customer_name} ·{" "}
-        <a className="underline" href={`tel:${o.phone}`}>
-          {o.phone}
-        </a>
-      </p>
+      <div id={`order-details-${o.id}`} className="admin-order-details" hidden={!expanded}>
+        <p className="text-muted-foreground">
+          {new Date(o.created_at).toLocaleString("bn-BD")}
+        </p>
       <p className="text-muted-foreground">
         {o.address} ({o.area === "dhaka" ? "ঢাকা" : "ঢাকার বাইরে"})
       </p>
@@ -2507,6 +2532,7 @@ function OrderCard({
         <button className={`${btn} bg-muted`} onClick={() => update(o.id, { tracking: tr })}>
           সেভ
         </button>
+      </div>
       </div>
     </div>
   );
