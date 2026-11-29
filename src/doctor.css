@@ -1824,3 +1824,29 @@ html.dark .ecory-consumer .ecory-doctors .doctor-hero-actions button {
   background: var(--secondary);
   color: var(--foreground);
 }
+
+.ecory-consumer .ecory-doctors .doctor-mode-grid button,
+.ecory-consumer .ecory-doctors .doctor-mode-grid button :is(span, strong, svg) {
+  color: #19231a;
+}
+.ecory-consumer .ecory-doctors .doctor-mode-grid button[aria-pressed="true"] {
+  background: #edf5e3;
+  border-color: var(--primary);
+}
+html.dark .ecory-consumer .ecory-doctors .doctor-reviews-section,
+html.dark .ecory-consumer .ecory-doctors .doctor-reviews-section :is(h3, p, label, strong, time, input, textarea) {
+  color: var(--foreground);
+}
+html.dark .ecory-consumer .ecory-doctors .doctor-reviews-section :is(input, textarea) {
+  background: var(--secondary);
+  border-color: var(--border);
+}
+html.dark .ecory-consumer .ecory-doctors :is(.doctor-text-review, .doctor-reviews-section form) {
+  border-color: var(--border);
+}
+html.dark .ecory-consumer .ecory-nav-item[href="/doctor"] .ecory-nav-icon :is(svg, .ecory-icon-fallback) {
+  color: #fff !important;
+}
+html.dark .ecory-consumer .ecory-nav-item[href="/doctor"] .ecory-nav-icon .ecory-uploaded-icon {
+  background-color: #fff;
+}
