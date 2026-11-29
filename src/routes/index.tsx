@@ -123,7 +123,7 @@ function Home() {
       {BANNERS.length > 0 && (
         <section className="ecory-home-banner relative mt-5 select-none" style={{ "--banner-notch-width": `${BANNERS.length * 16 + 48}px` } as CSSProperties}>
           <div
-            className="ecory-home-banner relative aspect-[2.15/1] touch-pan-y overflow-hidden"
+            className="ecory-home-banner ecory-home-banner-frame relative aspect-[2/1] touch-pan-y overflow-hidden"
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
