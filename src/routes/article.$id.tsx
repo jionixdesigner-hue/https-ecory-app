@@ -11,13 +11,13 @@ export const Route = createFileRoute("/article/$id")({
   staticData: { sitemap: false },
   head: () => ({
     meta: [
-      { title: "স্বাস্থ্য আর্টিকেল — ইকোরি" },
+      { title: "স্বাস্থ্য ব্লগ — ইকোরি" },
       {
         name: "description",
-        content: "তথ্যসূত্র ও রিভিউর তারিখসহ ইকোরির বাংলা স্বাস্থ্য আর্টিকেল।",
+        content: "তথ্যসূত্র ও রিভিউর তারিখসহ ইকোরির বাংলা স্বাস্থ্য ব্লগ।",
       },
-      { property: "og:title", content: "স্বাস্থ্য আর্টিকেল — ইকোরি" },
-      { property: "og:description", content: "তথ্যসূত্রসহ বাংলা স্বাস্থ্য আর্টিকেল।" },
+      { property: "og:title", content: "স্বাস্থ্য ব্লগ — ইকোরি" },
+      { property: "og:description", content: "তথ্যসূত্রসহ বাংলা স্বাস্থ্য ব্লগ।" },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -36,7 +36,7 @@ function ArticlePage() {
     return (
       <Shell title={t("articles")}>
         <p className="p-6 text-center text-sm text-muted-foreground">
-          {isLoading ? "…" : bn ? "আর্টিকেলটি পাওয়া যায়নি।" : "Article not found."}
+          {isLoading ? "…" : bn ? "ব্লগটি পাওয়া যায়নি।" : "Blog post not found."}
         </p>
       </Shell>
     );
@@ -128,7 +128,7 @@ function ArticlePage() {
         {!!related.length && (
           <section className="mt-6">
             <h2 className="mb-3 text-base font-extrabold">
-              {bn ? "আরও পড়ুন" : "Related articles"}
+              {bn ? "আরও পড়ুন" : "Related posts"}
             </h2>
             <div className="space-y-3">
               {related.map((r) => (
@@ -148,7 +148,7 @@ function ArticlePage() {
           search={{ kind: "article" }}
           className="mt-6 block text-center text-sm font-semibold underline"
         >
-          {bn ? "সব আর্টিকেল" : "All articles"}
+          {bn ? "সব ব্লগ" : "All articles"}
         </Link>
       </article>
     </Shell>

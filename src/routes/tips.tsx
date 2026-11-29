@@ -18,16 +18,16 @@ export const Route = createFileRoute("/tips")({
   }),
   head: () => ({
     meta: [
-      { title: "হেলথ টিপস ও আর্টিকেল — ইকোরি" },
+      { title: "হেলথ টিপস ও ব্লগ — ইকোরি" },
       {
         name: "description",
         content:
-          "প্রাকৃতিক খাবার, ভেষজ ও দৈনন্দিন যত্ন নিয়ে তথ্যসূত্রসহ বাংলা আর্টিকেল ও সহজ হেলথ টিপস।",
+          "প্রাকৃতিক খাবার, ভেষজ ও দৈনন্দিন যত্ন নিয়ে তথ্যসূত্রসহ বাংলা ব্লগ ও সহজ হেলথ টিপস।",
       },
-      { property: "og:title", content: "হেলথ টিপস ও আর্টিকেল — ইকোরি" },
+      { property: "og:title", content: "হেলথ টিপস ও ব্লগ — ইকোরি" },
       {
         property: "og:description",
-        content: "তথ্যসূত্রসহ বাংলা স্বাস্থ্য আর্টিকেল ও সহজ দৈনন্দিন টিপস।",
+        content: "তথ্যসূত্রসহ বাংলা স্বাস্থ্য ব্লগ ও সহজ দৈনন্দিন টিপস।",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -119,8 +119,8 @@ function Tips() {
           <p className="rounded-3xl bg-card p-6 text-center text-sm text-muted-foreground shadow-pill">
             {tab === "saved"
               ? bn
-                ? "কোনো আর্টিকেল সংরক্ষণ করা হয়নি।"
-                : "No saved articles yet."
+                ? "কোনো ব্লগ সংরক্ষণ করা হয়নি।"
+                : "No saved posts yet."
               : bn
                 ? "কিছু পাওয়া যায়নি।"
                 : "Nothing found."}

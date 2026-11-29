@@ -16,7 +16,7 @@ const DICT = {
   buy: ["কিনুন", "Shop now"],
   healthTips: ["হেলথ টিপস", "Health Tips"],
   healthTipsSub: ["প্রাকৃতিক স্বাস্থ্যকর অভ্যাস", "Natural healthy habits"],
-  articles: ["আর্টিকেল", "Articles"],
+  articles: ["ব্লগ", "Blog"],
   reviews: ["রিভিউ", "Reviews"],
   reviewsSub: ["গ্রাহকদের ছবি ও ভিডিও", "Customer photos & videos"],
   doctor: ["ডাক্তারের পরামর্শ", "Talk to Doctor"],
@@ -413,12 +413,14 @@ export function useTable<T extends "posts" | "reviews" | "doctors" | "certificat
       let request = supabase.from(table).select("*");
       if (table === "posts") request = (request as any).eq("status", "published");
       const { data, error } = await request.order("created_at", { ascending: false });
+      if (table === "posts") {
+        const { ecoryBlogs } = await import("@/lib/ecory-blogs");
+        const published = ((data ?? []) as unknown as Tables<"posts">[]).filter((post) => post.status === "published");
+        const existingTitles = new Set(ecoryBlogs.map((post) => post.title_bn.trim()));
+        return [...ecoryBlogs, ...published.filter((post) => post.kind !== "article" || !existingTitles.has(post.title_bn.trim()))] as Tables<T>[];
+      }
       if (error) throw error;
-      return (
-        table === "posts"
-          ? (data as unknown as Tables<"posts">[]).filter((p) => p.status === "published")
-          : data
-      ) as Tables<T>[];
+      return data as Tables<T>[];
     },
   });
 }
