@@ -2012,3 +2012,12 @@ html.dark .ecory-profile-group .ecory-doctor-booking-icon {
 html.dark .ecory-profile-group .ecory-uploaded-icon.ecory-doctor-booking-icon {
   background-color: #fff;
 }
+
+.ecory-consumer .ecory-nav-item.ecory-doctor-nav.is-active .ecory-nav-icon :is(svg, .ecory-icon-fallback),
+html.dark .ecory-consumer .ecory-nav-item.ecory-doctor-nav.is-active .ecory-nav-icon :is(svg, .ecory-icon-fallback) {
+  color: #000 !important;
+}
+.ecory-consumer .ecory-nav-item.ecory-doctor-nav.is-active .ecory-nav-icon .ecory-uploaded-icon,
+html.dark .ecory-consumer .ecory-nav-item.ecory-doctor-nav.is-active .ecory-nav-icon .ecory-uploaded-icon {
+  background-color: #000 !important;
+}
