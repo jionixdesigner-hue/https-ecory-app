@@ -2747,3 +2747,11 @@ body[data-ecory-admin] [role="dialog"] {
   .ecory-admin .admin-header { padding-block: 9px; }
   .ecory-admin .admin-workspace-scroll { padding-block: 10px 16px; }
 }
+
+/* Define the workspace against the white side gutters. */
+.ecory-admin .admin-content {
+  background: #f5f6f5;
+  border: 1px solid #edf0ed;
+  border-radius: 12px;
+  padding: clamp(10px, 1.5vw, 20px);
+}
