@@ -343,8 +343,9 @@ function Profile() {
                   } as Record<string, typeof Info>
                 )[x.icon] || Info;
               const Icon = fallback;
+              const isDoctorBooking = x.target === "/doctor-bookings";
               const icon = (
-                <UploadedIcon src={x.icon.startsWith("https:") ? x.icon : ui?.icons[x.icon]}>
+                <UploadedIcon className={isDoctorBooking ? "ecory-doctor-booking-icon h-5 w-5" : "h-5 w-5"} monochrome={isDoctorBooking} src={x.icon.startsWith("https:") ? x.icon : ui?.icons[x.icon]}>
                   <Icon className="h-4 w-4" />
                 </UploadedIcon>
               );
@@ -456,7 +457,7 @@ function Profile() {
         )}
         <section className={`${menuGroup} [&>*+*]:border-t [&>*+*]:border-neutral-100`}>
           {row(<ShieldCheck className="h-4 w-4" />, bn ? "গোপনীয়তা নীতি" : "Privacy Policy", undefined, "/privacy")}
-          {row(<Trash2 className="h-4 w-4" />, "Account Delete", () => {
+          {row(<Trash2 className="h-4 w-4" />, bn ? "অ্যাকাউন্ট ডিলিট করুন" : "Account Delete", () => {
             setDeleteText("");
             setDeleteOpen(true);
           })}

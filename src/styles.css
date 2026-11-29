@@ -1994,3 +1994,21 @@ html.dark .ecory-consumer :is(.ecory-profile-group, .ecory-trust-badge, .doctor-
   background-color: transparent;
   color: var(--foreground);
 }
+
+.ecory-consumer .ecory-nav-item.ecory-doctor-nav.is-active :is(.ecory-nav-label, .ecory-nav-icon, svg, .ecory-icon-fallback),
+html.dark .ecory-consumer .ecory-nav-item.ecory-doctor-nav.is-active :is(.ecory-nav-label, .ecory-nav-icon, svg, .ecory-icon-fallback) {
+  color: #fff !important;
+}
+.ecory-consumer .ecory-nav-item.ecory-doctor-nav.is-active .ecory-uploaded-icon {
+  background-color: #fff;
+}
+.ecory-profile-group span:has(> .ecory-doctor-booking-icon) {
+  background: transparent !important;
+  border-radius: 0;
+}
+html.dark .ecory-profile-group .ecory-doctor-booking-icon {
+  color: #fff;
+}
+html.dark .ecory-profile-group .ecory-uploaded-icon.ecory-doctor-booking-icon {
+  background-color: #fff;
+}

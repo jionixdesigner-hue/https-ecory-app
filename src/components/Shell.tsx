@@ -343,7 +343,7 @@ export function Shell({
                     {...(external
                       ? { href: n.to, target: "_blank", rel: "noopener noreferrer" }
                       : { to: n.to })}
-                    className={`ecory-nav-item relative flex h-14 min-w-[52px] items-center justify-center rounded-full px-1 ${isDoctor ? "!transition-none" : ""} ${active ? "is-active flex-[1.8] bg-primary text-primary-foreground" : "flex-1"}`}
+                    className={`ecory-nav-item relative flex h-14 min-w-[52px] items-center justify-center rounded-full px-1 ${isDoctor ? "ecory-doctor-nav !transition-none" : ""} ${active ? "is-active flex-[1.8] bg-primary text-primary-foreground" : "flex-1"}`}
                     aria-current={active ? "page" : undefined}
                   >
                     <span className={`ecory-nav-icon absolute flex h-7 w-7 items-center justify-center ${isDoctor ? "!transition-none" : ""}`}>
