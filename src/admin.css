@@ -2681,3 +2681,69 @@ body[data-ecory-admin] [role="dialog"] {
   .admin-menu-visibility { display: none; }
   .admin-menu-line { gap: 5px; }
 }
+
+/* Full-width admin shell with a solid sidebar and centered workspace. */
+.ecory-admin {
+  --admin-shadow: none;
+  --admin-workspace-width: 1200px;
+  --admin-workspace-gutter: clamp(20px, 4vw, 64px);
+  padding: 0;
+  background: #fff;
+}
+.ecory-admin .admin-frame {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  gap: 0;
+  background: #fff;
+  border: 0;
+  border-radius: 0;
+  grid-template-columns: 232px minmax(0, 1fr);
+}
+.ecory-admin .admin-sidebar {
+  padding: 10px;
+  background: #233e2a;
+}
+.ecory-admin .admin-workspace {
+  padding: 0;
+  background: #fff;
+  border: 0;
+  border-radius: 0;
+}
+.ecory-admin .admin-header,
+.ecory-admin .admin-workspace-scroll {
+  padding-inline: max(var(--admin-workspace-gutter), calc((100% - var(--admin-workspace-width)) / 2));
+}
+.ecory-admin .admin-header {
+  gap: 12px;
+  padding-block: 14px;
+  margin: 0;
+  background: #fff;
+  border: 0;
+  border-bottom: 1px solid #e2e9e4;
+  border-radius: 0;
+}
+.ecory-admin .admin-workspace-scroll {
+  padding-block: 16px 24px;
+  scrollbar-width: thin;
+  scrollbar-color: #b9c9bf transparent;
+}
+.ecory-admin .admin-content { min-width: 0; }
+.ecory-admin .admin-section-body { padding: 0; }
+.ecory-admin :is(.admin-frame, .admin-workspace, .admin-header, .admin-section-body *, .admin-menu-item.is-active),
+body[data-ecory-admin] [role="dialog"] {
+  box-shadow: none !important;
+}
+.ecory-admin .admin-menu-item.is-active { background: #8dc446; }
+@media (max-width: 960px) {
+  .ecory-admin { --admin-workspace-gutter: 20px; }
+  .ecory-admin .admin-frame { grid-template-columns: 190px minmax(0, 1fr); }
+}
+@media (max-width: 700px) {
+  .ecory-admin { --admin-workspace-gutter: 12px; }
+  .ecory-admin .admin-sidebar { padding: 4px 8px; }
+  .ecory-admin .admin-header { padding-block: 9px; }
+  .ecory-admin .admin-workspace-scroll { padding-block: 10px 16px; }
+}
