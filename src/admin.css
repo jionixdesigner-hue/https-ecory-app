@@ -2641,7 +2641,7 @@ body[data-ecory-admin] [role="dialog"] {
 .admin-menu-preview > span { flex-direction: row; padding: 3px 7px; }
 .admin-menu-preview svg { width: 15px; height: 15px; }
 .admin-compact-list { overflow: hidden; border: 1px solid #dfe8e3; border-radius: 10px; background: white; }
-.admin-menu-item + .admin-menu-item { border-top: 1px solid #e6ede9; }
+.admin-menu-record + .admin-menu-record { border-top: 1px solid #e6ede9; }
 .admin-menu-line { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 5px 9px; }
 .admin-menu-identity { display: flex; flex: 1; min-width: 0; align-items: center; gap: 8px; }
 .admin-menu-identity :is(strong, small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -103,7 +103,7 @@ export function AdminAppMenus({ section }: { section?: "nav_items" | "profile_it
       </div>
       <div className="admin-compact-list">
       {items.map((x, i) => (
-        <div key={x.id} className="admin-menu-item">
+        <div key={x.id} className="admin-menu-record">
           <div className="admin-menu-line">
             <div className="admin-menu-identity">
               <UploadedIcon src={/^https:/.test(x.icon) ? x.icon : data?.icons[x.icon]} monochrome={!profile}>
