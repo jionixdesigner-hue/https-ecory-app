@@ -18,6 +18,7 @@ export function AdminAppMenus({ section }: { section?: "nav_items" | "profile_it
   const [kind, setKind] = useState<"nav_items" | "profile_items">(section ?? "nav_items");
   const [draft, setDraft] = useState<AppMenuItem[] | null>(null);
   const [busy, setBusy] = useState(false);
+  const [editing, setEditing] = useState<string | null>(null);
   const profile = kind === "profile_items";
   const items =
     draft ?? configuredMenu(data?.[kind], profile ? PROFILE_DEFAULTS : NAV_DEFAULTS, profile);
@@ -63,13 +64,7 @@ export function AdminAppMenus({ section }: { section?: "nav_items" | "profile_it
   if (error) return <p>Menu Settings লোড হয়নি।</p>;
   return (
     <section className="space-y-3">
-      <h2 className="text-lg font-semibold">
-        {profile ? "Profile Menu Editor" : "Navigation Editor"}
-      </h2>
-      <p className="text-sm">
-        নাম, আইকন, ক্রম ও গন্তব্য বদলান। নতুন Menu Item বিদ্যমান Page বা https Link খুলবে। নতুন Page
-        নিজে থেকে তৈরি হবে না।
-      </p>
+      <p className="admin-compact-help">নাম, আইকন ও গন্তব্য বদলাতে এডিট চাপুন।</p>
       {!section && (
         <div className="flex gap-2">
           {(["nav_items", "profile_items"] as const).map((x) => (
@@ -88,7 +83,7 @@ export function AdminAppMenus({ section }: { section?: "nav_items" | "profile_it
           ))}
         </div>
       )}
-      <div className="flex gap-1 overflow-x-auto rounded-xl border bg-white p-3">
+      <div className="admin-menu-preview flex gap-1 overflow-x-auto rounded-xl border bg-white p-2">
         {items
           .filter((x) => x.visible)
           .map((x) => (
@@ -106,13 +101,25 @@ export function AdminAppMenus({ section }: { section?: "nav_items" | "profile_it
             </span>
           ))}
       </div>
+      <div className="admin-compact-list">
       {items.map((x, i) => (
-        <div key={x.id} className="rounded-xl border bg-white p-3">
-          <div className="mb-2 flex items-center justify-between">
-            <strong className="text-sm">
-              {i + 1}. {x.bn}
-            </strong>
-            <div className="flex gap-2">
+        <div key={x.id} className="admin-menu-item">
+          <div className="admin-menu-line">
+            <div className="admin-menu-identity">
+              <UploadedIcon src={/^https:/.test(x.icon) ? x.icon : data?.icons[x.icon]} monochrome={!profile}>
+                <Circle size={16} />
+              </UploadedIcon>
+              <div className="min-w-0">
+                <strong>{x.bn || x.en || "নতুন অপশন"}</strong>
+                <small title={x.target}>{x.target}</small>
+              </div>
+            </div>
+            <span className="admin-menu-visibility" data-visible={x.visible}>{x.visible ? "দৃশ্যমান" : "লুকানো"}</span>
+            <div className="admin-menu-actions">
+              <button type="button" aria-expanded={editing === x.id} aria-controls={"admin-menu-fields-" + x.id}
+                disabled={busy} onClick={() => setEditing(editing === x.id ? null : x.id)}>
+                {editing === x.id ? "বন্ধ" : "এডিট"}
+              </button>
               <button disabled={busy || i === 0} onClick={() => move(i, -1)} aria-label="Move up">
                 <ArrowUp size={17} />
               </button>
@@ -133,7 +140,7 @@ export function AdminAppMenus({ section }: { section?: "nav_items" | "profile_it
               </button>
             </div>
           </div>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div id={"admin-menu-fields-" + x.id} className="admin-menu-fields" hidden={editing !== x.id}>
             <label className="text-xs">
               বাংলা নাম
               <input
@@ -203,6 +210,7 @@ export function AdminAppMenus({ section }: { section?: "nav_items" | "profile_it
           </div>
         </div>
       ))}
+      </div>
       <datalist id="ecory-menu-targets">
         {[
           ...MENU_PAGES,
@@ -224,19 +232,11 @@ export function AdminAppMenus({ section }: { section?: "nav_items" | "profile_it
       <div className="flex flex-wrap gap-2">
         <button
           disabled={busy}
-          onClick={() =>
-            setDraft([
-              ...items,
-              {
-                id: crypto.randomUUID(),
-                bn: "নতুন অপশন",
-                en: "New item",
-                target: "/products",
-                icon: "nav_products",
-                visible: true,
-              },
-            ])
-          }
+          onClick={() => {
+            const id = crypto.randomUUID();
+            setDraft([...items, { id, bn: "নতুন অপশন", en: "New item", target: "/products", icon: "nav_products", visible: true }]);
+            setEditing(id);
+          }}
           className="rounded-lg border px-4 py-2"
         >
           নতুন Item যোগ করুন

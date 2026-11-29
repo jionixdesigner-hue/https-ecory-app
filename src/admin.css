@@ -2635,3 +2635,49 @@ body[data-ecory-admin] [role="dialog"] {
   font-size: 12px;
 }
 .admin-order-details p { overflow-wrap: anywhere; }
+
+
+.admin-compact-help { margin: 0 0 8px; color: #52675e; font-size: 12px; }
+.admin-menu-preview > span { flex-direction: row; padding: 3px 7px; }
+.admin-menu-preview svg { width: 15px; height: 15px; }
+.admin-compact-list { overflow: hidden; border: 1px solid #dfe8e3; border-radius: 10px; background: white; }
+.admin-menu-item + .admin-menu-item { border-top: 1px solid #e6ede9; }
+.admin-menu-line { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 5px 9px; }
+.admin-menu-identity { display: flex; flex: 1; min-width: 0; align-items: center; gap: 8px; }
+.admin-menu-identity :is(strong, small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-menu-identity strong { font-size: 12px; }
+.admin-menu-identity small { color: #52675e; font-size: 10px; }
+.admin-menu-visibility { font-size: 10px; white-space: nowrap; color: #52675e; }
+.admin-menu-visibility[data-visible="true"] { color: #226045; }
+.admin-menu-actions { display: flex; align-items: center; gap: 4px; }
+.ecory-admin .admin-menu-actions button { padding: 3px 6px; min-height: 28px; border-radius: 6px; font-size: 11px; }
+.admin-menu-actions svg { height: 14px; width: 14px; }
+.admin-menu-fields:not([hidden]), .admin-settings-fields { display: grid; gap: 8px 12px; padding: 9px 11px; }
+.admin-menu-fields { border-top: 1px solid #e6ede9; background: #f7faf8; }
+.admin-settings-groups { display: grid; gap: 8px; }
+.admin-disclosure-body { padding: 10px 12px; }
+.ecory-admin .admin-compact-disclosure > summary { background: #fff; padding: 9px 11px; }
+.ecory-admin .admin-compact-disclosure[open] > summary { background: #f4f8f5; }
+.ecory-admin .admin-disclosure-body input[type="file"] { padding: 3px; min-height: 30px; }
+.ecory-admin .admin-content-tabs button { min-height: 30px; padding: 4px 12px; }
+.ecory-admin :is([data-admin-scope="posts"], [data-admin-scope="certifications"]) .admin-mini-stats { gap: 7px; margin-block: 6px; }
+.ecory-admin :is([data-admin-scope="posts"], [data-admin-scope="certifications"]) .admin-mini-stats > div {
+  min-height: 45px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  box-shadow: none;
+}
+.ecory-admin :is([data-admin-scope="posts"], [data-admin-scope="certifications"]) .admin-mini-stats strong { font-size: 17px; }
+.ecory-admin :is([data-admin-scope="posts"], [data-admin-scope="certifications"]) .admin-stat-icon { width: 27px; height: 27px; }
+.ecory-admin :is([data-admin-scope="posts"], [data-admin-scope="certifications"]) .admin-sort-row { padding: 5px 8px !important; border-radius: 8px !important; box-shadow: none !important; }
+.ecory-admin :is([data-admin-scope="posts"], [data-admin-scope="certifications"]) .admin-sort-row button { min-height: 28px; padding-block: 3px; }
+@media (min-width: 600px) {
+  .admin-menu-fields:not([hidden]), .admin-settings-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1050px) {
+  .admin-menu-fields:not([hidden]), .admin-settings-fields { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 440px) {
+  .admin-menu-visibility { display: none; }
+  .admin-menu-line { gap: 5px; }
+}

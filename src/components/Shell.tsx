@@ -6,7 +6,7 @@ import { useReadableText } from "@/lib/use-readable-text";
 import { EditableIcon, FONT_CONTROLS, usePresentation, UploadedIcon } from "@/lib/presentation";
 import type { CSSProperties } from "react";
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import {
   Home,
   ShoppingBag,
@@ -83,6 +83,11 @@ export function Shell({
   const { t, lang, cart, favourites } = useStore();
   const router = useRouter();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  useLayoutEffect(() => {
+    if (pathname !== "/") return;
+    if (contentRef.current) contentRef.current.scrollTop = 0;
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [pathname]);
   useEffect(() => {
     document.title = `${title || (lang === "bn" ? "ইকোরি — প্রাকৃতিক পণ্য" : "Ecory — Natural products")} — ${branding?.name_en || "Ecory"}`;
   }, [title, lang, branding?.name_en]);

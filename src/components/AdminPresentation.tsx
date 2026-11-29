@@ -127,17 +127,12 @@ export function AdminPresentation() {
   return (
     <section className="space-y-5">
       <h2 className="text-lg font-semibold">অ্যাপের Button, Icon, Logo ও Font</h2>
-      <p className="text-xs text-muted-foreground">
-        Product, Banner, Category, Review, Certificate, Doctor ও Outlet-এর আসল ছবিগুলো তাদের নিজস্ব
-        Admin section থেকেই বদলাবেন। এখানে interface-এর icon ও logo বদলাবেন। Icon-এর জন্য
-        transparent PNG/SVG (1:1, 512×512px) দিন। একই icon সাধারণ অবস্থায় কালো, active/selected ও
-        চাপ দেওয়ার সময় সাদা হবে; আলাদা দুই রঙের file লাগবে না। Background-সহ JPG বা পূর্ণ রঙিন
-        circle নয়—শুধু icon shape দিন।
-      </p>
+      <p className="admin-compact-help">ইন্টারফেস আইকনের জন্য স্বচ্ছ ১:১ PNG বা SVG ব্যবহার করুন।</p>
       <div className="grid gap-3 sm:grid-cols-2">
         {SHORTCUTS.map(([key, bn, en]) => (
-          <section key={key} className="rounded-xl border bg-white p-4">
-            <h3 className="font-semibold">{bn}</h3>
+          <details key={key} className="admin-compact-disclosure">
+            <summary>{bn}</summary>
+            <div className="admin-disclosure-body">
             <label className="mt-2 block text-xs">
               বাংলা Text
               <input
@@ -216,11 +211,13 @@ export function AdminPresentation() {
             >
               ছবি সরিয়ে Icon দেখান
             </button>
-          </section>
+            </div>
+          </details>
         ))}
       </div>
-      <section className="rounded-xl border bg-white p-4 space-y-3">
-        <h3 className="font-semibold">Profile / About — প্রতিষ্ঠানের তথ্য</h3>
+      <details className="admin-compact-disclosure">
+        <summary>Profile / About — প্রতিষ্ঠানের তথ্য</summary>
+        <div className="admin-disclosure-body">
         {(["bn", "en"] as const).map((language) => (
           <label key={language} className="block text-sm">
             {language === "bn" ? "সম্পূর্ণ তথ্য (বাংলা)" : "Full company information (English)"}
@@ -266,9 +263,11 @@ export function AdminPresentation() {
           শুধু নম্বর থেকে direct chat link বানানো হবে না। IMO-তে তৈরি আসল link দিলে Contact button
           সেটি খুলবে।
         </p>
-      </section>
-      <section className="rounded-xl border bg-white p-4">
-        <h3 className="font-semibold">Font Size — সরাসরি Preview</h3>
+        </div>
+      </details>
+      <details className="admin-compact-disclosure">
+        <summary>Font Size — সরাসরি Preview</summary>
+        <div className="admin-disclosure-body">
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           {FONT_CONTROLS.map((f) => (
             <label key={f.key} className="text-sm">
@@ -303,9 +302,11 @@ export function AdminPresentation() {
             অর্ডার করুন • Order Now
           </button>
         </div>
-      </section>
-      <section className="rounded-xl border bg-white p-4">
-        <h3 className="font-semibold">Icon / Social Logo Upload</h3>
+        </div>
+      </details>
+      <details className="admin-compact-disclosure">
+        <summary>Icon / Social Logo Upload</summary>
+        <div className="admin-disclosure-body">
         <p className="mt-1 text-xs text-muted-foreground">
           Home contact icon পুরো circle ভরবে। সাদা ফাঁকা অংশ ছাড়া square PNG/JPG দিলে ভালো দেখাবে।
           Navigation ও সাধারণ icon স্বাভাবিক অনুপাতে থাকবে।
@@ -350,7 +351,8 @@ export function AdminPresentation() {
             </div>
           ))}
         </div>
-      </section>
+        </div>
+      </details>
       <button
         className="rounded-xl bg-primary px-5 py-3 font-semibold disabled:opacity-50"
         disabled={!dirty || !!busy}

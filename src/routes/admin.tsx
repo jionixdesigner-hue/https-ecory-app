@@ -357,7 +357,7 @@ const TABS: [Tab, string][] = [
   ["orders", "অর্ডার"],
   ["customers", "গ্রাহক"],
   ["notifications", "নোটিফিকেশন"],
-  ["posts", "হেলথ টিপস ও আর্টিকেল"],
+  ["posts", "হেলথ টিপস ও ব্লগ"],
   ["reviews", "রিভিউ"],
   ["certifications", "সার্টিফিকেট"],
   ["doctors", "ডাক্তার"],
@@ -2622,7 +2622,10 @@ function Settings() {
     </Field>
   );
   return (
-    <div className="grid gap-3 rounded-2xl bg-card p-4 shadow-pill sm:grid-cols-2">
+    <div className="admin-settings-groups">
+      <details className="admin-compact-disclosure">
+        <summary>অ্যাপ ও SMS OTP</summary>
+        <div className="admin-settings-fields">
       {t(
         "play_store_url",
         "Rate Us — প্রকাশিত Play Store app link",
@@ -2636,17 +2639,32 @@ function Settings() {
         />
         SMS OTP লগইন চালু (SMS provider ও Cloud verification সেটআপ করার পর)
       </label>
-      <p className="text-sm font-extrabold sm:col-span-2">যোগাযোগ</p>
+        </div>
+      </details>
+      <details className="admin-compact-disclosure" open>
+        <summary>যোগাযোগ</summary>
+        <div className="admin-settings-fields">
+
       {t("support_phone", "সাধারণ কল নম্বর")}
       {t("whatsapp", "WhatsApp (8801…)")}
       {t("email", "সাপোর্ট ইমেইল")}
       {t("imo", "IMO মোবাইল নম্বর", "01XXXXXXXXX")}
-      <p className="text-sm font-extrabold sm:col-span-2">সোশ্যাল লিংক (খালি থাকলে লুকানো থাকবে)</p>
+        </div>
+      </details>
+      <details className="admin-compact-disclosure">
+        <summary>সোশ্যাল লিংক</summary>
+        <div className="admin-settings-fields">
+
       {t("facebook", "Facebook", "https://")}
       {t("instagram", "Instagram", "https://")}
       {t("tiktok", "TikTok", "https://")}
       {t("youtube", "YouTube", "https://")}
-      <p className="text-sm font-extrabold sm:col-span-2">ডেলিভারি</p>
+        </div>
+      </details>
+      <details className="admin-compact-disclosure">
+        <summary>ডেলিভারি</summary>
+        <div className="admin-settings-fields">
+
       <Field label="ঢাকা ৳">
         <Text type="number" v={v["fee_dhaka"]} on={(s) => set("fee_dhaka", num(s) ?? 0)} />
       </Field>
@@ -2660,7 +2678,12 @@ function Settings() {
           on={(s) => set("free_delivery_min", num(s))}
         />
       </Field>
-      <p className="text-sm font-extrabold sm:col-span-2">শপ চেকআউটের পেমেন্ট</p>
+        </div>
+      </details>
+      <details className="admin-compact-disclosure">
+        <summary>শপ চেকআউটের পেমেন্ট</summary>
+        <div className="admin-settings-fields">
+
       <div className="flex flex-wrap gap-4 sm:col-span-2">
         {(["cod", "bkash", "nagad"] as const).map((k) => (
           <label key={k} className="flex items-center gap-2 text-sm">
@@ -2692,6 +2715,8 @@ function Settings() {
         </button>
         {gatewayMessage && <p role="status">{gatewayMessage}</p>}
       </div>
+        </div>
+      </details>
       <Actions onSave={save} onCancel={() => confirmDiscard(dirty) && setV(init)} />
     </div>
   );
@@ -2901,7 +2926,7 @@ const CFG: Record<CT, { title: string; sortable?: boolean; fields: F[]; note?: s
         label: "ধরন",
         type: "select",
         options: [
-          ["article", "আর্টিকেল"],
+          ["article", "ব্লগ"],
           ["tip", "টিপস"],
         ],
       },
@@ -3128,13 +3153,13 @@ function Crud({ table }: { table: CT }) {
     table === "posts" ? (
       <div
         role="tablist"
-        aria-label="হেলথ টিপস ও আর্টিকেল"
-        className="grid min-w-0 grid-cols-2 gap-2 rounded-xl bg-secondary p-1 sm:col-span-2"
+        aria-label="হেলথ টিপস ও ব্লগ"
+        className="admin-content-tabs inline-flex min-w-0 flex-wrap gap-1 rounded-lg bg-secondary p-1 sm:col-span-2"
       >
         {(
           [
             ["tip", "হেলথ টিপস"],
-            ["article", "আর্টিকেল"],
+            ["article", "ব্লগ"],
           ] as const
         ).map(([kind, label]) => (
           <button
@@ -3878,3 +3903,4 @@ function AdminCustomers() {
     </section>
   );
 }
+

@@ -135,8 +135,9 @@ export function AdminBranding() {
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         {ASSETS.map(({ key, label, hint }) => (
-          <section key={key} className="min-w-0 rounded-2xl bg-card p-5">
-            <h3 className="font-bold">{label}</h3>
+          <details key={key} className="admin-compact-disclosure">
+            <summary>{label}</summary>
+            <div className="admin-disclosure-body">
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{hint}</p>
             <div className="my-4 flex h-28 items-center justify-center rounded-xl border bg-muted/30 p-3">
               <img
@@ -183,7 +184,8 @@ export function AdminBranding() {
                 ডিফল্টে ফিরুন
               </button>
             </div>
-          </section>
+            </div>
+          </details>
         ))}
       </div>
       <p className="rounded-xl bg-primary-soft p-4 text-sm">
