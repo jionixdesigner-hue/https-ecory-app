@@ -97,6 +97,8 @@ function Profile() {
   const [view, setView] = useState<View>("home");
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteText, setDeleteText] = useState("");
+  const [deletingAccount, setDeletingAccount] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
   const [afterAuth, setAfterAuth] = useState<View>("home");
   useAttachSpinClaim(user?.id);
   const [appShareUrl, setAppShareUrl] = useState("");
@@ -148,6 +150,40 @@ function Profile() {
     qc.removeQueries({ queryKey: ["addresses"] });
     setView("home");
     toast.success(bn ? "লগআউট হয়েছে" : "Logged out");
+  };
+
+  const deleteMyAccount = async () => {
+    if (!user || deletingAccount || deleteText.trim() !== "delete") return;
+
+    setDeletingAccount(true);
+    setDeleteError("");
+    try {
+      const { data, error } = await supabase.functions.invoke<{ deleted: boolean }>(
+        "delete-my-account",
+        { body: { confirmation: "delete" } },
+      );
+      if (error || data?.deleted !== true) throw error ?? new Error("Deletion not confirmed");
+    } catch {
+      setDeleteError(
+        bn ? "অ্যাকাউন্ট ডিলিট করা যায়নি। আবার চেষ্টা করুন।" : "Could not delete your account. Please try again.",
+      );
+      setDeletingAccount(false);
+      return;
+    }
+
+    try {
+      await qc.cancelQueries();
+      await supabase.auth.signOut({ scope: "local" });
+    } catch (error) {
+      console.error("Could not clear the deleted account session", error);
+    } finally {
+      qc.clear();
+      setDeletingAccount(false);
+      setDeleteOpen(false);
+      setDeleteText("");
+      toast.success(bn ? "অ্যাকাউন্ট ডিলিট হয়েছে" : "Account deleted");
+      void nav({ to: "/" });
+    }
   };
 
   const shareApp = async () => {
@@ -457,29 +493,33 @@ function Profile() {
         )}
         <section className={`${menuGroup} [&>*+*]:border-t [&>*+*]:border-neutral-100`}>
           {row(<ShieldCheck className="h-4 w-4" />, bn ? "গোপনীয়তা নীতি" : "Privacy Policy", undefined, "/privacy")}
-          {row(<Trash2 className="h-4 w-4" />, bn ? "অ্যাকাউন্ট ডিলিট করুন" : "Account Delete", () => {
+          {row(<Trash2 className="h-4 w-4" />, bn ? "অ্যাকাউন্ট ডিলিট করুন" : "Delete Account", () => {
+            if (!user) {
+              void nav({ to: "/delete-account" });
+              return;
+            }
             setDeleteText("");
+            setDeleteError("");
             setDeleteOpen(true);
           })}
-          <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+          <Dialog open={deleteOpen} onOpenChange={(open) => { if (!deletingAccount) setDeleteOpen(open); }}>
             <DialogContent className="w-[calc(100%-2rem)] max-w-sm rounded-2xl border-border bg-card text-card-foreground">
               <DialogTitle>{bn ? "অ্যাকাউন্ট মুছে দিন" : "Delete account"}</DialogTitle>
               <DialogDescription className="text-foreground">
-                {bn ? "অনুরোধ পাঠানোর আগে delete লিখুন। Ecory সাপোর্ট মালিকানা যাচাই করে অ্যাকাউন্ট মুছে দেওয়ার আবেদন প্রক্রিয়া করবে।" : "Type delete to continue. Ecory support will verify ownership and process the deletion request."}
+                {bn ? "অ্যাকাউন্ট স্থায়ীভাবে মুছে যাবে। নিশ্চিত করতে delete লিখুন।" : "Your account will be permanently deleted. Type delete to confirm."}
               </DialogDescription>
               <form className="space-y-4" onSubmit={(event) => {
                 event.preventDefault();
-                if (deleteText.trim() !== "delete") return;
-                setDeleteOpen(false);
-                void nav({ to: "/delete-account" });
+                void deleteMyAccount();
               }}>
                 <label className="block text-sm">
                   {bn ? "নিশ্চিত করতে delete লিখুন" : "Type delete to confirm"}
-                  <input autoComplete="off" autoCapitalize="none" spellCheck={false} value={deleteText} onChange={(event) => setDeleteText(event.target.value)} className="mt-2 w-full rounded-lg border border-border bg-background px-3 py-2 text-foreground" />
+                  <input autoComplete="off" autoCapitalize="none" spellCheck={false} disabled={deletingAccount} value={deleteText} onChange={(event) => setDeleteText(event.target.value)} className="mt-2 w-full rounded-lg border border-border bg-background px-3 py-2 text-foreground" />
                 </label>
+                {deleteError && <p role="alert" className="text-sm text-destructive">{deleteError}</p>}
                 <div className="flex justify-end gap-2">
-                  <button type="button" onClick={() => setDeleteOpen(false)} className="rounded-lg bg-secondary px-4 py-2">{bn ? "বাতিল" : "Cancel"}</button>
-                  <button type="submit" disabled={deleteText.trim() !== "delete"} className="rounded-lg bg-destructive px-4 py-2 text-destructive-foreground disabled:opacity-45">{bn ? "আবেদনে যান" : "Continue to request"}</button>
+                  <button type="button" disabled={deletingAccount} onClick={() => setDeleteOpen(false)} className="rounded-lg bg-secondary px-4 py-2">{bn ? "বাতিল" : "Cancel"}</button>
+                  <button type="submit" disabled={!user || deletingAccount || deleteText.trim() !== "delete"} className="rounded-lg bg-destructive px-4 py-2 text-destructive-foreground disabled:opacity-45">{deletingAccount ? (bn ? "ডিলিট হচ্ছে…" : "Deleting…") : (bn ? "অ্যাকাউন্ট ডিলিট করুন" : "Delete Account")}</button>
                 </div>
               </form>
             </DialogContent>
