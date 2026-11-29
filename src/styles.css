@@ -2002,22 +2002,26 @@ html.dark .ecory-consumer .ecory-nav-item.ecory-doctor-nav.is-active :is(.ecory-
 .ecory-consumer .ecory-nav-item.ecory-doctor-nav.is-active .ecory-uploaded-icon {
   background-color: #fff;
 }
-.ecory-profile-group span:has(> .ecory-doctor-booking-icon) {
-  background: transparent !important;
-  border-radius: 0;
+.ecory-profile-group .ecory-uploaded-icon.ecory-doctor-booking-icon {
+  background-color: currentColor;
 }
-html.dark .ecory-profile-group .ecory-doctor-booking-icon {
-  color: #fff;
-}
-html.dark .ecory-profile-group .ecory-uploaded-icon.ecory-doctor-booking-icon {
-  background-color: #fff;
+html.dark .ecory-consumer .ecory-profile-group span:has(> .ecory-doctor-booking-icon) {
+  background-color: transparent;
+  color: var(--foreground);
 }
 
-.ecory-consumer .ecory-nav-item.ecory-doctor-nav.is-active .ecory-nav-icon :is(svg, .ecory-icon-fallback),
+html:not(.dark) .ecory-consumer .ecory-nav-item.ecory-doctor-nav:not(.is-active) :is(.ecory-nav-label, .ecory-nav-icon, svg, .ecory-icon-fallback) {
+  color: #000 !important;
+}
+html:not(.dark) .ecory-consumer .ecory-nav-item.ecory-doctor-nav:not(.is-active) .ecory-uploaded-icon {
+  background-color: #000 !important;
+}
+html:not(.dark) .ecory-consumer .ecory-nav-item.ecory-doctor-nav.is-active .ecory-nav-icon .ecory-uploaded-icon {
+  background-color: #fff !important;
+}
 html.dark .ecory-consumer .ecory-nav-item.ecory-doctor-nav.is-active .ecory-nav-icon :is(svg, .ecory-icon-fallback) {
   color: #000 !important;
 }
-.ecory-consumer .ecory-nav-item.ecory-doctor-nav.is-active .ecory-nav-icon .ecory-uploaded-icon,
 html.dark .ecory-consumer .ecory-nav-item.ecory-doctor-nav.is-active .ecory-nav-icon .ecory-uploaded-icon {
   background-color: #000 !important;
 }
