@@ -170,33 +170,23 @@ export function AdminSpinParticipants() {
                 {!overview.data?.prizes.length ? (
                   <p>এখনও কোনো পুরস্কারের তথ্য নেই।</p>
                 ) : (
-                  <div className="admin-spin-prize-grid">
-                    {overview.data.prizes.map((p, i) => (
-                      <article key={`${p.campaign}-${p.prize_id}-${i}`}>
-                        <div className="admin-spin-prize-title">
-                          <Gift size={18} />
-                          <div>
-                            <h4>{p.name}</h4>
-                            <small>
-                              {p.campaign} · {p.coupon || "কুপন নেই"}
-                            </small>
-                          </div>
-                        </div>
-                        <div className="admin-spin-prize-numbers">
-                          <span>
-                            জিতেছেন<b>{count(p.won)}</b>
-                          </span>
-                          <span>
-                            ব্যবহৃত<b>{count(p.used)}</b>
-                          </span>
-                          <span>
-                            অব্যবহৃত<b>{count(p.available)}</b>
-                          </span>
-                          <span>
-                            মেয়াদ শেষ<b>{count(p.expired)}</b>
-                          </span>
-                        </div>
-                      </article>
+                  <div className="admin-spin-rows">
+                    {overview.data.prizes.map((p) => (
+                      <details key={p.campaign + "-" + p.prize_id + "-" + p.coupon} className="admin-spin-row">
+                        <summary>
+                          <span><strong>{p.name}</strong><small>{p.campaign} · {p.coupon || "কুপন নেই"}</small></span>
+                          <span className="admin-spin-row-status">{count(p.won)} বার জিতেছেন</span>
+                          <span className="admin-spin-row-toggle">বিস্তারিত <ChevronDown size={14} /></span>
+                        </summary>
+                        <dl className="admin-spin-detail-grid">
+                          <div><dt>ক্যাম্পেইন</dt><dd>{p.campaign}</dd></div>
+                          <div><dt>কুপন</dt><dd>{p.coupon || "—"}</dd></div>
+                          <div><dt>জিতেছেন</dt><dd>{count(p.won)}</dd></div>
+                          <div><dt>ব্যবহৃত</dt><dd>{count(p.used)}</dd></div>
+                          <div><dt>অব্যবহৃত</dt><dd>{count(p.available)}</dd></div>
+                          <div><dt>মেয়াদ শেষ</dt><dd>{count(p.expired)}</dd></div>
+                        </dl>
+                      </details>
                     ))}
                   </div>
                 )}
@@ -249,46 +239,26 @@ export function AdminSpinParticipants() {
       ) : (
         <>
           <p className="text-sm">মোট {q.data?.total.toLocaleString("bn-BD")} জন</p>
-          <div className="admin-spin-participants-grid">
+          <div className="admin-spin-rows">
             {q.data?.rows.map((r) => (
-              <article key={r.id} className="admin-spin-person-card">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <strong>{r.name}</strong>
-                  <span
-                    className={`rounded-full px-3 py-1 text-xs ${r.state === "available" ? "bg-primary text-white" : "bg-stone-100 text-black"}`}
-                  >
-                    {states[r.state]}
-                  </span>
-                </div>
-                <div className="admin-spin-person-info">
-                  <a href={"tel:" + r.phone} className="font-semibold">
-                    {r.phone}
-                  </a>
-                  <span>
-                    {r.prize} · <strong>{r.coupon}</strong>
-                  </span>
-                  <span>ক্যাম্পেইন: {r.campaign}</span>
-                  <span>{r.linked ? "অ্যাকাউন্টে সংরক্ষিত" : "Guest Spin"}</span>
-                  <span>
-                    স্পিন:{" "}
-                    {new Date(r.created_at).toLocaleString("bn-BD", {
-                      timeZone: "Asia/Dhaka",
-                      hour12: true,
-                    })}
-                  </span>
-                  <span>
-                    মেয়াদ:{" "}
-                    {new Date(r.expires_at).toLocaleDateString("bn-BD", {
-                      timeZone: "Asia/Dhaka",
-                      hour12: true,
-                    })}
-                  </span>
-                  {r.order_code && <span>অর্ডার: {r.order_code}</span>}
-                </div>
-                <details className="admin-spin-person-details">
-                  <summary>
-                    পুরস্কারের বিস্তারিত <ChevronDown size={14} />
-                  </summary>
+              <details key={r.id} className="admin-spin-row">
+                <summary>
+                  <span><strong>{r.name}</strong><small>{r.phone}</small></span>
+                  <span className="admin-spin-row-prize"><strong>{r.prize}</strong><small>{r.coupon || r.campaign}</small></span>
+                  <span className="admin-spin-row-status" data-state={r.state}>{states[r.state] || r.state}</span>
+                  <span className="admin-spin-row-toggle">বিস্তারিত <ChevronDown size={14} /></span>
+                </summary>
+                <div className="admin-spin-expanded">
+                  <dl className="admin-spin-detail-grid">
+                    <div><dt>নাম</dt><dd>{r.name}</dd></div>
+                    <div><dt>মোবাইল</dt><dd><a href={"tel:" + r.phone}>{r.phone}</a></dd></div>
+                    <div><dt>ক্যাম্পেইন</dt><dd>{r.campaign}</dd></div>
+                    <div><dt>অ্যাকাউন্ট</dt><dd>{r.linked ? "অ্যাকাউন্টে সংরক্ষিত" : "Guest Spin"}</dd></div>
+                    <div><dt>স্পিনের সময়</dt><dd>{new Date(r.created_at).toLocaleString("bn-BD", { timeZone: "Asia/Dhaka", hour12: true })}</dd></div>
+                    <div><dt>মেয়াদ</dt><dd>{new Date(r.expires_at).toLocaleDateString("bn-BD", { timeZone: "Asia/Dhaka" })}</dd></div>
+                    <div><dt>কুপনের অবস্থা</dt><dd>{states[r.state] || r.state}</dd></div>
+                  </dl>
+                  <section className="admin-spin-person-details">
                   <div>
                     {r.prize_details?.image && (
                       <img
@@ -333,8 +303,9 @@ export function AdminSpinParticipants() {
                       <dd>{r.order_code || "এখনও ব্যবহার করেননি"}</dd>
                     </dl>
                   </div>
-                </details>
-              </article>
+                  </section>
+                </div>
+              </details>
             ))}
           </div>
           {!q.data?.rows.length && <p>কোনো অংশগ্রহণকারী পাওয়া যায়নি।</p>}
