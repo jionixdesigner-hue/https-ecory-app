@@ -334,6 +334,7 @@ export function Shell({
             <div className="ecory-glass-surface flex items-stretch justify-between gap-1 overflow-x-auto p-1.5 shadow-soft">
               {nav.map((n) => {
                 const active = pathname === n.to.split(/[?#]/)[0];
+                const isDoctor = n.to.split(/[?#]/)[0] === "/doctor";
                 const external = n.to.startsWith("https:");
                 const NavLink = external ? "a" : Link;
                 return (
@@ -342,10 +343,13 @@ export function Shell({
                     {...(external
                       ? { href: n.to, target: "_blank", rel: "noopener noreferrer" }
                       : { to: n.to })}
-                    className={`ecory-nav-item relative flex h-14 min-w-[52px] items-center justify-center rounded-full px-1 ${active ? "is-active flex-[1.8] bg-primary text-primary-foreground" : "flex-1"}`}
+                    className={`ecory-nav-item relative flex h-14 min-w-[52px] items-center justify-center rounded-full px-1 ${isDoctor ? "!transition-none" : ""} ${active ? "is-active flex-[1.8] bg-primary text-primary-foreground" : "flex-1"}`}
                     aria-current={active ? "page" : undefined}
                   >
-                    <span className="ecory-nav-icon absolute flex h-7 w-7 items-center justify-center">
+                    <span className={`ecory-nav-icon absolute flex h-7 w-7 items-center justify-center ${isDoctor ? "!transition-none" : ""}`}>
+                      {isDoctor ? (
+                        <Stethoscope aria-hidden="true" className="h-5 w-5 shrink-0" />
+                      ) : (
                       <UploadedIcon
                         src={
                           n.iconSource.startsWith("https:") ? n.iconSource : ui?.icons[n.iconSource]
@@ -356,6 +360,7 @@ export function Shell({
                           className={`h-5 w-5 transition-colors duration-200 ${active ? "text-primary-foreground" : "text-muted-foreground"}`}
                         />
                       </UploadedIcon>
+                      )}
                     </span>
                     <span
                       className={`ecory-nav-label absolute max-w-full truncate text-center text-[10px] leading-none transition-colors duration-200 ${active ? "font-bold text-primary-foreground" : "px-0.5 font-medium text-muted-foreground"}`}
