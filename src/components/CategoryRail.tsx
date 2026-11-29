@@ -38,7 +38,7 @@ export function CategoryRail({
             </>
           );
           const layout = compact
-            ? "flex min-h-11 min-w-0 items-center gap-1.5 rounded-lg px-2 py-1.5"
+            ? "ecory-catalog-category flex min-h-11 min-w-0 items-center gap-1.5 rounded-lg px-2 py-1.5"
             : "ecory-category-tile flex min-h-16 items-center gap-2 rounded-xl px-3 py-2";
           const cls = `${layout} border transition-colors ${active === c.key ? "border-primary bg-primary text-ink" : "border-transparent bg-[#ECEDE9] text-foreground"}`;
           if (hasPreview && index >= 4) {

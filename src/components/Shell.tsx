@@ -116,10 +116,10 @@ export function Shell({
     .filter((x) => x.visible)
     .map((x) => ({
       ...x,
-      iconSource: x.icon,
+      iconSource: x.target.split(/[?#]/)[0] === "/doctor" ? "" : x.icon,
       to: x.target,
       label: lang === "bn" ? x.bn : x.en,
-      icon:
+      icon: x.target.split(/[?#]/)[0] === "/doctor" ? Stethoscope :
         (
           {
             home: Home,

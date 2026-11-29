@@ -1967,3 +1967,30 @@ html.dark .ecory-consumer .product-card .ecory-card-action {
   margin: auto 8px 8px;
   width: auto;
 }
+
+/* Match the surface and foreground on the remaining dark storefront panels. */
+html.dark .ecory-consumer :is(.ecory-recommendation, .ecory-catalog-category:not([aria-pressed="true"]), .ecory-trust-badge, .ecory-product-detail .ecory-product-tabs, .ecory-item-row) {
+  background: var(--card);
+  border-color: var(--border);
+  color: var(--foreground);
+}
+html.dark .ecory-consumer :is(.ecory-recommendation h2, .ecory-trust-badge > span, .ecory-product-tabs button, .ecory-detail-heading) {
+  color: var(--foreground);
+}
+html.dark .ecory-consumer .ecory-product-tabs button[aria-selected="true"] {
+  background: var(--secondary);
+  color: var(--foreground);
+  border-color: var(--border);
+}
+html.dark .ecory-consumer .ecory-catalog-category[aria-pressed="true"] {
+  background: var(--primary-soft);
+  color: var(--foreground);
+}
+html.dark .ecory-consumer :is(.ecory-nav-icon, .ecory-icon-fallback) {
+  color: currentColor;
+  background-color: transparent;
+}
+html.dark .ecory-consumer :is(.ecory-profile-group, .ecory-trust-badge, .doctor-search) :is(.ecory-icon-fallback, span:has(> .ecory-icon-fallback), span:has(> .lucide)) {
+  background-color: transparent;
+  color: var(--foreground);
+}
