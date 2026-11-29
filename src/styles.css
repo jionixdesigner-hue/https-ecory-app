@@ -1865,3 +1865,59 @@ html.dark { color-scheme: dark; }
 .dark .ecory-consumer :is([class*="bg-neutral-"], [class*="bg-\[\#edf5e2\]"]) {
   background-color: var(--secondary);
 }
+
+/* Dark storefront palette. Product photography keeps its original colours. */
+html.dark {
+  --background: #080908;
+  --foreground: #fafafa;
+  --card: #1c1e1c;
+  --card-foreground: #fafafa;
+  --popover: #202220;
+  --popover-foreground: #fafafa;
+  --secondary: #262926;
+  --primary-soft: #25311e;
+  --muted: #262926;
+  --muted-foreground: #c6c9c5;
+  --border: #353835;
+  --input: #353835;
+  --ink: #fafafa;
+}
+.dark .ecory-consumer :is(header, .ecory-home-search) {
+  background: var(--card);
+}
+.dark .ecory-consumer :is(.product-card, .product-card.ecory-product-card-home) {
+  background: #121412;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 7px;
+  color: var(--foreground);
+}
+.dark .ecory-consumer .product-card .ecory-product-media {
+  background: #e9ede6 !important;
+  border-radius: 9px;
+}
+.dark .ecory-consumer .product-card .ecory-product-media button {
+  background: var(--card);
+}
+.dark .ecory-consumer .product-card .ecory-card-action {
+  background: #25311e;
+  border-color: #34422d;
+  color: #b7df83;
+}
+.dark .ecory-consumer :is(.ecory-price, .ecory-detail-price, .ecory-doctor-footer strong, .doctor-card-bottom strong) {
+  color: #a9d76d;
+}
+.dark .ecory-consumer :is(.ecory-product-name, .ecory-product-purpose, .ecory-detail-text) {
+  color: var(--foreground) !important;
+}
+.dark .ecory-consumer :is(.ecory-variant-option, input, textarea, select) {
+  background-color: var(--card);
+  border-color: var(--border);
+  color: var(--foreground);
+}
+.dark .ecory-consumer .ecory-variant-option[aria-pressed="true"] {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+.dark .ecory-consumer .ecory-variant-option > span:last-child { color: #a9d76d; }
+.dark .ecory-consumer .ecory-best-selling { background: #344829; }
