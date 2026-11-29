@@ -2770,7 +2770,7 @@ body[data-ecory-admin] [role="dialog"] {
 .ecory-admin .admin-section-body .admin-spin-row + .admin-spin-row {
   border-top: 1px solid #e4ebe6;
 }
-.ecory-admin .admin-section-body .admin-spin-row > summary {
+.ecory-admin .admin-section-body .admin-spin-row > :is(summary, .admin-spin-open) {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
@@ -2781,17 +2781,17 @@ body[data-ecory-admin] [role="dialog"] {
   background: #fff;
   list-style: none;
 }
-.ecory-admin .admin-section-body .admin-spin-row > summary:has(.admin-spin-row-prize) {
+.ecory-admin .admin-section-body .admin-spin-row > :is(summary, .admin-spin-open):has(.admin-spin-row-prize) {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto;
 }
 .admin-spin-row > summary::-webkit-details-marker { display: none; }
-.admin-spin-row > summary :is(strong, small) {
+.admin-spin-row > :is(summary, .admin-spin-open) :is(strong, small) {
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.admin-spin-row > summary small { font-weight: 400; color: #52675e; }
+.admin-spin-row > :is(summary, .admin-spin-open) small { font-weight: 400; color: #52675e; }
 .admin-spin-row-status { padding: 2px 7px; border-radius: 5px; background: #edf2ee; font-size: 10px; }
 .admin-spin-row-status[data-state="available"] { background: #edf5df; color: #385523; }
 .admin-spin-row-toggle { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
@@ -2809,7 +2809,28 @@ body[data-ecory-admin] [role="dialog"] {
 .admin-spin-expanded { background: #f6f8f6; padding-bottom: 8px; }
 .admin-spin-expanded .admin-spin-person-details { margin: 0 10px; }
 @media (max-width: 450px) {
-  .admin-spin-row > summary { column-gap: 5px; }
+  .admin-spin-row > :is(summary, .admin-spin-open) { column-gap: 5px; }
   .admin-spin-row-status { padding-inline: 3px; }
   .admin-spin-row-toggle { font-size: 11px; }
 }
+
+.admin-spin-panel {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #e1e8e3;
+  border-radius: 10px;
+  background: #fff;
+}
+.ecory-admin .admin-spin-panel.admin-spin-prize-report {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid #e1e8e3;
+}
+.ecory-admin .admin-spin-open {
+  width: 100%;
+  border: 0;
+  text-align: start;
+  color: inherit;
+  font: inherit;
+}
+.ecory-admin .admin-spin-section-title + form > select { width: auto; }
