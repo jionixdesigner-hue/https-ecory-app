@@ -1793,3 +1793,34 @@ html.dark .ecory-consumer .doctor-open-arrow { background: #25311e; color: #b7df
     margin-bottom: 10px;
   }
 }
+
+/* Consultation tabs and profile content follow the storefront theme. */
+.ecory-consumer .ecory-doctors .doctor-profile-sheet {
+  background: color-mix(in srgb, var(--primary) 7%, var(--card));
+  color: var(--foreground);
+}
+.ecory-consumer .ecory-doctors .doctor-profile-tabs {
+  background: var(--secondary);
+}
+.ecory-consumer .ecory-doctors .doctor-profile-tabs button {
+  color: var(--foreground);
+}
+.ecory-consumer .ecory-doctors .doctor-profile-tabs button[aria-selected="true"] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #14200e;
+}
+html.dark .ecory-consumer .ecory-doctors :is(.doctor-profile-sheet, .doctor-reference-stats) {
+  background: var(--card);
+  border-color: var(--border);
+}
+html.dark .ecory-consumer .ecory-doctors :is(.doctor-profile-text, .doctor-reference-stats) :is(p, li, h3, h4, span, strong, dt, dd, label) {
+  color: var(--foreground);
+}
+html.dark .ecory-consumer .ecory-doctor-footer > div > span {
+  color: var(--foreground);
+}
+html.dark .ecory-consumer .ecory-doctors .doctor-hero-actions button {
+  background: var(--secondary);
+  color: var(--foreground);
+}
