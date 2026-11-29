@@ -13,7 +13,7 @@ export default defineConfig(({ mode }) => {
   return {
   // The XML sitemap is a server-only endpoint. Including it in the native SPA
   // imports Start's Node AsyncLocalStorage runtime and crashes before React mounts.
-  plugins: [tanstackRouter({target:"react",autoCodeSplitting:true,routeFileIgnorePattern:"sitemap"}), react(), tailwindcss(), tsconfigPaths()],
+  plugins: [tanstackRouter({target:"react",autoCodeSplitting:true,routeFileIgnorePattern:"^(?:sitemap|api\\.)"}), react(), tailwindcss(), tsconfigPaths()],
   define: Object.fromEntries(["VITE_SUPABASE_URL", "VITE_SUPABASE_PUBLISHABLE_KEY"].map(name => [`import.meta.env.${name}`, JSON.stringify(process.env[name] || env[name])])),
   build: { outDir: "dist-android", emptyOutDir: true, rollupOptions: { input: "mobile/index.html" } },
   };
