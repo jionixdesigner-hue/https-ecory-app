@@ -1,3 +1,5 @@
+import { useRef } from "react";
+import type { Tables } from "@/integrations/supabase/types";
 import { AdminDoctorSchedule } from "@/components/AdminDoctorSchedule";
 import { scheduleError } from "@/lib/doctor-schedule";
 import { AdminCustomerReviews } from "@/components/AdminCustomerReviews";
@@ -2294,6 +2296,10 @@ type OrderBkashDetails = {
 function Orders() {
   const [f, setF] = useState("all");
   const [page, setPage] = useState(0);
+  const [selected, setSelected] = useState<Tables<"orders"> | null>(null);
+  const detailHeading = useRef<HTMLHeadingElement>(null);
+  const selectedId = selected?.id;
+  useEffect(() => { if (selectedId) detailHeading.current?.focus(); }, [selectedId]);
   const pageSize = 30;
   const { data, refetch, isLoading, isError } = useQuery({
     queryKey: ["admin-orders", f, page],
@@ -2313,6 +2319,7 @@ function Orders() {
     const { error } = await supabase.from("orders").update(patch).eq("id", id);
     if (error) toast.error(error.message);
     else {
+      setSelected((order) => order?.id === id ? { ...order, ...patch } : order);
       toast.success("আপডেট হয়েছে");
       refetch();
     }
@@ -2345,6 +2352,22 @@ function Orders() {
     } finally {
       setVerifying("");
     }
+  }
+  if (selected) {
+    const order = list.find((row) => row.id === selected.id) ?? selected;
+    return (
+      <section className="admin-record-view space-y-3" aria-label="অর্ডারের বিস্তারিত">
+        <button type="button" className="admin-back-link" onClick={() => setSelected(null)}>
+          <ChevronLeft size={16} /> অর্ডার তালিকায় ফিরুন
+        </button>
+        <h2 tabIndex={-1} ref={detailHeading} className="text-lg font-semibold">
+          {order.code} — অর্ডারের বিস্তারিত
+        </h2>
+        <OrderCard key={order.id} o={order} update={update}
+          payment={bkashDetails.data?.find((payment) => payment.order_code === order.code)}
+          verifying={!!verifying} onVerify={verifyOrderPayment} />
+      </section>
+    );
   }
   return (
     <div className="space-y-3">
@@ -2406,7 +2429,7 @@ function Orders() {
             <span>অর্ডার</span><span>গ্রাহক</span><span>মোট</span><span>পেমেন্ট</span><span>স্ট্যাটাস</span><span />
           </div>
           {list.map((o) => (
-            <OrderCard key={o.id} o={o} update={update}
+            <OrderCard key={o.id} o={o} update={update} onOpen={() => setSelected(o)}
               payment={bkashDetails.data?.find((payment) => payment.order_code === o.code)}
               verifying={!!verifying} onVerify={verifyOrderPayment} />
           ))}
@@ -2421,7 +2444,9 @@ function OrderCard({
   payment,
   verifying,
   onVerify,
+  onOpen,
 }: {
+  onOpen?: () => void;
   payment: OrderBkashDetails | undefined;
   verifying: boolean;
   onVerify: (payment: OrderBkashDetails) => void;
@@ -2448,11 +2473,12 @@ function OrderCard({
   update: (id: string, p: { status?: string; tracking?: string }) => void;
 }) {
   const [tr, setTr] = useState(o.tracking ?? "");
-  const [expanded, setExpanded] = useState(false);
   const paymentLabel = PAY[o.payment_method] ?? o.payment_method;
   return (
-    <div className="admin-order-entry">
-      <div className="admin-order-columns admin-order-row">
+    <div className={onOpen ? "admin-order-entry" : "admin-order-record"}>
+      <div className="admin-order-columns admin-order-row" onClick={onOpen ? (event) => {
+        if (!(event.target instanceof Element) || !event.target.closest("a, button, select, option")) onOpen();
+      } : undefined}>
         <div className="admin-order-cell">
           <strong>{o.code}</strong>
           <small>{new Date(o.created_at).toLocaleDateString("bn-BD")}</small>
@@ -2476,17 +2502,14 @@ function OrderCard({
             <option key={status} value={status}>{STATUS_BN[status]}</option>
           ))}
         </select>
-        <button
-          type="button"
-          className="admin-order-toggle"
-          aria-expanded={expanded}
-          aria-controls={`order-details-${o.id}`}
-          onClick={() => setExpanded(!expanded)}
-        >
-          {expanded ? "বন্ধ করুন" : "বিস্তারিত"}
-        </button>
+        {onOpen && (
+          <button type="button" className="admin-order-toggle" onClick={onOpen}>
+            বিস্তারিত
+          </button>
+        )}
       </div>
-      <div id={`order-details-${o.id}`} className="admin-order-details" hidden={!expanded}>
+      {!onOpen && (
+      <div className="admin-order-details">
         <p className="text-muted-foreground">
           {new Date(o.created_at).toLocaleString("bn-BD")}
         </p>
@@ -2534,6 +2557,7 @@ function OrderCard({
         </button>
       </div>
       </div>
+      )}
     </div>
   );
 }

@@ -107,7 +107,7 @@ export function AdminSpinParticipants() {
     const r = q.data?.rows.find((row) => row.id === selected.id) ?? selected;
     return (
       <section
-        className="admin-spin-panel space-y-3"
+        className="admin-record-view space-y-3"
         aria-label="অংশগ্রহণকারীর বিস্তারিত"
       >
         <button
