@@ -1751,6 +1751,45 @@
   }
 }
 
+/* Give the floating booking bar breathing room above the system edge. */
 .ecory-consumer .ecory-dock:has(.ecory-doctor-footer) {
   padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+}
+
+
+html.dark .ecory-consumer .ecory-doctors {
+  --doctor-ink: #f7f7f7;
+  --doctor-sage: #262926;
+  color: var(--doctor-ink);
+}
+html.dark .ecory-consumer .ecory-doctors :is(.doctor-search, .doctor-directory-services, .doctor-directory-services article, .doctor-portrait-card, .doctor-card-caption) {
+  background: var(--card);
+  color: var(--foreground);
+  border-color: var(--border);
+}
+html.dark .ecory-consumer .doctor-directory-heading :is(h2, h3, span),
+html.dark .ecory-consumer .doctor-directory-services :is(h2, h3, p),
+html.dark .ecory-consumer .doctor-card-caption :is(h3, p) { color: var(--foreground); }
+html.dark .ecory-consumer .doctor-search button { background: transparent; color: var(--foreground); }
+html.dark .ecory-consumer .doctor-portrait-card { border-radius: 16px; }
+html.dark .ecory-consumer .doctor-card-caption {
+  margin-top: 0;
+  border-top: 0;
+  border-radius: 0;
+  padding: 10px;
+}
+html.dark .ecory-consumer .doctor-open-arrow { background: #25311e; color: #b7df83; }
+
+@media (max-width: 767px) {
+  .ecory-consumer header:has(+ main > .ecory-doctors) {
+    min-height: 48px;
+    padding-block: 4px;
+  }
+  .ecory-consumer main:has(> .ecory-doctors) {
+    padding-top: 4px;
+  }
+  .ecory-consumer .ecory-doctors .doctor-directory-heading {
+    margin-top: 0;
+    margin-bottom: 10px;
+  }
 }

@@ -33,12 +33,12 @@ export function CategoryRail({
         {visible.map((c, index) => {
           const body = (
             <>
-              <span className={compact ? "w-full break-words text-center text-[11px] font-bold leading-tight" : "min-w-0 flex-1 text-left text-xs font-bold"}>{c[lang]}</span>
+              <span className={compact ? "min-w-0 flex-1 break-words text-left text-[11px] font-bold leading-tight" : "min-w-0 flex-1 text-left text-xs font-bold"}>{c[lang]}</span>
               <UploadedIcon src={c.icon || undefined} className={`${iconSize} shrink-0`}><img src={CATEGORY_ICONS[c.key]} alt="" className={`${iconSize} shrink-0 object-contain`} /></UploadedIcon>
             </>
           );
           const layout = compact
-            ? "flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1"
+            ? "flex min-h-11 min-w-0 items-center gap-1.5 rounded-lg px-2 py-1.5"
             : "ecory-category-tile flex min-h-16 items-center gap-2 rounded-xl px-3 py-2";
           const cls = `${layout} border transition-colors ${active === c.key ? "border-primary bg-primary text-ink" : "border-transparent bg-[#ECEDE9] text-foreground"}`;
           if (hasPreview && index >= 4) {

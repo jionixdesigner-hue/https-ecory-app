@@ -1921,3 +1921,49 @@ html.dark {
 }
 .dark .ecory-consumer .ecory-variant-option > span:last-child { color: #a9d76d; }
 .dark .ecory-consumer .ecory-best-selling { background: #344829; }
+
+/* Keep legacy light text overrides and nested input fills out of dark surfaces. */
+html.dark .ecory-consumer {
+  --foreground: #f7f7f7;
+  --muted-foreground: #c6c9c5;
+  color: var(--foreground);
+}
+html.dark .ecory-consumer ::placeholder { color: var(--muted-foreground); }
+html.dark .ecory-consumer .ecory-profile-group { border-color: transparent; }
+html.dark .ecory-consumer .ecory-profile-group > * + * { border-color: var(--border); }
+html.dark .ecory-consumer .ecory-home-search input,
+html.dark .ecory-consumer .doctor-search input,
+html.dark .ecory-consumer input.bg-transparent {
+  background: transparent;
+  border: 0;
+}
+html.dark .ecory-consumer .ecory-nav-item { color: var(--foreground); }
+html.dark .ecory-consumer .ecory-nav-item.is-active :is(.ecory-nav-icon, .ecory-nav-label, svg) {
+  color: #18210f !important;
+}
+html.dark .ecory-consumer .product-card {
+  padding: 0;
+  border-color: #2b2e2a;
+}
+html.dark .ecory-consumer .product-card .ecory-product-media {
+  background: #fff !important;
+  border-radius: 13px 13px 0 0;
+}
+html.dark .ecory-consumer .product-card .ecory-product-media button {
+  background: transparent;
+  color: #212621;
+  top: 8px;
+  right: 8px;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+}
+html.dark .ecory-consumer .product-card .ecory-product-media button svg {
+  color: inherit !important;
+}
+html.dark .ecory-consumer .product-card .ecory-product-media button[aria-pressed="true"] { color: #547d27; }
+html.dark .ecory-consumer .product-card .ecory-product-copy { padding: 7px 9px 2px; }
+html.dark .ecory-consumer .product-card .ecory-card-action {
+  margin: auto 8px 8px;
+  width: auto;
+}

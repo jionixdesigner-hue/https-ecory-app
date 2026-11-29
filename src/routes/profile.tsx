@@ -1,3 +1,4 @@
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { ProfileSpinWins, useAttachSpinClaim } from "@/components/ProfileSpinWins";
 import { configuredMenu, PROFILE_DEFAULTS } from "@/lib/app-menus";
 import { Info } from "lucide-react";
@@ -94,6 +95,8 @@ function Profile() {
   const { data: settings } = useSettings();
   const { data: products = [] } = useProducts();
   const [view, setView] = useState<View>("home");
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleteText, setDeleteText] = useState("");
   const [afterAuth, setAfterAuth] = useState<View>("home");
   useAttachSpinClaim(user?.id);
   const [appShareUrl, setAppShareUrl] = useState("");
@@ -230,7 +233,7 @@ function Profile() {
         : user.email || user.phone
       : undefined;
     const initials = name.slice(0, 2).toUpperCase();
-    const menuGroup = "mt-6 overflow-hidden rounded-3xl border border-neutral-200/60 bg-white";
+    const menuGroup = "ecory-profile-group mt-6 overflow-hidden rounded-3xl border border-neutral-200/60 bg-white";
     const menuRow = "relative flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left text-sm font-medium";
     const row = (
       icon: ReactNode,
@@ -453,7 +456,33 @@ function Profile() {
         )}
         <section className={`${menuGroup} [&>*+*]:border-t [&>*+*]:border-neutral-100`}>
           {row(<ShieldCheck className="h-4 w-4" />, bn ? "গোপনীয়তা নীতি" : "Privacy Policy", undefined, "/privacy")}
-          {row(<Trash2 className="h-4 w-4" />, bn ? "অ্যাকাউন্ট ও তথ্য মুছে দেওয়ার আবেদন" : "Delete account and data", undefined, "/delete-account")}
+          {row(<Trash2 className="h-4 w-4" />, "Account Delete", () => {
+            setDeleteText("");
+            setDeleteOpen(true);
+          })}
+          <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+            <DialogContent className="w-[calc(100%-2rem)] max-w-sm rounded-2xl border-border bg-card text-card-foreground">
+              <DialogTitle>{bn ? "অ্যাকাউন্ট মুছে দিন" : "Delete account"}</DialogTitle>
+              <DialogDescription className="text-foreground">
+                {bn ? "অনুরোধ পাঠানোর আগে delete লিখুন। Ecory সাপোর্ট মালিকানা যাচাই করে অ্যাকাউন্ট মুছে দেওয়ার আবেদন প্রক্রিয়া করবে।" : "Type delete to continue. Ecory support will verify ownership and process the deletion request."}
+              </DialogDescription>
+              <form className="space-y-4" onSubmit={(event) => {
+                event.preventDefault();
+                if (deleteText.trim() !== "delete") return;
+                setDeleteOpen(false);
+                void nav({ to: "/delete-account" });
+              }}>
+                <label className="block text-sm">
+                  {bn ? "নিশ্চিত করতে delete লিখুন" : "Type delete to confirm"}
+                  <input autoComplete="off" autoCapitalize="none" spellCheck={false} value={deleteText} onChange={(event) => setDeleteText(event.target.value)} className="mt-2 w-full rounded-lg border border-border bg-background px-3 py-2 text-foreground" />
+                </label>
+                <div className="flex justify-end gap-2">
+                  <button type="button" onClick={() => setDeleteOpen(false)} className="rounded-lg bg-secondary px-4 py-2">{bn ? "বাতিল" : "Cancel"}</button>
+                  <button type="submit" disabled={deleteText.trim() !== "delete"} className="rounded-lg bg-destructive px-4 py-2 text-destructive-foreground disabled:opacity-45">{bn ? "আবেদনে যান" : "Continue to request"}</button>
+                </div>
+              </form>
+            </DialogContent>
+          </Dialog>
         </section>
         <SocialLinks bn={bn} />
         {user && (

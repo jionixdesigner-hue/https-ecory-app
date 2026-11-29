@@ -258,7 +258,12 @@ export function Shell({
               <BrandImage
                 src={branding?.app_logo}
                 alt={lang === "bn" ? branding?.name_bn || "ইকোরি" : branding?.name_en || "Ecory"}
-                className="h-9 max-w-full object-contain"
+                className="h-9 max-w-full object-contain dark:hidden"
+              />
+              <img
+                src="/ecory-logo-dark.webp"
+                alt={lang === "bn" ? branding?.name_bn || "ইকোরি" : branding?.name_en || "Ecory"}
+                className="hidden h-9 max-w-full object-contain dark:block"
               />
             </Link>
           )}
