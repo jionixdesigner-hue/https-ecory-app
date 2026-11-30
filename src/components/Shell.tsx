@@ -215,10 +215,15 @@ export function Shell({
                     alt={
                       lang === "bn" ? branding?.name_bn || "ইকোরি" : branding?.name_en || "Ecory"
                     }
-                    className="h-10 max-w-full object-contain self-start"
+                    className="h-10 max-w-full self-start object-contain dark:hidden"
+                  />
+                  <img
+                    src="/ecory-logo-dark.webp"
+                    alt={lang === "bn" ? "ইকোরি" : "Ecory"}
+                    className="hidden h-10 max-w-full self-start object-contain dark:block"
                   />
                   <SheetTitle className="sr-only">{t("menu")}</SheetTitle>
-                  <SheetDescription>
+                  <SheetDescription className="ecory-menu-description">
                     {lang === "bn" ? "প্রকৃতির সাথে সুস্থ থাকুন" : "Stay healthy with nature"}
                   </SheetDescription>
                 </SheetHeader>

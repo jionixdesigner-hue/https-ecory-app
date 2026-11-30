@@ -2128,3 +2128,14 @@ html:not(.dark) .ecory-consumer .ecory-app-header .ecory-menu-toggle {
 .ecory-consumer .ecory-product-detail-favourite[aria-pressed="true"] {
   color: var(--primary);
 }
+
+html.dark .ecory-consumer .product-card.ecory-product-card-home {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+}
+html.dark .ecory-menu-drawer :is(.ecory-menu-description, nav a) {
+  color: #fff !important;
+}
