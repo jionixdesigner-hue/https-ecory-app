@@ -373,6 +373,7 @@ export function DoctorBooking({
                           >
                             <EditableIcon
                               name={`payment_${m}`}
+                              fill
                               className="h-8 w-8"
                             >
                               {m === "online" ? (
