@@ -2,15 +2,43 @@ import { notificationPath } from "@/lib/notification-links";
 import { EntryOffer } from "@/components/EntryOffer";
 import { UploadedIcon, EditableIcon, usePresentation } from "@/lib/presentation";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Search, Camera, Stethoscope, BadgeCheck, HeartPulse, Tags } from "lucide-react";
 import { Shell } from "@/components/Shell";
 import { OfferTicker } from "@/components/OfferTicker";
 import "./home-surface.css";
 import { CategoryRail } from "@/components/CategoryRail";
 import { ProductCard } from "@/components/ProductCard";
-import { ReviewGallery } from "@/components/ReviewGallery";
+
 import { useBanners, useProducts, useStore } from "@/lib/store";
+
+const HomeReviewGallery = lazy(() =>
+  import("@/components/ReviewGallery").then(({ ReviewGallery }) => ({ default: ReviewGallery })),
+);
+
+function DeferredHomeReviews() {
+  const marker = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const element = marker.current;
+    if (!element || typeof IntersectionObserver === "undefined") {
+      setVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) return;
+      setVisible(true);
+      observer.disconnect();
+    }, { rootMargin: "240px" });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div ref={marker} className="min-h-12">
+      {visible && <Suspense fallback={null}><HomeReviewGallery limit={4} /></Suspense>}
+    </div>
+  );
+}
 
 type Slide = { kind: "image"; src: string; alt?: string; link?: string };
 
@@ -243,7 +271,7 @@ function Home() {
             {t("seeAll")}
           </Link>
         </div>
-        <ReviewGallery limit={4} />
+        <DeferredHomeReviews />
       </section>
     </Shell>
   );

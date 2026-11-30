@@ -2877,3 +2877,14 @@ body[data-ecory-admin] [role="dialog"] {
   background: #233e2a;
   color: white;
 }
+
+/* Compact sidebar controls without changing the workspace layout. */
+.ecory-admin .admin-sidebar .admin-menu-grid { gap: 3px; padding-inline-end: 8px; }
+.ecory-admin .admin-sidebar .admin-menu-item {
+  min-height: 34px;
+  gap: 6px;
+  border-radius: 8px;
+  padding: 4px 8px;
+}
+.ecory-admin .admin-sidebar .admin-menu-icon { width: 23px; height: 23px; }
+.ecory-admin .admin-sidebar .admin-menu-icon svg { width: 15px; height: 15px; }
