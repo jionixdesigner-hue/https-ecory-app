@@ -1,1 +1,27 @@
-<!doctype html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ecory</title><link rel="stylesheet" href="/fonts/ecory-fonts.css"></head><body><div id="root"></div><script type="module" src="/src/mobile.tsx"></script></body></html>
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ecory</title>
+  <script>try { document.documentElement.classList.toggle("dark", localStorage.getItem("ecory-theme") === "dark"); } catch {}</script>
+  <style>
+    body { margin: 0; background: #efeeeb; }
+    html.dark body { background: #080908; }
+    .ecory-first-frame { display: grid; min-height: 100dvh; place-items: center; }
+    .ecory-first-frame img { width: 112px; height: auto; }
+    .ecory-first-frame .night, html.dark .ecory-first-frame .day { display: none; }
+    html.dark .ecory-first-frame .night { display: block; }
+  </style>
+  <link rel="stylesheet" href="/fonts/ecory-fonts.css">
+</head>
+<body>
+  <div id="root">
+    <div class="ecory-first-frame" aria-hidden="true">
+      <img class="day" src="/ecory-logo-light.webp" alt="">
+      <img class="night" src="/ecory-logo-dark.webp" alt="">
+    </div>
+  </div>
+  <script type="module" src="/src/mobile.tsx"></script>
+</body>
+</html>

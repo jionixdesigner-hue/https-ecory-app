@@ -1,4 +1,4 @@
-import { useCallback, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useStore } from "@/lib/store";
 import { hasOfflineContent, PUBLIC_QUERY_KEYS } from "@/lib/public-query-cache";
@@ -34,7 +34,16 @@ export function DataConnectionNotice({ admin = false }: { admin?: boolean }) {
     [client, admin],
   );
   const failed = useSyncExternalStore(subscribe, snapshot, () => false);
-  if (!failed) return null;
+  const [persistent, setPersistent] = useState(false);
+  useEffect(() => {
+    if (admin || !failed) {
+      setPersistent(false);
+      return;
+    }
+    const timer = setTimeout(() => setPersistent(true), 1500);
+    return () => clearTimeout(timer);
+  }, [admin, failed]);
+  if (!failed || (!admin && !persistent)) return null;
   return (
     <div
       role="status"

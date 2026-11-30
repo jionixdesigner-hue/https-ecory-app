@@ -73,7 +73,7 @@ export function Shell({
     return () => observer.disconnect();
   }, []);
   const { data: branding } = useBranding();
-  const { data: ui, isLoading: presentationLoading } = usePresentation();
+  const { data: ui } = usePresentation();
   const typeStyle = Object.fromEntries(
     FONT_CONTROLS.map((f) => [
       `--ecory-${f.key}-size`,
@@ -174,7 +174,7 @@ export function Shell({
       className="ecory-consumer flex min-h-screen justify-center bg-background"
     >
       <div className="relative flex h-[100dvh] w-full max-w-md flex-col overflow-hidden bg-background md:my-6 md:h-[calc(100dvh-3rem)] md:rounded-4xl md:shadow-soft">
-        <header className={`relative flex shrink-0 items-center justify-between px-5 ${isProductPage ? "min-h-12 gap-2 py-1" : "min-h-16 gap-3 pb-2 pt-4"}`}>
+        <header className={`ecory-app-header relative flex shrink-0 items-center justify-between px-5 ${isProductPage ? "min-h-12 gap-2 py-1" : "min-h-16 gap-3 pb-2 pt-4"}`}>
           {title ? (
             <Button
               variant="secondary"
@@ -207,7 +207,7 @@ export function Shell({
               </SheetTrigger>
               <SheetContent
                 side="left"
-                className="w-[86%] max-w-sm overflow-y-auto overscroll-contain border-0 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
+                className="ecory-app-menu w-[76%] max-w-[19rem] overflow-y-auto overscroll-contain border p-4"
               >
                 <SheetHeader className="text-left">
                   <BrandImage
@@ -222,15 +222,15 @@ export function Shell({
                     {lang === "bn" ? "প্রকৃতির সাথে সুস্থ থাকুন" : "Stay healthy with nature"}
                   </SheetDescription>
                 </SheetHeader>
-                <nav className="mt-7 grid gap-2">
+                <nav className="mt-4 grid gap-1">
                   {menu.map((item, i) => (
                     <SheetClose asChild key={`${item.to}-${i}`}>
                       <Link
                         to={item.to}
                         search={true}
-                        className="flex items-center gap-3 rounded-2xl px-3 py-3 text-sm font-semibold hover:bg-primary-soft"
+                        className="flex items-center gap-2 rounded-xl px-2 py-1.5 text-sm font-semibold hover:bg-primary-soft"
                       >
-                        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-soft">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-soft">
                           <EditableIcon
                             name={
                               menuKey[item.to]
@@ -352,7 +352,6 @@ export function Shell({
                     aria-current={active ? "page" : undefined}
                   >
                     <span className={`ecory-nav-icon absolute flex h-7 w-7 items-center justify-center ${isDoctor ? "!transition-none" : ""}`}>
-                      {(!isDoctor || !presentationLoading || ui) && (
                         <UploadedIcon
                           src={
                             n.iconSource.startsWith("https:")
@@ -363,7 +362,6 @@ export function Shell({
                         >
                           <n.icon className={`h-5 w-5 shrink-0 ${active ? "text-primary-foreground" : "text-muted-foreground"}`} />
                         </UploadedIcon>
-                      )}
                     </span>
                     <span
                       className={`ecory-nav-label absolute max-w-full truncate text-center text-[10px] leading-none transition-colors duration-200 ${active ? "font-bold text-primary-foreground" : "px-0.5 font-medium text-muted-foreground"}`}

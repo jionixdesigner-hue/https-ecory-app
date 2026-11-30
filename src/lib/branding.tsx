@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@/lib/query";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
-import logo from "@/assets/ecory-logo.png.asset.json";
+
 
 export type Branding = {
   id: number; name_bn: string; name_en: string; admin_name: string;
@@ -13,7 +13,7 @@ export const DEFAULT_BRANDING: Branding = {
   app_logo: "", menu_logo: "", admin_logo: "", favicon: "", android_icon: "",
 };
 export const brandingClient = supabase as unknown as SupabaseClient;
-export const originalLogo = logo.url;
+export const originalLogo = "/ecory-logo-light.webp";
 export function useBranding() {
   return useQuery({
     queryKey: ["branding"],
@@ -28,10 +28,15 @@ export function useBranding() {
 export function BrandImage({ src, fallback = originalLogo, alt, className }: {
   src?: string | undefined; fallback?: string; alt: string; className?: string;
 }) {
-  const [broken, setBroken] = useState(false);
-  useEffect(() => setBroken(false), [src]);
-  return <img src={src && !broken ? src : fallback} alt={alt} className={className}
-    onError={() => setBroken(true)} />;
+  const [loaded, setLoaded] = useState<string | undefined>();
+  useEffect(() => {
+    if (!src || src === fallback) return;
+    const candidate = new Image();
+    candidate.onload = () => setLoaded(src);
+    candidate.src = src;
+    return () => { candidate.onload = null; };
+  }, [src, fallback]);
+  return <img src={src && loaded === src ? src : fallback} alt={alt} className={className} />;
 }
 export function BrandingHead() {
   const { data } = useBranding();

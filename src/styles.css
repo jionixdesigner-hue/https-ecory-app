@@ -2058,3 +2058,31 @@ html.dark .ecory-consumer .ecory-profile-edit {
 html.dark .ecory-consumer .ecory-profile-edit .ecory-uploaded-icon {
   background-color: currentColor;
 }
+
+/* Match the dark top controls to the page, without a separate filled strip. */
+html.dark .ecory-consumer .ecory-app-header {
+  background: var(--background);
+  box-shadow: none;
+  border-color: transparent;
+}
+html.dark .ecory-consumer .ecory-app-header :is(.ecory-back-button, .ecory-menu-toggle, .ecory-profile-edit) {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--foreground);
+}
+html.dark .ecory-consumer .ecory-app-header :is(.ecory-back-button, .ecory-menu-toggle, .ecory-profile-edit) .ecory-uploaded-icon {
+  background-color: currentColor;
+}
+html.dark .ecory-consumer .ecory-nav-item.ecory-doctor-nav.is-active .ecory-nav-label {
+  color: #000 !important;
+}
+.ecory-app-menu[data-state] {
+  top: max(12px, env(safe-area-inset-top));
+  bottom: auto;
+  left: max(12px, calc((100vw - 28rem) / 2 + 12px));
+  height: auto;
+  max-height: min(78dvh, 34rem);
+  border-radius: 16px;
+  animation: none;
+}
