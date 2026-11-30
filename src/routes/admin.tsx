@@ -1,5 +1,3 @@
-import { useRef } from "react";
-import type { Tables } from "@/integrations/supabase/types";
 import { AdminDoctorSchedule } from "@/components/AdminDoctorSchedule";
 import { scheduleError } from "@/lib/doctor-schedule";
 import { AdminCustomerReviews } from "@/components/AdminCustomerReviews";
@@ -7,7 +5,7 @@ import { AdminTranslation } from "@/components/AdminTranslation";
 import { AdminCollectionStats } from "@/components/AdminCollectionStats";
 import { AdminEditor, rememberAdminEditor } from "@/components/AdminEditor";
 import { DataConnectionNotice } from "@/components/DataConnectionNotice";
-import { handleAppBack, useAppBack } from "@/lib/app-back";
+import { useAppBack } from "@/lib/app-back";
 import { AdminSpinParticipants } from "@/components/AdminSpinParticipants";
 import { AdminBusinessDashboard } from "@/components/AdminBusinessDashboard";
 import { AdminCustomerSms } from "@/components/AdminCustomerSms";
@@ -359,7 +357,7 @@ const TABS: [Tab, string][] = [
   ["orders", "অর্ডার"],
   ["customers", "গ্রাহক"],
   ["notifications", "নোটিফিকেশন"],
-  ["posts", "হেলথ টিপস ও ব্লগ"],
+  ["posts", "হেলথ টিপস ও আর্টিকেল"],
   ["reviews", "রিভিউ"],
   ["certifications", "সার্টিফিকেট"],
   ["doctors", "ডাক্তার"],
@@ -396,7 +394,18 @@ const TAB_ICONS: Record<Tab, LucideIcon> = {
 };
 function Panel({ email }: { email: string }) {
   const { data: branding } = useBranding();
-  const [tab, setTab] = useState<Tab>("dash");
+  const [sectionPath, setSectionPath] = useState<Tab[]>(["dash"]);
+  const tab = sectionPath.at(-1) ?? "dash";
+  const setTab = (next: Tab) => setSectionPath((path) =>
+    path.at(-1) === next ? path : [...path, next],
+  );
+  const goBack = () => {
+    if (menuOpen) {
+      setMenuOpen(false);
+      return;
+    }
+    setSectionPath((path) => path.length > 1 ? path.slice(0, -1) : path);
+  };
   const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => {
     const previous = document.body.getAttribute("data-ecory-admin");
@@ -406,7 +415,7 @@ function Panel({ email }: { email: string }) {
       else document.body.setAttribute("data-ecory-admin", previous);
     };
   }, []);
-  useAppBack(() => setTab("dash"));
+  useAppBack(goBack);
   const activeLabel = TABS.find(([key]) => key === tab)?.[1] ?? "ড্যাশবোর্ড";
   return (
     <div className="ecory-admin">
@@ -525,19 +534,6 @@ function Panel({ email }: { email: string }) {
               <DataConnectionNotice admin />
             </div>
             <AdminUiNames showControls={tab === "branding"} />
-            {tab !== "dash" && (
-              <button
-                type="button"
-                className="admin-back-link"
-                onClick={() => {
-                  if (!handleAppBack()) setTab("dash");
-                }}
-                aria-label="অ্যাডমিনে ফিরে যান"
-              >
-                <ChevronLeft size={16} />
-                ফিরে যান
-              </button>
-            )}
             <main
               className="admin-content"
               data-admin-scope={tab}
@@ -2296,10 +2292,6 @@ type OrderBkashDetails = {
 function Orders() {
   const [f, setF] = useState("all");
   const [page, setPage] = useState(0);
-  const [selected, setSelected] = useState<Tables<"orders"> | null>(null);
-  const detailHeading = useRef<HTMLHeadingElement>(null);
-  const selectedId = selected?.id;
-  useEffect(() => { if (selectedId) detailHeading.current?.focus(); }, [selectedId]);
   const pageSize = 30;
   const { data, refetch, isLoading, isError } = useQuery({
     queryKey: ["admin-orders", f, page],
@@ -2319,7 +2311,6 @@ function Orders() {
     const { error } = await supabase.from("orders").update(patch).eq("id", id);
     if (error) toast.error(error.message);
     else {
-      setSelected((order) => order?.id === id ? { ...order, ...patch } : order);
       toast.success("আপডেট হয়েছে");
       refetch();
     }
@@ -2352,22 +2343,6 @@ function Orders() {
     } finally {
       setVerifying("");
     }
-  }
-  if (selected) {
-    const order = list.find((row) => row.id === selected.id) ?? selected;
-    return (
-      <section className="admin-record-view space-y-3" aria-label="অর্ডারের বিস্তারিত">
-        <button type="button" className="admin-back-link" onClick={() => setSelected(null)}>
-          <ChevronLeft size={16} /> অর্ডার তালিকায় ফিরুন
-        </button>
-        <h2 tabIndex={-1} ref={detailHeading} className="text-lg font-semibold">
-          {order.code} — অর্ডারের বিস্তারিত
-        </h2>
-        <OrderCard key={order.id} o={order} update={update}
-          payment={bkashDetails.data?.find((payment) => payment.order_code === order.code)}
-          verifying={!!verifying} onVerify={verifyOrderPayment} />
-      </section>
-    );
   }
   return (
     <div className="space-y-3">
@@ -2423,18 +2398,11 @@ function Orders() {
       {bkashDetails.isError && (
         <button type="button" className="underline" onClick={() => void bkashDetails.refetch()}>bKash তথ্য লোড হয়নি · আবার চেষ্টা করুন</button>
       )}
-      {list.length > 0 && (
-        <div className="admin-order-list" role="region" aria-label="অর্ডার তালিকা" tabIndex={0}>
-          <div className="admin-order-columns admin-order-labels" aria-hidden="true">
-            <span>অর্ডার</span><span>গ্রাহক</span><span>মোট</span><span>পেমেন্ট</span><span>স্ট্যাটাস</span><span />
-          </div>
-          {list.map((o) => (
-            <OrderCard key={o.id} o={o} update={update} onOpen={() => setSelected(o)}
-              payment={bkashDetails.data?.find((payment) => payment.order_code === o.code)}
-              verifying={!!verifying} onVerify={verifyOrderPayment} />
-          ))}
-        </div>
-      )}
+      {list.map((o) => (
+        <OrderCard key={o.id} o={o} update={update}
+          payment={bkashDetails.data?.find((payment) => payment.order_code === o.code)}
+          verifying={!!verifying} onVerify={verifyOrderPayment} />
+      ))}
     </div>
   );
 }
@@ -2444,9 +2412,7 @@ function OrderCard({
   payment,
   verifying,
   onVerify,
-  onOpen,
 }: {
-  onOpen?: () => void;
   payment: OrderBkashDetails | undefined;
   verifying: boolean;
   onVerify: (payment: OrderBkashDetails) => void;
@@ -2473,46 +2439,30 @@ function OrderCard({
   update: (id: string, p: { status?: string; tracking?: string }) => void;
 }) {
   const [tr, setTr] = useState(o.tracking ?? "");
-  const paymentLabel = PAY[o.payment_method] ?? o.payment_method;
   return (
-    <div className={onOpen ? "admin-order-entry" : "admin-order-record"}>
-      <div className="admin-order-columns admin-order-row" onClick={onOpen ? (event) => {
-        if (!(event.target instanceof Element) || !event.target.closest("a, button, select, option")) onOpen();
-      } : undefined}>
-        <div className="admin-order-cell">
-          <strong>{o.code}</strong>
-          <small>{new Date(o.created_at).toLocaleDateString("bn-BD")}</small>
-        </div>
-        <div className="admin-order-cell">
-          <strong title={o.customer_name}>{o.customer_name}</strong>
-          <a href={`tel:${o.phone}`}>{o.phone}</a>
-        </div>
-        <strong>{BDT(o.total)}</strong>
-        <div className="admin-order-cell">
-          <strong>{paymentLabel}</strong>
-          <small>{o.payment_status === "paid" ? "পরিশোধিত" : o.payment_method === "cod" ? "ডেলিভারির সময়" : "যাচাই বাকি"}</small>
-        </div>
+    <div className="rounded-2xl bg-card p-4 text-sm shadow-pill">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="font-bold">
+          {o.code} · {new Date(o.created_at).toLocaleString("bn-BD")}
+        </p>
         <select
-          className={input}
-          aria-label={`${o.code} অর্ডারের স্ট্যাটাস`}
+          className={`${input} w-auto`}
           value={o.status}
           onChange={(e) => update(o.id, { status: e.target.value })}
         >
-          {STATUSES.map((status) => (
-            <option key={status} value={status}>{STATUS_BN[status]}</option>
+          {STATUSES.map((s) => (
+            <option key={s} value={s}>
+              {STATUS_BN[s]}
+            </option>
           ))}
         </select>
-        {onOpen && (
-          <button type="button" className="admin-order-toggle" onClick={onOpen}>
-            বিস্তারিত
-          </button>
-        )}
       </div>
-      {!onOpen && (
-      <div className="admin-order-details">
-        <p className="text-muted-foreground">
-          {new Date(o.created_at).toLocaleString("bn-BD")}
-        </p>
+      <p className="mt-1">
+        {o.customer_name} ·{" "}
+        <a className="underline" href={`tel:${o.phone}`}>
+          {o.phone}
+        </a>
+      </p>
       <p className="text-muted-foreground">
         {o.address} ({o.area === "dhaka" ? "ঢাকা" : "ঢাকার বাইরে"})
       </p>
@@ -2556,8 +2506,6 @@ function OrderCard({
           সেভ
         </button>
       </div>
-      </div>
-      )}
     </div>
   );
 }
@@ -2646,10 +2594,7 @@ function Settings() {
     </Field>
   );
   return (
-    <div className="admin-settings-groups">
-      <details className="admin-compact-disclosure">
-        <summary>অ্যাপ ও SMS OTP</summary>
-        <div className="admin-settings-fields">
+    <div className="grid gap-3 rounded-2xl bg-card p-4 shadow-pill sm:grid-cols-2">
       {t(
         "play_store_url",
         "Rate Us — প্রকাশিত Play Store app link",
@@ -2663,32 +2608,17 @@ function Settings() {
         />
         SMS OTP লগইন চালু (SMS provider ও Cloud verification সেটআপ করার পর)
       </label>
-        </div>
-      </details>
-      <details className="admin-compact-disclosure" open>
-        <summary>যোগাযোগ</summary>
-        <div className="admin-settings-fields">
-
+      <p className="text-sm font-extrabold sm:col-span-2">যোগাযোগ</p>
       {t("support_phone", "সাধারণ কল নম্বর")}
       {t("whatsapp", "WhatsApp (8801…)")}
       {t("email", "সাপোর্ট ইমেইল")}
       {t("imo", "IMO মোবাইল নম্বর", "01XXXXXXXXX")}
-        </div>
-      </details>
-      <details className="admin-compact-disclosure">
-        <summary>সোশ্যাল লিংক</summary>
-        <div className="admin-settings-fields">
-
+      <p className="text-sm font-extrabold sm:col-span-2">সোশ্যাল লিংক (খালি থাকলে লুকানো থাকবে)</p>
       {t("facebook", "Facebook", "https://")}
       {t("instagram", "Instagram", "https://")}
       {t("tiktok", "TikTok", "https://")}
       {t("youtube", "YouTube", "https://")}
-        </div>
-      </details>
-      <details className="admin-compact-disclosure">
-        <summary>ডেলিভারি</summary>
-        <div className="admin-settings-fields">
-
+      <p className="text-sm font-extrabold sm:col-span-2">ডেলিভারি</p>
       <Field label="ঢাকা ৳">
         <Text type="number" v={v["fee_dhaka"]} on={(s) => set("fee_dhaka", num(s) ?? 0)} />
       </Field>
@@ -2702,12 +2632,7 @@ function Settings() {
           on={(s) => set("free_delivery_min", num(s))}
         />
       </Field>
-        </div>
-      </details>
-      <details className="admin-compact-disclosure">
-        <summary>শপ চেকআউটের পেমেন্ট</summary>
-        <div className="admin-settings-fields">
-
+      <p className="text-sm font-extrabold sm:col-span-2">শপ চেকআউটের পেমেন্ট</p>
       <div className="flex flex-wrap gap-4 sm:col-span-2">
         {(["cod", "bkash", "nagad"] as const).map((k) => (
           <label key={k} className="flex items-center gap-2 text-sm">
@@ -2739,8 +2664,6 @@ function Settings() {
         </button>
         {gatewayMessage && <p role="status">{gatewayMessage}</p>}
       </div>
-        </div>
-      </details>
       <Actions onSave={save} onCancel={() => confirmDiscard(dirty) && setV(init)} />
     </div>
   );
@@ -2950,7 +2873,7 @@ const CFG: Record<CT, { title: string; sortable?: boolean; fields: F[]; note?: s
         label: "ধরন",
         type: "select",
         options: [
-          ["article", "ব্লগ"],
+          ["article", "আর্টিকেল"],
           ["tip", "টিপস"],
         ],
       },
@@ -3177,13 +3100,13 @@ function Crud({ table }: { table: CT }) {
     table === "posts" ? (
       <div
         role="tablist"
-        aria-label="হেলথ টিপস ও ব্লগ"
-        className="admin-content-tabs inline-flex min-w-0 flex-wrap gap-1 rounded-lg bg-secondary p-1 sm:col-span-2"
+        aria-label="হেলথ টিপস ও আর্টিকেল"
+        className="grid min-w-0 grid-cols-2 gap-2 rounded-xl bg-secondary p-1 sm:col-span-2"
       >
         {(
           [
             ["tip", "হেলথ টিপস"],
-            ["article", "ব্লগ"],
+            ["article", "আর্টিকেল"],
           ] as const
         ).map(([kind, label]) => (
           <button
@@ -3927,4 +3850,3 @@ function AdminCustomers() {
     </section>
   );
 }
-
