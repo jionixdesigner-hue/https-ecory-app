@@ -2854,3 +2854,26 @@ body[data-ecory-admin] [role="dialog"] {
 .ecory-admin .admin-spin-row > :is(summary, .admin-spin-open) { text-align: start; }
 .ecory-admin .admin-spin-row > :is(summary, .admin-spin-open) > span { justify-self: start; min-width: 0; }
 .ecory-admin .admin-spin-row > :is(summary, .admin-spin-open) .admin-spin-row-toggle { justify-self: end; }
+
+.admin-language-switch {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid #dfe8e3;
+  border-radius: 8px;
+  background: #f5f8f5;
+}
+.ecory-admin .admin-language-switch button {
+  min-height: 26px;
+  border: 0;
+  border-radius: 5px;
+  padding: 3px 7px;
+  background: transparent;
+  font-size: 11px;
+}
+.ecory-admin .admin-language-switch button[aria-pressed="true"] {
+  background: #233e2a;
+  color: white;
+}

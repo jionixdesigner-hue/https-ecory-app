@@ -1,3 +1,4 @@
+import { useAdminText } from "@/lib/admin-language";
 import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
 import { ChevronLeft } from "lucide-react";
 import { useAppBack } from "@/lib/app-back";
@@ -19,6 +20,7 @@ export function AdminEditor({
   onBack: () => void;
   children: ReactNode;
 }) {
+  const t = useAdminText();
   const id = useId();
   const heading = useRef<HTMLHeadingElement>(null);
   useAppBack(onBack, true, 30);
@@ -50,14 +52,14 @@ export function AdminEditor({
           type="button"
           onClick={onBack}
           className="admin-editor-back"
-          aria-label="তালিকায় ফিরে যান"
+          aria-label={t("তালিকায় ফিরে যান", "Back to list")}
         >
           <ChevronLeft size={17} />
         </button>
         <h3 ref={heading} id={id} tabIndex={-1}>
           {title}
         </h3>
-        <span className="admin-editor-mode">তথ্য সম্পাদনা</span>
+        <span className="admin-editor-mode">{t("তথ্য সম্পাদনা", "Edit details")}</span>
       </header>
       <div className="admin-editor-fields">{children}</div>
     </section>
