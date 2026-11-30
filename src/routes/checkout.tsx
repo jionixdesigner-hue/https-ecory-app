@@ -826,7 +826,7 @@ function CheckoutForm() {
                         <a href={url} target="_blank" rel="noopener noreferrer"
                           className="flex min-h-14 w-full items-center gap-3 rounded-2xl bg-[#c51258] px-3.5 py-2 text-white shadow-[0_8px_18px_-8px_#c51258a0] hover:bg-[#a90f4a]">
                           <span className="grid h-9 min-w-9 shrink-0 place-items-center rounded-lg bg-white px-1 text-[#b60d50]">
-                            <EditableIcon name="payment_bkash" className="h-7 w-7">
+                            <EditableIcon name="payment_bkash" fill className="h-7 w-7">
                               <span className="text-[9px] font-bold">bKash</span>
                             </EditableIcon>
                           </span>
@@ -1312,7 +1312,7 @@ function CheckoutForm() {
                   <span
                     className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border bg-white ${m.key === "bkash" ? "text-[#d12053]" : "text-accent-foreground"}`}
                   >
-                    <EditableIcon name={`payment_${m.key}`} className="h-8 w-8">
+                    <EditableIcon name={`payment_${m.key}`} fill className="h-8 w-8">
                       <m.icon size={24} />
                     </EditableIcon>
                   </span>
