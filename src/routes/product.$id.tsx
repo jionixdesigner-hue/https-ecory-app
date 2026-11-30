@@ -222,8 +222,7 @@ export function ProductDetails({
                 variant="secondary"
                 size="icon"
                 onClick={() => toggleFavourite(p.id)}
-                className="absolute right-3 top-3 bg-white shadow-none"
-                style={{ borderRadius: "50%" }}
+                className="ecory-product-detail-favourite absolute right-3 top-3 !h-10 !w-10 shrink-0 rounded-full bg-card p-0 shadow-none"
                 aria-label={favourites.includes(p.id) ? "Remove favourite" : "Add favourite"}
               >
                 <EditableIcon name="icon_heart">

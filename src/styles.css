@@ -2066,8 +2066,8 @@ html.dark .ecory-consumer .ecory-app-header {
   border-color: transparent;
 }
 html.dark .ecory-consumer .ecory-app-header :is(.ecory-back-button, .ecory-menu-toggle, .ecory-profile-edit) {
-  background: transparent;
-  border-color: transparent;
+  background: var(--card);
+  border-color: var(--border);
   box-shadow: none;
   color: var(--foreground);
 }
@@ -2077,12 +2077,15 @@ html.dark .ecory-consumer .ecory-app-header :is(.ecory-back-button, .ecory-menu-
 html.dark .ecory-consumer .ecory-nav-item.ecory-doctor-nav.is-active .ecory-nav-label {
   color: #000 !important;
 }
-.ecory-app-menu[data-state] {
-  top: max(12px, env(safe-area-inset-top));
-  bottom: auto;
-  left: max(12px, calc((100vw - 28rem) / 2 + 12px));
-  height: auto;
-  max-height: min(78dvh, 34rem);
-  border-radius: 16px;
-  animation: none;
+
+html:not(.dark) .ecory-consumer .ecory-app-header .ecory-menu-toggle {
+  background: var(--card);
+  color: var(--foreground);
+  border-color: transparent;
+}
+.ecory-consumer .ecory-product-detail-favourite {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 50%;
 }
