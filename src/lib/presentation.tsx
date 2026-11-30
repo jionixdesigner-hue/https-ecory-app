@@ -208,7 +208,7 @@ export function EditableIcon({
   name,
   children,
   className = "h-5 w-5",
-  fill: _fill = false,
+  fill = false,
 }: {
   name: string;
   children: ReactNode;
@@ -220,7 +220,7 @@ export function EditableIcon({
     <UploadedIcon
       src={data?.icons[name]}
       className={className}
-      monochrome={name.startsWith("nav_")}
+      monochrome={!fill}
     >
       {children}
     </UploadedIcon>

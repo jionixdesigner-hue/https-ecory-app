@@ -2089,3 +2089,42 @@ html:not(.dark) .ecory-consumer .ecory-app-header .ecory-menu-toggle {
   aspect-ratio: 1;
   border-radius: 50%;
 }
+
+.ecory-consumer :is(.ecory-menu-toggle, .ecory-product-detail-favourite) {
+  box-sizing: border-box;
+  inline-size: 40px !important;
+  block-size: 40px !important;
+  min-inline-size: 40px;
+  min-block-size: 40px;
+  max-inline-size: 40px;
+  max-block-size: 40px;
+  padding: 0;
+  border-radius: 50%;
+  flex: none;
+  scale: 1;
+}
+.ecory-consumer :is(.ecory-menu-toggle, .ecory-product-detail-favourite):focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--ring);
+}
+.ecory-consumer :is(input:not([type="checkbox"], [type="radio"], [type="file"]), textarea, select):focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.ecory-consumer :is(.ecory-home-search, .ecory-catalog-search, .doctor-search, .ecory-auth-field) :is(input, textarea):focus {
+  outline: none;
+  box-shadow: none;
+}
+.ecory-consumer :is(.ecory-home-search, .ecory-catalog-search, .doctor-search):focus-within {
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.ecory-uploaded-icon { background-color: currentColor; }
+.ecory-menu-drawer .ecory-menu-item-icon {
+  color: var(--accent-foreground);
+}
+.ecory-menu-drawer .ecory-menu-item-icon :is(svg, .ecory-icon-fallback, .ecory-uploaded-icon) {
+  color: inherit !important;
+}
+.ecory-consumer .ecory-product-detail-favourite[aria-pressed="true"] {
+  color: var(--primary);
+}

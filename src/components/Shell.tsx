@@ -193,7 +193,7 @@ export function Shell({
             <Sheet>
               <SheetTrigger asChild>
                 <Button
-                  variant="secondary"
+                  variant="ghost"
                   size="icon"
                   className="ecory-menu-toggle !h-10 !w-10 shrink-0 rounded-full bg-card shadow-pill"
                   aria-label={t("menu")}
@@ -207,7 +207,7 @@ export function Shell({
               </SheetTrigger>
               <SheetContent
                 side="left"
-                className="w-[86%] max-w-sm overflow-y-auto overscroll-contain border-0 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
+                className="ecory-menu-drawer w-[86%] max-w-sm overflow-y-auto overscroll-contain border-0 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
               >
                 <SheetHeader className="text-left">
                   <BrandImage
@@ -230,7 +230,7 @@ export function Shell({
                         search={true}
                         className="flex items-center gap-2 rounded-xl px-2 py-1.5 text-xs font-semibold hover:bg-primary-soft"
                       >
-                        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-soft">
+                        <span className="ecory-menu-item-icon flex h-8 w-8 items-center justify-center rounded-lg bg-primary-soft">
                           <EditableIcon
                             name={
                               menuKey[item.to]

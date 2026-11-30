@@ -219,10 +219,11 @@ export function ProductDetails({
           <div data-product-detail-image>
             <ProductImageBox src={image} alt={pick(p, "name", lang)}>
               <Button
-                variant="secondary"
+                variant="ghost"
                 size="icon"
                 onClick={() => toggleFavourite(p.id)}
                 className="ecory-product-detail-favourite absolute right-3 top-3 !h-10 !w-10 shrink-0 rounded-full bg-card p-0 shadow-none"
+                aria-pressed={favourites.includes(p.id)}
                 aria-label={favourites.includes(p.id) ? "Remove favourite" : "Add favourite"}
               >
                 <EditableIcon name="icon_heart">
