@@ -250,9 +250,10 @@ function Home() {
         </Link>
       </div>
       <div className="mt-3 grid grid-cols-2 gap-3.5">
-        {list.slice(0, 12).map((p) => (
+        {list.slice(0, 12).map((p, index) => (
           <ProductCard
             appearance="home"
+            priorityImage={index < 2}
             key={p.id}
             product={p}
             lang={lang}

@@ -547,7 +547,7 @@ function Profile() {
         <button
           type="button"
           onClick={() => setView("edit")}
-          className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3 text-xs font-bold text-neutral-800"
+          className="ecory-profile-edit inline-flex min-h-10 items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3 text-xs font-bold text-neutral-800"
         >
           <EditableIcon name="icon_pencil"><Pencil className="h-3.5 w-3.5" /></EditableIcon>
           {bn ? "এডিট" : "Edit"}

@@ -24,6 +24,7 @@ export function ProductCard({
   onAdd,
   appearance = "default",
   offerId,
+  priorityImage = false,
 }: {
   product: Product;
   lang: Lang;
@@ -32,6 +33,7 @@ export function ProductCard({
   onAdd: () => void;
   appearance?: "default" | "home";
   offerId?: string;
+  priorityImage?: boolean;
 }) {
   const navigate = useNavigate();
   const productImage = useRef<HTMLImageElement>(null);
@@ -92,13 +94,13 @@ export function ProductCard({
             />
           </EditableIcon>
         </button>
-        <Link {...destination} className="flex h-full w-full items-center justify-center">
+        <Link {...destination} preload="intent" className="flex h-full w-full items-center justify-center">
           <img
             ref={productImage}
             decoding="async"
             src={image || undefined}
             alt={pick(product, "name", lang)}
-            loading="lazy"
+            loading={priorityImage ? "eager" : "lazy"}
             className="max-h-full max-w-full object-contain"
           />
         </Link>

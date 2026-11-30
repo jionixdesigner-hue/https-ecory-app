@@ -1,3 +1,5 @@
+import { supabase } from "@/integrations/supabase/client";
+import { useQuery } from "@/lib/query";
 import { ProductCustomerReviews } from "@/components/ProductCustomerReviews";
 import { FileText, MessageSquare } from "lucide-react";
 import { flyToCart } from "@/lib/cart-animation";
@@ -64,8 +66,21 @@ export function ProductDetails({
 }) {
   const { t, lang, add, favourites, toggleFavourite } = useStore();
   const nav = useNavigate();
-  const { data: products = [], isLoading } = useProducts();
-  const p = productOverride ?? products.find((x) => x.id === id);
+  const catalog = useProducts();
+  const products = catalog.data ?? [];
+  const cachedProduct = productOverride ?? products.find((product) => product.id === id);
+  const directProduct = useQuery({
+    queryKey: ["product", id],
+    enabled: !cachedProduct && /^[0-9a-f-]{36}$/i.test(id),
+    queryFn: async () => {
+      const { data, error } = await supabase.from("products").select("*")
+        .eq("id", id).eq("active", true).eq("status", "published").maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
+  const p = cachedProduct ?? directProduct.data ?? undefined;
+  const isLoading = !p && (catalog.isLoading || directProduct.isLoading);
   const variants = p ? productVariants(p) : [];
   const { data: ratings } = useReviewRatings();
   const stats = ratings?.[id] || { rating: null, count: 0 };
@@ -173,7 +188,11 @@ export function ProductDetails({
         ) : undefined
       }
     >
-      {isLoading && !productOverride ? null : !p ? (
+      {isLoading ? (
+        <p role="status" className="py-10 text-center text-muted-foreground">
+          {lang === "bn" ? "প্রোডাক্ট লোড হচ্ছে…" : "Loading product…"}
+        </p>
+      ) : !p ? (
         <p className="py-10 text-center text-muted-foreground">—</p>
       ) : (
         <div className="ecory-product-detail pb-4">

@@ -2049,3 +2049,12 @@ html.dark .ecory-consumer .ecory-product-card-home .ecory-product-price-row > sp
   margin-inline-start: auto;
   font-size: 10px;
 }
+
+html.dark .ecory-consumer .ecory-profile-edit {
+  background: var(--card);
+  border-color: var(--border);
+  color: var(--foreground);
+}
+html.dark .ecory-consumer .ecory-profile-edit .ecory-uploaded-icon {
+  background-color: currentColor;
+}
