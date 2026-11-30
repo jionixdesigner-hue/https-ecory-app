@@ -2,7 +2,7 @@ import { notificationPath } from "@/lib/notification-links";
 import { EntryOffer } from "@/components/EntryOffer";
 import { UploadedIcon, EditableIcon, usePresentation } from "@/lib/presentation";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Search, Camera, Stethoscope, BadgeCheck, HeartPulse, Tags } from "lucide-react";
 import { Shell } from "@/components/Shell";
 import { OfferTicker } from "@/components/OfferTicker";
@@ -149,9 +149,9 @@ function Home() {
       </div>
 
       {BANNERS.length > 0 && (
-        <section className="ecory-home-banner relative mt-5 select-none" style={{ "--banner-notch-width": `${BANNERS.length * 16 + 48}px` } as CSSProperties}>
+        <section className="ecory-home-banner relative mt-3 select-none">
           <div
-            className="ecory-home-banner ecory-home-banner-frame relative aspect-[2/1] touch-pan-y overflow-hidden"
+            className="ecory-home-banner ecory-home-banner-frame relative aspect-[2.13/1] touch-pan-y overflow-hidden"
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
@@ -200,12 +200,12 @@ function Home() {
       <EntryOffer />
       <div className="ecory-home-offer"><OfferTicker /></div>
 
-      <div className="ecory-home-shortcuts mt-4 grid grid-cols-2 gap-2">
+      <div className="ecory-home-shortcuts mt-3 grid grid-cols-2 gap-2.5">
         {shortcuts.map((x) => (
           <Link
             key={x.to}
             to={x.to}
-            className="ecory-home-shortcut flex min-w-0 items-center justify-center gap-1.5 rounded-lg border border-primary/20 bg-white px-1 py-3 text-center"
+            className="ecory-home-shortcut flex min-w-0 items-center justify-center gap-1.5 rounded-lg border border-primary/20 bg-white px-1 py-2.5 text-center"
           >
             <span className="flex h-6 w-6 shrink-0 items-center justify-center text-accent-foreground">
               {ui?.shortcuts[x.key]?.image ? (
@@ -225,7 +225,7 @@ function Home() {
         ))}
       </div>
 
-      <div className="mt-6 flex items-center justify-between">
+      <div className="mt-4 flex items-center justify-between">
         <h3 className="font-extrabold">{t("categories")}</h3>
         <Link
           to="/products"
@@ -235,7 +235,7 @@ function Home() {
           {lang === "bn" ? "সব ক্যাটাগরি" : "All categories"}
         </Link>
       </div>
-      <div className="mt-3">
+      <div className="mt-2">
         <CategoryRail lang={lang} excludeOffers />
       </div>
 

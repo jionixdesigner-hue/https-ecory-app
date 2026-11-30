@@ -322,7 +322,7 @@ export function Shell({
           </div>
         </header>
 
-        <main ref={contentRef} className={`ecory-docked-content overscroll-soft min-h-0 flex-1 overflow-y-auto px-5 ${isProductPage ? "pt-1" : "pt-2"}`}>
+        <main ref={contentRef} className={`ecory-docked-content overscroll-soft min-h-0 flex-1 overflow-y-auto ${pathname === "/" ? "px-3 pt-0.5" : isProductPage ? "px-5 pt-1" : "px-5 pt-2"}`}>
           <DataConnectionNotice />
           {children}
         </main>
