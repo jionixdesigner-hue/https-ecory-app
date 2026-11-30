@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.ecory.consumer.test",
+      "sha256_cert_fingerprints": [
+        "69:C6:F1:D7:A2:4E:5B:9B:27:0A:3E:05:DD:C7:BC:FD:61:D3:B6:16:EF:FD:E3:AE:B9:CD:94:A1:CA:B3:12:64"
+      ]
+    }
+  }
+]

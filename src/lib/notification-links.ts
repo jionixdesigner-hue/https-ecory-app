@@ -7,7 +7,7 @@ export function notificationPath(value: unknown): string | null {
   if (/^https?:\/\//i.test(path)) {
     try {
       const url = new URL(path);
-      const hosts = ["ecory.app", "www.ecory.app", "ecorybd.com", "www.ecorybd.com", "https-ecory-lovable-app.lovable.app"];
+      const hosts = ["ecory.app", "app.ecorybd.com", "www.ecory.app", "ecorybd.com", "www.ecorybd.com", "https-ecory-lovable-app.lovable.app"];
       if (url.protocol !== "https:" || url.username || url.password || !hosts.includes(url.hostname)) return null;
       path = url.pathname + url.search + url.hash;
     } catch { return null; }

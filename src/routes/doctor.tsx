@@ -40,7 +40,7 @@ export const Route = createFileRoute("/doctor")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  validateSearch: (s: Record<string, unknown>) => ({
+  validateSearch: (s: Record<string, unknown>): { doctor?: string | undefined; book?: "phone" | "in_person" } => ({
     doctor: typeof s["doctor"] === "string" ? s["doctor"] : undefined,
     ...(s["book"] === "phone" || s["book"] === "in_person" ? { book: s["book"] } : {}),
   }),
@@ -404,7 +404,7 @@ function Doctor() {
                 <button
                   type="button"
                   aria-label={bn ? "সরাসরি দেখান" : "In-person visit"}
-                  onClick={() => choose("in_person")}
+                  onClick={() => setMode("in_person")}
                 >
                   <MapPin size={19} />
                 </button>

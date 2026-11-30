@@ -155,7 +155,7 @@ function BookingDetails() {
     .find((e) => e.kind === "rescheduled");
   const canSubmitPayment =
     "bkash_link_booking" in b &&
-    b.bkash_link_booking &&
+    b.bkash_link_booking === true &&
     b.payment_status === "unpaid" &&
     b.status !== "cancelled";
   const payable = canSubmitPayment

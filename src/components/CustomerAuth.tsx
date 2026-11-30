@@ -137,7 +137,7 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
       return void toast.error(bn ? "সঠিক মোবাইল নম্বর দিন" : "Enter a valid mobile number");
     setBusy(true);
     try {
-      if (!sent && "phone" in identity && mode === "up") await requirePhonePasswordSetup(settings?.phone_auth_enabled === true);
+      if (!sent && "phone" in identity && mode === "up") await requirePhonePasswordSetup();
       if (sent) {
         const { error } = await supabase.auth.verifyOtp(
           "phone" in identity

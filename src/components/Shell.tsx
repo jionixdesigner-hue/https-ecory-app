@@ -83,6 +83,9 @@ export function Shell({
   const { t, lang, cart, favourites } = useStore();
   const router = useRouter();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const loadingProduct = useRouterState({
+    select: (state) => state.isLoading && /^\/product\/[^/]+\/?$/.test(state.location.pathname),
+  });
   useLayoutEffect(() => {
     if (pathname !== "/") return;
     if (contentRef.current) contentRef.current.scrollTop = 0;
@@ -323,6 +326,11 @@ export function Shell({
         </header>
 
         <main ref={contentRef} className={`ecory-docked-content overscroll-soft min-h-0 flex-1 overflow-y-auto ${pathname === "/" ? "px-3 pt-0.5" : isProductPage ? "px-5 pt-1" : "px-5 pt-2"}`}>
+          {loadingProduct && (
+            <div role="status" className="mb-2 rounded-lg bg-card px-3 py-2 text-sm text-foreground">
+              {lang === "bn" ? "পণ্য লোড হচ্ছে…" : "Loading product…"}
+            </div>
+          )}
           <DataConnectionNotice />
           {children}
         </main>
@@ -361,7 +369,7 @@ export function Shell({
                           src={
                             n.iconSource.startsWith("https:")
                               ? n.iconSource
-                              : ui?.icons[n.iconSource] || (isDoctor ? ui?.icons.nav_doctor : undefined)
+                              : ui?.icons[n.iconSource] || (isDoctor ? ui?.icons["nav_doctor"] : undefined)
                           }
                           monochrome
                         >

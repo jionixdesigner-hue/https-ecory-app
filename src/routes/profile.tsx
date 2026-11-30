@@ -260,12 +260,12 @@ function Profile() {
     );
   else {
     const name = profile.data?.full_name?.trim() || (bn ? "আমার প্রোফাইল" : "My profile");
-    const registrationMode = user?.user_metadata?.phone_verification_mode;
+    const registrationMode = user?.user_metadata?.["phone_verification_mode"];
     const registeredWithPhone =
       registrationMode === "otp_requested" || registrationMode === "password_only_unverified";
     const accountContact = user
       ? registeredWithPhone
-        ? user.phone || user.user_metadata?.phone
+        ? user.phone || user.user_metadata?.["phone"]
         : user.email || user.phone
       : undefined;
     const initials = name.slice(0, 2).toUpperCase();

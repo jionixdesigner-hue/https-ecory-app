@@ -12,7 +12,7 @@ export const Route = createFileRoute("/api/integration/orders")({
   server: {
     handlers: {
       GET: async ({ request }) => {
-        const expected = process.env.ECORY_ORDER_INTEGRATION_TOKEN;
+        const expected = process.env["ECORY_ORDER_INTEGRATION_TOKEN"];
         if (!expected || expected.length < 32) return result({ error: "Integration unavailable" }, 503);
 
         const token = request.headers.get("authorization")?.match(/^Bearer ([^\s]+)$/i)?.[1];

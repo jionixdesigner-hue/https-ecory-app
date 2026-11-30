@@ -26,11 +26,11 @@ function openAppLink(raw: string) {
     const u = new URL(raw);
     if (
       u.protocol !== "https:" ||
-      u.hostname !== "ecory.app" ||
+      !["ecory.app", "app.ecorybd.com"].includes(u.hostname) ||
       !/^\/(track|doctor-booking\/[^/]+|doctor-bookings|offers|product\/[^/]+)\/?$/.test(u.pathname)
     )
       return;
-    void router.navigate({ to: u.pathname + u.search });
+    void router.navigate({ to: u.pathname + u.search + u.hash });
   } catch {}
 }
 if (Capacitor.isNativePlatform()) {

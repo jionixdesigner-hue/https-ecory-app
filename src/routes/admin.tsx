@@ -2271,7 +2271,7 @@ function LegacyBkashReviews({ onApproved }: { onApproved: () => void }) {
     queryKey: ["shop-bkash-verification", page],
     refetchInterval: 15000,
     queryFn: async (): Promise<ShopBkashReview[]> => {
-      const { data, error } = await uiClient.rpc("list_shop_bkash_payment_progress", { p_state: "submitted", p_offset: page * 20 });
+      const { data, error } = await (supabase as SupabaseClient).rpc("list_shop_bkash_payment_progress", { p_state: "submitted", p_offset: page * 20 });
       if (error) throw error;
       return data || [];
     },
@@ -2282,7 +2282,7 @@ function LegacyBkashReviews({ onApproved }: { onApproved: () => void }) {
     )) return;
     setBusy(payment.id);
     try {
-      const { data, error } = await uiClient.rpc("approve_shop_bkash_checkout", { p_id: payment.id, p_trx: payment.trx_id });
+      const { data, error } = await (supabase as SupabaseClient).rpc("approve_shop_bkash_checkout", { p_id: payment.id, p_trx: payment.trx_id });
       if (error) throw error;
       toast.success(`পেমেন্ট যাচাই হয়েছে। অর্ডার ${data}`);
       await pending.refetch();
@@ -2377,7 +2377,7 @@ function Orders() {
     enabled: bkashCodes.length > 0,
     refetchInterval: 15000,
     queryFn: async (): Promise<OrderBkashDetails[]> => {
-      const { data, error } = await uiClient.rpc("admin_order_bkash_details", { p_codes: bkashCodes });
+      const { data, error } = await (supabase as SupabaseClient).rpc("admin_order_bkash_details", { p_codes: bkashCodes });
       if (error) throw error;
       return data || [];
     },
@@ -2388,7 +2388,7 @@ function Orders() {
     if (verifying || !window.confirm(`Merchant Dashboard-এ ${payment.trx_id} ও ${BDT(payment.amount)} মিলেছে?`)) return;
     setVerifying(payment.id);
     try {
-      const { error } = await uiClient.rpc("approve_shop_bkash_checkout", { p_id: payment.id, p_trx: payment.trx_id });
+      const { error } = await (supabase as SupabaseClient).rpc("approve_shop_bkash_checkout", { p_id: payment.id, p_trx: payment.trx_id });
       if (error) throw error;
       toast.success("পেমেন্ট যাচাই হয়েছে");
       await refetch();
