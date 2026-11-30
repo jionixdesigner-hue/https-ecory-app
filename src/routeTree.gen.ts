@@ -32,6 +32,7 @@ import { Route as TrackRouteImport } from './routes/track'
 import { Route as ArticleIdRouteImport } from './routes/article.$id'
 import { Route as DoctorBookingIdRouteImport } from './routes/doctor-booking.$id'
 import { Route as ProductIdRouteImport } from './routes/product.$id'
+import { Route as ApiIntegrationOrdersRouteImport } from './routes/api.integration.orders'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -148,6 +149,11 @@ const ProductIdRoute = ProductIdRouteImport.update({
   path: '/product/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiIntegrationOrdersRoute = ApiIntegrationOrdersRouteImport.update({
+  id: '/api/integration/orders',
+  path: '/api/integration/orders',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -173,6 +179,7 @@ export interface FileRoutesByFullPath {
   '/article/$id': typeof ArticleIdRoute
   '/doctor-booking/$id': typeof DoctorBookingIdRoute
   '/product/$id': typeof ProductIdRoute
+  '/api/integration/orders': typeof ApiIntegrationOrdersRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -198,6 +205,7 @@ export interface FileRoutesByTo {
   '/article/$id': typeof ArticleIdRoute
   '/doctor-booking/$id': typeof DoctorBookingIdRoute
   '/product/$id': typeof ProductIdRoute
+  '/api/integration/orders': typeof ApiIntegrationOrdersRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -224,6 +232,7 @@ export interface FileRoutesById {
   '/article/$id': typeof ArticleIdRoute
   '/doctor-booking/$id': typeof DoctorBookingIdRoute
   '/product/$id': typeof ProductIdRoute
+  '/api/integration/orders': typeof ApiIntegrationOrdersRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -251,6 +260,7 @@ export interface FileRouteTypes {
     | '/article/$id'
     | '/doctor-booking/$id'
     | '/product/$id'
+    | '/api/integration/orders'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -276,6 +286,7 @@ export interface FileRouteTypes {
     | '/article/$id'
     | '/doctor-booking/$id'
     | '/product/$id'
+    | '/api/integration/orders'
   id:
     | '__root__'
     | '/'
@@ -301,6 +312,7 @@ export interface FileRouteTypes {
     | '/article/$id'
     | '/doctor-booking/$id'
     | '/product/$id'
+    | '/api/integration/orders'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -327,6 +339,7 @@ export interface RootRouteChildren {
   ArticleIdRoute: typeof ArticleIdRoute
   DoctorBookingIdRoute: typeof DoctorBookingIdRoute
   ProductIdRoute: typeof ProductIdRoute
+  ApiIntegrationOrdersRoute: typeof ApiIntegrationOrdersRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -492,6 +505,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/integration/orders': {
+      id: '/api/integration/orders'
+      path: '/api/integration/orders'
+      fullPath: '/api/integration/orders'
+      preLoaderRoute: typeof ApiIntegrationOrdersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -519,6 +539,7 @@ const rootRouteChildren: RootRouteChildren = {
   ArticleIdRoute: ArticleIdRoute,
   DoctorBookingIdRoute: DoctorBookingIdRoute,
   ProductIdRoute: ProductIdRoute,
+  ApiIntegrationOrdersRoute: ApiIntegrationOrdersRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
