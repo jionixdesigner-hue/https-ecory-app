@@ -9,6 +9,7 @@ import { Capacitor } from "@capacitor/core";
 import { initializeNotificationLinks } from "./lib/notification-links";
 import { getRouter } from "./router";
 import "./styles.css";
+import "./native.css";
 // The native WebView already owns its document shell. Do not render a
 // second html/body tree inside #root when route metadata changes.
 import { Route as RootRoute } from "./routes/__root";
@@ -34,6 +35,7 @@ function openAppLink(raw: string) {
   } catch {}
 }
 if (Capacitor.isNativePlatform()) {
+  document.documentElement.classList.add("ecory-native");
   void App.addListener("appUrlOpen", ({ url }) => openAppLink(url));
   void App.getLaunchUrl().then((value) => {
     if (value?.url) openAppLink(value.url);

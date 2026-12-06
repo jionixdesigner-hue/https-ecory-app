@@ -4,6 +4,7 @@ import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
+import android.webkit.WebSettings;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -15,6 +16,14 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // Honour the device-width viewport without WebView text autosizing.
+        // Keep CSS in control of the web/app type scale; do not alter fontScale
+        // or density in the Activity's Configuration.
+        WebSettings webSettings = getBridge().getWebView().getSettings();
+        webSettings.setTextZoom(100);
+        webSettings.setUseWideViewPort(true);
+        webSettings.setLoadWithOverviewMode(false);
+        webSettings.setLayoutAlgorithm(WebSettings.LayoutAlgorithm.NORMAL);
         // API 35/36 enforce edge-to-edge. Keep the WebView clear of system bars,
         // cutouts and the keyboard without adding padding on every inset dispatch.
         if (Build.VERSION.SDK_INT >= 35) {
