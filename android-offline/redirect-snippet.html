@@ -1,0 +1,23 @@
+<script>
+(() => {
+  const catalog = "/offline/index.html";
+  if (!navigator.onLine && !new URLSearchParams(location.search).has("catalog")) {
+    location.replace(catalog);
+    return;
+  }
+  const update = () => {
+    const current = document.getElementById("ecory-offline-link");
+    if (navigator.onLine) { current?.remove(); return; }
+    if (current) return;
+    const link = document.createElement("a");
+    link.id = "ecory-offline-link";
+    link.href = catalog;
+    link.textContent = "অফলাইন ক্যাটালগ";
+    Object.assign(link.style, {position:"fixed",top:"12px",right:"12px",zIndex:"2147483647",background:"#365c28",color:"#fff",padding:"8px 14px",borderRadius:"10px",textDecoration:"none"});
+    document.body.append(link);
+  };
+  document.addEventListener("DOMContentLoaded", update);
+  window.addEventListener("offline", update);
+  window.addEventListener("online", update);
+})();
+</script>
