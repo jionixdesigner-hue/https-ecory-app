@@ -195,7 +195,9 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
         setVerifyType("phone" in identity ? "sms" : "email");
         setSent(true);
         setCooldown(60);
-        toast.success(bn ? "কোড / লগইন লিংক পাঠানো হয়েছে" : "Code / sign-in link sent");
+        toast.success("phone" in identity
+          ? bn ? "আপনার মোবাইল নম্বরে OTP পাঠানো হয়েছে" : "OTP sent to your mobile number"
+          : bn ? "আপনার ইমেইলে কোড পাঠানো হয়েছে" : "Code sent to your email");
       }
     } catch (e) {
       const error = e as Error & { code?: string };
@@ -298,9 +300,10 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
         )}
         {sent ? (
           <>
-            <p className="break-all text-xs text-muted-foreground">
-              {bn ? "কোড / লিংক পাঠানো হয়েছে" : "Code / link sent to"}:{" "}
-              {destination && ("phone" in destination ? destination.phone : destination.email)}
+            <p className="text-xs text-muted-foreground">
+              {destination && "phone" in destination
+                ? bn ? "আপনার মোবাইল নম্বরে OTP পাঠানো হয়েছে" : "An OTP has been sent to your mobile number"
+                : bn ? "আপনার ইমেইলে কোড পাঠানো হয়েছে" : "A code has been sent to your email"}
             </p>
             <label className={field}>
               <EditableIcon name="icon_mail"><Mail size={18} /></EditableIcon>
