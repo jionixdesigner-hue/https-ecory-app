@@ -55,8 +55,8 @@ Deno.serve(async (req) => {
   if (!number) return fail(400, "Only Bangladeshi mobile numbers are supported");
   if (!/^\d{4,10}$/.test(otp)) return fail(400, "Missing OTP");
 
-  // Bengali text works for both masking and non-masking sender IDs.
-  const message = `Ecory কোড: ${otp}। এই কোড কাউকে দেবেন না।`;
+  // Fully Bengali text: BulkSMSBD requires Bengali for masking (brand-name) sender IDs.
+  const message = `আপনার ইকোরি লগইন কোড: ${otp}। এই কোড কাউকে দেবেন না।`;
 
   try {
     const res = await fetch("https://bulksmsbd.net/api/smsapi", {
