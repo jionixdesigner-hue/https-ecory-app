@@ -53,6 +53,7 @@ import {
   Settings2,
   History as HistoryIcon,
   ExternalLink,
+  Activity,
   LogOut,
   Menu,
   X,
@@ -371,6 +372,8 @@ const TABS: [Tab, string][] = [
   ["profile_menu", "Profile Menu Editor"],
   ["branding", "লোগো ও ব্র্যান্ডিং"],
 ];
+/** Daily app health report (opens in a new tab; updated every morning at 10am). */
+const APP_REPORT_URL = "https://claude.ai/artifact/JmukqLYHHAS2bGsREJqQFv";
 const TAB_EN: Record<Tab, string> = {
   dash: "Dashboard",
   order_summary: "Order summary",
@@ -521,6 +524,27 @@ function Panel({ email }: { email: string }) {
                   </button>
                 );
               })}
+            </div>
+            <p className="admin-menu-heading admin-menu-heading-sub">{t("রিপোর্ট", "Reports")}</p>
+            <div className="admin-menu-grid">
+              <a
+                href={APP_REPORT_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="admin-menu-item admin-menu-link"
+                onClick={() => setMenuOpen(false)}
+              >
+                <span className="admin-menu-icon">
+                  <Activity size={17} aria-hidden="true" />
+                </span>
+                <span>
+                  {t("দৈনিক অ্যাপ রিপোর্ট", "Daily app report")}
+                  <small className="admin-menu-note">
+                    {t("প্রতিদিন সকাল ১০টায় আপডেট", "Updated daily at 10am")}
+                  </small>
+                </span>
+                <ExternalLink size={14} className="admin-menu-chevron" aria-hidden="true" />
+              </a>
             </div>
           </nav>
           <div className="admin-sidebar-footer">
