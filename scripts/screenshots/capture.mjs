@@ -1,0 +1,146 @@
+// Takes screenshots of the live Ecory app (customer screens on a phone, admin panel on a desktop)
+// for the team presentation. Runs in GitHub Actions: node scripts/screenshots/capture.mjs
+//
+// The admin panel is opened with a stand-in session inside this headless browser only: data
+// requests still go to Supabase as the public (anon) role, so RLS decides what is visible and
+// nothing private is read. Customer screens show only public catalogue content.
+import { chromium, devices } from "playwright";
+import fs from "node:fs";
+
+const BASE = process.env.APP_URL || "https://app.ecorybd.com";
+const OUT = process.env.SHOTS_DIR || "screenshots";
+const REF = "zscgpczuneuqltbrgnck";
+fs.mkdirSync(OUT, { recursive: true });
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const log = [];
+
+async function settle(page, extra = 2500) {
+  try {
+    await page.waitForLoadState("networkidle", { timeout: 20000 });
+  } catch {}
+  await wait(extra);
+}
+
+async function shot(page, name, opts = {}) {
+  try {
+    await page.screenshot({ path: `${OUT}/${name}.png`, ...opts });
+    log.push(`ok ${name}`);
+  } catch (e) {
+    log.push(`fail ${name}: ${e.message}`);
+  }
+}
+
+async function visit(page, path, name, { full = false, extra = 2500 } = {}) {
+  try {
+    await page.goto(BASE + path, { waitUntil: "domcontentloaded", timeout: 45000 });
+    await settle(page, extra);
+    await shot(page, name);
+    if (full) await shot(page, name + "-full", { fullPage: true });
+  } catch (e) {
+    log.push(`fail ${name}: ${e.message}`);
+  }
+}
+
+const browser = await chromium.launch();
+
+/* ---------------- customer app (phone) ---------------- */
+const phone = { ...devices["iPhone 14 Pro"], deviceScaleFactor: 3, locale: "bn-BD" };
+const METHI = "f33eca21-6626-4a0f-9379-5a94ceb6df49";
+const ASHWA = "323ce042-c23e-45a9-9482-7888ac506230";
+
+{
+  // first visit: spin wheel popup
+  const ctx = await browser.newContext(phone);
+  const page = await ctx.newPage();
+  await visit(page, "/", "01-spin", { extra: 6000 });
+  await ctx.close();
+}
+{
+  const ctx = await browser.newContext(phone);
+  await ctx.addInitScript(({ methi, ashwa }) => {
+    const get = Storage.prototype.getItem;
+    Storage.prototype.getItem = function (k) {
+      if (String(k).startsWith("ecory-guest-spin-seen")) return "1";
+      return get.call(this, k);
+    };
+    try {
+      if (!localStorage.getItem("ecory-cart"))
+        localStorage.setItem("ecory-cart", JSON.stringify([{ id: methi, qty: 1 }, { id: ashwa, qty: 1 }]));
+      if (!localStorage.getItem("ecory-favourites")) localStorage.setItem("ecory-favourites", JSON.stringify([methi]));
+    } catch {}
+  }, { methi: METHI, ashwa: ASHWA });
+  const page = await ctx.newPage();
+  await visit(page, "/", "02-home", { full: true });
+  await visit(page, "/products", "03-products", { full: true });
+  await visit(page, `/product/${METHI}`, "04-product", { full: true });
+  await visit(page, "/cart", "05-cart", { full: true });
+  await visit(page, "/checkout", "06-checkout", { full: true });
+  await visit(page, "/track", "07-track", { full: true });
+  await visit(page, "/doctor", "08-doctor", { full: true });
+  await visit(page, "/tips", "09-tips", { full: true });
+  try {
+    const href = await page.locator('a[href*="/article/"]').first().getAttribute("href", { timeout: 5000 });
+    if (href) await visit(page, href, "10-article", { full: true });
+  } catch {}
+  await visit(page, "/certifications", "11-certificates", { full: true });
+  await visit(page, "/reviews", "12-reviews", { full: true });
+  await visit(page, "/offers", "13-offers", { full: true });
+  await visit(page, "/favourites", "14-favourites");
+  await visit(page, "/profile", "15-profile", { full: true });
+  await visit(page, "/outlets", "16-outlets");
+  await visit(page, "/about", "17-about", { full: true });
+  await ctx.close();
+}
+
+/* ---------------- admin panel (desktop) ---------------- */
+{
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, locale: "bn-BD" });
+  const user = { id: "00000000-0000-4000-8000-000000000001", aud: "authenticated", role: "authenticated", email: "admin@ecorybd.com", app_metadata: {}, user_metadata: {}, created_at: "2026-01-01T00:00:00Z" };
+  const session = { access_token: "presentation", token_type: "bearer", expires_in: 3600 * 24 * 365, expires_at: Math.floor(Date.now() / 1000) + 3600 * 24 * 365, refresh_token: "presentation", user };
+  await ctx.addInitScript(({ key, value }) => {
+    try { localStorage.setItem(key, value); } catch {}
+  }, { key: `sb-${REF}-auth-token`, value: JSON.stringify(session) });
+  // Auth calls get the stand-in user; database calls run as the public role (no Authorization).
+  await ctx.route(/\/auth\/v1\//, (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(route.request().url().includes("/user") ? user : session) }));
+  await ctx.route(/\/rest\/v1\/rpc\/has_role/, (route) => route.fulfill({ status: 200, contentType: "application/json", body: "true" }));
+  await ctx.route(/\/(rest|functions|storage)\/v1\//, (route) => {
+    const headers = { ...route.request().headers() };
+    delete headers.authorization;
+    route.continue({ headers });
+  });
+  const page = await ctx.newPage();
+  await visit(page, "/admin", "20-admin-dashboard", { full: true, extra: 4000 });
+  const tabs = [
+    ["অর্ডার সামারি", "21-admin-order-summary"],
+    ["প্রোডাক্ট", "22-admin-products"],
+    ["ক্যাটাগরি", "23-admin-categories"],
+    ["অফার", "24-admin-offers"],
+    ["স্পিন পোর্টাল", "25-admin-spin"],
+    ["প্রোমো কোড", "26-admin-promo"],
+    ["ব্যানার ও হোম", "27-admin-banners"],
+    ["অর্ডার", "28-admin-orders"],
+    ["গ্রাহক", "29-admin-customers"],
+    ["নোটিফিকেশন", "30-admin-notifications"],
+    ["হেলথ টিপস ও ব্লগ", "31-admin-blog"],
+    ["রিভিউ", "32-admin-reviews"],
+    ["সার্টিফিকেট", "33-admin-certificates"],
+    ["ডাক্তার", "34-admin-doctors"],
+    ["যোগাযোগ, ডেলিভারি, পেমেন্ট", "35-admin-settings"],
+    ["লোগো ও ব্র্যান্ডিং", "36-admin-branding"],
+  ];
+  for (const [label, name] of tabs) {
+    try {
+      await page.locator("#admin-menu-list button", { hasText: new RegExp(`^\\s*${label}\\s*$`) }).first().click({ timeout: 8000 });
+      await settle(page, 2500);
+      await shot(page, name);
+    } catch (e) {
+      log.push(`fail ${name}: ${e.message}`);
+    }
+  }
+  await ctx.close();
+}
+
+await browser.close();
+fs.writeFileSync(`${OUT}/log.txt`, log.join("\n") + "\n");
+console.log(log.join("\n"));
