@@ -52,12 +52,13 @@ const browser = await chromium.launch();
 
 /* ---------------- customer app (phone) ---------------- */
 const ONLY_ADMIN = process.env.ONLY_ADMIN === "1";
+const ONLY_DOCTOR = process.env.ONLY_DOCTOR === "1";
 const phone = { ...devices["iPhone 14 Pro"], viewport: { width: 393, height: 852 }, deviceScaleFactor: 3, locale: "bn-BD" };
 const TALL = Number(process.env.TALL || 0);
 const METHI = "f33eca21-6626-4a0f-9379-5a94ceb6df49";
 const ASHWA = "323ce042-c23e-45a9-9482-7888ac506230";
 
-if (!ONLY_ADMIN) {
+if (!ONLY_ADMIN && !ONLY_DOCTOR) {
   // first visit: spin wheel popup
   const ctx = await browser.newContext(phone);
   const page = await ctx.newPage();
@@ -79,6 +80,11 @@ if (!ONLY_ADMIN) {
     } catch {}
   }, { methi: METHI, ashwa: ASHWA });
   const page = await ctx.newPage();
+  if (ONLY_DOCTOR) {
+    await visit(page, "/doctor?doctor=f3bd8adb-3bd0-444b-90ac-3120b3b22e67", "08b-doctor-profile", { full: true });
+    await visit(page, "/doctor?doctor=f3bd8adb-3bd0-444b-90ac-3120b3b22e67&book=phone", "08c-doctor-book", { full: true });
+    await ctx.close();
+  } else {
   await visit(page, "/", "02-home", { full: true });
   await visit(page, "/products", "03-products", { full: true });
   await visit(page, `/product/${METHI}`, "04-product", { full: true });
@@ -86,6 +92,14 @@ if (!ONLY_ADMIN) {
   await visit(page, "/checkout", "06-checkout", { full: true });
   await visit(page, "/track", "07-track", { full: true });
   await visit(page, "/doctor", "08-doctor", { full: true });
+  await visit(page, "/doctor?doctor=f3bd8adb-3bd0-444b-90ac-3120b3b22e67", "08b-doctor-profile", { full: true });
+  await visit(page, "/doctor?doctor=f3bd8adb-3bd0-444b-90ac-3120b3b22e67&book=phone", "08c-doctor-book", { full: true });
+  try {
+    // pick the first available date and time so the form shows a filled schedule
+    await page.locator(".doctor-checkout-form button", { hasText: /\d|[০-৯]/ }).first().click({ timeout: 4000 });
+    await settle(page, 1200);
+    await shot(page, "08d-doctor-book-date");
+  } catch (e) { log.push(`skip 08d: ${e.message}`); }
   await visit(page, "/tips", "09-tips", { full: true });
   try {
     const href = await page.locator('a[href*="/article/"]').first().getAttribute("href", { timeout: 5000 });
@@ -99,6 +113,7 @@ if (!ONLY_ADMIN) {
   await visit(page, "/outlets", "16-outlets");
   await visit(page, "/about", "17-about", { full: true });
   await ctx.close();
+  }
 }
 
 /* ---------------- admin panel (desktop) ---------------- */
