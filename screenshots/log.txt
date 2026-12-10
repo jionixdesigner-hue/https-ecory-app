@@ -1,0 +1,95 @@
+ok 01-spin
+ok 02-home
+ok 02-home-full
+ok 03-products
+ok 03-products-full
+ok 04-product
+ok 04-product-full
+ok 05-cart
+ok 05-cart-full
+ok 06-checkout
+ok 06-checkout-full
+ok 07-track
+ok 07-track-full
+ok 08-doctor
+ok 08-doctor-full
+ok 09-tips
+ok 09-tips-full
+ok 11-certificates
+ok 11-certificates-full
+ok 12-reviews
+ok 12-reviews-full
+ok 13-offers
+ok 13-offers-full
+ok 14-favourites
+ok 15-profile
+ok 15-profile-full
+ok 16-outlets
+ok 17-about
+ok 17-about-full
+ok 20-admin-dashboard
+ok 20-admin-dashboard-full
+fail 21-admin-order-summary: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('#admin-menu-list button').filter({ hasText: /^\s*অর্ডার সামারি\s*$/ }).first()
+
+fail 22-admin-products: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('#admin-menu-list button').filter({ hasText: /^\s*প্রোডাক্ট\s*$/ }).first()
+
+fail 23-admin-categories: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('#admin-menu-list button').filter({ hasText: /^\s*ক্যাটাগরি\s*$/ }).first()
+
+fail 24-admin-offers: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('#admin-menu-list button').filter({ hasText: /^\s*অফার\s*$/ }).first()
+
+fail 25-admin-spin: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('#admin-menu-list button').filter({ hasText: /^\s*স্পিন পোর্টাল\s*$/ }).first()
+
+fail 26-admin-promo: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('#admin-menu-list button').filter({ hasText: /^\s*প্রোমো কোড\s*$/ }).first()
+
+fail 27-admin-banners: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('#admin-menu-list button').filter({ hasText: /^\s*ব্যানার ও হোম\s*$/ }).first()
+
+fail 28-admin-orders: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('#admin-menu-list button').filter({ hasText: /^\s*অর্ডার\s*$/ }).first()
+
+fail 29-admin-customers: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('#admin-menu-list button').filter({ hasText: /^\s*গ্রাহক\s*$/ }).first()
+
+fail 30-admin-notifications: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('#admin-menu-list button').filter({ hasText: /^\s*নোটিফিকেশন\s*$/ }).first()
+
+fail 31-admin-blog: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('#admin-menu-list button').filter({ hasText: /^\s*হেলথ টিপস ও ব্লগ\s*$/ }).first()
+
+fail 32-admin-reviews: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('#admin-menu-list button').filter({ hasText: /^\s*রিভিউ\s*$/ }).first()
+
+fail 33-admin-certificates: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('#admin-menu-list button').filter({ hasText: /^\s*সার্টিফিকেট\s*$/ }).first()
+
+fail 34-admin-doctors: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('#admin-menu-list button').filter({ hasText: /^\s*ডাক্তার\s*$/ }).first()
+
+fail 35-admin-settings: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('#admin-menu-list button').filter({ hasText: /^\s*যোগাযোগ, ডেলিভারি, পেমেন্ট\s*$/ }).first()
+
+fail 36-admin-branding: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('#admin-menu-list button').filter({ hasText: /^\s*লোগো ও ব্র্যান্ডিং\s*$/ }).first()
+
