@@ -27,7 +27,7 @@ jobs:
       - name: Capture
         run: |
           cp scripts/screenshots/capture.mjs /tmp/pw/capture.mjs
-          cd /tmp/pw && ONLY_ADMIN=1 SHOTS_DIR="$GITHUB_WORKSPACE/screenshots" node capture.mjs
+          cd /tmp/pw && ONLY_PHONE=1 TALL=2200 SHOTS_DIR="$GITHUB_WORKSPACE/screenshots" node capture.mjs
       - name: Save screenshots to this branch
         run: |
           git config user.name "github-actions[bot]"

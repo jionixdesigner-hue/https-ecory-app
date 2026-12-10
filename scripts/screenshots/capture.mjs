@@ -36,7 +36,13 @@ async function visit(page, path, name, { full = false, extra = 2500 } = {}) {
     await page.goto(BASE + path, { waitUntil: "domcontentloaded", timeout: 45000 });
     await settle(page, extra);
     await shot(page, name);
-    if (full) await shot(page, name + "-full", { fullPage: true });
+    if (full && TALL) {
+      const vp = page.viewportSize();
+      await page.setViewportSize({ width: vp.width, height: TALL });
+      await settle(page, 1500);
+      await shot(page, name + "-tall");
+      await page.setViewportSize(vp);
+    }
   } catch (e) {
     log.push(`fail ${name}: ${e.message}`);
   }
@@ -46,7 +52,8 @@ const browser = await chromium.launch();
 
 /* ---------------- customer app (phone) ---------------- */
 const ONLY_ADMIN = process.env.ONLY_ADMIN === "1";
-const phone = { ...devices["iPhone 14 Pro"], deviceScaleFactor: 3, locale: "bn-BD" };
+const phone = { ...devices["iPhone 14 Pro"], viewport: { width: 393, height: 852 }, deviceScaleFactor: 3, locale: "bn-BD" };
+const TALL = Number(process.env.TALL || 0);
 const METHI = "f33eca21-6626-4a0f-9379-5a94ceb6df49";
 const ASHWA = "323ce042-c23e-45a9-9482-7888ac506230";
 
@@ -95,7 +102,7 @@ if (!ONLY_ADMIN) {
 }
 
 /* ---------------- admin panel (desktop) ---------------- */
-{
+if (process.env.ONLY_PHONE !== "1") {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, locale: "bn-BD" });
   const user = { id: "00000000-0000-4000-8000-000000000001", aud: "authenticated", role: "authenticated", email: "admin@ecorybd.com", app_metadata: {}, user_metadata: {}, created_at: "2026-01-01T00:00:00Z" };
   const session = { access_token: "presentation", token_type: "bearer", expires_in: 3600 * 24 * 365, expires_at: Math.floor(Date.now() / 1000) + 3600 * 24 * 365, refresh_token: "presentation", user };
