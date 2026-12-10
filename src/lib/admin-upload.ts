@@ -19,7 +19,13 @@ function dims(file: File): Promise<{ w: number; h: number } | null> {
   });
 }
 
-/** Keep PNG transparency/labels; resize only oversized images, never upscale. */
+/**
+ * Shrink images before upload so the app stays fast on mobile data:
+ * longest side at most 1600px (never upscaled) and re-encoded as WebP, which keeps
+ * PNG transparency at a fraction of the size. Falls back to the original format when
+ * the browser cannot encode WebP, and keeps the original if nothing gets smaller.
+ */
+const MAX_SIDE = 1600;
 async function optimizedImage(file: File): Promise<File> {
   if (!file.type.startsWith("image/")) return file;
   const url = URL.createObjectURL(file);
@@ -30,9 +36,8 @@ async function optimizedImage(file: File): Promise<File> {
       image.onerror = reject;
       image.src = url;
     });
-    const scale = Math.min(1, 2048 / Math.max(image.naturalWidth, image.naturalHeight));
-    if (scale === 1 && file.type === "image/png") return file;
-    if (scale === 1 && file.size < 500 * 1024) return file;
+    const scale = Math.min(1, MAX_SIDE / Math.max(image.naturalWidth, image.naturalHeight));
+    if (scale === 1 && file.size < 200 * 1024) return file;
     const canvas = document.createElement("canvas");
     canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
     canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
@@ -40,11 +45,14 @@ async function optimizedImage(file: File): Promise<File> {
     if (!context) return file;
     context.imageSmoothingQuality = "high";
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob(resolve, file.type, 0.92),
-    );
+    const encode = (type: string, quality: number) =>
+      new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, quality));
+    let blob = await encode("image/webp", 0.8);
+    if (!blob || blob.type !== "image/webp") blob = await encode(file.type, 0.85);
     if (!blob || blob.size >= file.size) return file;
-    return new File([blob], file.name, { type: file.type, lastModified: file.lastModified });
+    const ext = blob.type === "image/webp" ? "webp" : file.name.split(".").pop() || "jpg";
+    const name = file.name.replace(/\.[^.]+$/, "") + "." + ext;
+    return new File([blob], name, { type: blob.type, lastModified: file.lastModified });
   } catch {
     return file;
   } finally {

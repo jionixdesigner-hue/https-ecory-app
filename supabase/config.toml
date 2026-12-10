@@ -30,3 +30,6 @@ verify_jwt = false
 
 [functions.send-sms-hook]
 verify_jwt = false
+
+[functions.optimize-media]
+verify_jwt = false
