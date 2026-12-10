@@ -45,18 +45,19 @@ async function visit(page, path, name, { full = false, extra = 2500 } = {}) {
 const browser = await chromium.launch();
 
 /* ---------------- customer app (phone) ---------------- */
+const ONLY_ADMIN = process.env.ONLY_ADMIN === "1";
 const phone = { ...devices["iPhone 14 Pro"], deviceScaleFactor: 3, locale: "bn-BD" };
 const METHI = "f33eca21-6626-4a0f-9379-5a94ceb6df49";
 const ASHWA = "323ce042-c23e-45a9-9482-7888ac506230";
 
-{
+if (!ONLY_ADMIN) {
   // first visit: spin wheel popup
   const ctx = await browser.newContext(phone);
   const page = await ctx.newPage();
   await visit(page, "/", "01-spin", { extra: 6000 });
   await ctx.close();
 }
-{
+if (!ONLY_ADMIN) {
   const ctx = await browser.newContext(phone);
   await ctx.addInitScript(({ methi, ashwa }) => {
     const get = Storage.prototype.getItem;
@@ -103,11 +104,13 @@ const ASHWA = "323ce042-c23e-45a9-9482-7888ac506230";
   }, { key: `sb-${REF}-auth-token`, value: JSON.stringify(session) });
   // Auth calls get the stand-in user; database calls run as the public role (no Authorization).
   await ctx.route(/\/auth\/v1\//, (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(route.request().url().includes("/user") ? user : session) }));
-  await ctx.route(/\/rest\/v1\/rpc\/has_role/, (route) => route.fulfill({ status: 200, contentType: "application/json", body: "true" }));
   await ctx.route(/\/(rest|functions|storage)\/v1\//, (route) => {
+    if (route.request().url().includes("/rpc/has_role")) {
+      return route.fulfill({ status: 200, contentType: "application/json", body: "true" });
+    }
     const headers = { ...route.request().headers() };
     delete headers.authorization;
-    route.continue({ headers });
+    return route.continue({ headers });
   });
   const page = await ctx.newPage();
   await visit(page, "/admin", "20-admin-dashboard", { full: true, extra: 4000 });
