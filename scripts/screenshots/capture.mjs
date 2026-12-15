@@ -257,7 +257,7 @@ if (process.env.ONLY_CHECKOUT === "1") {
     orders: [], doctor_bookings: [],
   };
   let stage = "new"; // new -> submitted -> paid
-  const status = () => ({ amount: 1180, reference: "ECRPAY7K2M9Q", url: "https://shop.bkash.com/", submitted: stage !== "new", paid: stage === "paid" ? true : null, order_code: stage === "paid" ? "ECR-1049" : null });
+  const status = () => ({ amount: 1180, reference: "ECRPAY7K2M9Q", url: "https://shop.bkash.com/", submitted: stage !== "new", paid: stage === "paid" ? true : null, order_code: stage === "paid" ? "EC2612154827" : null });
   const json = (route, body, st = 200) => route.fulfill({ status: st, contentType: "application/json", body: JSON.stringify(body) });
   const mk = async () => {
     const ctx = await browser.newContext(phone);
@@ -283,7 +283,7 @@ if (process.env.ONLY_CHECKOUT === "1") {
         if (n === "start_shop_bkash_checkout") return json(route, true);
         if (n === "shop_bkash_checkout_status") return json(route, status());
         if (n === "submit_shop_bkash_trx") { stage = "submitted"; return json(route, null); }
-        if (n.startsWith("place_")) return json(route, "ECR-1049");
+        if (n.startsWith("place_")) return json(route, "EC2612154827");
       }
       const m = url.match(/\/rest\/v1\/([a-z_]+)/);
       if (req.method() !== "GET" && !rpc) return json(route, [], 201);
@@ -375,7 +375,7 @@ if (process.env.ONLY_EXTRA === "1") {
     addresses: [], orders: [], doctor_bookings: [], doctor_booking_events: [],
   };
   const wins = [{ id: "w1", customer_name: "মাহদি হাসান রিয়াদ", phone: "01604000000", campaign: "launch", created_at: day(0), expires_at: day(20), order_code: null, prize: { id: "p1", name_bn: "২০০ টাকা ছাড়", name_en: "Tk 200 off", details_bn: "যেকোনো অর্ডারে ২০০ টাকা ছাড়", details_en: "Tk 200 off any order", image: "", link: "", kind: "fixed", value: 200, minimum: 0, weight: 1, eligible: true, coupon: "ECORY200" } }];
-  const track = { code: "ECR-1049", status: "shipped", customer_name: "মাহদি হাসান রিয়াদ", address: "চাঁচড়া বাজার রোড, বাড়ি ১২, চাঁচড়া, যশোর সদর, যশোর", total: 1180, subtotal: 1180, delivery_fee: 0, payment_method: "bkash", tracking: "SFX-2612-48391", created_at: day(-1), events: [{ status: "pending", occurred_at: day(-1) }, { status: "confirmed", occurred_at: day(-0.9) }, { status: "shipped", occurred_at: day(-0.2) }], items: [{ name: "মেথিমিক্স", qty: 1, price: 590 }, { name: "অশ্বগন্ধা পাউডার", qty: 1, price: 590 }] };
+  const track = { code: "EC2612154827", status: "shipped", customer_name: "মাহদি হাসান রিয়াদ", address: "চাঁচড়া বাজার রোড, বাড়ি ১২, চাঁচড়া, যশোর সদর, যশোর", total: 1180, subtotal: 1180, delivery_fee: 0, payment_method: "bkash", tracking: "SFX-2612-48391", created_at: day(-1), events: [{ status: "pending", occurred_at: day(-1) }, { status: "confirmed", occurred_at: day(-0.9) }, { status: "shipped", occurred_at: day(-0.2) }], items: [{ name: "মেথিমিক্স", qty: 1, price: 590 }, { name: "অশ্বগন্ধা পাউডার", qty: 1, price: 590 }] };
   const json = (route, body, st = 200) => route.fulfill({ status: st, contentType: "application/json", body: JSON.stringify(body) });
   const ctx = await browser.newContext(phone);
   await ctx.addInitScript(({ key, value }) => {
@@ -437,7 +437,7 @@ if (process.env.ONLY_EXTRA === "1") {
   // order tracking with code and phone
   try {
     await go("/track");
-    const code = page.locator("input").first(); await code.click(); await code.fill(""); await code.type("ECR-1049", { delay: 40 });
+    const code = page.locator("input").first(); await code.click(); await code.fill(""); await code.type("EC2612154827", { delay: 40 });
     const ph = page.locator("input").nth(1); await ph.click(); await ph.type("01604000000", { delay: 40 });
     await settle(page, 400);
     await snap("61-track-typed", false);
@@ -463,10 +463,9 @@ if (process.env.ONLY_EXTRA === "1") {
     await t('input[name="age"]', "38");
     try { await t('textarea[name="address"]', "চাঁচড়া, সদর, যশোর"); } catch {}
     try { await t('.doctor-checkout-form textarea:not([name="address"])', "গ্যাস্ট্রিক আর বুক জ্বালা, ৩ মাস ধরে"); } catch {}
-    try { await page.locator(".doctor-checkout-form button", { hasText: /\d|[০-৯]/ }).first().click({ timeout: 3000 }); await settle(page, 800); } catch {}
-    try { await page.locator(".doctor-checkout-form button", { hasText: /AM|PM|সকাল|বিকাল|সন্ধ্যা|দুপুর|:/ }).first().click({ timeout: 3000 }); await settle(page, 800); } catch {}
-    await mask(); await shot(page, "64-doctor-before-pay");
-    await page.locator("button", { hasText: /পেমেন্ট করুন/ }).last().click({ timeout: 6000 });
+    await page.mouse.click(5, 5); await settle(page, 800);
+    await snap("64-doctor-form");
+    await page.locator(".doctor-checkout-form button", { hasText: /পেমেন্ট করুন/ }).last().click({ timeout: 6000 });
     await settle(page, 4500);
     await snap("64-doctor-pay");
     const trx = page.locator('input[name="trx_id"]'); await trx.scrollIntoViewIfNeeded(); await trx.click({ timeout: 6000 }); await trx.type("BKD7Q3N8R2", { delay: 40 });
