@@ -183,8 +183,8 @@ if (process.env.ONLY_ACCOUNT === "1") {
     await type('input[placeholder="আপনার নাম"]', "মাহদি হাসান রিয়াদ");
     await type('input[placeholder="ইমেইল অথবা ফোন"]', "0160400****");
     await type('textarea[placeholder="পূর্ণ ঠিকানা"], input[placeholder="পূর্ণ ঠিকানা"]', "চাঁচড়া, সদর, যশোর");
-    await type('input[name="password"]', "ecory2026");
-    await type('input[placeholder="পাসওয়ার্ড নিশ্চিত করুন"]', "ecory2026");
+    { const el = page.locator('input[autocomplete="new-password"]').first(); await el.click({ timeout: 6000 }); await el.type("ecory2026", { delay: 30 }); }
+    { const el = page.locator('input[autocomplete="new-password"]').nth(1); await el.click({ timeout: 6000 }); await el.type("ecory2026", { delay: 30 }); }
     try { await page.locator('input[type="checkbox"]').first().check({ timeout: 3000 }); } catch {}
     await settle(page, 600);
     await shot(page, "41-signup");
