@@ -59,7 +59,7 @@ const METHI = "f33eca21-6626-4a0f-9379-5a94ceb6df49";
 const ASHWA = "323ce042-c23e-45a9-9482-7888ac506230";
 
 const ONLY_ACCOUNT = process.env.ONLY_ACCOUNT === "1";
-const ONLY_CHECKOUT = process.env.ONLY_CHECKOUT === "1";
+const ONLY_CHECKOUT = process.env.ONLY_CHECKOUT === "1" || process.env.ONLY_EXTRA === "1";
 if (!ONLY_ADMIN && !ONLY_DOCTOR && !ONLY_ACCOUNT && !ONLY_CHECKOUT) {
   // first visit: spin wheel popup
   const ctx = await browser.newContext(phone);
@@ -356,6 +356,129 @@ if (process.env.ONLY_CHECKOUT === "1") {
     } catch (e) { log.push(`fail cod: ${e.message}`); await shot(page, "5x-cod-error"); }
     await ctx.close();
   }
+}
+
+
+/* ---------------- extra steps: pack choice, tracking, spin coupon in profile, doctor fee by bKash ---------------- */
+// Same rules as the checkout job: a stand-in customer inside this browser only, every write and
+// every customer-specific read is answered here with sample data, other reads go as anon.
+if (process.env.ONLY_EXTRA === "1") {
+  const UID = "00000000-0000-4000-8000-000000000777";
+  const DOC = "f3bd8adb-3bd0-444b-90ac-3120b3b22e67";
+  const user = { id: UID, aud: "authenticated", role: "authenticated", phone: "01604000000", email: "", app_metadata: { provider: "phone", providers: ["phone"] }, user_metadata: { full_name: "মাহদি হাসান রিয়াদ" }, created_at: "2026-12-01T00:00:00Z", phone_confirmed_at: "2026-12-01T00:00:00Z" };
+  const session = { access_token: "presentation", token_type: "bearer", expires_in: 3600 * 24 * 365, expires_at: Math.floor(Date.now() / 1000) + 3600 * 24 * 365, refresh_token: "presentation", user };
+  const day = (d) => new Date(Date.now() + d * 86400000).toISOString();
+  const ymd = (d) => day(d).slice(0, 10);
+  const booking = { id: "bk1", user_id: UID, doctor_id: DOC, consultation_mode: "phone", patient_name: "মাহদি হাসান রিয়াদ", phone: "01604000000", patient_age: "38", address: "চাঁচড়া, সদর, যশোর", concern: "গ্যাস্ট্রিক আর বুক জ্বালা, ৩ মাস ধরে", preferred_date: ymd(3), preferred_time: "17:30:00", status: "pending", payment_status: "unpaid", fee: 100, bkash_link_booking: true, serial_number: null, admin_note: null, created_at: day(0), updated_at: day(0) };
+  const fake = {
+    profiles: { id: UID, full_name: "মাহদি হাসান রিয়াদ", phone: "01604000000", email: "", avatar: "" },
+    addresses: [], orders: [], doctor_bookings: [booking], doctor_booking_events: [],
+  };
+  const wins = [{ id: "w1", customer_name: "মাহদি হাসান রিয়াদ", phone: "01604000000", campaign: "launch", created_at: day(0), expires_at: day(20), order_code: null, prize: { id: "p1", name_bn: "২০০ টাকা ছাড়", name_en: "Tk 200 off", details_bn: "যেকোনো অর্ডারে ২০০ টাকা ছাড়", details_en: "Tk 200 off any order", image: "", link: "", kind: "fixed", value: 200, minimum: 0, weight: 1, eligible: true, coupon: "ECORY200" } }];
+  const track = { code: "ECR-1049", status: "shipped", customer_name: "মাহদি হাসান রিয়াদ", address: "চাঁচড়া বাজার রোড, বাড়ি ১২, চাঁচড়া, যশোর সদর, যশোর", total: 1180, subtotal: 1180, delivery_fee: 0, payment_method: "bkash", tracking: "SFX-2612-48391", created_at: day(-1), events: [{ status: "pending", occurred_at: day(-1) }, { status: "confirmed", occurred_at: day(-0.9) }, { status: "shipped", occurred_at: day(-0.2) }], items: [{ name: "মেথিমিক্স", qty: 1, price: 590 }, { name: "অশ্বগন্ধা পাউডার", qty: 1, price: 590 }] };
+  const json = (route, body, st = 200) => route.fulfill({ status: st, contentType: "application/json", body: JSON.stringify(body) });
+  const ctx = await browser.newContext(phone);
+  await ctx.addInitScript(({ key, value }) => {
+    const get = Storage.prototype.getItem;
+    Storage.prototype.getItem = function (k) {
+      if (String(k).startsWith("ecory-guest-spin-seen")) return "1";
+      return get.call(this, k);
+    };
+    try { localStorage.setItem(key, value); } catch {}
+  }, { key: `sb-${REF}-auth-token`, value: JSON.stringify(session) });
+  await ctx.route(/bkash\.com/, (route) => route.abort());
+  await ctx.route(/\/auth\/v1\//, (route) => json(route, route.request().url().includes("/user") ? user : session));
+  await ctx.route(/\/(rest|functions|storage)\/v1\//, (route) => {
+    const req = route.request();
+    const url = req.url();
+    if (url.includes("/functions/v1/")) return json(route, {});
+    const rpc = url.match(/\/rpc\/([a-z_]+)/);
+    if (rpc) {
+      const n = rpc[1];
+      if (n === "my_spin_wins") return json(route, wins);
+      if (n === "attach_guest_spin") return json(route, false);
+      if (n === "track_order_details") return json(route, track);
+      if (n === "request_doctor_bkash_link_booking") return json(route, "bk1");
+      if (n === "submit_doctor_bkash_link_transaction") { booking.bkash_submitted_trx = "BKD7Q3N8R2"; return json(route, true); }
+      if (req.method() !== "GET" && !/^(get_|quote_|list_|has_|public_)/.test(n)) return json(route, null);
+    }
+    const m = url.match(/\/rest\/v1\/([a-z_]+)/);
+    if (req.method() !== "GET" && !rpc) return json(route, [], 201);
+    if (m && fake[m[1]] !== undefined && (url.includes(UID) || m[1] === "profiles" || url.includes("bk1"))) {
+      const one = (req.headers()["accept"] || "").includes("vnd.pgrst.object");
+      const v = fake[m[1]];
+      return json(route, one ? (Array.isArray(v) ? (v[0] ?? null) : v) : Array.isArray(v) ? v : [v]);
+    }
+    const headers = { ...req.headers() };
+    delete headers.authorization;
+    return route.continue({ headers });
+  });
+  const page = await ctx.newPage();
+  const mask = () => page.evaluate(() => {
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let n; while ((n = w.nextNode())) if (n.nodeValue.includes("01604000000")) n.nodeValue = n.nodeValue.replaceAll("01604000000", "0160400****");
+    document.querySelectorAll("input").forEach((i) => { if (i.value === "01604000000") i.value = "0160400****"; });
+  }).catch(() => {});
+  const snap = async (name, tall = true) => {
+    await mask(); await shot(page, name);
+    if (tall) { await page.setViewportSize({ width: 393, height: TALL || 2200 }); await settle(page, 1200); await mask(); await shot(page, name + "-tall"); await page.setViewportSize({ width: 393, height: 852 }); await settle(page, 600); }
+  };
+  const go = async (path, extra = 3500) => { await page.goto(BASE + path, { waitUntil: "domcontentloaded", timeout: 45000 }); await settle(page, extra); };
+  // pack choice on the product page
+  try {
+    await go(`/product/${METHI}`);
+    const opt = page.locator(".ecory-variant-option").nth(1);
+    await opt.scrollIntoViewIfNeeded(); await settle(page, 600);
+    await shot(page, "60-product-pack-before");
+    await opt.click({ timeout: 6000 }); await settle(page, 1200);
+    await snap("60-product-pack");
+  } catch (e) { log.push(`fail pack: ${e.message}`); }
+  // order tracking with code and phone
+  try {
+    await go("/track");
+    const code = page.locator("input").first(); await code.click(); await code.fill(""); await code.type("ECR-1049", { delay: 40 });
+    const ph = page.locator("input").nth(1); await ph.click(); await ph.type("01604000000", { delay: 40 });
+    await settle(page, 400);
+    await snap("61-track-typed", false);
+    await page.evaluate(() => document.querySelectorAll("input").forEach((i) => { if (i.value === "0160400****") i.value = "01604000000"; }));
+    await page.locator("form button").last().click({ timeout: 6000 });
+    await settle(page, 2500);
+    await snap("62-track-result");
+  } catch (e) { log.push(`fail track: ${e.message}`); }
+  // spin coupon kept in the profile
+  try {
+    await go("/profile");
+    await page.locator("a,button", { hasText: /স্পিন উইন/ }).first().click({ timeout: 6000 });
+    await settle(page, 2500);
+    await snap("63-profile-spin");
+  } catch (e) { log.push(`fail spin profile: ${e.message}`); }
+  // doctor fee by bKash, TrxID, then the confirmed booking with serial
+  try {
+    await go(`/doctor?doctor=${DOC}&book=phone`);
+    const t = async (sel, text) => { const el = page.locator(sel).first(); await el.click({ timeout: 6000 }); await el.fill(""); await el.type(text, { delay: 20 }); };
+    await t('input[name="name"]', "মাহদি হাসান রিয়াদ");
+    await page.locator('input[name="phone"]').first().fill("01604000000");
+    await t('input[name="age"]', "38");
+    try { await t('textarea[name="address"]', "চাঁচড়া, সদর, যশোর"); } catch {}
+    try { await t('.doctor-checkout-form textarea:not([name="address"])', "গ্যাস্ট্রিক আর বুক জ্বালা, ৩ মাস ধরে"); } catch {}
+    try { await page.locator(".doctor-checkout-form button", { hasText: /\d|[০-৯]/ }).first().click({ timeout: 3000 }); await settle(page, 800); } catch {}
+    try { await page.locator(".doctor-checkout-form button", { hasText: /AM|PM|সকাল|বিকাল|সন্ধ্যা|দুপুর|:/ }).first().click({ timeout: 3000 }); await settle(page, 800); } catch {}
+    await mask(); await shot(page, "64-doctor-before-pay");
+    await page.locator("button", { hasText: /পেমেন্ট করুন/ }).last().click({ timeout: 6000 });
+    await settle(page, 4500);
+    await snap("64-doctor-pay");
+    const trx = page.locator('input[name="trx_id"]'); await trx.scrollIntoViewIfNeeded(); await trx.click({ timeout: 6000 }); await trx.type("BKD7Q3N8R2", { delay: 40 });
+    await settle(page, 500);
+    await snap("65-doctor-trx");
+    await page.locator("button", { hasText: /TrxID পাঠান/ }).first().click({ timeout: 6000 });
+    await settle(page, 2500);
+    await page.reload({ waitUntil: "domcontentloaded" }); await settle(page, 3500);
+    await snap("66-doctor-review");
+    Object.assign(booking, { status: "confirmed", payment_status: "paid", serial_number: "০৭" });
+    await page.reload({ waitUntil: "domcontentloaded" }); await settle(page, 3500);
+    await snap("67-doctor-confirmed");
+  } catch (e) { log.push(`fail doctor pay: ${e.message}`); await shot(page, "6x-doctor-error"); }
+  await ctx.close();
 }
 
 /* ---------------- admin panel (desktop) ---------------- */
