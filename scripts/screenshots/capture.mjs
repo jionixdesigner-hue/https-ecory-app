@@ -58,14 +58,15 @@ const TALL = Number(process.env.TALL || 0);
 const METHI = "f33eca21-6626-4a0f-9379-5a94ceb6df49";
 const ASHWA = "323ce042-c23e-45a9-9482-7888ac506230";
 
-if (!ONLY_ADMIN && !ONLY_DOCTOR) {
+const ONLY_ACCOUNT = process.env.ONLY_ACCOUNT === "1";
+if (!ONLY_ADMIN && !ONLY_DOCTOR && !ONLY_ACCOUNT) {
   // first visit: spin wheel popup
   const ctx = await browser.newContext(phone);
   const page = await ctx.newPage();
   await visit(page, "/", "01-spin", { extra: 6000 });
   await ctx.close();
 }
-if (!ONLY_ADMIN) {
+if (!ONLY_ADMIN && !ONLY_ACCOUNT) {
   const ctx = await browser.newContext(phone);
   await ctx.addInitScript(({ methi, ashwa }) => {
     const get = Storage.prototype.getItem;
@@ -114,6 +115,108 @@ if (!ONLY_ADMIN) {
   await visit(page, "/about", "17-about", { full: true });
   await ctx.close();
   }
+}
+
+
+/* ---------------- account: sign up, OTP login, logged-in profile and doctor booking ---------------- */
+// Everything runs inside this headless browser with a stand-in customer: the OTP request and its
+// check are answered here (no SMS is sent), the stand-in's own rows (profile, orders, address) are
+// sample data served here, and every other data call goes to Supabase as the public (anon) role.
+if (process.env.ONLY_ACCOUNT === "1") {
+  const UID = "00000000-0000-4000-8000-000000000777";
+  const user = { id: UID, aud: "authenticated", role: "authenticated", phone: "8801712345678", email: "", app_metadata: { provider: "phone", providers: ["phone"] }, user_metadata: { full_name: "রাহাত হাসান" }, created_at: "2026-12-01T00:00:00Z", phone_confirmed_at: "2026-12-01T00:00:00Z" };
+  const session = { access_token: "presentation", token_type: "bearer", expires_in: 3600 * 24 * 365, expires_at: Math.floor(Date.now() / 1000) + 3600 * 24 * 365, refresh_token: "presentation", user };
+  const now = Date.now();
+  const iso = (d) => new Date(now - d * 86400000).toISOString();
+  const fake = {
+    profiles: { id: UID, full_name: "রাহাত হাসান", phone: "01712345678", email: "", avatar: "", updated_at: iso(1) },
+    orders: [
+      { id: "o1", code: "ECR-1048", status: "confirmed", total: 1180, subtotal: 1120, delivery_fee: 60, payment_method: "bkash", items: [{ id: METHI, name: "মেথিমিক্স", qty: 1, price: 590 }, { id: ASHWA, name: "থানকুয়ান", qty: 1, price: 530 }], address: "চাঁচড়া, সদর, যশোর", created_at: iso(0) },
+      { id: "o2", code: "ECR-0991", status: "delivered", total: 650, subtotal: 590, delivery_fee: 60, payment_method: "cod", items: [{ id: METHI, name: "মেথিমিক্স", qty: 1, price: 590 }], address: "চাঁচড়া, সদর, যশোর", created_at: iso(12) },
+    ],
+    addresses: [{ id: "a1", user_id: UID, name: "রাহাত হাসান", phone: "01712345678", address: "চাঁচড়া, সদর, যশোর", area: "যশোর", label: "বাসা", is_default: true, district_id: "", upazila_id: "", local_area: "চাঁচড়া", street_address: "", created_at: iso(5) }],
+    doctor_bookings: [],
+  };
+  const ctx = await browser.newContext(phone);
+  await ctx.addInitScript(() => {
+    const get = Storage.prototype.getItem;
+    Storage.prototype.getItem = function (k) {
+      if (String(k).startsWith("ecory-guest-spin-seen")) return "1";
+      return get.call(this, k);
+    };
+  });
+  await ctx.route(/\/auth\/v1\//, (route) => {
+    const url = route.request().url();
+    if (url.includes("/otp")) return route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
+    if (url.includes("/logout")) return route.fulfill({ status: 204, body: "" });
+    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(url.includes("/user") ? user : session) });
+  });
+  await ctx.route(/\/(rest|functions|storage)\/v1\//, (route) => {
+    const req = route.request();
+    const url = req.url();
+    const m = url.match(/\/rest\/v1\/([a-z_]+)/);
+    if (m && fake[m[1]] !== undefined && (url.includes(UID) || m[1] === "profiles")) {
+      if (req.method() !== "GET") return route.fulfill({ status: 201, contentType: "application/json", body: "[]" });
+      const one = (req.headers()["accept"] || "").includes("vnd.pgrst.object");
+      const v = fake[m[1]];
+      const body = one ? (Array.isArray(v) ? (v[0] ?? null) : v) : Array.isArray(v) ? v : [v];
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
+    }
+    const headers = { ...req.headers() };
+    delete headers.authorization;
+    return route.continue({ headers });
+  });
+  const page = await ctx.newPage();
+  const type = async (sel, text) => { const el = page.locator(sel).first(); await el.click({ timeout: 6000 }); await el.fill(""); await el.type(text, { delay: 30 }); };
+  try {
+    await page.goto(BASE + "/profile", { waitUntil: "domcontentloaded", timeout: 45000 });
+    await settle(page, 3000);
+    await shot(page, "40-login");
+    // sign up
+    await page.locator("button", { hasText: /^\s*অ্যাকাউন্ট খুলুন\s*$/ }).last().click({ timeout: 6000 });
+    await settle(page, 1200);
+    await type('input[placeholder="আপনার নাম"]', "রাহাত হাসান");
+    await type('input[placeholder="ইমেইল অথবা ফোন"]', "01712345678");
+    await type('input[placeholder="পূর্ণ ঠিকানা"]', "চাঁচড়া, সদর, যশোর");
+    await type('input[name="password"]', "ecory2026");
+    await type('input[placeholder="পাসওয়ার্ড নিশ্চিত করুন"]', "ecory2026");
+    try { await page.locator('input[type="checkbox"]').first().check({ timeout: 3000 }); } catch {}
+    await settle(page, 600);
+    await shot(page, "41-signup");
+    await page.setViewportSize({ width: 393, height: TALL || 1400 }); await settle(page, 800); await shot(page, "41-signup-tall"); await page.setViewportSize({ width: 393, height: 852 });
+    // back to login, OTP tab
+    await page.locator("button", { hasText: /^\s*লগইন\s*$/ }).last().click({ timeout: 6000 });
+    await settle(page, 1000);
+    await page.locator('[role="tab"]', { hasText: "OTP" }).first().click({ timeout: 6000 });
+    await type('input[placeholder="ইমেইল অথবা ফোন"]', "01712345678");
+    await settle(page, 600);
+    await shot(page, "42-login-otp");
+    await page.locator("button", { hasText: /OTP পাঠান/ }).first().click({ timeout: 6000 });
+    await settle(page, 1800);
+    await shot(page, "43-otp-sent");
+    await type('input[placeholder="OTP লিখুন"]', "482913");
+    await settle(page, 500);
+    await shot(page, "44-otp-typed");
+    await page.locator("button", { hasText: /OTP নিশ্চিত করুন/ }).first().click({ timeout: 6000 });
+    await settle(page, 4000);
+    await page.goto(BASE + "/profile", { waitUntil: "domcontentloaded", timeout: 45000 });
+    await settle(page, 3500);
+    await shot(page, "45-profile-in");
+    await page.setViewportSize({ width: 393, height: TALL || 2200 }); await settle(page, 1500); await shot(page, "45-profile-in-tall"); await page.setViewportSize({ width: 393, height: 852 });
+  } catch (e) { log.push(`fail account: ${e.message}`); await shot(page, "4x-error"); }
+  // logged-in doctor profile and booking form
+  await visit(page, "/doctor?doctor=f3bd8adb-3bd0-444b-90ac-3120b3b22e67", "46-doctor-profile-in", { full: true });
+  await visit(page, "/doctor?doctor=f3bd8adb-3bd0-444b-90ac-3120b3b22e67&book=phone", "47-doctor-book-in", { full: true, extra: 3500 });
+  try {
+    await type('input[name="name"]', "রাহাত হাসান");
+    await type('input[name="age"]', "38");
+    try { await type('textarea', "গ্যাস্ট্রিক আর বুক জ্বালা, ৩ মাস ধরে"); } catch {}
+    try { await page.locator(".doctor-checkout-form button", { hasText: /\d|[০-৯]/ }).first().click({ timeout: 4000 }); } catch {}
+    await settle(page, 1200);
+    await shot(page, "48-doctor-book-filled");
+    await page.setViewportSize({ width: 393, height: TALL || 2200 }); await settle(page, 1500); await shot(page, "48-doctor-book-filled-tall"); await page.setViewportSize({ width: 393, height: 852 });
+  } catch (e) { log.push(`fail doctor form: ${e.message}`); }
+  await ctx.close();
 }
 
 /* ---------------- admin panel (desktop) ---------------- */
