@@ -2,8 +2,9 @@ ok 64-doctor-form
 ok 64-doctor-form-tall
 ok 64-doctor-pay
 ok 64-doctor-pay-tall
-fail doctor pay: locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded.
-Call log:
-  - waiting for locator('input[name="trx_id"]')
-
-ok 6x-doctor-error
+ok 65-doctor-trx
+ok 65-doctor-trx-tall
+ok 66-doctor-review
+ok 66-doctor-review-tall
+ok 67-doctor-confirmed
+ok 67-doctor-confirmed-tall
