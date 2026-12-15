@@ -468,6 +468,7 @@ if (process.env.ONLY_EXTRA === "1") {
     try { await page.locator(".doctor-checkout-form button[type=button]", { hasText: /[০-৯]|\d/ }).first().click({ timeout: 3000 }); await settle(page, 800); } catch {}
     try { await page.locator(".doctor-checkout-form button[type=button]", { hasText: /AM|PM|:/ }).first().click({ timeout: 3000 }); await settle(page, 800); } catch {}
     await snap("64-doctor-form");
+    await page.evaluate(() => document.querySelectorAll("input").forEach((i) => { if (i.value === "0160400****") i.value = "01604000000"; }));
     if (!page.url().includes("/doctor-booking/")) await page.locator(".doctor-checkout-form button[type=submit]").last().click({ timeout: 6000 });
     await settle(page, 4500);
     await snap("64-doctor-pay");
