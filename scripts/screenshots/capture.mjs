@@ -59,14 +59,15 @@ const METHI = "f33eca21-6626-4a0f-9379-5a94ceb6df49";
 const ASHWA = "323ce042-c23e-45a9-9482-7888ac506230";
 
 const ONLY_ACCOUNT = process.env.ONLY_ACCOUNT === "1";
-if (!ONLY_ADMIN && !ONLY_DOCTOR && !ONLY_ACCOUNT) {
+const ONLY_CHECKOUT = process.env.ONLY_CHECKOUT === "1";
+if (!ONLY_ADMIN && !ONLY_DOCTOR && !ONLY_ACCOUNT && !ONLY_CHECKOUT) {
   // first visit: spin wheel popup
   const ctx = await browser.newContext(phone);
   const page = await ctx.newPage();
   await visit(page, "/", "01-spin", { extra: 6000 });
   await ctx.close();
 }
-if (!ONLY_ADMIN && !ONLY_ACCOUNT) {
+if (!ONLY_ADMIN && !ONLY_ACCOUNT && !ONLY_CHECKOUT) {
   const ctx = await browser.newContext(phone);
   await ctx.addInitScript(({ methi, ashwa }) => {
     const get = Storage.prototype.getItem;
@@ -239,6 +240,122 @@ if (process.env.ONLY_ACCOUNT === "1") {
     await page2.setViewportSize({ width: 393, height: TALL || 2200 }); await settle(page2, 1500); await shot(page2, "48-doctor-book-filled-tall"); await page2.setViewportSize({ width: 393, height: 852 });
   } catch (e) { log.push(`fail doctor form: ${e.message}`); await shot(page2, "48-error"); }
   await ctx2.close();
+}
+
+
+/* ---------------- checkout: pay with bKash, and order with cash on delivery ---------------- */
+// Stand-in customer inside this headless browser only. Every write is answered here and never
+// reaches Supabase: the order RPCs, the bKash checkout RPCs, SMS and address saves all get sample
+// replies. Reads go to Supabase as the public (anon) role.
+if (process.env.ONLY_CHECKOUT === "1") {
+  const UID = "00000000-0000-4000-8000-000000000777";
+  const user = { id: UID, aud: "authenticated", role: "authenticated", phone: "01604000000", email: "", app_metadata: { provider: "phone", providers: ["phone"] }, user_metadata: { full_name: "মাহদি হাসান রিয়াদ" }, created_at: "2026-12-01T00:00:00Z", phone_confirmed_at: "2026-12-01T00:00:00Z" };
+  const session = { access_token: "presentation", token_type: "bearer", expires_in: 3600 * 24 * 365, expires_at: Math.floor(Date.now() / 1000) + 3600 * 24 * 365, refresh_token: "presentation", user };
+  const fake = {
+    profiles: { id: UID, full_name: "মাহদি হাসান রিয়াদ", phone: "01604000000", email: "", avatar: "" },
+    addresses: [{ id: "a1", user_id: UID, name: "মাহদি হাসান রিয়াদ", phone: "01604000000", address: "চাঁচড়া, সদর, যশোর", area: "outside", label: "বাসা", is_default: true, district_id: "20", upazila_id: "177", local_area: "চাঁচড়া", street_address: "চাঁচড়া বাজার রোড, বাড়ি ১২", created_at: "2026-12-10T00:00:00Z" }],
+    orders: [], doctor_bookings: [],
+  };
+  let stage = "new"; // new -> submitted -> paid
+  const status = () => ({ amount: 1180, reference: "ECRPAY7K2M9Q", url: "https://shop.bkash.com/", submitted: stage !== "new", paid: stage === "paid" ? true : null, order_code: stage === "paid" ? "ECR-1049" : null });
+  const json = (route, body, st = 200) => route.fulfill({ status: st, contentType: "application/json", body: JSON.stringify(body) });
+  const mk = async () => {
+    const ctx = await browser.newContext(phone);
+    await ctx.addInitScript(({ key, value, methi, ashwa }) => {
+      const get = Storage.prototype.getItem;
+      Storage.prototype.getItem = function (k) {
+        if (String(k).startsWith("ecory-guest-spin-seen")) return "1";
+        return get.call(this, k);
+      };
+      try {
+        localStorage.setItem(key, value);
+        localStorage.setItem("ecory-cart", JSON.stringify([{ id: methi, qty: 1 }, { id: ashwa, qty: 1 }]));
+      } catch {}
+    }, { key: `sb-${REF}-auth-token`, value: JSON.stringify(session), methi: METHI, ashwa: ASHWA });
+    await ctx.route(/\/auth\/v1\//, (route) => json(route, route.request().url().includes("/user") ? user : session));
+    await ctx.route(/\/(rest|functions|storage)\/v1\//, (route) => {
+      const req = route.request();
+      const url = req.url();
+      if (url.includes("/functions/v1/")) return json(route, {});
+      const rpc = url.match(/\/rpc\/([a-z_]+)/);
+      if (rpc) {
+        const n = rpc[1];
+        if (n === "start_shop_bkash_checkout") return json(route, true);
+        if (n === "shop_bkash_checkout_status") return json(route, status());
+        if (n === "submit_shop_bkash_trx") { stage = "submitted"; return json(route, null); }
+        if (n.startsWith("place_")) return json(route, "ECR-1049");
+      }
+      const m = url.match(/\/rest\/v1\/([a-z_]+)/);
+      if (req.method() !== "GET" && !rpc) return json(route, [], 201);
+      if (m && fake[m[1]] !== undefined && (url.includes(UID) || m[1] === "profiles")) {
+        const one = (req.headers()["accept"] || "").includes("vnd.pgrst.object");
+        const v = fake[m[1]];
+        return json(route, one ? (Array.isArray(v) ? (v[0] ?? null) : v) : Array.isArray(v) ? v : [v]);
+      }
+      if (req.method() !== "GET" && rpc && !/^(get_|quote_|list_|has_|public_)/.test(rpc[1])) return json(route, null);
+      const headers = { ...req.headers() };
+      delete headers.authorization;
+      return route.continue({ headers });
+    });
+    return ctx;
+  };
+  // show the phone number the way the presentation uses it
+  const mask = (page) => page.evaluate(() => {
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let n; while ((n = w.nextNode())) if (n.nodeValue.includes("01604000000")) n.nodeValue = n.nodeValue.replaceAll("01604000000", "0160400****");
+    document.querySelectorAll("input").forEach((i) => { if (i.value === "01604000000") i.setAttribute("data-masked", "1"); });
+  }).catch(() => {});
+  const snap = async (page, name, tall = true) => {
+    await mask(page); await shot(page, name);
+    if (tall) { await page.setViewportSize({ width: 393, height: TALL || 2200 }); await settle(page, 1200); await mask(page); await shot(page, name + "-tall"); await page.setViewportSize({ width: 393, height: 852 }); await settle(page, 600); }
+  };
+  const payBtn = (page, re) => page.locator("button[aria-pressed]", { hasText: re }).first();
+  // bKash
+  {
+    const ctx = await mk();
+    const page = await ctx.newPage();
+    try {
+      await page.goto(BASE + "/checkout", { waitUntil: "domcontentloaded", timeout: 45000 });
+      await settle(page, 4500);
+      await snap(page, "50-checkout");
+      await payBtn(page, /bKash|বিকাশ/).scrollIntoViewIfNeeded();
+      await payBtn(page, /bKash|বিকাশ/).click({ timeout: 6000 });
+      await settle(page, 1200);
+      await mask(page); await shot(page, "51-pay-bkash");
+      await snap(page, "51-pay-bkash-page");
+      await page.locator("button", { hasText: /পেমেন্ট করুন/ }).last().click({ timeout: 6000 });
+      await settle(page, 3500);
+      await snap(page, "52-bkash");
+      const trx = page.locator("#shop-bkash-trx");
+      await trx.click({ timeout: 6000 }); await trx.type("BKX8M2Q4T9", { delay: 40 });
+      await settle(page, 600);
+      await snap(page, "53-bkash-trx");
+      await page.locator("button[type=submit]", { hasText: /TrxID/ }).first().click({ timeout: 6000 });
+      await settle(page, 2500);
+      await snap(page, "54-bkash-review");
+      stage = "paid";
+      await wait(9000); await settle(page, 1500);
+      await snap(page, "55-bkash-done");
+    } catch (e) { log.push(`fail bkash: ${e.message}`); await shot(page, "5x-bkash-error"); }
+    await ctx.close();
+  }
+  // cash on delivery
+  {
+    const ctx = await mk();
+    const page = await ctx.newPage();
+    try {
+      await page.goto(BASE + "/checkout", { waitUntil: "domcontentloaded", timeout: 45000 });
+      await settle(page, 4500);
+      await payBtn(page, /ক্যাশ অন|Cash/).scrollIntoViewIfNeeded();
+      await payBtn(page, /ক্যাশ অন|Cash/).click({ timeout: 6000 });
+      await settle(page, 1000);
+      await mask(page); await shot(page, "56-pay-cod");
+      await page.locator("button", { hasText: /অর্ডার/ }).last().click({ timeout: 6000 });
+      await settle(page, 3000);
+      await snap(page, "57-order-done");
+    } catch (e) { log.push(`fail cod: ${e.message}`); await shot(page, "5x-cod-error"); }
+    await ctx.close();
+  }
 }
 
 /* ---------------- admin panel (desktop) ---------------- */
