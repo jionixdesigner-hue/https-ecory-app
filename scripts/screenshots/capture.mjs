@@ -182,7 +182,7 @@ if (process.env.ONLY_ACCOUNT === "1") {
     await settle(page, 1200);
     await type('input[placeholder="আপনার নাম"]', "রাহাত হাসান");
     await type('input[placeholder="ইমেইল অথবা ফোন"]', "01712345678");
-    await type('input[placeholder="পূর্ণ ঠিকানা"]', "চাঁচড়া, সদর, যশোর");
+    await type('textarea[placeholder="পূর্ণ ঠিকানা"], input[placeholder="পূর্ণ ঠিকানা"]', "চাঁচড়া, সদর, যশোর");
     await type('input[name="password"]', "ecory2026");
     await type('input[placeholder="পাসওয়ার্ড নিশ্চিত করুন"]', "ecory2026");
     try { await page.locator('input[type="checkbox"]').first().check({ timeout: 3000 }); } catch {}
@@ -228,9 +228,11 @@ if (process.env.ONLY_ACCOUNT === "1") {
   const type2 = async (sel, text) => { const el = page2.locator(sel).first(); await el.click({ timeout: 6000 }); await el.fill(""); await el.type(text, { delay: 30 }); };
   try {
     await type2('input[name="name"]', "রাহাত হাসান");
+    await type2('input[name="phone"]', "01712345678");
     await type2('input[name="age"]', "38");
-    try { await type2('textarea', "গ্যাস্ট্রিক আর বুক জ্বালা, ৩ মাস ধরে"); } catch {}
-    try { await page2.locator(".doctor-checkout-form button", { hasText: /\d|[০-৯]/ }).first().click({ timeout: 4000 }); } catch {}
+    try { await type2('textarea[name="address"]', "চাঁচড়া, সদর, যশোর"); } catch {}
+    try { await type2('.doctor-checkout-form textarea:not([name="address"])', "গ্যাস্ট্রিক আর বুক জ্বালা, ৩ মাস ধরে"); } catch {}
+    await page2.mouse.click(5, 5);
     await settle(page2, 1200);
     await shot(page2, "48-doctor-book-filled");
     await page2.setViewportSize({ width: 393, height: TALL || 2200 }); await settle(page2, 1500); await shot(page2, "48-doctor-book-filled-tall"); await page2.setViewportSize({ width: 393, height: 852 });
