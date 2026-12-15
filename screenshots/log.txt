@@ -1,10 +1,12 @@
 ok 40-profile-out
 ok 40-login
-fail account: locator.click: Timeout 6000ms exceeded.
-Call log:
-  - waiting for locator('input[placeholder="পাসওয়ার্ড নিশ্চিত করুন"]').first()
-
-ok 4x-error
+ok 41-signup
+ok 41-signup-tall
+ok 42-login-otp
+ok 43-otp-sent
+ok 44-otp-typed
+ok 45-profile-in
+ok 45-profile-in-tall
 ok 45b-profile-in
 ok 45b-profile-in-tall
 ok 46-doctor-profile-in
