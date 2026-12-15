@@ -124,17 +124,17 @@ if (!ONLY_ADMIN && !ONLY_ACCOUNT) {
 // sample data served here, and every other data call goes to Supabase as the public (anon) role.
 if (process.env.ONLY_ACCOUNT === "1") {
   const UID = "00000000-0000-4000-8000-000000000777";
-  const user = { id: UID, aud: "authenticated", role: "authenticated", phone: "8801712345678", email: "", app_metadata: { provider: "phone", providers: ["phone"] }, user_metadata: { full_name: "রাহাত হাসান" }, created_at: "2026-12-01T00:00:00Z", phone_confirmed_at: "2026-12-01T00:00:00Z" };
+  const user = { id: UID, aud: "authenticated", role: "authenticated", phone: "0160400****", email: "", app_metadata: { provider: "phone", providers: ["phone"] }, user_metadata: { full_name: "মাহদি হাসান রিয়াদ" }, created_at: "2026-12-01T00:00:00Z", phone_confirmed_at: "2026-12-01T00:00:00Z" };
   const session = { access_token: "presentation", token_type: "bearer", expires_in: 3600 * 24 * 365, expires_at: Math.floor(Date.now() / 1000) + 3600 * 24 * 365, refresh_token: "presentation", user };
   const now = Date.now();
   const iso = (d) => new Date(now - d * 86400000).toISOString();
   const fake = {
-    profiles: { id: UID, full_name: "রাহাত হাসান", phone: "01712345678", email: "", avatar: "", updated_at: iso(1) },
+    profiles: { id: UID, full_name: "মাহদি হাসান রিয়াদ", phone: "0160400****", email: "", avatar: "", updated_at: iso(1) },
     orders: [
       { id: "o1", code: "ECR-1048", status: "confirmed", total: 1180, subtotal: 1120, delivery_fee: 60, payment_method: "bkash", items: [{ id: METHI, name: "মেথিমিক্স", qty: 1, price: 590 }, { id: ASHWA, name: "থানকুয়ান", qty: 1, price: 530 }], address: "চাঁচড়া, সদর, যশোর", created_at: iso(0) },
       { id: "o2", code: "ECR-0991", status: "delivered", total: 650, subtotal: 590, delivery_fee: 60, payment_method: "cod", items: [{ id: METHI, name: "মেথিমিক্স", qty: 1, price: 590 }], address: "চাঁচড়া, সদর, যশোর", created_at: iso(12) },
     ],
-    addresses: [{ id: "a1", user_id: UID, name: "রাহাত হাসান", phone: "01712345678", address: "চাঁচড়া, সদর, যশোর", area: "যশোর", label: "বাসা", is_default: true, district_id: "", upazila_id: "", local_area: "চাঁচড়া", street_address: "", created_at: iso(5) }],
+    addresses: [{ id: "a1", user_id: UID, name: "মাহদি হাসান রিয়াদ", phone: "0160400****", address: "চাঁচড়া, সদর, যশোর", area: "যশোর", label: "বাসা", is_default: true, district_id: "", upazila_id: "", local_area: "চাঁচড়া", street_address: "", created_at: iso(5) }],
     doctor_bookings: [],
   };
   const ctx = await browser.newContext(phone);
@@ -180,8 +180,8 @@ if (process.env.ONLY_ACCOUNT === "1") {
     // sign up
     await page.locator("button", { hasText: /^\s*অ্যাকাউন্ট খুলুন\s*$/ }).last().click({ timeout: 6000 });
     await settle(page, 1200);
-    await type('input[placeholder="আপনার নাম"]', "রাহাত হাসান");
-    await type('input[placeholder="ইমেইল অথবা ফোন"]', "01712345678");
+    await type('input[placeholder="আপনার নাম"]', "মাহদি হাসান রিয়াদ");
+    await type('input[placeholder="ইমেইল অথবা ফোন"]', "0160400****");
     await type('textarea[placeholder="পূর্ণ ঠিকানা"], input[placeholder="পূর্ণ ঠিকানা"]', "চাঁচড়া, সদর, যশোর");
     await type('input[name="password"]', "ecory2026");
     await type('input[placeholder="পাসওয়ার্ড নিশ্চিত করুন"]', "ecory2026");
@@ -193,9 +193,10 @@ if (process.env.ONLY_ACCOUNT === "1") {
     await page.locator("button", { hasText: /^\s*লগইন\s*$/ }).last().click({ timeout: 6000 });
     await settle(page, 1000);
     await page.locator('[role="tab"]', { hasText: "OTP" }).first().click({ timeout: 6000 });
-    await type('input[placeholder="ইমেইল অথবা ফোন"]', "01712345678");
+    await type('input[placeholder="ইমেইল অথবা ফোন"]', "0160400****");
     await settle(page, 600);
     await shot(page, "42-login-otp");
+    await page.locator('input[placeholder="ইমেইল অথবা ফোন"]').first().fill("01604000000");
     await page.locator("button", { hasText: /OTP পাঠান/ }).first().click({ timeout: 6000 });
     await settle(page, 1800);
     await shot(page, "43-otp-sent");
@@ -227,8 +228,8 @@ if (process.env.ONLY_ACCOUNT === "1") {
   await visit(page2, "/doctor?doctor=f3bd8adb-3bd0-444b-90ac-3120b3b22e67&book=phone", "47-doctor-book-in", { full: true, extra: 3500 });
   const type2 = async (sel, text) => { const el = page2.locator(sel).first(); await el.click({ timeout: 6000 }); await el.fill(""); await el.type(text, { delay: 30 }); };
   try {
-    await type2('input[name="name"]', "রাহাত হাসান");
-    await type2('input[name="phone"]', "01712345678");
+    await type2('input[name="name"]', "মাহদি হাসান রিয়াদ");
+    await page2.locator('input[name="phone"]').first().fill("0160400****");
     await type2('input[name="age"]', "38");
     try { await type2('textarea[name="address"]', "চাঁচড়া, সদর, যশোর"); } catch {}
     try { await type2('.doctor-checkout-form textarea:not([name="address"])', "গ্যাস্ট্রিক আর বুক জ্বালা, ৩ মাস ধরে"); } catch {}
