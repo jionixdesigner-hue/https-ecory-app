@@ -1,14 +1,15 @@
+ok 40-profile-out
 ok 40-login
 fail account: locator.click: Timeout 6000ms exceeded.
 Call log:
-  - waiting for locator('button').filter({ hasText: /^\s*অ্যাকাউন্ট খুলুন\s*$/ }).last()
+  - waiting for locator('input[placeholder="পূর্ণ ঠিকানা"]').first()
 
 ok 4x-error
+ok 45b-profile-in
+ok 45b-profile-in-tall
 ok 46-doctor-profile-in
 ok 46-doctor-profile-in-tall
 ok 47-doctor-book-in
 ok 47-doctor-book-in-tall
-fail doctor form: locator.click: Timeout 6000ms exceeded.
-Call log:
-  - waiting for locator('input[name="name"]').first()
-
+ok 48-doctor-book-filled
+ok 48-doctor-book-filled-tall
