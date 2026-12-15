@@ -1,16 +1,14 @@
-ok 50-checkout
-ok 50-checkout-tall
-ok 51-pay-bkash
-ok 51-pay-bkash-page
-ok 51-pay-bkash-page-tall
-ok 52-bkash
-ok 52-bkash-tall
-ok 53-bkash-trx
-ok 53-bkash-trx-tall
-ok 54-bkash-review
-ok 54-bkash-review-tall
-ok 55-bkash-done
-ok 55-bkash-done-tall
-ok 56-pay-cod
-ok 57-order-done
-ok 57-order-done-tall
+ok 60-product-pack-before
+ok 60-product-pack
+ok 60-product-pack-tall
+ok 61-track-typed
+ok 62-track-result
+ok 62-track-result-tall
+ok 63-profile-spin
+ok 63-profile-spin-tall
+ok 64-doctor-before-pay
+fail doctor pay: locator.click: Timeout 6000ms exceeded.
+Call log:
+  - waiting for locator('button').filter({ hasText: /পেমেন্ট করুন/ }).last()
+
+ok 6x-doctor-error
