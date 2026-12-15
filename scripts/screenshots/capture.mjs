@@ -193,6 +193,13 @@ if (process.env.ONLY_ACCOUNT === "1") {
     // back to login, OTP tab
     await page.locator("button", { hasText: /^\s*লগইন\s*$/ }).last().click({ timeout: 6000 });
     await settle(page, 1000);
+    // normal login: number + password
+    await page.locator('[role="tab"]', { hasText: "পাসওয়ার্ড" }).first().click({ timeout: 6000 });
+    await settle(page, 500);
+    await type('input[placeholder="ইমেইল অথবা ফোন"]', "0160400****");
+    { const el = page.locator('input[autocomplete="current-password"]').first(); await el.click({ timeout: 6000 }); await el.type("ecory2026", { delay: 30 }); }
+    await settle(page, 600);
+    await shot(page, "42p-login-pass");
     await page.locator('[role="tab"]', { hasText: "OTP" }).first().click({ timeout: 6000 });
     await type('input[placeholder="ইমেইল অথবা ফোন"]', "0160400****");
     await settle(page, 600);
