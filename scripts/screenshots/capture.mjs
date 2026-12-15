@@ -145,13 +145,15 @@ if (process.env.ONLY_ACCOUNT === "1") {
       return get.call(this, k);
     };
   });
-  await ctx.route(/\/auth\/v1\//, (route) => {
+  const routes = [];
+  const addRoute = async (re, fn) => { routes.push([re, fn]); await ctx.route(re, fn); };
+  await addRoute(/\/auth\/v1\//, (route) => {
     const url = route.request().url();
     if (url.includes("/otp")) return route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
     if (url.includes("/logout")) return route.fulfill({ status: 204, body: "" });
     return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(url.includes("/user") ? user : session) });
   });
-  await ctx.route(/\/(rest|functions|storage)\/v1\//, (route) => {
+  await addRoute(/\/(rest|functions|storage)\/v1\//, (route) => {
     const req = route.request();
     const url = req.url();
     const m = url.match(/\/rest\/v1\/([a-z_]+)/);
@@ -171,6 +173,9 @@ if (process.env.ONLY_ACCOUNT === "1") {
   try {
     await page.goto(BASE + "/profile", { waitUntil: "domcontentloaded", timeout: 45000 });
     await settle(page, 3000);
+    await shot(page, "40-profile-out");
+    await page.locator("a,button", { hasText: /লগইন \/ অ্যাকাউন্ট খুলুন/ }).first().click({ timeout: 6000 });
+    await settle(page, 2000);
     await shot(page, "40-login");
     // sign up
     await page.locator("button", { hasText: /^\s*অ্যাকাউন্ট খুলুন\s*$/ }).last().click({ timeout: 6000 });
@@ -204,19 +209,33 @@ if (process.env.ONLY_ACCOUNT === "1") {
     await shot(page, "45-profile-in");
     await page.setViewportSize({ width: 393, height: TALL || 2200 }); await settle(page, 1500); await shot(page, "45-profile-in-tall"); await page.setViewportSize({ width: 393, height: 852 });
   } catch (e) { log.push(`fail account: ${e.message}`); await shot(page, "4x-error"); }
-  // logged-in doctor profile and booking form
-  await visit(page, "/doctor?doctor=f3bd8adb-3bd0-444b-90ac-3120b3b22e67", "46-doctor-profile-in", { full: true });
-  await visit(page, "/doctor?doctor=f3bd8adb-3bd0-444b-90ac-3120b3b22e67&book=phone", "47-doctor-book-in", { full: true, extra: 3500 });
-  try {
-    await type('input[name="name"]', "রাহাত হাসান");
-    await type('input[name="age"]', "38");
-    try { await type('textarea', "গ্যাস্ট্রিক আর বুক জ্বালা, ৩ মাস ধরে"); } catch {}
-    try { await page.locator(".doctor-checkout-form button", { hasText: /\d|[০-৯]/ }).first().click({ timeout: 4000 }); } catch {}
-    await settle(page, 1200);
-    await shot(page, "48-doctor-book-filled");
-    await page.setViewportSize({ width: 393, height: TALL || 2200 }); await settle(page, 1500); await shot(page, "48-doctor-book-filled-tall"); await page.setViewportSize({ width: 393, height: 852 });
-  } catch (e) { log.push(`fail doctor form: ${e.message}`); }
   await ctx.close();
+  const ctx2 = await browser.newContext(phone);
+  await ctx2.addInitScript(({ key, value }) => {
+    const get = Storage.prototype.getItem;
+    Storage.prototype.getItem = function (k) {
+      if (String(k).startsWith("ecory-guest-spin-seen")) return "1";
+      return get.call(this, k);
+    };
+    try { localStorage.setItem(key, value); } catch {}
+  }, { key: `sb-${REF}-auth-token`, value: JSON.stringify(session) });
+  for (const [re, fn] of routes) await ctx2.route(re, fn);
+  const page2 = await ctx2.newPage();
+  await visit(page2, "/profile", "45b-profile-in", { full: true, extra: 3500 });
+  // logged-in doctor profile and booking form
+  await visit(page2, "/doctor?doctor=f3bd8adb-3bd0-444b-90ac-3120b3b22e67", "46-doctor-profile-in", { full: true });
+  await visit(page2, "/doctor?doctor=f3bd8adb-3bd0-444b-90ac-3120b3b22e67&book=phone", "47-doctor-book-in", { full: true, extra: 3500 });
+  const type2 = async (sel, text) => { const el = page2.locator(sel).first(); await el.click({ timeout: 6000 }); await el.fill(""); await el.type(text, { delay: 30 }); };
+  try {
+    await type2('input[name="name"]', "রাহাত হাসান");
+    await type2('input[name="age"]', "38");
+    try { await type2('textarea', "গ্যাস্ট্রিক আর বুক জ্বালা, ৩ মাস ধরে"); } catch {}
+    try { await page2.locator(".doctor-checkout-form button", { hasText: /\d|[০-৯]/ }).first().click({ timeout: 4000 }); } catch {}
+    await settle(page2, 1200);
+    await shot(page2, "48-doctor-book-filled");
+    await page2.setViewportSize({ width: 393, height: TALL || 2200 }); await settle(page2, 1500); await shot(page2, "48-doctor-book-filled-tall"); await page2.setViewportSize({ width: 393, height: 852 });
+  } catch (e) { log.push(`fail doctor form: ${e.message}`); await shot(page2, "48-error"); }
+  await ctx2.close();
 }
 
 /* ---------------- admin panel (desktop) ---------------- */
