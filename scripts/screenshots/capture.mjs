@@ -247,7 +247,7 @@ if (process.env.ONLY_ACCOUNT === "1") {
 // Stand-in customer inside this headless browser only. Every write is answered here and never
 // reaches Supabase: the order RPCs, the bKash checkout RPCs, SMS and address saves all get sample
 // replies. Reads go to Supabase as the public (anon) role.
-if (process.env.ONLY_CHECKOUT === "1") {
+if (process.env.ONLY_CHECKOUT === "1" && process.env.SKIP_DONE !== "1") {
   const UID = "00000000-0000-4000-8000-000000000777";
   const user = { id: UID, aud: "authenticated", role: "authenticated", phone: "01604000000", email: "", app_metadata: { provider: "phone", providers: ["phone"] }, user_metadata: { full_name: "মাহদি হাসান রিয়াদ" }, created_at: "2026-12-01T00:00:00Z", phone_confirmed_at: "2026-12-01T00:00:00Z" };
   const session = { access_token: "presentation", token_type: "bearer", expires_in: 3600 * 24 * 365, expires_at: Math.floor(Date.now() / 1000) + 3600 * 24 * 365, refresh_token: "presentation", user };
@@ -424,7 +424,7 @@ if (process.env.ONLY_EXTRA === "1") {
     if (tall) { await page.setViewportSize({ width: 393, height: TALL || 2200 }); await settle(page, 1200); await mask(); await shot(page, name + "-tall"); await page.setViewportSize({ width: 393, height: 852 }); await settle(page, 600); }
   };
   const go = async (path, extra = 3500) => { await page.goto(BASE + path, { waitUntil: "domcontentloaded", timeout: 45000 }); await settle(page, extra); };
-  if (process.env.ONLY_DOCTOR_PAY !== "1") {
+  if (process.env.ONLY_DOCTOR_PAY !== "1" && process.env.SKIP_DONE !== "1") {
   // pack choice on the product page
   try {
     await go(`/product/${METHI}`);
@@ -464,8 +464,11 @@ if (process.env.ONLY_EXTRA === "1") {
     try { await t('textarea[name="address"]', "চাঁচড়া, সদর, যশোর"); } catch {}
     try { await t('.doctor-checkout-form textarea:not([name="address"])', "গ্যাস্ট্রিক আর বুক জ্বালা, ৩ মাস ধরে"); } catch {}
     await page.mouse.click(5, 5); await settle(page, 800);
+    // a date and a time slot (buttons inside the schedule picker, not the pay button)
+    try { await page.locator(".doctor-checkout-form button[type=button]", { hasText: /[০-৯]|\d/ }).first().click({ timeout: 3000 }); await settle(page, 800); } catch {}
+    try { await page.locator(".doctor-checkout-form button[type=button]", { hasText: /AM|PM|:/ }).first().click({ timeout: 3000 }); await settle(page, 800); } catch {}
     await snap("64-doctor-form");
-    await page.locator(".doctor-checkout-form button", { hasText: /পেমেন্ট করুন/ }).last().click({ timeout: 6000 });
+    if (!page.url().includes("/doctor-booking/")) await page.locator(".doctor-checkout-form button[type=submit]").last().click({ timeout: 6000 });
     await settle(page, 4500);
     await snap("64-doctor-pay");
     const trx = page.locator('input[name="trx_id"]'); await trx.scrollIntoViewIfNeeded(); await trx.click({ timeout: 6000 }); await trx.type("BKD7Q3N8R2", { delay: 40 });
