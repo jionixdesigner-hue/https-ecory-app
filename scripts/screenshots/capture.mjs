@@ -369,10 +369,10 @@ if (process.env.ONLY_EXTRA === "1") {
   const session = { access_token: "presentation", token_type: "bearer", expires_in: 3600 * 24 * 365, expires_at: Math.floor(Date.now() / 1000) + 3600 * 24 * 365, refresh_token: "presentation", user };
   const day = (d) => new Date(Date.now() + d * 86400000).toISOString();
   const ymd = (d) => day(d).slice(0, 10);
-  const booking = { id: "bk1", user_id: UID, doctor_id: DOC, consultation_mode: "phone", patient_name: "মাহদি হাসান রিয়াদ", phone: "01604000000", patient_age: "38", address: "চাঁচড়া, সদর, যশোর", concern: "গ্যাস্ট্রিক আর বুক জ্বালা, ৩ মাস ধরে", preferred_date: ymd(3), preferred_time: "17:30:00", status: "pending", payment_status: "unpaid", fee: 100, bkash_link_booking: true, serial_number: null, admin_note: null, created_at: day(0), updated_at: day(0) };
+  const booking = { id: "bk1", user_id: UID, doctor_id: DOC, consultation_mode: "phone", patient_name: "মাহদি হাসান রিয়াদ", phone: "01604000000", patient_age: "38", address: "চাঁচড়া, সদর, যশোর", concern: "গ্যাস্ট্রিক আর বুক জ্বালা, ৩ মাস ধরে", preferred_date: ymd(3), preferred_time: "17:30:00", status: "requested", payment_status: "unpaid", fee: 100, bkash_link_booking: true, serial_number: null, admin_note: null, created_at: day(0), updated_at: day(0) };
   const fake = {
     profiles: { id: UID, full_name: "মাহদি হাসান রিয়াদ", phone: "01604000000", email: "", avatar: "" },
-    addresses: [], orders: [], doctor_bookings: [booking], doctor_booking_events: [],
+    addresses: [], orders: [], doctor_bookings: [], doctor_booking_events: [],
   };
   const wins = [{ id: "w1", customer_name: "মাহদি হাসান রিয়াদ", phone: "01604000000", campaign: "launch", created_at: day(0), expires_at: day(20), order_code: null, prize: { id: "p1", name_bn: "২০০ টাকা ছাড়", name_en: "Tk 200 off", details_bn: "যেকোনো অর্ডারে ২০০ টাকা ছাড়", details_en: "Tk 200 off any order", image: "", link: "", kind: "fixed", value: 200, minimum: 0, weight: 1, eligible: true, coupon: "ECORY200" } }];
   const track = { code: "ECR-1049", status: "shipped", customer_name: "মাহদি হাসান রিয়াদ", address: "চাঁচড়া বাজার রোড, বাড়ি ১২, চাঁচড়া, যশোর সদর, যশোর", total: 1180, subtotal: 1180, delivery_fee: 0, payment_method: "bkash", tracking: "SFX-2612-48391", created_at: day(-1), events: [{ status: "pending", occurred_at: day(-1) }, { status: "confirmed", occurred_at: day(-0.9) }, { status: "shipped", occurred_at: day(-0.2) }], items: [{ name: "মেথিমিক্স", qty: 1, price: 590 }, { name: "অশ্বগন্ধা পাউডার", qty: 1, price: 590 }] };
@@ -398,7 +398,7 @@ if (process.env.ONLY_EXTRA === "1") {
       if (n === "my_spin_wins") return json(route, wins);
       if (n === "attach_guest_spin") return json(route, false);
       if (n === "track_order_details") return json(route, track);
-      if (n === "request_doctor_bkash_link_booking") return json(route, "bk1");
+      if (n === "request_doctor_bkash_link_booking") { fake.doctor_bookings = [booking]; return json(route, "bk1"); }
       if (n === "submit_doctor_bkash_link_transaction") { booking.bkash_submitted_trx = "BKD7Q3N8R2"; return json(route, true); }
       if (req.method() !== "GET" && !/^(get_|quote_|list_|has_|public_)/.test(n)) return json(route, null);
     }
@@ -424,6 +424,7 @@ if (process.env.ONLY_EXTRA === "1") {
     if (tall) { await page.setViewportSize({ width: 393, height: TALL || 2200 }); await settle(page, 1200); await mask(); await shot(page, name + "-tall"); await page.setViewportSize({ width: 393, height: 852 }); await settle(page, 600); }
   };
   const go = async (path, extra = 3500) => { await page.goto(BASE + path, { waitUntil: "domcontentloaded", timeout: 45000 }); await settle(page, extra); };
+  if (process.env.ONLY_DOCTOR_PAY !== "1") {
   // pack choice on the product page
   try {
     await go(`/product/${METHI}`);
@@ -452,6 +453,7 @@ if (process.env.ONLY_EXTRA === "1") {
     await settle(page, 2500);
     await snap("63-profile-spin");
   } catch (e) { log.push(`fail spin profile: ${e.message}`); }
+  }
   // doctor fee by bKash, TrxID, then the confirmed booking with serial
   try {
     await go(`/doctor?doctor=${DOC}&book=phone`);
