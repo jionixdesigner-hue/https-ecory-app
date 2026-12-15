@@ -1,10 +1,14 @@
-ok 64-doctor-form
-ok 64-doctor-form-tall
-ok 64-doctor-pay
-ok 64-doctor-pay-tall
-ok 65-doctor-trx
-ok 65-doctor-trx-tall
-ok 66-doctor-review
-ok 66-doctor-review-tall
-ok 67-doctor-confirmed
-ok 67-doctor-confirmed-tall
+ok 40-profile-out
+ok 40-login
+ok 41-signup
+ok 41-signup-tall
+fail account: locator.click: Timeout 6000ms exceeded.
+Call log:
+  - waiting for locator('[role="tab"]').filter({ hasText: 'পাসওয়ার্ড' }).first()
+
+ok 4x-error
+ok 45b-profile-in
+ok 46-doctor-profile-in
+ok 47-doctor-book-in
+ok 48-doctor-book-filled
+ok 48-doctor-book-filled-tall
