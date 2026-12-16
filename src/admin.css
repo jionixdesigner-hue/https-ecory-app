@@ -3326,3 +3326,101 @@ body[data-ecory-admin] [role="dialog"] {
 @media (max-width: 760px) {
   .ecory-admin .admin-section-body .eca-page .eca-past li { grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; }
 }
+
+/* =====================================================================
+   Whole-admin polish: same calm, premium look as the orders/spin screens
+   ===================================================================== */
+.ecory-admin .admin-section-body .text-xs { font-size: 13px; }
+.ecory-admin .admin-section-body .text-sm { font-size: 14.5px; }
+.ecory-admin .admin-section-body h2.text-lg,
+.ecory-admin .admin-section-body h2.text-xl { font-size: 21px; font-weight: 800; color: #13241c; }
+.ecory-admin .admin-section-body h3.font-semibold { font-size: 17px; font-weight: 800; color: #13241c; }
+
+/* Summary cards (তালিকায় মোট / দৃশ্যমান / লুকানো / ড্রাফট) look like the order KPI cards */
+.ecory-admin .admin-section-body .admin-mini-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+.ecory-admin .admin-section-body .admin-mini-stats > div { position: relative; display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 18px 20px 18px 24px; min-height: 0; border: 1px solid #e3ebe6; border-radius: 16px; background: #fff; box-shadow: 0 1px 2px #13241c0a; overflow: hidden; }
+.ecory-admin .admin-section-body .admin-mini-stats > div::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: #3b82f6; }
+.ecory-admin .admin-section-body .admin-mini-stats > div:nth-child(2)::before { background: #16a34a; }
+.ecory-admin .admin-section-body .admin-mini-stats > div:nth-child(3)::before { background: #94a3b8; }
+.ecory-admin .admin-section-body .admin-mini-stats > div:nth-child(4)::before { background: #f59e0b; }
+.ecory-admin .admin-section-body .admin-mini-stats div > span:not(.admin-stat-icon) { display: block; font-size: 14px; font-weight: 600; color: #5d6d65; }
+.ecory-admin .admin-section-body .admin-mini-stats strong { display: block; margin-top: 6px; font-size: 28px; font-weight: 800; line-height: 1.1; color: #13241c; }
+.ecory-admin .admin-section-body .admin-mini-stats .admin-stat-icon { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; }
+
+/* Sortable rows (অফার, সার্টিফিকেট, আউটলেট, হেলথ টিপস …) */
+.ecory-admin .admin-section-body .admin-sort-row { padding: 12px 16px; border: 1px solid #e3ebe6; border-radius: 14px; background: #fff; box-shadow: 0 1px 2px #13241c0a; transition: box-shadow .15s, border-color .15s; }
+.ecory-admin .admin-section-body .admin-sort-row:hover { border-color: #cfded5; box-shadow: 0 6px 18px #13241c12; }
+.ecory-admin .admin-section-body .admin-sort-row .font-semibold { font-size: 15.5px; font-weight: 700; color: #13241c; }
+.ecory-admin .admin-section-body .space-y-2 > .admin-sort-row + .admin-sort-row,
+.ecory-admin .admin-section-body .space-y-2 > * + * { margin-top: 10px; }
+
+/* One button look everywhere: outlined এডিট, red-outline মুছুন */
+.ecory-admin .admin-section-body button.admin-edit-button:not(.rounded-full),
+.ecory-admin .admin-section-body button.admin-delete-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 14px !important; border-radius: 10px !important; font-size: 14px; font-weight: 600; text-decoration: none !important; box-shadow: none; }
+.ecory-admin .admin-section-body button.admin-edit-button:not(.rounded-full) { background: #fff !important; color: #13241c !important; border: 1px solid #cfded5 !important; }
+.ecory-admin .admin-section-body button.admin-edit-button:not(.rounded-full):hover { background: #f1f7f3 !important; }
+.ecory-admin .admin-section-body button.admin-delete-button { background: #fff !important; color: #b42323 !important; border: 1px solid #f3cfcf !important; }
+.ecory-admin .admin-section-body button.admin-delete-button:hover { background: #fdecec !important; }
+
+/* Main action buttons (+ নতুন …, সেভ) */
+.ecory-admin .admin-section-body button.rounded-full.px-5,
+.ecory-admin .admin-section-body button.admin-edit-button.rounded-full,
+.ecory-admin .admin-section-body button.bg-ink,
+.ecory-admin .admin-section-body button.bg-primary:not(.eca-btn) { min-height: 40px; padding: 0 18px !important; border-radius: 11px !important; background: #0e554d !important; color: #fff !important; border: 0 !important; font-size: 14.5px; font-weight: 700; box-shadow: 0 1px 2px #0e554d33; }
+.ecory-admin .admin-section-body button.rounded-full.px-5:hover,
+.ecory-admin .admin-section-body button.admin-edit-button.rounded-full:hover,
+.ecory-admin .admin-section-body button.bg-ink:hover,
+.ecory-admin .admin-section-body button.bg-primary:not(.eca-btn):hover { background: #0b463f !important; }
+.ecory-admin .admin-section-body button.rounded-full.border:not(.eca-btn),
+.ecory-admin .admin-section-body button.rounded-lg.border:not(.eca-btn) { min-height: 38px; padding: 0 16px !important; border-radius: 10px !important; border: 1px solid #cfded5 !important; background: #fff; color: #13241c; font-size: 14px; font-weight: 600; }
+
+/* Form fields */
+.ecory-admin .admin-section-body :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="color"]):not([type="range"]), select, textarea):not(.eca-page *) { min-height: 42px; border: 1px solid #d8e3dc !important; border-radius: 10px !important; background: #fff; font-size: 15px; color: #13241c; padding: 8px 12px; transition: border-color .15s, box-shadow .15s; }
+.ecory-admin .admin-section-body textarea:not(.eca-page *) { min-height: 90px; line-height: 1.6; }
+.ecory-admin .admin-section-body :is(input, select, textarea):not(.eca-page *):focus { outline: none; border-color: #0e554d !important; box-shadow: 0 0 0 3px #0e554d1f; }
+.ecory-admin .admin-section-body label.text-sm,
+.ecory-admin .admin-section-body label.block { font-size: 14px; font-weight: 600; color: #33463c; }
+
+/* Plain tables (গ্রাহক …) */
+.ecory-admin .admin-section-body div.overflow-x-auto.rounded-2xl { border: 1px solid #e3ebe6 !important; border-radius: 16px !important; box-shadow: 0 1px 2px #13241c0a; }
+.ecory-admin .admin-section-body table.text-sm { font-size: 15px; }
+.ecory-admin .admin-section-body table th { padding: 13px 18px !important; background: #f6f9f7; font-size: 14px; font-weight: 700; color: #13241c; }
+.ecory-admin .admin-section-body table td { padding: 14px 18px !important; vertical-align: middle; }
+.ecory-admin .admin-section-body table tbody tr:hover { background: #fafcfb; }
+.ecory-admin .admin-section-body table td button.underline { text-decoration: none; display: inline-flex; align-items: center; min-height: 34px; padding: 0 14px; border: 1px solid #cfded5; border-radius: 10px; background: #fff; color: #13241c; font-size: 14px; font-weight: 600; }
+
+/* Collapsible blocks (ডাক্তার বুকিং, সেটিংস) */
+.ecory-admin .admin-section-body details.rounded-xl { border: 1px solid #e3ebe6 !important; border-radius: 14px !important; background: #fff; box-shadow: 0 1px 2px #13241c0a; }
+.ecory-admin .admin-section-body details > summary { padding: 14px 18px !important; font-size: 15px; font-weight: 700; color: #13241c; list-style-position: inside; }
+.ecory-admin .admin-section-body details[open] > summary { border-bottom: 1px solid #eef2ef; }
+.ecory-admin .admin-section-body details > form,
+.ecory-admin .admin-section-body details > div { padding: 16px 18px !important; }
+
+/* Simple record cards (পরিবর্তনের ইতিহাস, নোটিফিকেশন তালিকা) */
+.ecory-admin .admin-section-body .rounded-2xl.bg-card.p-3,
+.ecory-admin .admin-section-body .rounded-2xl.bg-card.p-4 { padding: 14px 18px !important; border: 1px solid #e3ebe6; border-radius: 14px !important; box-shadow: 0 1px 2px #13241c0a !important; }
+.ecory-admin .admin-section-body .rounded-2xl.bg-card .font-semibold { font-size: 15.5px; color: #13241c; }
+
+/* Sub tabs (হেলথ টিপস/ব্লগ, ডাক্তার পেজ) look like the order status tabs */
+.ecory-admin .admin-section-body .admin-subtabs { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid #e3ebe6; border-radius: 14px; background: #fff; margin-bottom: 16px; }
+.ecory-admin .admin-section-body button.admin-subtab { min-height: 38px; padding: 0 16px; border: 0; border-radius: 10px; background: none; color: #33463c; font-size: 14.5px; font-weight: 600; }
+.ecory-admin .admin-section-body button.admin-subtab.is-active { background: #0e554d; color: #fff; }
+
+/* Product / category / banner cards */
+.ecory-admin .admin-section-body .admin-product-card-content { gap: 10px; }
+.ecory-admin .admin-section-body .admin-product-card-info strong,
+.ecory-admin .admin-section-body .admin-product-card-info h3 { font-size: 16.5px; }
+.ecory-admin .admin-section-body .admin-product-card-actions { gap: 8px; }
+.ecory-admin .admin-section-body .admin-product-card-actions > button { flex: 1; }
+
+@media (max-width: 900px) {
+  .ecory-admin .admin-section-body .admin-mini-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .ecory-admin .admin-section-body table th,
+  .ecory-admin .admin-section-body table td { padding: 10px 12px !important; }
+  .ecory-admin .admin-section-body .admin-mini-stats { gap: 10px; }
+  .ecory-admin .admin-section-body .admin-mini-stats > div { padding: 14px 14px 14px 18px; }
+  .ecory-admin .admin-section-body .admin-mini-stats strong { font-size: 24px; }
+  .ecory-admin .admin-section-body .admin-mini-stats .admin-stat-icon { width: 32px; height: 32px; }
+}
