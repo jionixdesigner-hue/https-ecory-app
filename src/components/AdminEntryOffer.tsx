@@ -64,7 +64,7 @@ export function AdminEntryOffer() {
       });
       if (r.error) throw r.error;
       setC({ ...c, version: "guest-v2", prizes });
-      toast.success("Spin Portal সেভ হয়েছে");
+      toast.success("স্পিন পোর্টাল সেভ হয়েছে");
     } catch (e) {
       const m = (e as Error).message;
       toast.error(
@@ -82,7 +82,7 @@ export function AdminEntryOffer() {
   return (
     <section className="mb-5 space-y-4 rounded-2xl border bg-white p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-lg font-semibold">Spin Portal — পুরস্কারের ঘর</h3>
+        <h3 className="text-lg font-semibold">স্পিন পোর্টাল — পুরস্কারের ঘর</h3>
         <span className="rounded-full bg-primary px-3 py-1 text-sm text-white">
           জেতার জন্য নির্বাচিত {count}/৩
         </span>
@@ -97,7 +97,7 @@ export function AdminEntryOffer() {
           নাম ও নম্বর দিয়ে Spin চালু
         </label>
         <label className="block text-sm">
-          Campaign ID
+          ক্যাম্পেইন আইডি
           <input
             className={input}
             value={c.campaign}
@@ -105,7 +105,7 @@ export function AdminEntryOffer() {
           />
         </label>
         <p className="text-xs">
-          প্রতি নম্বরে একবার। নতুন Campaign ID দিলে নতুন সুযোগ। Spin করতে login/OTP লাগবে না;
+          প্রতি নম্বরে একবার। নতুন ক্যাম্পেইন আইডি দিলে নতুন সুযোগ। স্পিন করতে login/OTP লাগবে না;
           অর্ডারের সময় login লাগবে।
         </p>
         <label className="block text-sm">
@@ -133,9 +133,9 @@ export function AdminEntryOffer() {
               {
                 {
                   title_bn: "শিরোনাম বাংলা",
-                  title_en: "Title English",
+                  title_en: "শিরোনাম (ইংরেজি)",
                   subtitle_bn: "উপশিরোনাম বাংলা",
-                  subtitle_en: "Subtitle English",
+                  subtitle_en: "উপশিরোনাম (ইংরেজি)",
                 }[k]
               }
               <input
@@ -148,7 +148,7 @@ export function AdminEntryOffer() {
           ))}
         </div>
         <label className="block text-sm">
-          মাঝের Logo — PNG 512×512, 1:1
+          মাঝের লোগো — PNG, ৫১২×৫১২, বর্গাকার
           <input
             type="file"
             accept="image/png,image/jpeg,image/webp"
@@ -174,7 +174,7 @@ export function AdminEntryOffer() {
                     edit(i, { eligible: e.target.checked });
                   }}
                 />
-                Slot {i + 1} · জিতবে
+                ঘর {(i + 1).toLocaleString("bn-BD")} · জিতবে
               </label>
               <details>
                 <summary className="cursor-pointer list-none">
@@ -206,10 +206,10 @@ export function AdminEntryOffer() {
                       {
                         {
                           name_bn: "নাম বাংলা",
-                          name_en: "Name English",
+                          name_en: "পুরস্কারের নাম (ইংরেজি)",
                           details_bn: "বিস্তারিত / শর্ত বাংলা",
-                          details_en: "Details / Terms English",
-                          link: "অফার / Product App link",
+                          details_en: "বিবরণ ও শর্ত (ইংরেজি)",
+                          link: "অফার বা প্রোডাক্টের অ্যাপ লিংক",
                           coupon: "জেতার কুপন কোড",
                         }[k]
                       }
@@ -263,8 +263,8 @@ export function AdminEntryOffer() {
                       <option value="fixed">নির্দিষ্ট টাকা ছাড়</option>
                       <option value="percent">শতকরা ছাড়</option>
                       <option value="delivery">ডেলিভারি চার্জ ফ্রি</option>
-                      <option value="offer">Offer Product</option>
-                      <option value="gift">Gift / Combo</option>
+                      <option value="offer">অফার প্রোডাক্ট</option>
+                      <option value="gift">উপহার / কম্বো</option>
                     </select>
                   </label>
                   <label className="block text-xs">
@@ -309,7 +309,7 @@ export function AdminEntryOffer() {
           onClick={() => void save()}
           className="rounded-xl bg-primary px-5 py-3 text-white"
         >
-          {busy ? "সেভ হচ্ছে…" : "Spin Portal সেভ করুন"}
+          {busy ? "সেভ হচ্ছে…" : "স্পিন পোর্টাল সেভ করুন"}
         </button>
       </fieldset>
     </section>

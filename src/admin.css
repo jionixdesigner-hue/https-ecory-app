@@ -2901,3 +2901,90 @@ body[data-ecory-admin] [role="dialog"] {
 }
 .ecory-admin .admin-sidebar .admin-menu-icon { width: 23px; height: 23px; }
 .ecory-admin .admin-sidebar .admin-menu-icon svg { width: 15px; height: 15px; }
+
+/* Sidebar groups: tighter spacing between the group headings */
+.ecory-admin .admin-menu-group .admin-menu-heading-sub { margin-top: 14px; }
+.ecory-admin .admin-menu-heading { margin-bottom: 6px; color: #a9cbbf; font-size: 11px; }
+
+/* Orders: search and status filter on one row */
+.admin-order-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.admin-order-search { display: flex; flex: 1 1 320px; gap: 8px; min-width: 0; }
+.admin-order-search input { flex: 1; min-width: 0; }
+.ecory-admin .admin-order-search-btn { border: 0; border-radius: 10px; padding: 0 16px; background: #1f5c46; color: #fff; font-weight: 600; min-height: 40px; }
+
+/* "Send now" reaches every customer at once: give it a warning look, not the main green */
+.ecory-admin .admin-send-now { border-color: #c2410c; color: #9a3412; background: #fff7ed; }
+.ecory-admin .admin-send-now:hover:not(:disabled) { background: #ffedd5; }
+.admin-date-hint { display: block; margin-top: 4px; font-size: 12px; color: #2f5d4e; font-weight: 500; }
+
+/* Spin participants: the rows sit outside .admin-section-body, so give them the column grid here too */
+.ecory-admin .admin-spin-row > .admin-spin-open,
+.ecory-admin .admin-spin-row-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 96px 88px;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+}
+.ecory-admin .admin-spin-row > .admin-spin-open { min-height: 48px; background: #fff; cursor: pointer; }
+.ecory-admin .admin-spin-row > .admin-spin-open:hover { background: #f7faf8; }
+.ecory-admin .admin-spin-row + .admin-spin-row { border-top: 1px solid #e4ebe6; }
+.ecory-admin .admin-spin-row > .admin-spin-open > span:first-child,
+.ecory-admin .admin-spin-row > .admin-spin-open .admin-spin-row-prize { display: flex; flex-direction: column; }
+.ecory-admin .admin-spin-row > .admin-spin-open .admin-spin-row-status { justify-self: start; }
+.ecory-admin .admin-spin-row-head { font-size: 12px; font-weight: 600; color: #52675e; background: #f3f7f4; border-bottom: 1px solid #e4ebe6; }
+@media (max-width: 600px) {
+  .ecory-admin .admin-spin-row > .admin-spin-open { grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; }
+  .ecory-admin .admin-spin-row > .admin-spin-open .admin-spin-row-prize { grid-column: 1; }
+  .ecory-admin .admin-spin-row > .admin-spin-open .admin-spin-row-status { grid-column: 2; grid-row: 1; justify-self: end; }
+  .ecory-admin .admin-spin-row > .admin-spin-open .admin-spin-row-toggle { grid-column: 2; grid-row: 2; }
+  .ecory-admin .admin-spin-row-head { display: none; }
+}
+
+/* Sub-tabs inside a section (doctor page) */
+.admin-subtabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px; border: 1px solid #dfe8e3; border-radius: 12px; background: #f5f8f5; width: fit-content; max-width: 100%; }
+.ecory-admin .admin-subtab { border: 0; border-radius: 9px; padding: 8px 16px; background: transparent; font-weight: 600; font-size: 14px; color: #2f4a3c; min-height: 40px; }
+.ecory-admin .admin-subtab.is-active { background: #1f5c46; color: #fff; }
+
+/* Phones: two compact cards per row instead of one tall card, so long lists need far less scrolling */
+@media (max-width: 430px) {
+  .admin-product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .ecory-admin .admin-product-grid-card { padding: 8px !important; gap: 4px; }
+  .admin-product-card-media { height: 96px; margin-bottom: 8px; border-radius: 10px; }
+  .admin-product-card-media > img { height: 84px; width: calc(100% - 12px); }
+  .admin-product-card-info h4 { font-size: 13px; min-height: 0; }
+  .admin-product-card-summary { display: none; }
+  .admin-product-card-price strong { font-size: 16px; }
+  .admin-product-card-actions { flex-wrap: wrap; }
+  .ecory-admin .admin-product-card-actions button { flex: 1 1 60px; font-size: 11px !important; }
+}
+
+/* Readability: helper text and status chips were 9–10px light grey */
+.ecory-admin .admin-product-status,
+.ecory-admin .admin-product-featured { font-size: 11px; }
+.ecory-admin .admin-product-card-summary,
+.ecory-admin .admin-product-card-meta { font-size: 12px; color: #5b7163; }
+.ecory-admin .text-muted-foreground { color: #56695e; }
+.ecory-admin small { font-size: max(11px, 0.85em); }
+.ecory-admin .admin-breadcrumb, .ecory-admin .admin-breadcrumb button { font-size: 12px; color: #4f6a5b; }
+.ecory-admin .admin-breadcrumb button:disabled { opacity: 1; color: #2f4a3c; cursor: default; }
+/* Beat the generic ".admin-section-body button" rule (inline-flex + centred) that collapsed these rows */
+.ecory-admin .admin-section-body .admin-spin-row > button.admin-spin-open,
+.ecory-admin .admin-spin-row > button.admin-spin-open {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 96px 88px;
+  justify-content: stretch;
+  justify-items: start;
+  text-align: start;
+}
+.ecory-admin .admin-section-body .admin-spin-row > button.admin-spin-open .admin-spin-row-toggle { justify-self: end; }
+@media (max-width: 600px) {
+  .ecory-admin .admin-section-body .admin-spin-row > button.admin-spin-open,
+  .ecory-admin .admin-spin-row > button.admin-spin-open { grid-template-columns: minmax(0, 1fr) auto; }
+}
+.ecory-admin .admin-section-body .admin-spin-row > button.admin-spin-open:has(.admin-spin-row-prize) {
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 96px 88px;
+}
+@media (max-width: 600px) {
+  .ecory-admin .admin-section-body .admin-spin-row > button.admin-spin-open:has(.admin-spin-row-prize) { grid-template-columns: minmax(0, 1fr) auto; }
+}

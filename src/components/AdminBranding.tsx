@@ -103,7 +103,7 @@ export function AdminBranding() {
     return (
       <div className="rounded-2xl bg-card p-5">
         <p role="alert">
-          ব্র্যান্ডিং সেটিংস লোড হয়নি। নতুন Branding.sql চালানো হয়েছে কি যাচাই করুন।
+          ব্র্যান্ডিং সেটিংস লোড হয়নি। একটু পরে আবার চেষ্টা করুন; বারবার হলে ডেভেলপারকে জানান।
         </p>
         <button className="mt-3 underline" onClick={() => query.refetch()}>
           আবার চেষ্টা করুন

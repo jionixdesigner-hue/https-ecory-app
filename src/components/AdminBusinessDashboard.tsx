@@ -1,3 +1,4 @@
+import { AdminDateHint } from "@/components/AdminDateHint";
 import { AdminReportOverview } from "./AdminReportOverview";
 import { useState } from "react";
 import { useQuery } from "@/lib/query";
@@ -272,6 +273,7 @@ export function AdminBusinessDashboard({
             }}
             className="mt-1 block w-full rounded-xl border p-2.5"
           />
+          <AdminDateHint value={from} />
         </label>
         <label className="text-sm">
           শেষ তারিখ
@@ -284,6 +286,7 @@ export function AdminBusinessDashboard({
             }}
             className="mt-1 block w-full rounded-xl border p-2.5"
           />
+          <AdminDateHint value={to} />
         </label>
       </div>
       <p className="text-xs">

@@ -91,7 +91,7 @@ export function AdminCustomerReviews() {
         <p role="status">রিভিউ লোড হচ্ছে…</p>
       ) : q.isError ? (
         <p role="alert">
-          রিভিউ পাওয়া যায়নি। PRODUCT-CUSTOMER-REVIEWS.sql চালিয়ে{" "}
+          রিভিউ লোড হয়নি।{" "}
           <button onClick={() => void q.refetch()}>আবার চেষ্টা করুন</button>।
         </p>
       ) : (

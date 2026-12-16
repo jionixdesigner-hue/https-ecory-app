@@ -82,7 +82,7 @@ export function AdminTranslation() {
             message =
               "Translation function এখনও deploy হয়নি। setup-এর admin-translate function deploy করুন।";
           else if (body.code === "translation_budget_setup_required")
-            message = "অনুবাদের SQL setup হয়নি। ADMIN-TRANSLATION.sql Run করুন।";
+            message = "অনুবাদ চালু করা যায়নি। ডেভেলপারকে জানান।";
           else if (body.code === "translation_setup_required")
             message = "অনুবাদ চালাতে server-এ Google Translation API key বসাতে হবে।";
           else if (body.code === "translation_limit") message = "আজকের অনুবাদ সীমা শেষ হয়েছে।";
