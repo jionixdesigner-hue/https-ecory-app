@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
@@ -7,6 +7,8 @@ import {
   Check,
   Copy,
   Download,
+  Eye,
+  PencilLine,
   Phone,
   Search,
   ShoppingBag,
@@ -20,7 +22,7 @@ import type { Tables } from "@/integrations/supabase/types";
 import { useQuery } from "@/lib/query";
 import { useAppBack } from "@/lib/app-back";
 import { AdminDateHint } from "@/components/AdminDateHint";
-import { EmptyRow, Field, KpiCard, Pager, Panel, Pill, SegTabs, bn, taka, type Tone } from "./AdminDataUi";
+import { EmptyRow, Field, KpiCard, Pager, Panel, Pill, SegTabs, bn, taka, type Tone, Crumbs, Totals } from "./AdminDataUi";
 
 type Order = Tables<"orders">;
 type Item = { id?: string; name: string; qty: number; price: number; variant?: string; image?: string };
@@ -466,15 +468,11 @@ function OrderList({ onOpen, banner }: { onOpen: (id: string) => void; banner?: 
                   </small>
                 </span>
                 <span role="cell">
-                  <StatusSelect
-                    label={`${o.code} স্ট্যাটাস`}
-                    value={o.status}
-                    onPick={(next) => setStatus([o.id], next)}
-                  />
+                  <Pill tone={st.tone}>{st.bn}</Pill>
                 </span>
                 <span role="cell" className="ad-actions">
-                  <button type="button" className="ad-btn ad-btn-primary" onClick={() => onOpen(o.id)}>
-                    দেখুন
+                  <button type="button" className="ad-btn ad-btn-ghost ad-btn-view" onClick={() => onOpen(o.id)}>
+                    <Eye size={15} /> দেখুন
                   </button>
                 </span>
               </div>
@@ -566,29 +564,22 @@ function OrderView({ id, onBack }: { id: string; onBack: () => void }) {
   const st = statusOf(o.status);
   const due = o.payment_status === "paid" ? 0 : o.total;
 
+  const copy = (t: string) => { void navigator.clipboard?.writeText(t); toast.success("কপি হয়েছে"); };
+
   return (
     <div className="ad-page">
-      <button type="button" className="ad-back" onClick={onBack}><ArrowLeft size={16} /> অর্ডার তালিকা</button>
-      <header className="ad-view-head">
-        <div>
-          <div className="ad-view-title">
-            <h2>{o.code}</h2>
-            <button type="button" className="ad-icon-btn" aria-label="অর্ডার কোড কপি" onClick={() => { void navigator.clipboard?.writeText(o.code); toast.success("কপি হয়েছে"); }}>
-              <Copy size={15} />
-            </button>
-          </div>
-          <p>{when(o.created_at, true)} · {PAY_BN[o.payment_method] ?? o.payment_method}</p>
-        </div>
+      <Crumbs back="অর্ডার" onBack={onBack} items={[o.code, "দেখুন"]} />
+      <header className="ad-view-bar">
+        <h2 className="ad-view-h">{o.code} <span>দেখুন</span></h2>
         <div className="ad-view-actions">
+          <button type="button" className="ad-btn ad-btn-ghost" onClick={() => copy(o.code)}><Copy size={15} /> কোড কপি</button>
           <a className="ad-btn ad-btn-ghost" href={`tel:${o.phone}`}><Phone size={15} /> কল করুন</a>
-          <StatusSelect
-            label="স্ট্যাটাস বদলান"
+          <StatusMenu
             value={o.status}
             disabled={busy}
-            onPick={async (next) => {
-              if (!confirmStatus([o.code], next, o.status)) return false;
-              await patch({ status: next }, `স্ট্যাটাস "${statusOf(next).bn}" হয়েছে`);
-              return true;
+            onPick={(next) => {
+              if (!confirmStatus([o.code], next, o.status)) return;
+              void patch({ status: next }, `স্ট্যাটাস "${statusOf(next).bn}" হয়েছে`);
             }}
           />
         </div>
@@ -596,10 +587,22 @@ function OrderView({ id, onBack }: { id: string; onBack: () => void }) {
 
       <div className="ad-view-grid">
         <div className="ad-view-main">
+          <Panel title="কাস্টমার">
+            <div className="ad-fields">
+              <Field label="নাম"><strong className="ad-value-lg">{o.customer_name}</strong></Field>
+              <Field label="মোবাইল">
+                <a className="ad-phone ad-phone-strong" href={`tel:${o.phone}`}>{o.phone}</a>
+                <button type="button" className="ad-icon-btn" aria-label="মোবাইল কপি" onClick={() => copy(o.phone)}><Copy size={14} /></button>
+              </Field>
+              <Field label="ঠিকানা" wide>{o.address}</Field>
+              <Field label="কাস্টমারের নোট" wide>{o.note || "—"}</Field>
+            </div>
+          </Panel>
+
           <Panel title="প্রোডাক্ট" action={<span className="ad-muted">{bn(its.length)}টা আইটেম</span>}>
-            <div className="ad-items">
+            <div className="ad-items-box">
               <div className="ad-item ad-item-head">
-                <span>প্রোডাক্ট</span><span>প্যাকেজ</span><span className="ad-right">পরিমাণ</span><span className="ad-right">দাম</span><span className="ad-right">মোট</span>
+                <span>প্রোডাক্ট</span><span>প্যাকেজ</span><span>পরিমাণ</span><span>দাম</span>
               </div>
               {its.map((i, n) => (
                 <div className="ad-item" key={n}>
@@ -608,66 +611,50 @@ function OrderView({ id, onBack }: { id: string; onBack: () => void }) {
                     {i.name}
                   </span>
                   <span>{i.variant || "—"}</span>
-                  <span className="ad-right">{bn(i.qty)}</span>
-                  <span className="ad-right">{taka(i.price)}</span>
-                  <span className="ad-right ad-money">{taka(i.price * i.qty)}</span>
+                  <span>{bn(i.qty)}</span>
+                  <span className="ad-money">{taka(i.price * i.qty)}</span>
                 </div>
               ))}
             </div>
-            <dl className="ad-sum">
-              <div><dt>সাবটোটাল</dt><dd>{taka(o.subtotal)}</dd></div>
-              <div><dt>ডেলিভারি ({o.area === "dhaka" ? "ঢাকা" : "ঢাকার বাইরে"})</dt><dd>{o.delivery_fee ? taka(o.delivery_fee) : "ফ্রি"}</dd></div>
-              <div><dt>ছাড়{o.promo_code ? ` (${o.promo_code})` : ""}</dt><dd>{o.discount_amount ? `− ${taka(o.discount_amount)}` : taka(0)}</dd></div>
-              <div className="ad-sum-total">
-                <dt>{o.payment_status === "paid" ? "মোট (পরিশোধিত)" : o.payment_method === "cod" ? "COD-তে নেবে" : "মোট"}</dt>
-                <dd>{taka(o.payment_method === "cod" ? due : o.total)}</dd>
-              </div>
-            </dl>
+            <Totals
+              items={[
+                { label: "সাবটোটাল", value: taka(o.subtotal) },
+                { label: "ডেলিভারি", value: o.delivery_fee ? taka(o.delivery_fee) : "ফ্রি", note: o.area === "dhaka" ? "ঢাকার ভেতরে" : "ঢাকার বাইরে" },
+                { label: "ডিসকাউন্ট", value: o.discount_amount ? `− ${taka(o.discount_amount)}` : taka(0), note: o.promo_code || undefined },
+                {
+                  label: o.payment_status === "paid" ? "মোট (পরিশোধিত)" : o.payment_method === "cod" ? "COD-তে নেবে" : "মোট",
+                  value: taka(o.payment_method === "cod" ? due : o.total),
+                  strong: true,
+                },
+              ]}
+            />
           </Panel>
 
-          <Panel title="অবস্থার ইতিহাস">
-            <ol className="ad-timeline">
-              {(events.data ?? []).map((e, n) => {
-                const s = statusOf(e.status);
-                return (
-                  <li key={n}>
-                    <i className={`ad-dot ad-tone-${s.tone}`} aria-hidden="true" />
-                    <strong>{s.bn}</strong>
-                    <time>{when(e.occurred_at, true)}</time>
+          <Panel title="এই কাস্টমারের আগের অর্ডার" action={<span className="ad-muted">{past.data?.length ? `${bn(past.data.length)}টা` : ""}</span>}>
+            {past.data?.length ? (
+              <ul className="ad-past">
+                {past.data.map((p) => (
+                  <li key={p.code}>
+                    <span className="ad-code">{p.code}</span>
+                    <span className="ad-muted">{when(p.created_at)}</span>
+                    <Pill tone={statusOf(p.status).tone}>{statusOf(p.status).bn}</Pill>
+                    <span className="ad-money">{taka(p.total)}</span>
                   </li>
-                );
-              })}
-              {!events.data?.length && <li className="ad-muted">এখনো কোনো রেকর্ড নেই।</li>}
-            </ol>
+                ))}
+              </ul>
+            ) : (
+              <p className="ad-muted" style={{ margin: 0 }}>এটাই এই নম্বরের প্রথম অর্ডার।</p>
+            )}
           </Panel>
         </div>
 
         <aside className="ad-view-side">
-          <Panel title="কাস্টমার">
-            <Field label="নাম">{o.customer_name}</Field>
-            <Field label="মোবাইল">
-              <a className="ad-phone" href={`tel:${o.phone}`}>{o.phone}</a>
-              <button type="button" className="ad-icon-btn" aria-label="মোবাইল কপি" onClick={() => { void navigator.clipboard?.writeText(o.phone); toast.success("কপি হয়েছে"); }}>
-                <Copy size={14} />
-              </button>
-            </Field>
-            <Field label="ঠিকানা">{o.address}</Field>
-            <Field label="কাস্টমারের নোট">{o.note || "—"}</Field>
-            <Field label="আগের অর্ডার">
-              {past.data?.length ? (
-                <ul className="ad-past">
-                  {past.data.map((p) => (
-                    <li key={p.code}>
-                      <span>{p.code}</span>
-                      <Pill tone={statusOf(p.status).tone}>{statusOf(p.status).bn}</Pill>
-                      <span className="ad-money">{taka(p.total)}</span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <span className="ad-muted">প্রথম অর্ডার</span>
-              )}
-            </Field>
+          <Panel title="অবস্থা">
+            <Field label="স্ট্যাটাস"><Pill tone={st.tone}>{st.bn}</Pill></Field>
+            <Field label="অর্ডারের সময়">{when(o.created_at, true)}</Field>
+            {events.data && events.data.length > 1 && (
+              <Field label="শেষ বদল">{when(events.data.at(-1)?.occurred_at ?? o.created_at, true)}</Field>
+            )}
           </Panel>
 
           <Panel title="পেমেন্ট">
@@ -703,41 +690,63 @@ function OrderView({ id, onBack }: { id: string; onBack: () => void }) {
             </form>
             <p className="ad-muted ad-small">কাস্টমার ট্র্যাক পেজে এটা দেখতে পাবেন।</p>
           </Panel>
+
+          <Panel title="অবস্থার ইতিহাস">
+            <ol className="ad-timeline">
+              {(events.data ?? []).map((e, n) => {
+                const s = statusOf(e.status);
+                return (
+                  <li key={n}>
+                    <i className={`ad-dot ad-tone-${s.tone}`} aria-hidden="true" />
+                    <strong>{s.bn}</strong>
+                    <time>{when(e.occurred_at, true)}</time>
+                  </li>
+                );
+              })}
+              {!events.data?.length && <li className="ad-muted">এখনো কোনো রেকর্ড নেই।</li>}
+            </ol>
+          </Panel>
         </aside>
       </div>
     </div>
   );
 }
 
-/** The status shown as a coloured pill that is itself the dropdown; the change is confirmed by the caller. */
-function StatusSelect({
-  value,
-  label,
-  disabled,
-  onPick,
-}: {
-  value: string;
-  label: string;
-  disabled?: boolean;
-  onPick: (next: string) => Promise<boolean | void> | boolean | void;
-}) {
-  const st = statusOf(value);
+/** "স্ট্যাটাস" button that opens a short list; the caller confirms before saving. */
+function StatusMenu({ value, disabled, onPick }: { value: string; disabled?: boolean; onPick: (next: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("mousedown", away);
+    document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("mousedown", away); document.removeEventListener("keydown", esc); };
+  }, [open]);
   return (
-    <label className={`ad-status-select ad-tone-${st.tone}`}>
-      <i className={`ad-dot ad-tone-${st.tone}`} aria-hidden="true" />
-      <select
-        aria-label={label}
-        value={value}
-        disabled={disabled}
-        onChange={(e) => {
-          const target = e.target;
-          const next = target.value;
-          target.value = value;
-          void Promise.resolve(onPick(next));
-        }}
-      >
-        {ORDER_STATUS.map((s) => <option key={s.key} value={s.key}>{s.bn}</option>)}
-      </select>
-    </label>
+    <div className="ad-menu-wrap" ref={ref}>
+      <button type="button" className="ad-btn ad-btn-primary" aria-haspopup="menu" aria-expanded={open} disabled={disabled} onClick={() => setOpen(!open)}>
+        <PencilLine size={15} /> স্ট্যাটাস
+      </button>
+      {open && (
+        <div className="ad-menu" role="menu" aria-label="স্ট্যাটাস বদলান">
+          {ORDER_STATUS.map((s) => (
+            <button
+              key={s.key}
+              type="button"
+              role="menuitemradio"
+              aria-checked={s.key === value}
+              className="ad-menu-item"
+              onClick={() => { setOpen(false); if (s.key !== value) onPick(s.key); }}
+            >
+              <i className={`ad-dot ad-tone-${s.tone}`} aria-hidden="true" />
+              <span>{s.bn}</span>
+              {s.key === value && <Check size={14} />}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }

@@ -159,9 +159,9 @@ export function Panel({
   );
 }
 
-export function Field({ label, children }: { label: string; children: ReactNode }) {
+export function Field({ label, children, wide }: { label: string; children: ReactNode; wide?: boolean }) {
   return (
-    <div className="ad-field">
+    <div className={`ad-field${wide ? " ad-field-wide" : ""}`}>
       <span>{label}</span>
       <div>{children}</div>
     </div>
@@ -170,4 +170,31 @@ export function Field({ label, children }: { label: string; children: ReactNode 
 
 export function EmptyRow({ text }: { text: string }) {
   return <div className="ad-empty">{text}</div>;
+}
+
+/** "অর্ডার › 901394 › দেখুন" style trail; the first item goes back to the list. */
+export function Crumbs({ back, onBack, items }: { back: string; onBack: () => void; items: string[] }) {
+  return (
+    <nav className="ad-crumbs" aria-label="অবস্থান">
+      <button type="button" onClick={onBack}>{back}</button>
+      {items.map((t, n) => (
+        <span key={n}><i aria-hidden="true">›</i>{t}</span>
+      ))}
+    </nav>
+  );
+}
+
+/** Figures shown side by side under a table: সাবটোটাল | ডেলিভারি | ডিসকাউন্ট | মোট. */
+export function Totals({ items }: { items: { label: string; value: ReactNode; note?: ReactNode; strong?: boolean }[] }) {
+  return (
+    <dl className="ad-totals">
+      {items.map((i) => (
+        <div key={i.label} className={i.strong ? "is-total" : undefined}>
+          <dt>{i.label}</dt>
+          <dd>{i.value}</dd>
+          {i.note ? <small>{i.note}</small> : null}
+        </div>
+      ))}
+    </dl>
+  );
 }

@@ -1,10 +1,10 @@
 import { useAppBack } from "@/lib/app-back";
-import { ArrowLeft, BadgeCheck, Clock3, Copy, Gift, Phone, RefreshCw, Search, Users } from "lucide-react";
+import { BadgeCheck, Clock3, Copy, Eye, Gift, Phone, RefreshCw, Search, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useQuery } from "@/lib/query";
 import { uiClient } from "@/lib/presentation";
-import { EmptyRow, Field, KpiCard, Pager, Panel, Pill, SegTabs, bn, taka, type Tone } from "./AdminDataUi";
+import { Crumbs, EmptyRow, Field, KpiCard, Pager, Panel, Pill, SegTabs, Totals, bn, taka, type Tone } from "./AdminDataUi";
 
 type Row = {
   id: string;
@@ -262,8 +262,8 @@ export function AdminSpinParticipants() {
                   <Pill tone={st.tone}>{st.bn}</Pill>
                 </span>
                 <span role="cell" className="ad-actions">
-                  <button type="button" className="ad-btn ad-btn-primary" onClick={() => setOpen(r)}>
-                    দেখুন
+                  <button type="button" className="ad-btn ad-btn-ghost ad-btn-view" onClick={() => setOpen(r)}>
+                    <Eye size={15} /> দেখুন
                   </button>
                 </span>
               </div>
@@ -279,53 +279,68 @@ export function AdminSpinParticipants() {
 function SpinView({ r, onBack }: { r: Row; onBack: () => void }) {
   const st = STATE[r.state] ?? { bn: r.state, tone: "gray" as Tone };
   const p = r.prize_details;
+  const discount = p?.kind === "fixed" ? taka(p.value ?? 0) : p?.kind === "percent" ? `${bn(p.value ?? 0)}%` : p?.kind === "delivery" ? "ফ্রি ডেলিভারি" : "—";
   return (
     <div className="ad-page">
-      <button type="button" className="ad-back" onClick={onBack}>
-        <ArrowLeft size={16} /> অংশগ্রহণকারীর তালিকা
-      </button>
-      <header className="ad-view-head">
-        <div>
-          <div className="ad-view-title">
-            <h2 className="ad-view-name">{r.name}</h2>
-            <Pill tone={st.tone}>{st.bn}</Pill>
-          </div>
-          <p>{when(r.created_at, true)}-এ স্পিন করেছেন · {r.campaign}</p>
-        </div>
+      <Crumbs back="স্পিন অংশগ্রহণকারী" onBack={onBack} items={[r.name, "দেখুন"]} />
+      <header className="ad-view-bar">
+        <h2 className="ad-view-h ad-view-h-text">{r.name} <span>দেখুন</span></h2>
         <div className="ad-view-actions">
-          <a className="ad-btn ad-btn-primary" href={`tel:${r.phone}`}>
-            <Phone size={15} /> কল করুন
-          </a>
+          {r.coupon && (
+            <button type="button" className="ad-btn ad-btn-ghost" onClick={() => copy(r.coupon)}><Copy size={15} /> কুপন কপি</button>
+          )}
+          <a className="ad-btn ad-btn-primary" href={`tel:${r.phone}`}><Phone size={15} /> কল করুন</a>
         </div>
       </header>
 
       <div className="ad-view-grid">
         <div className="ad-view-main">
-          <Panel title="জেতা পুরস্কার">
-            <div className="ad-prize">
-              {p?.image ? (
-                <img src={p.image} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} />
-              ) : (
-                <span className="ad-prize-ph"><Gift size={26} /></span>
-              )}
-              <div>
-                <strong>{r.prize}</strong>
-                <p>{p?.details_bn || "আলাদা বিবরণ দেওয়া নেই।"}</p>
-              </div>
+          <Panel title="অংশগ্রহণকারী">
+            <div className="ad-fields">
+              <Field label="নাম"><strong className="ad-value-lg">{r.name}</strong></Field>
+              <Field label="মোবাইল">
+                <a className="ad-phone ad-phone-strong" href={`tel:${r.phone}`}>{r.phone}</a>
+                <button type="button" className="ad-icon-btn" aria-label="মোবাইল কপি" onClick={() => copy(r.phone)}><Copy size={14} /></button>
+              </Field>
+              <Field label="অ্যাকাউন্ট">{r.linked ? "অ্যাকাউন্টে সংরক্ষিত" : "অ্যাকাউন্ট ছাড়া (গেস্ট)"}</Field>
+              <Field label="ক্যাম্পেইন">{r.campaign}</Field>
             </div>
-            <dl className="ad-sum">
-              <div><dt>পুরস্কারের ধরন</dt><dd>{KIND[p?.kind ?? ""] ?? "—"}</dd></div>
-              {p?.kind === "fixed" && <div><dt>ছাড়</dt><dd>{taka(p.value ?? 0)}</dd></div>}
-              {p?.kind === "percent" && <div><dt>ছাড়</dt><dd>{bn(p.value ?? 0)}%</dd></div>}
-              <div><dt>সর্বনিম্ন কেনাকাটা</dt><dd>{p ? taka(p.minimum ?? 0) : "—"}</dd></div>
-              <div className="ad-sum-total">
-                <dt>কুপন কোড</dt>
-                <dd className="ad-code">{r.coupon || "—"}</dd>
-              </div>
-            </dl>
           </Panel>
 
-          <Panel title="কুপনের অবস্থা">
+          <Panel title="জেতা পুরস্কার">
+            <div className="ad-items-box">
+              <div className="ad-item ad-item-head">
+                <span>পুরস্কার</span><span>ধরন</span><span>ছাড়</span><span>সর্বনিম্ন কেনাকাটা</span>
+              </div>
+              <div className="ad-item">
+                <span className="ad-item-name">
+                  {p?.image ? <img src={p.image} alt="" onError={(e) => { e.currentTarget.style.display = "none"; }} /> : <span className="ad-item-ph ad-item-gift"><Gift size={16} /></span>}
+                  {r.prize}
+                </span>
+                <span>{KIND[p?.kind ?? ""] ?? "—"}</span>
+                <span>{discount}</span>
+                <span>{p ? taka(p.minimum ?? 0) : "—"}</span>
+              </div>
+            </div>
+            {p?.details_bn && <p className="ad-muted" style={{ margin: "12px 0 0" }}>{p.details_bn}</p>}
+            <Totals
+              items={[
+                { label: "কুপন কোড", value: <span className="ad-code">{r.coupon || "—"}</span> },
+                { label: "মেয়াদ", value: dateOnly(r.expires_at) },
+                { label: "অর্ডার", value: r.order_code || "এখনো হয়নি" },
+                { label: "অবস্থা", value: st.bn, strong: true },
+              ]}
+            />
+          </Panel>
+        </div>
+
+        <aside className="ad-view-side">
+          <Panel title="অবস্থা">
+            <Field label="কুপনের অবস্থা"><Pill tone={st.tone}>{st.bn}</Pill></Field>
+            <Field label="স্পিনের সময়">{when(r.created_at, true)}</Field>
+            <Field label="মেয়াদ শেষ হবে">{dateOnly(r.expires_at)}</Field>
+          </Panel>
+          <Panel title="কুপনের ইতিহাস">
             <ol className="ad-timeline">
               <li>
                 <i className="ad-dot ad-tone-blue" aria-hidden="true" />
@@ -346,33 +361,6 @@ function SpinView({ r, onBack }: { r: Row; onBack: () => void }) {
                 </li>
               )}
             </ol>
-          </Panel>
-        </div>
-
-        <aside className="ad-view-side">
-          <Panel title="অংশগ্রহণকারী">
-            <Field label="নাম">{r.name}</Field>
-            <Field label="মোবাইল">
-              <a className="ad-phone" href={`tel:${r.phone}`}>{r.phone}</a>
-              <button type="button" className="ad-icon-btn" aria-label="মোবাইল কপি" onClick={() => copy(r.phone)}>
-                <Copy size={14} />
-              </button>
-            </Field>
-            <Field label="অ্যাকাউন্ট">{r.linked ? "অ্যাকাউন্টে সংরক্ষিত" : "অ্যাকাউন্ট ছাড়া (গেস্ট)"}</Field>
-            <Field label="ক্যাম্পেইন">{r.campaign}</Field>
-          </Panel>
-          <Panel title="কুপন">
-            <Field label="কোড">
-              <span className="ad-code">{r.coupon || "—"}</span>
-              {r.coupon && (
-                <button type="button" className="ad-icon-btn" aria-label="কুপন কপি" onClick={() => copy(r.coupon)}>
-                  <Copy size={14} />
-                </button>
-              )}
-            </Field>
-            <Field label="অবস্থা"><Pill tone={st.tone}>{st.bn}</Pill></Field>
-            <Field label="মেয়াদ">{dateOnly(r.expires_at)}</Field>
-            <Field label="অর্ডার">{r.order_code || "এখনো ব্যবহার করেননি"}</Field>
           </Panel>
         </aside>
       </div>
