@@ -93,14 +93,14 @@ export function AdminSpinParticipants() {
   }
 
   return (
-    <div className="ad-page">
-      <div className="ad-toolbar">
-        <p className="ad-muted" style={{ margin: 0 }}>
+    <div className="eca-page">
+      <div className="eca-toolbar">
+        <p className="eca-muted" style={{ margin: 0 }}>
           স্পিনে যাঁরা নাম-নম্বর দিয়েছেন, কে কী জিতেছেন আর কুপন ব্যবহার করেছেন কিনা।
         </p>
         <button
           type="button"
-          className="ad-btn ad-btn-ghost"
+          className="eca-btn eca-btn-ghost"
           disabled={q.isFetching || overview.isFetching}
           onClick={() => {
             void q.refetch();
@@ -111,7 +111,7 @@ export function AdminSpinParticipants() {
         </button>
       </div>
 
-      <div className="ad-kpis">
+      <div className="eca-kpis">
         <KpiCard
           label="মোট স্পিন"
           tone="blue"
@@ -143,34 +143,34 @@ export function AdminSpinParticipants() {
       </div>
 
       {!!overview.data?.prizes.length && (
-        <div className="ad-card">
-          <div className="ad-card-head">
+        <div className="eca-card">
+          <div className="eca-card-head">
             <strong>কোন পুরস্কার কতবার জিতেছে</strong>
-            <span className="ad-muted">{bn(s?.campaigns ?? 0)}টা ক্যাম্পেইন</span>
+            <span className="eca-muted">{bn(s?.campaigns ?? 0)}টা ক্যাম্পেইন</span>
           </div>
-          <div className="ad-table" role="table" aria-label="পুরস্কারের হিসাব">
-            <div className="ad-tr ad-th ad-prize-grid" role="row">
+          <div className="eca-table" role="table" aria-label="পুরস্কারের হিসাব">
+            <div className="eca-tr eca-th eca-prize-grid" role="row">
               <span role="columnheader">পুরস্কার</span>
-              <span role="columnheader" className="ad-right">জিতেছে</span>
-              <span role="columnheader" className="ad-right">ব্যবহৃত</span>
-              <span role="columnheader" className="ad-right">অব্যবহৃত</span>
-              <span role="columnheader" className="ad-right">মেয়াদ শেষ</span>
+              <span role="columnheader" className="eca-right">জিতেছে</span>
+              <span role="columnheader" className="eca-right">ব্যবহৃত</span>
+              <span role="columnheader" className="eca-right">অব্যবহৃত</span>
+              <span role="columnheader" className="eca-right">মেয়াদ শেষ</span>
               <span role="columnheader">ব্যবহারের হার</span>
             </div>
             {overview.data.prizes.map((p) => {
               const rate = p.won ? Math.round((p.used / p.won) * 100) : 0;
               return (
-                <div key={p.campaign + p.prize_id} role="row" className="ad-tr ad-prize-grid ad-static">
-                  <span role="cell" className="ad-cell-main">
+                <div key={p.campaign + p.prize_id} role="row" className="eca-tr eca-prize-grid eca-static">
+                  <span role="cell" className="eca-cell-main">
                     <strong>{p.name}</strong>
                     <small>{p.campaign}{p.coupon ? ` · ${p.coupon}` : ""}</small>
                   </span>
-                  <span role="cell" className="ad-right ad-money">{bn(p.won)}</span>
-                  <span role="cell" className="ad-right">{bn(p.used)}</span>
-                  <span role="cell" className="ad-right">{bn(p.available)}</span>
-                  <span role="cell" className="ad-right">{bn(p.expired)}</span>
-                  <span role="cell" className="ad-cell-main">
-                    <span className="ad-meter"><i style={{ width: `${rate}%` }} /></span>
+                  <span role="cell" className="eca-right eca-money">{bn(p.won)}</span>
+                  <span role="cell" className="eca-right">{bn(p.used)}</span>
+                  <span role="cell" className="eca-right">{bn(p.available)}</span>
+                  <span role="cell" className="eca-right">{bn(p.expired)}</span>
+                  <span role="cell" className="eca-cell-main">
+                    <span className="eca-meter"><i style={{ width: `${rate}%` }} /></span>
                     <small>{bn(rate)}%</small>
                   </span>
                 </div>
@@ -180,8 +180,8 @@ export function AdminSpinParticipants() {
         </div>
       )}
 
-      <div className="ad-card">
-        <div className="ad-card-head">
+      <div className="eca-card">
+        <div className="eca-card-head">
           <SegTabs
             label="কুপনের অবস্থা"
             value={state}
@@ -193,10 +193,10 @@ export function AdminSpinParticipants() {
               { key: "expired", label: "মেয়াদ শেষ", count: s?.expired ?? null, tone: "red" },
             ]}
           />
-          <div className="ad-filters">
+          <div className="eca-filters">
             <form
               role="search"
-              className="ad-search"
+              className="eca-search"
               onSubmit={(e) => {
                 e.preventDefault();
                 setSearch(draft.trim());
@@ -216,8 +216,8 @@ export function AdminSpinParticipants() {
             </form>
           </div>
         </div>
-        <div className="ad-table" role="table" aria-label="অংশগ্রহণকারীর তালিকা">
-          <div className="ad-tr ad-th ad-spin-grid" role="row">
+        <div className="eca-table" role="table" aria-label="অংশগ্রহণকারীর তালিকা">
+          <div className="eca-tr eca-th eca-spin-grid" role="row">
             <span role="columnheader">অংশগ্রহণকারী</span>
             <span role="columnheader">পুরস্কার ও কুপন</span>
             <span role="columnheader">স্পিনের সময়</span>
@@ -236,33 +236,33 @@ export function AdminSpinParticipants() {
               <div
                 key={r.id}
                 role="row"
-                className="ad-tr ad-spin-grid"
+                className="eca-tr eca-spin-grid"
                 onClick={(e) => {
                   if (!(e.target instanceof Element) || !e.target.closest("a, button")) setOpen(r);
                 }}
               >
-                <span role="cell" className="ad-cell-main">
+                <span role="cell" className="eca-cell-main">
                   <strong>{r.name}</strong>
-                  <a className="ad-phone" href={`tel:${r.phone}`}>{r.phone}</a>
-                  {r.linked && <small className="ad-returning">অ্যাকাউন্টে সংরক্ষিত</small>}
+                  <a className="eca-phone" href={`tel:${r.phone}`}>{r.phone}</a>
+                  {r.linked && <small className="eca-returning">অ্যাকাউন্টে সংরক্ষিত</small>}
                 </span>
-                <span role="cell" className="ad-cell-main">
+                <span role="cell" className="eca-cell-main">
                   <strong>{r.prize}</strong>
-                  <small className="ad-code">{r.coupon || "—"}</small>
+                  <small className="eca-code">{r.coupon || "—"}</small>
                 </span>
-                <span role="cell" className="ad-cell-main">
+                <span role="cell" className="eca-cell-main">
                   <span>{when(r.created_at)}</span>
                   <small>{r.campaign}</small>
                 </span>
-                <span role="cell" className="ad-cell-main">
+                <span role="cell" className="eca-cell-main">
                   <span>{dateOnly(r.expires_at)}</span>
                   {r.order_code && <small>অর্ডার {r.order_code}</small>}
                 </span>
                 <span role="cell">
                   <Pill tone={st.tone}>{st.bn}</Pill>
                 </span>
-                <span role="cell" className="ad-actions">
-                  <button type="button" className="ad-btn ad-btn-ghost ad-btn-view" onClick={() => setOpen(r)}>
+                <span role="cell" className="eca-actions">
+                  <button type="button" className="eca-btn eca-btn-ghost eca-btn-view" onClick={() => setOpen(r)}>
                     <Eye size={15} /> দেখুন
                   </button>
                 </span>
@@ -281,26 +281,26 @@ function SpinView({ r, onBack }: { r: Row; onBack: () => void }) {
   const p = r.prize_details;
   const discount = p?.kind === "fixed" ? taka(p.value ?? 0) : p?.kind === "percent" ? `${bn(p.value ?? 0)}%` : p?.kind === "delivery" ? "ফ্রি ডেলিভারি" : "—";
   return (
-    <div className="ad-page">
+    <div className="eca-page">
       <Crumbs back="স্পিন অংশগ্রহণকারী" onBack={onBack} items={[r.name, "দেখুন"]} />
-      <header className="ad-view-bar">
-        <h2 className="ad-view-h ad-view-h-text">{r.name} <span>দেখুন</span></h2>
-        <div className="ad-view-actions">
+      <header className="eca-view-bar">
+        <h2 className="eca-view-h eca-view-h-text">{r.name} <span>দেখুন</span></h2>
+        <div className="eca-view-actions">
           {r.coupon && (
-            <button type="button" className="ad-btn ad-btn-ghost" onClick={() => copy(r.coupon)}><Copy size={15} /> কুপন কপি</button>
+            <button type="button" className="eca-btn eca-btn-ghost" onClick={() => copy(r.coupon)}><Copy size={15} /> কুপন কপি</button>
           )}
-          <a className="ad-btn ad-btn-primary" href={`tel:${r.phone}`}><Phone size={15} /> কল করুন</a>
+          <a className="eca-btn eca-btn-primary" href={`tel:${r.phone}`}><Phone size={15} /> কল করুন</a>
         </div>
       </header>
 
-      <div className="ad-view-grid">
-        <div className="ad-view-main">
+      <div className="eca-view-grid">
+        <div className="eca-view-main">
           <Panel title="অংশগ্রহণকারী">
-            <div className="ad-fields">
-              <Field label="নাম"><strong className="ad-value-lg">{r.name}</strong></Field>
+            <div className="eca-fields">
+              <Field label="নাম"><strong className="eca-value-lg">{r.name}</strong></Field>
               <Field label="মোবাইল">
-                <a className="ad-phone ad-phone-strong" href={`tel:${r.phone}`}>{r.phone}</a>
-                <button type="button" className="ad-icon-btn" aria-label="মোবাইল কপি" onClick={() => copy(r.phone)}><Copy size={14} /></button>
+                <a className="eca-phone eca-phone-strong" href={`tel:${r.phone}`}>{r.phone}</a>
+                <button type="button" className="eca-icon-btn" aria-label="মোবাইল কপি" onClick={() => copy(r.phone)}><Copy size={14} /></button>
               </Field>
               <Field label="অ্যাকাউন্ট">{r.linked ? "অ্যাকাউন্টে সংরক্ষিত" : "অ্যাকাউন্ট ছাড়া (গেস্ট)"}</Field>
               <Field label="ক্যাম্পেইন">{r.campaign}</Field>
@@ -308,13 +308,13 @@ function SpinView({ r, onBack }: { r: Row; onBack: () => void }) {
           </Panel>
 
           <Panel title="জেতা পুরস্কার">
-            <div className="ad-items-box">
-              <div className="ad-item ad-item-head">
+            <div className="eca-items-box">
+              <div className="eca-item eca-item-head">
                 <span>পুরস্কার</span><span>ধরন</span><span>ছাড়</span><span>সর্বনিম্ন কেনাকাটা</span>
               </div>
-              <div className="ad-item">
-                <span className="ad-item-name">
-                  {p?.image ? <img src={p.image} alt="" onError={(e) => { e.currentTarget.style.display = "none"; }} /> : <span className="ad-item-ph ad-item-gift"><Gift size={16} /></span>}
+              <div className="eca-item">
+                <span className="eca-item-name">
+                  {p?.image ? <img src={p.image} alt="" onError={(e) => { e.currentTarget.style.display = "none"; }} /> : <span className="eca-item-ph eca-item-gift"><Gift size={16} /></span>}
                   {r.prize}
                 </span>
                 <span>{KIND[p?.kind ?? ""] ?? "—"}</span>
@@ -322,10 +322,10 @@ function SpinView({ r, onBack }: { r: Row; onBack: () => void }) {
                 <span>{p ? taka(p.minimum ?? 0) : "—"}</span>
               </div>
             </div>
-            {p?.details_bn && <p className="ad-muted" style={{ margin: "12px 0 0" }}>{p.details_bn}</p>}
+            {p?.details_bn && <p className="eca-muted" style={{ margin: "12px 0 0" }}>{p.details_bn}</p>}
             <Totals
               items={[
-                { label: "কুপন কোড", value: <span className="ad-code">{r.coupon || "—"}</span> },
+                { label: "কুপন কোড", value: <span className="eca-code">{r.coupon || "—"}</span> },
                 { label: "মেয়াদ", value: dateOnly(r.expires_at) },
                 { label: "অর্ডার", value: r.order_code || "এখনো হয়নি" },
                 { label: "অবস্থা", value: st.bn, strong: true },
@@ -334,28 +334,28 @@ function SpinView({ r, onBack }: { r: Row; onBack: () => void }) {
           </Panel>
         </div>
 
-        <aside className="ad-view-side">
+        <aside className="eca-view-side">
           <Panel title="অবস্থা">
             <Field label="কুপনের অবস্থা"><Pill tone={st.tone}>{st.bn}</Pill></Field>
             <Field label="স্পিনের সময়">{when(r.created_at, true)}</Field>
             <Field label="মেয়াদ শেষ হবে">{dateOnly(r.expires_at)}</Field>
           </Panel>
           <Panel title="কুপনের ইতিহাস">
-            <ol className="ad-timeline">
+            <ol className="eca-timeline">
               <li>
-                <i className="ad-dot ad-tone-blue" aria-hidden="true" />
+                <i className="eca-dot eca-tone-blue" aria-hidden="true" />
                 <strong>স্পিন করে জিতেছেন</strong>
                 <time>{when(r.created_at, true)}</time>
               </li>
               {r.order_code ? (
                 <li>
-                  <i className="ad-dot ad-tone-green" aria-hidden="true" />
+                  <i className="eca-dot eca-tone-green" aria-hidden="true" />
                   <strong>কুপন দিয়ে অর্ডার {r.order_code}</strong>
                   <time>ব্যবহৃত</time>
                 </li>
               ) : (
                 <li>
-                  <i className={`ad-dot ad-tone-${r.state === "expired" ? "red" : "amber"}`} aria-hidden="true" />
+                  <i className={`eca-dot eca-tone-${r.state === "expired" ? "red" : "amber"}`} aria-hidden="true" />
                   <strong>{r.state === "expired" ? "ব্যবহার ছাড়াই মেয়াদ শেষ" : "এখনো ব্যবহার করেননি"}</strong>
                   <time>মেয়াদ {dateOnly(r.expires_at)}</time>
                 </li>

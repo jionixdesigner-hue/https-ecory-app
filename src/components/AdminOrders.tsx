@@ -269,9 +269,9 @@ function OrderList({ onOpen, banner }: { onOpen: (id: string) => void; banner?: 
   const diff = k ? k.today - k.yesterday : 0;
 
   return (
-    <div className="ad-page">
-      <div className="ad-toolbar">
-        <div className="ad-ranges" role="group" aria-label="সময়">
+    <div className="eca-page">
+      <div className="eca-toolbar">
+        <div className="eca-ranges" role="group" aria-label="সময়">
           {RANGES.map((r) => (
             <button key={r.key} type="button" className={range === r.key ? "is-active" : ""} onClick={() => setRange(r.key)}>
               {r.bn}
@@ -281,12 +281,12 @@ function OrderList({ onOpen, banner }: { onOpen: (id: string) => void; banner?: 
             <CalendarDays size={14} /> তারিখ বাছুন
           </button>
         </div>
-        <button type="button" className="ad-btn ad-btn-ghost" onClick={() => void exportCsv()}>
+        <button type="button" className="eca-btn eca-btn-ghost" onClick={() => void exportCsv()}>
           <Download size={15} /> {picked.size ? `${bn(picked.size)}টা ডাউনলোড` : "CSV ডাউনলোড"}
         </button>
       </div>
       {range === "custom" && (
-        <div className="ad-custom-range">
+        <div className="eca-custom-range">
           <label>
             থেকে
             <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
@@ -300,7 +300,7 @@ function OrderList({ onOpen, banner }: { onOpen: (id: string) => void; banner?: 
         </div>
       )}
 
-      <div className="ad-kpis">
+      <div className="eca-kpis">
         <KpiCard
           label="আজকের অর্ডার"
           tone="blue"
@@ -326,8 +326,8 @@ function OrderList({ onOpen, banner }: { onOpen: (id: string) => void; banner?: 
 
       {banner}
 
-      <div className="ad-card">
-        <div className="ad-card-head">
+      <div className="eca-card">
+        <div className="eca-card-head">
           <SegTabs
             label="স্ট্যাটাস"
             value={tab}
@@ -337,10 +337,10 @@ function OrderList({ onOpen, banner }: { onOpen: (id: string) => void; banner?: 
               ...ORDER_STATUS.map((s) => ({ key: s.key, label: s.bn, count: counts.data?.[s.key] ?? null, tone: s.tone })),
             ]}
           />
-          <div className="ad-filters">
+          <div className="eca-filters">
             <form
               role="search"
-              className="ad-search"
+              className="eca-search"
               onSubmit={(e) => {
                 e.preventDefault();
                 setSearch(searchText);
@@ -358,7 +358,7 @@ function OrderList({ onOpen, banner }: { onOpen: (id: string) => void; banner?: 
                 }}
               />
             </form>
-            <select className="ad-select" value={pay} onChange={(e) => setPay(e.target.value)} aria-label="পেমেন্ট">
+            <select className="eca-select" value={pay} onChange={(e) => setPay(e.target.value)} aria-label="পেমেন্ট">
               <option value="all">সব পেমেন্ট</option>
               <option value="cod">ক্যাশ অন ডেলিভারি</option>
               <option value="bkash">বিকাশ</option>
@@ -367,10 +367,10 @@ function OrderList({ onOpen, banner }: { onOpen: (id: string) => void; banner?: 
         </div>
 
         {picked.size > 0 && (
-          <div className="ad-bulk" role="region" aria-label="একসাথে একাধিক কাজ">
+          <div className="eca-bulk" role="region" aria-label="একসাথে একাধিক কাজ">
             <strong>{bn(picked.size)}টা নির্বাচিত</strong>
             <select
-              className="ad-select"
+              className="eca-select"
               value=""
               disabled={bulkBusy}
               aria-label="স্ট্যাটাস বদলান"
@@ -379,17 +379,17 @@ function OrderList({ onOpen, banner }: { onOpen: (id: string) => void; banner?: 
               <option value="">স্ট্যাটাস বদলান…</option>
               {ORDER_STATUS.map((s) => <option key={s.key} value={s.key}>{s.bn}</option>)}
             </select>
-            <button type="button" className="ad-btn ad-btn-ghost" onClick={() => void exportCsv()}>
+            <button type="button" className="eca-btn eca-btn-ghost" onClick={() => void exportCsv()}>
               <Download size={15} /> CSV
             </button>
-            <button type="button" className="ad-link" onClick={() => setPicked(new Set())}>
+            <button type="button" className="eca-link" onClick={() => setPicked(new Set())}>
               <X size={14} /> বাতিল
             </button>
           </div>
         )}
 
-        <div className="ad-table" role="table" aria-label="অর্ডার তালিকা">
-          <div className="ad-tr ad-th ad-order-grid" role="row">
+        <div className="eca-table" role="table" aria-label="অর্ডার তালিকা">
+          <div className="eca-tr eca-th eca-order-grid" role="row">
             <span role="columnheader">
               <input
                 type="checkbox"
@@ -401,7 +401,7 @@ function OrderList({ onOpen, banner }: { onOpen: (id: string) => void; banner?: 
             <span role="columnheader">অর্ডার</span>
             <span role="columnheader">কাস্টমার</span>
             <span role="columnheader">প্রোডাক্ট</span>
-            <span role="columnheader" className="ad-right">মোট</span>
+            <span role="columnheader" className="eca-right">মোট</span>
             <span role="columnheader">স্ট্যাটাস</span>
             <span role="columnheader" />
           </div>
@@ -419,12 +419,12 @@ function OrderList({ onOpen, banner }: { onOpen: (id: string) => void; banner?: 
               <div
                 key={o.id}
                 role="row"
-                className={`ad-tr ad-order-grid${picked.has(o.id) ? " is-picked" : ""}`}
+                className={`eca-tr eca-order-grid${picked.has(o.id) ? " is-picked" : ""}`}
                 onClick={(e) => {
                   if (!(e.target instanceof Element) || !e.target.closest("a, button, select, input, label")) onOpen(o.id);
                 }}
               >
-                <span role="cell" className="ad-check">
+                <span role="cell" className="eca-check">
                   <input
                     type="checkbox"
                     aria-label={`${o.code} নির্বাচন`}
@@ -437,16 +437,16 @@ function OrderList({ onOpen, banner }: { onOpen: (id: string) => void; banner?: 
                     }}
                   />
                 </span>
-                <span role="cell" className="ad-cell-main">
-                  <strong className="ad-code">{o.code}</strong>
+                <span role="cell" className="eca-cell-main">
+                  <strong className="eca-code">{o.code}</strong>
                   <small>{when(o.created_at)}</small>
                 </span>
-                <span role="cell" className="ad-cell-main">
+                <span role="cell" className="eca-cell-main">
                   <strong>{o.customer_name}</strong>
-                  <a href={`tel:${o.phone}`} className="ad-phone">{o.phone}</a>
-                  {before > 0 && <small className="ad-returning">পুরনো কাস্টমার · আগে {bn(before)}টা অর্ডার</small>}
+                  <a href={`tel:${o.phone}`} className="eca-phone">{o.phone}</a>
+                  {before > 0 && <small className="eca-returning">পুরনো কাস্টমার · আগে {bn(before)}টা অর্ডার</small>}
                 </span>
-                <span role="cell" className="ad-cell-main ad-products">
+                <span role="cell" className="eca-cell-main eca-products">
                   {first ? (
                     <>
                       <span>
@@ -460,8 +460,8 @@ function OrderList({ onOpen, banner }: { onOpen: (id: string) => void; banner?: 
                     <small>—</small>
                   )}
                 </span>
-                <span role="cell" className="ad-cell-main ad-right">
-                  <strong className="ad-money">{taka(o.total)}</strong>
+                <span role="cell" className="eca-cell-main eca-right">
+                  <strong className="eca-money">{taka(o.total)}</strong>
                   <small>
                     {PAY_SHORT[o.payment_method] ?? o.payment_method}
                     {o.payment_status === "paid" ? " · পরিশোধিত" : o.payment_method === "cod" ? "" : " · যাচাই বাকি"}
@@ -470,8 +470,8 @@ function OrderList({ onOpen, banner }: { onOpen: (id: string) => void; banner?: 
                 <span role="cell">
                   <Pill tone={st.tone}>{st.bn}</Pill>
                 </span>
-                <span role="cell" className="ad-actions">
-                  <button type="button" className="ad-btn ad-btn-ghost ad-btn-view" onClick={() => onOpen(o.id)}>
+                <span role="cell" className="eca-actions">
+                  <button type="button" className="eca-btn eca-btn-ghost eca-btn-view" onClick={() => onOpen(o.id)}>
                     <Eye size={15} /> দেখুন
                   </button>
                 </span>
@@ -553,10 +553,10 @@ function OrderView({ id, onBack }: { id: string; onBack: () => void }) {
     reload();
   }
 
-  if (q.isLoading) return <div className="ad-page"><EmptyRow text="লোড হচ্ছে…" /></div>;
+  if (q.isLoading) return <div className="eca-page"><EmptyRow text="লোড হচ্ছে…" /></div>;
   if (!o) return (
-    <div className="ad-page">
-      <button type="button" className="ad-back" onClick={onBack}><ArrowLeft size={16} /> অর্ডার তালিকা</button>
+    <div className="eca-page">
+      <button type="button" className="eca-back" onClick={onBack}><ArrowLeft size={16} /> অর্ডার তালিকা</button>
       <EmptyRow text="অর্ডারটি পাওয়া যায়নি।" />
     </div>
   );
@@ -567,13 +567,13 @@ function OrderView({ id, onBack }: { id: string; onBack: () => void }) {
   const copy = (t: string) => { void navigator.clipboard?.writeText(t); toast.success("কপি হয়েছে"); };
 
   return (
-    <div className="ad-page">
+    <div className="eca-page">
       <Crumbs back="অর্ডার" onBack={onBack} items={[o.code, "দেখুন"]} />
-      <header className="ad-view-bar">
-        <h2 className="ad-view-h">{o.code} <span>দেখুন</span></h2>
-        <div className="ad-view-actions">
-          <button type="button" className="ad-btn ad-btn-ghost" onClick={() => copy(o.code)}><Copy size={15} /> কোড কপি</button>
-          <a className="ad-btn ad-btn-ghost" href={`tel:${o.phone}`}><Phone size={15} /> কল করুন</a>
+      <header className="eca-view-bar">
+        <h2 className="eca-view-h">{o.code} <span>দেখুন</span></h2>
+        <div className="eca-view-actions">
+          <button type="button" className="eca-btn eca-btn-ghost" onClick={() => copy(o.code)}><Copy size={15} /> কোড কপি</button>
+          <a className="eca-btn eca-btn-ghost" href={`tel:${o.phone}`}><Phone size={15} /> কল করুন</a>
           <StatusMenu
             value={o.status}
             disabled={busy}
@@ -585,34 +585,34 @@ function OrderView({ id, onBack }: { id: string; onBack: () => void }) {
         </div>
       </header>
 
-      <div className="ad-view-grid">
-        <div className="ad-view-main">
+      <div className="eca-view-grid">
+        <div className="eca-view-main">
           <Panel title="কাস্টমার">
-            <div className="ad-fields">
-              <Field label="নাম"><strong className="ad-value-lg">{o.customer_name}</strong></Field>
+            <div className="eca-fields">
+              <Field label="নাম"><strong className="eca-value-lg">{o.customer_name}</strong></Field>
               <Field label="মোবাইল">
-                <a className="ad-phone ad-phone-strong" href={`tel:${o.phone}`}>{o.phone}</a>
-                <button type="button" className="ad-icon-btn" aria-label="মোবাইল কপি" onClick={() => copy(o.phone)}><Copy size={14} /></button>
+                <a className="eca-phone eca-phone-strong" href={`tel:${o.phone}`}>{o.phone}</a>
+                <button type="button" className="eca-icon-btn" aria-label="মোবাইল কপি" onClick={() => copy(o.phone)}><Copy size={14} /></button>
               </Field>
               <Field label="ঠিকানা" wide>{o.address}</Field>
               <Field label="কাস্টমারের নোট" wide>{o.note || "—"}</Field>
             </div>
           </Panel>
 
-          <Panel title="প্রোডাক্ট" action={<span className="ad-muted">{bn(its.length)}টা আইটেম</span>}>
-            <div className="ad-items-box">
-              <div className="ad-item ad-item-head">
+          <Panel title="প্রোডাক্ট" action={<span className="eca-muted">{bn(its.length)}টা আইটেম</span>}>
+            <div className="eca-items-box">
+              <div className="eca-item eca-item-head">
                 <span>প্রোডাক্ট</span><span>প্যাকেজ</span><span>পরিমাণ</span><span>দাম</span>
               </div>
               {its.map((i, n) => (
-                <div className="ad-item" key={n}>
-                  <span className="ad-item-name">
-                    {i.image ? <img src={i.image} alt="" /> : <i className="ad-item-ph" />}
+                <div className="eca-item" key={n}>
+                  <span className="eca-item-name">
+                    {i.image ? <img src={i.image} alt="" /> : <i className="eca-item-ph" />}
                     {i.name}
                   </span>
                   <span>{i.variant || "—"}</span>
                   <span>{bn(i.qty)}</span>
-                  <span className="ad-money">{taka(i.price * i.qty)}</span>
+                  <span className="eca-money">{taka(i.price * i.qty)}</span>
                 </div>
               ))}
             </div>
@@ -630,25 +630,25 @@ function OrderView({ id, onBack }: { id: string; onBack: () => void }) {
             />
           </Panel>
 
-          <Panel title="এই কাস্টমারের আগের অর্ডার" action={<span className="ad-muted">{past.data?.length ? `${bn(past.data.length)}টা` : ""}</span>}>
+          <Panel title="এই কাস্টমারের আগের অর্ডার" action={<span className="eca-muted">{past.data?.length ? `${bn(past.data.length)}টা` : ""}</span>}>
             {past.data?.length ? (
-              <ul className="ad-past">
+              <ul className="eca-past">
                 {past.data.map((p) => (
                   <li key={p.code}>
-                    <span className="ad-code">{p.code}</span>
-                    <span className="ad-muted">{when(p.created_at)}</span>
+                    <span className="eca-code">{p.code}</span>
+                    <span className="eca-muted">{when(p.created_at)}</span>
                     <Pill tone={statusOf(p.status).tone}>{statusOf(p.status).bn}</Pill>
-                    <span className="ad-money">{taka(p.total)}</span>
+                    <span className="eca-money">{taka(p.total)}</span>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="ad-muted" style={{ margin: 0 }}>এটাই এই নম্বরের প্রথম অর্ডার।</p>
+              <p className="eca-muted" style={{ margin: 0 }}>এটাই এই নম্বরের প্রথম অর্ডার।</p>
             )}
           </Panel>
         </div>
 
-        <aside className="ad-view-side">
+        <aside className="eca-view-side">
           <Panel title="অবস্থা">
             <Field label="স্ট্যাটাস"><Pill tone={st.tone}>{st.bn}</Pill></Field>
             <Field label="অর্ডারের সময়">{when(o.created_at, true)}</Field>
@@ -665,12 +665,12 @@ function OrderView({ id, onBack }: { id: string; onBack: () => void }) {
                 : <Pill tone="amber">যাচাই বাকি</Pill>}
             </Field>
             {o.payment_method !== "cod" && (
-              <Field label="TrxID"><span className="ad-mono">{bkash.data?.trx_id || o.trx_id || "—"}</span></Field>
+              <Field label="TrxID"><span className="eca-mono">{bkash.data?.trx_id || o.trx_id || "—"}</span></Field>
             )}
             {bkash.data && o.status !== "cancelled" && (
-              <div className="ad-verify">
+              <div className="eca-verify">
                 <p>বিকাশ মার্চেন্ট ড্যাশবোর্ডে TrxID আর {taka(bkash.data.amount)} মিলিয়ে দেখুন।</p>
-                <button type="button" className="ad-btn ad-btn-primary" disabled={busy} onClick={() => void verify(bkash.data!)}>
+                <button type="button" className="eca-btn eca-btn-primary" disabled={busy} onClick={() => void verify(bkash.data!)}>
                   <Check size={15} /> পেমেন্ট যাচাই করুন
                 </button>
               </div>
@@ -679,31 +679,31 @@ function OrderView({ id, onBack }: { id: string; onBack: () => void }) {
 
           <Panel title="কুরিয়ার ও ট্র্যাকিং">
             <form
-              className="ad-inline-form"
+              className="eca-inline-form"
               onSubmit={(e) => {
                 e.preventDefault();
                 void patch({ tracking }, "ট্র্যাকিং সেভ হয়েছে");
               }}
             >
               <input value={tracking} placeholder="কুরিয়ারের নাম ও ট্র্যাকিং নম্বর" onChange={(e) => setTracking(e.target.value)} />
-              <button type="submit" className="ad-btn ad-btn-ghost" disabled={busy || tracking === (o.tracking ?? "")}>সেভ</button>
+              <button type="submit" className="eca-btn eca-btn-ghost" disabled={busy || tracking === (o.tracking ?? "")}>সেভ</button>
             </form>
-            <p className="ad-muted ad-small">কাস্টমার ট্র্যাক পেজে এটা দেখতে পাবেন।</p>
+            <p className="eca-muted eca-small">কাস্টমার ট্র্যাক পেজে এটা দেখতে পাবেন।</p>
           </Panel>
 
           <Panel title="অবস্থার ইতিহাস">
-            <ol className="ad-timeline">
+            <ol className="eca-timeline">
               {(events.data ?? []).map((e, n) => {
                 const s = statusOf(e.status);
                 return (
                   <li key={n}>
-                    <i className={`ad-dot ad-tone-${s.tone}`} aria-hidden="true" />
+                    <i className={`eca-dot eca-tone-${s.tone}`} aria-hidden="true" />
                     <strong>{s.bn}</strong>
                     <time>{when(e.occurred_at, true)}</time>
                   </li>
                 );
               })}
-              {!events.data?.length && <li className="ad-muted">এখনো কোনো রেকর্ড নেই।</li>}
+              {!events.data?.length && <li className="eca-muted">এখনো কোনো রেকর্ড নেই।</li>}
             </ol>
           </Panel>
         </aside>
@@ -725,22 +725,22 @@ function StatusMenu({ value, disabled, onPick }: { value: string; disabled?: boo
     return () => { document.removeEventListener("mousedown", away); document.removeEventListener("keydown", esc); };
   }, [open]);
   return (
-    <div className="ad-menu-wrap" ref={ref}>
-      <button type="button" className="ad-btn ad-btn-primary" aria-haspopup="menu" aria-expanded={open} disabled={disabled} onClick={() => setOpen(!open)}>
+    <div className="eca-menu-wrap" ref={ref}>
+      <button type="button" className="eca-btn eca-btn-primary" aria-haspopup="menu" aria-expanded={open} disabled={disabled} onClick={() => setOpen(!open)}>
         <PencilLine size={15} /> স্ট্যাটাস
       </button>
       {open && (
-        <div className="ad-menu" role="menu" aria-label="স্ট্যাটাস বদলান">
+        <div className="eca-menu" role="menu" aria-label="স্ট্যাটাস বদলান">
           {ORDER_STATUS.map((s) => (
             <button
               key={s.key}
               type="button"
               role="menuitemradio"
               aria-checked={s.key === value}
-              className="ad-menu-item"
+              className="eca-menu-item"
               onClick={() => { setOpen(false); if (s.key !== value) onPick(s.key); }}
             >
-              <i className={`ad-dot ad-tone-${s.tone}`} aria-hidden="true" />
+              <i className={`eca-dot eca-tone-${s.tone}`} aria-hidden="true" />
               <span>{s.bn}</span>
               {s.key === value && <Check size={14} />}
             </button>

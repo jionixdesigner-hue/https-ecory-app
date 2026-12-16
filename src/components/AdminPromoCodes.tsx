@@ -220,15 +220,15 @@ export function AdminPromoCodes() {
         </AdminEditor>
       )}
       {!editing && (
-        <div className="ad-page">
-          <div className="ad-toolbar">
-            <p className="ad-muted" style={{ margin: 0 }}>
+        <div className="eca-page">
+          <div className="eca-toolbar">
+            <p className="eca-muted" style={{ margin: 0 }}>
               প্রোডাক্ট ও অফার দুই চেকআউটেই কাজ করে। ছাড় শুধু পণ্যের দামে, ডেলিভারি চার্জে নয়।
             </p>
             <button
               type="button"
               data-admin-open
-              className="ad-btn ad-btn-primary"
+              className="eca-btn eca-btn-primary"
               onClick={() => {
                 reset();
                 setEditing(true);
@@ -237,13 +237,13 @@ export function AdminPromoCodes() {
               <Plus size={15} /> নতুন কুপন
             </button>
           </div>
-          <div className="ad-kpis">
+          <div className="eca-kpis">
             <KpiCard label="মোট কুপন" tone="blue" icon={<TicketPercent size={18} />} value={bn(all.length)} note="সব সময়ের" />
             <KpiCard label="চালু আছে" tone="green" icon={<BadgeCheck size={18} />} value={bn(all.filter((p) => p.enabled && !isExpired(p)).length)} note="এখন ব্যবহার করা যায়" />
             <KpiCard label="মোট ব্যবহার" tone="violet" icon={<ShoppingBag size={18} />} value={bn(all.reduce((n, p) => n + p.used_count, 0))} note="কুপন দিয়ে হওয়া অর্ডার" />
           </div>
-          <div className="ad-card">
-            <div className="ad-card-head">
+          <div className="eca-card">
+            <div className="eca-card-head">
               <SegTabs
                 label="কুপনের অবস্থা"
                 value={tab}
@@ -255,15 +255,15 @@ export function AdminPromoCodes() {
                   { key: "expired", label: "মেয়াদ শেষ", count: all.filter(isExpired).length, tone: "red" },
                 ]}
               />
-              <div className="ad-filters">
-                <label className="ad-search">
+              <div className="eca-filters">
+                <label className="eca-search">
                   <Search size={16} aria-hidden="true" />
                   <input type="search" value={search} placeholder="কুপন কোড খুঁজুন" aria-label="কুপন খুঁজুন" onChange={(e) => setSearch(e.target.value)} />
                 </label>
               </div>
             </div>
-            <div className="ad-table" role="table" aria-label="কুপন তালিকা">
-              <div className="ad-tr ad-th ad-coupon-grid" role="row">
+            <div className="eca-table" role="table" aria-label="কুপন তালিকা">
+              <div className="eca-tr eca-th eca-coupon-grid" role="row">
                 <span role="columnheader">কোড</span>
                 <span role="columnheader">ছাড়</span>
                 <span role="columnheader">ব্যবহার</span>
@@ -279,22 +279,22 @@ export function AdminPromoCodes() {
               {shown.map((p) => {
                 const pct = p.max_uses ? Math.min(100, Math.round((p.used_count / p.max_uses) * 100)) : null;
                 return (
-                  <div key={p.id} role="row" className="ad-tr ad-coupon-grid" onClick={(e) => {
+                  <div key={p.id} role="row" className="eca-tr eca-coupon-grid" onClick={(e) => {
                     if (!(e.target instanceof Element) || !e.target.closest("button, input, label")) edit(p);
                   }}>
-                    <span role="cell" className="ad-cell-main">
-                      <strong className="ad-code">{p.code}</strong>
+                    <span role="cell" className="eca-cell-main">
+                      <strong className="eca-code">{p.code}</strong>
                       <small>ন্যূনতম কেনা {BDT(p.min_subtotal)}</small>
                     </span>
-                    <span role="cell" className="ad-cell-main">
+                    <span role="cell" className="eca-cell-main">
                       <strong>{p.discount_type === "percent" ? `${bn(p.value)}%` : BDT(p.value)}</strong>
                       <small>{p.discount_type === "percent" && p.max_discount ? `সর্বোচ্চ ${BDT(p.max_discount)}` : p.discount_type === "percent" ? "শতাংশ ছাড়" : "নির্দিষ্ট টাকা"}</small>
                     </span>
-                    <span role="cell" className="ad-cell-main">
+                    <span role="cell" className="eca-cell-main">
                       <strong>{bn(p.used_count)}{p.max_uses ? ` / ${bn(p.max_uses)}` : ""}</strong>
-                      {pct !== null ? <span className="ad-meter"><i style={{ width: `${pct}%` }} /></span> : <small>সীমা নেই</small>}
+                      {pct !== null ? <span className="eca-meter"><i style={{ width: `${pct}%` }} /></span> : <small>সীমা নেই</small>}
                     </span>
-                    <span role="cell" className="ad-cell-main">
+                    <span role="cell" className="eca-cell-main">
                       {p.expires_at ? (
                         <>
                           <strong>{new Date(p.expires_at).toLocaleDateString("bn-BD", { day: "numeric", month: "short", year: "numeric" })}</strong>
@@ -310,17 +310,17 @@ export function AdminPromoCodes() {
                         role="switch"
                         aria-checked={p.enabled}
                         aria-label={`${p.code} চালু`}
-                        className={`ad-switch${p.enabled ? " is-on" : ""}`}
+                        className={`eca-switch${p.enabled ? " is-on" : ""}`}
                         onClick={() => void toggle(p)}
                       >
                         <i />
                       </button>
                     </span>
-                    <span role="cell" className="ad-actions">
-                      <button type="button" className="ad-btn ad-btn-ghost" onClick={() => edit(p)}>এডিট</button>
+                    <span role="cell" className="eca-actions">
+                      <button type="button" className="eca-btn eca-btn-ghost" onClick={() => edit(p)}>এডিট</button>
                       <button
                         type="button"
-                        className="ad-btn ad-btn-danger"
+                        className="eca-btn eca-btn-danger"
                         onClick={async () => {
                           if (!confirm(`${p.code} কুপনটি মুছবেন? মুছলে আর ফেরানো যাবে না।`)) return;
                           const r = await uiClient.from("promo_codes").delete().eq("id", p.id);
