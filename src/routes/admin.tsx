@@ -71,6 +71,7 @@ import { AdminBranding } from "@/components/AdminBranding";
 import { BrandImage, useBranding } from "@/lib/branding";
 import { AdminDateHint } from "@/components/AdminDateHint";
 import { AdminOrders } from "@/components/AdminOrders";
+import { AdminDailyReport, DailyReportStrip } from "@/components/AdminDailyReport";
 
 export const Route = createFileRoute("/admin")({
   staticData: { sitemap: "exclude-subtree" },
@@ -349,7 +350,8 @@ type Tab =
   | "profile_menu"
   | "branding"
   | "promos"
-  | "offers";
+  | "offers"
+  | "daily_report";
 const TABS: [Tab, string][] = [
   ["dash", "ড্যাশবোর্ড"],
   ["order_summary", "অর্ডার সামারি"],
@@ -373,9 +375,8 @@ const TABS: [Tab, string][] = [
   ["navigation", "নিচের মেনু এডিটর"],
   ["profile_menu", "প্রোফাইল মেনু এডিটর"],
   ["branding", "লোগো ও ব্র্যান্ডিং"],
+  ["daily_report", "দৈনিক অ্যাপ রিপোর্ট"],
 ];
-/** Daily app health report (opens in a new tab; updated every morning at 10am). */
-const APP_REPORT_URL = "https://claude.ai/artifact/JmukqLYHHAS2bGsREJqQFv";
 /** Sidebar groups, so the long menu reads as a few short sections. */
 const TAB_GROUPS: { bn: string; en: string; keys: Tab[] }[] = [
   { bn: "বিক্রি", en: "Sales", keys: ["dash", "orders", "order_summary", "customers"] },
@@ -383,6 +384,7 @@ const TAB_GROUPS: { bn: string; en: string; keys: Tab[] }[] = [
   { bn: "মার্কেটিং", en: "Marketing", keys: ["promos", "spin_portal", "spin_participants", "notifications", "banners"] },
   { bn: "কনটেন্ট ও ডাক্তার", en: "Content and doctors", keys: ["doctors", "posts", "reviews", "certifications", "outlets"] },
   { bn: "সেটিংস", en: "Settings", keys: ["settings", "navigation", "profile_menu", "branding", "history"] },
+  { bn: "রিপোর্ট", en: "Reports", keys: ["daily_report"] },
 ];
 const TAB_EN: Record<Tab, string> = {
   dash: "Dashboard",
@@ -407,6 +409,7 @@ const TAB_EN: Record<Tab, string> = {
   navigation: "Navigation Editor",
   profile_menu: "Profile Menu Editor",
   branding: "Logo and branding",
+  daily_report: "Daily app report",
 };
 const TAB_ICONS: Record<Tab, LucideIcon> = {
   dash: LayoutDashboard,
@@ -431,6 +434,7 @@ const TAB_ICONS: Record<Tab, LucideIcon> = {
   navigation: PanelsTopLeft,
   profile_menu: Users,
   branding: ImagePlus,
+  daily_report: Activity,
 };
 function Panel({ email }: { email: string }) {
   const { data: branding } = useBranding();
@@ -539,27 +543,6 @@ function Panel({ email }: { email: string }) {
             </div>
             </div>
             ))}
-            <p className="admin-menu-heading admin-menu-heading-sub">{t("রিপোর্ট", "Reports")}</p>
-            <div className="admin-menu-grid">
-              <a
-                href={APP_REPORT_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="admin-menu-item admin-menu-link"
-                onClick={() => setMenuOpen(false)}
-              >
-                <span className="admin-menu-icon">
-                  <Activity size={17} aria-hidden="true" />
-                </span>
-                <span>
-                  {t("দৈনিক অ্যাপ রিপোর্ট", "Daily app report")}
-                  <small className="admin-menu-note">
-                    {t("প্রতিদিন সকাল ১০টায় আপডেট", "Updated daily at 10am")}
-                  </small>
-                </span>
-                <ExternalLink size={14} className="admin-menu-chevron" aria-hidden="true" />
-              </a>
-            </div>
           </nav>
           <div className="admin-sidebar-footer">
             <span className="admin-user-avatar">{email.charAt(0).toUpperCase() || "E"}</span>
@@ -655,6 +638,7 @@ function Panel({ email }: { email: string }) {
                   <AdminAppMenus key="profile_menu" section="profile_items" />
                 )}
                 {tab === "history" && <History />}
+                {tab === "daily_report" && <AdminDailyReport />}
                 {(
                   ["offers", "posts", "reviews", "certifications", "doctors", "outlets"] as const
                 ).map(
@@ -714,6 +698,7 @@ function Dashboard({ go }: { go: (t: Tab) => void }) {
   ];
   return (
     <div className="space-y-6">
+      <DailyReportStrip onOpen={() => go("daily_report")} />
       <AdminBusinessDashboard overview onOrders={() => go("orders")} />
       <div className="admin-quick-grid">
         {cards.map(([t, l, s]) => (
