@@ -70,6 +70,7 @@ import "@/admin.css";
 import { AdminBranding } from "@/components/AdminBranding";
 import { BrandImage, useBranding } from "@/lib/branding";
 import { AdminDateHint } from "@/components/AdminDateHint";
+import { AdminOrders } from "@/components/AdminOrders";
 
 export const Route = createFileRoute("/admin")({
   staticData: { sitemap: "exclude-subtree" },
@@ -2372,187 +2373,14 @@ type OrderBkashDetails = {
 };
 
 function Orders() {
-  const t = useAdminText();
-  const [f, setF] = useState("all");
-  const [page, setPage] = useState(0);
-  const [searchText, setSearchText] = useState("");
-  const [search, setSearch] = useState("");
-  const [selected, setSelected] = useState<Tables<"orders"> | null>(null);
-  const detailHeading = useRef<HTMLHeadingElement>(null);
-  const selectedId = selected?.id;
-  useAppBack(() => setSelected(null), !!selectedId, 20);
-  useEffect(() => { if (selectedId) detailHeading.current?.focus(); }, [selectedId]);
-  const pageSize = 30;
-  const { data, refetch, isLoading, isError } = useQuery({
-    queryKey: ["admin-orders", f, page, search],
-    refetchInterval: 15000,
-    queryFn: async () => {
-      let request = supabase.from("orders").select("*", { count: "exact" });
-      if (f !== "all") request = request.eq("status", f);
-      // Order code, phone or name; characters that would break the filter are dropped.
-      const q = search.replace(/[^\p{L}\p{M}\p{N}\s+-]/gu, "").trim();
-      if (q) request = request.or(`code.ilike.%${q}%,phone.ilike.%${q}%,customer_name.ilike.%${q}%`);
-      const result = await request
-        .order("created_at", { ascending: false })
-        .order("id")
-        .range(page * pageSize, (page + 1) * pageSize - 1);
-      if (result.error) throw result.error;
-      return { rows: result.data, count: result.count || 0 };
-    },
-  });
-  const update = async (id: string, patch: { status?: string; tracking?: string }) => {
-    const { error } = await supabase.from("orders").update(patch).eq("id", id);
-    if (error) toast.error(error.message);
-    else {
-      setSelected((order) => order?.id === id ? { ...order, ...patch } : order);
-      toast.success("আপডেট হয়েছে");
-      refetch();
-    }
-  };
-  const list = data?.rows || [];
-  const bkashCodes = list.filter((o) => o.payment_method === "bkash" && o.payment_status !== "paid").map((o) => o.code);
-  const bkashDetails = useQuery({
-    queryKey: ["order-bkash-details", bkashCodes],
-    enabled: bkashCodes.length > 0,
-    refetchInterval: 15000,
-    queryFn: async (): Promise<OrderBkashDetails[]> => {
-      const { data, error } = await (supabase as SupabaseClient).rpc("admin_order_bkash_details", { p_codes: bkashCodes });
-      if (error) throw error;
-      return data || [];
-    },
-  });
-  const queryClient = useQueryClient();
-  const [verifying, setVerifying] = useState("");
-  async function verifyOrderPayment(payment: OrderBkashDetails) {
-    if (verifying || !window.confirm(`Merchant Dashboard-এ ${payment.trx_id} ও ${BDT(payment.amount)} মিলেছে?`)) return;
-    setVerifying(payment.id);
-    try {
-      const { error } = await (supabase as SupabaseClient).rpc("approve_shop_bkash_checkout", { p_id: payment.id, p_trx: payment.trx_id });
-      if (error) throw error;
-      toast.success("পেমেন্ট যাচাই হয়েছে");
-      await refetch();
-      await queryClient.invalidateQueries({ queryKey: ["shop-bkash-verification"] });
-    } catch (error) {
-      toast.error((error as { message?: string }).message || "পেমেন্ট যাচাই করা যায়নি");
-    } finally {
-      setVerifying("");
-    }
-  }
-  if (selected) {
-    const order = list.find((row) => row.id === selected.id) ?? selected;
-    return (
-      <section className="admin-record-view space-y-3" aria-label="অর্ডারের বিস্তারিত">
-        <button type="button" className="admin-back-link" onClick={() => setSelected(null)}>
-          <ChevronLeft size={16} /> {t("অর্ডার তালিকায় ফিরুন", "Back to orders")}
-        </button>
-        <h2 tabIndex={-1} ref={detailHeading} className="text-lg font-semibold">
-          {order.code} — {t("অর্ডারের বিস্তারিত", "Order details")}
-        </h2>
-        <OrderCard key={order.id} o={order} update={update}
-          payment={bkashDetails.data?.find((payment) => payment.order_code === order.code)}
-          verifying={!!verifying} onVerify={verifyOrderPayment} />
-      </section>
-    );
-  }
+  const qc = useQueryClient();
   return (
-    <div className="space-y-3">
-      <LegacyBkashReviews onApproved={() => void refetch()} />
-      <p className="text-xs text-muted-foreground">
-        এখানে শুধু অ্যাপ থেকে নিশ্চিত হওয়া অর্ডার। WhatsApp জিজ্ঞাসা এখানে আসে না। অর্ডারের দাম ও
-        আইটেম পরিবর্তনযোগ্য নয়।
-      </p>
-      <div className="admin-order-tools">
-      <form
-        role="search"
-        className="admin-order-search"
-        onSubmit={(e) => {
-          e.preventDefault();
-          setSearch(searchText);
-          setPage(0);
-        }}
-      >
-        <input
-          className={input}
-          type="search"
-          value={searchText}
-          onChange={(e) => {
-            setSearchText(e.target.value);
-            if (!e.target.value) {
-              setSearch("");
-              setPage(0);
-            }
-          }}
-          placeholder={t("অর্ডার কোড, ফোন নম্বর বা নাম", "Order code, phone or name")}
-          aria-label={t("অর্ডার খুঁজুন", "Search orders")}
-        />
-        <button type="submit" className="admin-order-search-btn">{t("খুঁজুন", "Search")}</button>
-      </form>
-      <select
-        className={`${input} w-auto`}
-        aria-label={t("স্ট্যাটাস অনুযায়ী দেখুন", "Filter by status")}
-        value={f}
-        onChange={(e) => {
-          setF(e.target.value);
-          setPage(0);
-        }}
-      >
-        <option value="all">{t("সব স্ট্যাটাস", "All statuses")}</option>
-        {STATUSES.map((s) => (
-          <option key={s} value={s}>
-            {STATUS_BN[s]}
-          </option>
-        ))}
-      </select>
-      </div>
-      {isLoading && <p>লোড হচ্ছে…</p>}
-      {isError && (
-        <p role="alert">
-          অর্ডার লোড হয়নি। <button onClick={() => void refetch()}>আবার চেষ্টা করুন</button>
-        </p>
-      )}
-      {!isLoading && !isError && !list.length && (
-        <p className="text-muted-foreground">{search ? t("এই খোঁজে কোনো অর্ডার পাওয়া যায়নি।", "No orders match this search.") : t("কোনো অর্ডার নেই।", "No orders yet.")}</p>
-      )}
-      <div className="flex items-center gap-3 text-sm">
-        <button
-          className="rounded-lg border px-3 py-2 disabled:opacity-40"
-          disabled={page === 0 || isLoading}
-          onClick={() => setPage((p) => p - 1)}
-        >
-          {t("আগের পাতা", "Previous")}
-        </button>
-        <span>
-          {t(
-            `${(page + 1).toLocaleString("bn-BD")} / ${Math.max(1, Math.ceil((data?.count || 0) / pageSize)).toLocaleString("bn-BD")}`,
-            `${page + 1} / ${Math.max(1, Math.ceil((data?.count || 0) / pageSize))}`,
-          )}
-        </span>
-        <button
-          className="rounded-lg border px-3 py-2 disabled:opacity-40"
-          disabled={isLoading || (page + 1) * pageSize >= (data?.count || 0)}
-          onClick={() => setPage((p) => p + 1)}
-        >
-          {t("পরের পাতা", "Next")}
-        </button>
-      </div>
-      {bkashDetails.isError && (
-        <button type="button" className="underline" onClick={() => void bkashDetails.refetch()}>bKash তথ্য লোড হয়নি · আবার চেষ্টা করুন</button>
-      )}
-      {list.length > 0 && (
-        <div className="admin-order-list" role="region" aria-label="অর্ডার তালিকা" tabIndex={0}>
-          <div className="admin-order-columns admin-order-labels" aria-hidden="true">
-            <span>{t("অর্ডার", "Order")}</span><span>{t("গ্রাহক", "Customer")}</span><span>{t("মোট", "Total")}</span><span>{t("পেমেন্ট", "Payment")}</span><span>{t("স্ট্যাটাস", "Status")}</span><span />
-          </div>
-          {list.map((o) => (
-            <OrderCard key={o.id} o={o} update={update} onOpen={() => setSelected(o)}
-              payment={bkashDetails.data?.find((payment) => payment.order_code === o.code)}
-              verifying={!!verifying} onVerify={verifyOrderPayment} />
-          ))}
-        </div>
-      )}
-    </div>
+    <AdminOrders
+      banner={<LegacyBkashReviews onApproved={() => void qc.invalidateQueries({ queryKey: ["ao-list"] })} />}
+    />
   );
 }
+
 function OrderCard({
   o,
   update,
