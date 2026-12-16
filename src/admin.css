@@ -3424,3 +3424,47 @@ body[data-ecory-admin] [role="dialog"] {
   .ecory-admin .admin-section-body .admin-mini-stats strong { font-size: 24px; }
   .ecory-admin .admin-section-body .admin-mini-stats .admin-stat-icon { width: 32px; height: 32px; }
 }
+
+/* ---- Daily app report page ---- */
+.ecory-admin .admin-section-body .eca-page .eca-report-head { display: flex; gap: 18px; align-items: flex-start; padding: 22px 24px; border-radius: 18px; border: 1px solid var(--t-bd, #e3ebe6); background: linear-gradient(135deg, #fff 0%, var(--t-bg) 140%); }
+.ecory-admin .admin-section-body .eca-page .eca-report-head h2 { margin: 2px 0 6px; font-size: 26px; font-weight: 800; color: var(--ad-ink); }
+.ecory-admin .admin-section-body .eca-page .eca-report-head p { margin: 0; font-size: 15.5px; color: #33463c; line-height: 1.65; }
+.ecory-admin .admin-section-body .eca-page .eca-report-head .eca-report-date { font-size: 14px; font-weight: 600; color: var(--ad-sub); }
+.ecory-admin .admin-section-body .eca-page .eca-report-late { margin-top: 8px !important; font-size: 14px !important; color: #a16207 !important; }
+.ecory-admin .admin-section-body .eca-page .eca-report-icon { flex: none; width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: var(--t-bg); color: var(--t-fg); }
+.ecory-admin .admin-section-body .eca-page .eca-find-grid { grid-template-columns: 34px 104px minmax(0, 1.2fr) minmax(0, 1.4fr) minmax(0, 1.5fr); align-items: start; }
+.ecory-admin .admin-section-body .eca-page .eca-find-no { font-weight: 800; font-size: 16px; color: var(--ad-ink); }
+.ecory-admin .admin-section-body .eca-page .eca-find-text { font-size: 14.5px; line-height: 1.6; color: #33463c; }
+.ecory-admin .admin-section-body .eca-page .eca-find-fix svg { color: var(--ad-brand); vertical-align: -2px; }
+.ecory-admin .admin-section-body .eca-page .eca-report-foot { margin: 0; padding: 14px 20px; border-top: 1px solid #eef2ef; font-size: 14.5px; font-weight: 600; color: var(--ad-brand); }
+.ecory-admin .admin-section-body .eca-page .eca-check-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ecory-admin .admin-section-body .eca-page .eca-checks { list-style: none; margin: 0; padding: 0; }
+.ecory-admin .admin-section-body .eca-page .eca-checks li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 11px 0; border-bottom: 1px solid #f0f3f1; }
+.ecory-admin .admin-section-body .eca-page .eca-checks li:last-child { border-bottom: 0; }
+.ecory-admin .admin-section-body .eca-page .eca-checks li > .eca-dot { margin-top: 8px; }
+.ecory-admin .admin-section-body .eca-page .eca-checks strong { display: block; font-size: 15px; color: var(--ad-ink); }
+.ecory-admin .admin-section-body .eca-page .eca-checks span { display: block; font-size: 14px; color: #5d6d65; line-height: 1.55; }
+.ecory-admin .admin-section-body .eca-page .eca-report-body { margin: 0; font-size: 15px; line-height: 1.7; white-space: pre-wrap; color: #33463c; }
+.ecory-admin .admin-section-body .eca-page button.eca-report-strip { display: flex; align-items: center; gap: 16px; width: 100%; padding: 16px 20px; border: 1px solid var(--ad-line); border-radius: 18px; background: linear-gradient(135deg, #fff 0%, var(--t-bg) 160%); text-align: left; cursor: pointer; justify-content: flex-start; }
+.ecory-admin .admin-section-body .eca-page button.eca-report-strip:hover { box-shadow: 0 8px 22px #13241c14; }
+.ecory-admin .admin-section-body .eca-page .eca-report-strip .eca-report-icon { width: 44px; height: 44px; border-radius: 13px; }
+.ecory-admin .admin-section-body .eca-page .eca-report-strip-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.ecory-admin .admin-section-body .eca-page .eca-report-strip-text strong { font-size: 16px; color: var(--ad-ink); }
+.ecory-admin .admin-section-body .eca-page .eca-report-strip-text small { font-size: 14px; color: #5d6d65; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 900px) {
+  .ecory-admin .admin-section-body .eca-page .eca-check-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .ecory-admin .admin-section-body .eca-page .eca-find-grid { grid-template-columns: 30px minmax(0, 1fr); grid-template-areas: "no lvl" "no title" "no aff" "no fix"; gap: 6px 10px; }
+  .ecory-admin .admin-section-body .eca-page .eca-find-grid > :nth-child(1) { grid-area: no; }
+  .ecory-admin .admin-section-body .eca-page .eca-find-grid > :nth-child(2) { grid-area: lvl; }
+  .ecory-admin .admin-section-body .eca-page .eca-find-grid > :nth-child(3) { grid-area: title; }
+  .ecory-admin .admin-section-body .eca-page .eca-find-grid > :nth-child(4) { grid-area: aff; }
+  .ecory-admin .admin-section-body .eca-page .eca-find-grid > :nth-child(5) { grid-area: fix; background: #f3f8f5; border-radius: 10px; padding: 8px 10px; }
+  .ecory-admin .admin-section-body .eca-page .eca-report-head { padding: 16px; gap: 12px; }
+  .ecory-admin .admin-section-body .eca-page .eca-report-head h2 { font-size: 21px; }
+  .ecory-admin .admin-section-body .eca-page .eca-report-icon { width: 42px; height: 42px; }
+  .ecory-admin .admin-section-body .eca-page button.eca-report-strip { flex-wrap: wrap; }
+  .ecory-admin .admin-section-body .eca-page .eca-report-strip-text small { white-space: normal; }
+}
+.ecory-admin .admin-section-body .eca-page .eca-report-strip > .eca-btn { flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 0 18px; border-radius: 11px; font-size: 14.5px; font-weight: 700; }
