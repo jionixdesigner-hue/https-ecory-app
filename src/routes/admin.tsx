@@ -69,6 +69,7 @@ import { uploadMedia } from "@/lib/admin-upload";
 import "@/admin.css";
 import { AdminBranding } from "@/components/AdminBranding";
 import { BrandImage, useBranding } from "@/lib/branding";
+import { AdminDateHint } from "@/components/AdminDateHint";
 
 export const Route = createFileRoute("/admin")({
   staticData: { sitemap: "exclude-subtree" },
@@ -368,12 +369,20 @@ const TABS: [Tab, string][] = [
   ["outlets", "আউটলেট"],
   ["settings", "যোগাযোগ, ডেলিভারি, পেমেন্ট"],
   ["history", "পরিবর্তনের ইতিহাস"],
-  ["navigation", "Navigation Editor"],
-  ["profile_menu", "Profile Menu Editor"],
+  ["navigation", "নিচের মেনু এডিটর"],
+  ["profile_menu", "প্রোফাইল মেনু এডিটর"],
   ["branding", "লোগো ও ব্র্যান্ডিং"],
 ];
 /** Daily app health report (opens in a new tab; updated every morning at 10am). */
 const APP_REPORT_URL = "https://claude.ai/artifact/JmukqLYHHAS2bGsREJqQFv";
+/** Sidebar groups, so the long menu reads as a few short sections. */
+const TAB_GROUPS: { bn: string; en: string; keys: Tab[] }[] = [
+  { bn: "বিক্রি", en: "Sales", keys: ["dash", "orders", "order_summary", "customers"] },
+  { bn: "ক্যাটালগ", en: "Catalogue", keys: ["products", "categories", "offers"] },
+  { bn: "মার্কেটিং", en: "Marketing", keys: ["promos", "spin_portal", "spin_participants", "notifications", "banners"] },
+  { bn: "কনটেন্ট ও ডাক্তার", en: "Content and doctors", keys: ["doctors", "posts", "reviews", "certifications", "outlets"] },
+  { bn: "সেটিংস", en: "Settings", keys: ["settings", "navigation", "profile_menu", "branding", "history"] },
+];
 const TAB_EN: Record<Tab, string> = {
   dash: "Dashboard",
   order_summary: "Order summary",
@@ -499,9 +508,11 @@ function Panel({ email }: { email: string }) {
             </button>
           </div>
           <nav className="admin-nav" aria-label="অ্যাডমিন মেনু" id="admin-menu-list">
-            <p className="admin-menu-heading">{t("স্টোর পরিচালনা", "Store management")}</p>
+            {TAB_GROUPS.map((group, groupIndex) => (
+            <div key={group.en} className="admin-menu-group">
+            <p className={`admin-menu-heading${groupIndex ? " admin-menu-heading-sub" : ""}`}>{t(group.bn, group.en)}</p>
             <div className="admin-menu-grid">
-              {TABS.map(([key, label]) => {
+              {TABS.filter(([key]) => group.keys.includes(key)).map(([key, label]) => {
                 const Icon = TAB_ICONS[key];
                 return (
                   <button
@@ -525,6 +536,8 @@ function Panel({ email }: { email: string }) {
                 );
               })}
             </div>
+            </div>
+            ))}
             <p className="admin-menu-heading admin-menu-heading-sub">{t("রিপোর্ট", "Reports")}</p>
             <div className="admin-menu-grid">
               <a
@@ -652,13 +665,7 @@ function Panel({ email }: { email: string }) {
                             <OfferLinkEditor />
                           </>
                         )}
-                        <Crud table={t} />
-                        {t === "doctors" && (
-                          <>
-                            <DoctorPaymentSettings />
-                            <AdminDoctorBookings />
-                          </>
-                        )}
+                        {t === "doctors" ? <DoctorsPage /> : <Crud table={t} />}
                       </div>
                     ),
                 )}
@@ -693,8 +700,11 @@ function Dashboard({ go }: { go: (t: Tab) => void }) {
     ["spin_portal", "স্পিন পোর্টাল", text("চাকা, পুরস্কার ও কুপন সম্পাদনা", "Manage the wheel, rewards and coupons")],
     ["spin_participants", "স্পিন অংশগ্রহণকারী", text("নাম, নম্বর ও জেতা পুরস্কারের তালিকা", "Participants and rewards won")],
     ["order_summary", "অর্ডার সামারি", text("অর্ডার, ডেলিভারি, বাতিল ও টাকার হিসাব", "Orders, delivery, cancellations and totals")],
-    ["products", "প্রোডাক্ট", `${data?.products ?? "…"} টি`],
-    ["orders", "অর্ডার", `${data?.orders ?? "…"} টি · অপেক্ষমাণ ${data?.pending ?? "…"}`],
+    ["products", "প্রোডাক্ট", text(`${data ? data.products.toLocaleString("bn-BD") : "…"} টি`, `${data?.products ?? "…"} products`)],
+    ["orders", "অর্ডার", text(
+      `${data ? data.orders.toLocaleString("bn-BD") : "…"} টি · অপেক্ষমাণ ${data ? data.pending.toLocaleString("bn-BD") : "…"}`,
+      `${data?.orders ?? "…"} orders · ${data?.pending ?? "…"} pending`,
+    )],
     ["categories", "ক্যাটাগরি", text("নাম, আইকন, ক্রম", "Names, icons and order")],
     ["banners", "ব্যানার ও হোম", text("স্লাইড ও সেকশন", "Slides and sections")],
     ["customers", "গ্রাহক", text("প্রোফাইল ও যোগাযোগের তথ্য", "Profiles and contact details")],
@@ -2365,6 +2375,8 @@ function Orders() {
   const t = useAdminText();
   const [f, setF] = useState("all");
   const [page, setPage] = useState(0);
+  const [searchText, setSearchText] = useState("");
+  const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<Tables<"orders"> | null>(null);
   const detailHeading = useRef<HTMLHeadingElement>(null);
   const selectedId = selected?.id;
@@ -2372,11 +2384,14 @@ function Orders() {
   useEffect(() => { if (selectedId) detailHeading.current?.focus(); }, [selectedId]);
   const pageSize = 30;
   const { data, refetch, isLoading, isError } = useQuery({
-    queryKey: ["admin-orders", f, page],
+    queryKey: ["admin-orders", f, page, search],
     refetchInterval: 15000,
     queryFn: async () => {
       let request = supabase.from("orders").select("*", { count: "exact" });
       if (f !== "all") request = request.eq("status", f);
+      // Order code, phone or name; characters that would break the filter are dropped.
+      const q = search.replace(/[^\p{L}\p{M}\p{N}\s+-]/gu, "").trim();
+      if (q) request = request.or(`code.ilike.%${q}%,phone.ilike.%${q}%,customer_name.ilike.%${q}%`);
       const result = await request
         .order("created_at", { ascending: false })
         .order("id")
@@ -2441,27 +2456,54 @@ function Orders() {
   }
   return (
     <div className="space-y-3">
-      <AdminBusinessDashboard overview />
       <LegacyBkashReviews onApproved={() => void refetch()} />
       <p className="text-xs text-muted-foreground">
         এখানে শুধু অ্যাপ থেকে নিশ্চিত হওয়া অর্ডার। WhatsApp জিজ্ঞাসা এখানে আসে না। অর্ডারের দাম ও
         আইটেম পরিবর্তনযোগ্য নয়।
       </p>
+      <div className="admin-order-tools">
+      <form
+        role="search"
+        className="admin-order-search"
+        onSubmit={(e) => {
+          e.preventDefault();
+          setSearch(searchText);
+          setPage(0);
+        }}
+      >
+        <input
+          className={input}
+          type="search"
+          value={searchText}
+          onChange={(e) => {
+            setSearchText(e.target.value);
+            if (!e.target.value) {
+              setSearch("");
+              setPage(0);
+            }
+          }}
+          placeholder={t("অর্ডার কোড, ফোন নম্বর বা নাম", "Order code, phone or name")}
+          aria-label={t("অর্ডার খুঁজুন", "Search orders")}
+        />
+        <button type="submit" className="admin-order-search-btn">{t("খুঁজুন", "Search")}</button>
+      </form>
       <select
         className={`${input} w-auto`}
+        aria-label={t("স্ট্যাটাস অনুযায়ী দেখুন", "Filter by status")}
         value={f}
         onChange={(e) => {
           setF(e.target.value);
           setPage(0);
         }}
       >
-        <option value="all">সব</option>
+        <option value="all">{t("সব স্ট্যাটাস", "All statuses")}</option>
         {STATUSES.map((s) => (
           <option key={s} value={s}>
             {STATUS_BN[s]}
           </option>
         ))}
       </select>
+      </div>
       {isLoading && <p>লোড হচ্ছে…</p>}
       {isError && (
         <p role="alert">
@@ -2469,7 +2511,7 @@ function Orders() {
         </p>
       )}
       {!isLoading && !isError && !list.length && (
-        <p className="text-muted-foreground">কোনো অর্ডার নেই।</p>
+        <p className="text-muted-foreground">{search ? t("এই খোঁজে কোনো অর্ডার পাওয়া যায়নি।", "No orders match this search.") : t("কোনো অর্ডার নেই।", "No orders yet.")}</p>
       )}
       <div className="flex items-center gap-3 text-sm">
         <button
@@ -2480,7 +2522,10 @@ function Orders() {
           {t("আগের পাতা", "Previous")}
         </button>
         <span>
-          {page + 1} / {Math.max(1, Math.ceil((data?.count || 0) / pageSize))}
+          {t(
+            `${(page + 1).toLocaleString("bn-BD")} / ${Math.max(1, Math.ceil((data?.count || 0) / pageSize)).toLocaleString("bn-BD")}`,
+            `${page + 1} / ${Math.max(1, Math.ceil((data?.count || 0) / pageSize))}`,
+          )}
         </span>
         <button
           className="rounded-lg border px-3 py-2 disabled:opacity-40"
@@ -2567,7 +2612,20 @@ function OrderCard({
           className={input}
           aria-label={`${o.code} অর্ডারের স্ট্যাটাস`}
           value={o.status}
-          onChange={(e) => update(o.id, { status: e.target.value })}
+          onChange={(e) => {
+            const next = e.target.value;
+            // Cancelling or marking delivered is hard to undo and can message the customer, so ask first.
+            if (
+              (next === "cancelled" || next === "delivered") &&
+              !window.confirm(
+                `${o.code} অর্ডারটি "${STATUS_BN[next]}" করবেন?\nবর্তমান: ${STATUS_BN[o.status] ?? o.status}`,
+              )
+            ) {
+              e.target.value = o.status;
+              return;
+            }
+            update(o.id, { status: next });
+          }}
         >
           {STATUSES.map((status) => (
             <option key={status} value={status}>{STATUS_BN[status]}</option>
@@ -2667,7 +2725,7 @@ function Settings() {
     try {
       const result = await supabase.functions.invoke("payment-start", { body: { action: "ready" } });
       setGatewayMessage(result.error || result.data?.ready !== true
-        ? "Gateway প্রস্তুত নেই। Supabase-এ gateway secrets ও Edge Function পরীক্ষা করুন।"
+        ? "অনলাইন পেমেন্ট এখনও চালু হয়নি। সেটআপের জন্য ডেভেলপারকে জানান।"
         : "Gateway-এর সার্ভার কনফিগারেশন পাওয়া গেছে।");
     } finally {
       setCheckingGateway(false);
@@ -2806,7 +2864,7 @@ function Settings() {
         </a>
         <button type="button" className="rounded-lg border px-3 py-2" disabled={checkingGateway}
           onClick={() => void checkShopGateway()}>
-          {checkingGateway ? "পরীক্ষা চলছে…" : "Gateway স্ট্যাটাস দেখুন"}
+          {checkingGateway ? "পরীক্ষা চলছে…" : "অনলাইন পেমেন্ট চালু আছে কিনা দেখুন"}
         </button>
         {gatewayMessage && <p role="status">{gatewayMessage}</p>}
       </div>
@@ -2817,6 +2875,37 @@ function Settings() {
   );
 }
 
+/** Bookings are the daily work, so they open first; doctor profiles and fee settings sit in their own tabs. */
+function DoctorsPage() {
+  const t = useAdminText();
+  const [view, setView] = useState<"bookings" | "doctors" | "payment">("bookings");
+  const views: [typeof view, string, string][] = [
+    ["bookings", "বুকিং ও সিরিয়াল", "Bookings"],
+    ["doctors", "ডাক্তারের তালিকা", "Doctors"],
+    ["payment", "ফি পেমেন্ট", "Fee payment"],
+  ];
+  return (
+    <div className="space-y-4">
+      <div role="tablist" aria-label={t("ডাক্তার বিভাগ", "Doctor section")} className="admin-subtabs">
+        {views.map(([key, bn, en]) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={view === key}
+            className={`admin-subtab${view === key ? " is-active" : ""}`}
+            onClick={() => setView(key)}
+          >
+            {t(bn, en)}
+          </button>
+        ))}
+      </div>
+      {view === "bookings" && <AdminDoctorBookings />}
+      {view === "doctors" && <Crud table="doctors" />}
+      {view === "payment" && <DoctorPaymentSettings />}
+    </div>
+  );
+}
 function DoctorPaymentSettings() {
   const inv = useInvalidate();
   const [init, setInit] = useState<Row | null>(null);
@@ -2846,7 +2935,7 @@ function DoctorPaymentSettings() {
         body: { action: "ready", provider: gatewayProvider },
       });
       setGatewayMessage(result.error || result.data?.ready !== true
-        ? "Gateway প্রস্তুত নেই। Supabase-এ secrets ও Edge Function পরীক্ষা করুন।"
+        ? "অনলাইন পেমেন্ট এখনও চালু হয়নি। সেটআপের জন্য ডেভেলপারকে জানান।"
         : "Gateway-এর সার্ভার কনফিগারেশন পাওয়া গেছে।");
     } finally {
       setCheckingGateway(false);
@@ -2892,7 +2981,7 @@ function DoctorPaymentSettings() {
         </fieldset>
         {paymentMode === "gateway" ? (
           <div className="space-y-2 text-sm">
-            <Field label="Gateway provider">
+            <Field label="পেমেন্ট কোম্পানি">
               <select className="w-full rounded-lg border p-2" value={gatewayProvider} onChange={(event) => {
                 set("doctor_gateway_provider", event.target.value);
                 setGatewayMessage("");
@@ -2901,13 +2990,16 @@ function DoctorPaymentSettings() {
                 <option value="sslcommerz">SSLCommerz</option>
               </select>
             </Field>
-            <p>{gatewayProvider === "bkash"
-              ? "Supabase Edge Function Secrets-এ BKASH_APP_KEY, BKASH_APP_SECRET, BKASH_USERNAME ও BKASH_PASSWORD দিন। লাইভ credentials হলে BKASH_LIVE=true দিন।"
-              : "Supabase Edge Function Secrets-এ SSLCommerz Store ID ও Store Password দিন।"}</p>
-            <a className="mr-3 underline" target="_blank" rel="noopener noreferrer"
-              href="https://supabase.com/dashboard/project/zscgpczuneuqltbrgnck/functions/secrets">
-              Gateway সেটআপ খুলুন
-            </a>
+            <details className="text-xs text-muted-foreground">
+              <summary className="cursor-pointer">ডেভেলপারের জন্য সেটআপ নির্দেশনা</summary>
+              <p className="mt-1">{gatewayProvider === "bkash"
+                ? "Supabase Edge Function Secrets-এ BKASH_APP_KEY, BKASH_APP_SECRET, BKASH_USERNAME ও BKASH_PASSWORD দিন। লাইভ credentials হলে BKASH_LIVE=true দিন।"
+                : "Supabase Edge Function Secrets-এ SSLCommerz Store ID ও Store Password দিন।"}</p>
+              <a className="underline" target="_blank" rel="noopener noreferrer"
+                href="https://supabase.com/dashboard/project/zscgpczuneuqltbrgnck/functions/secrets">
+                সেটআপ পাতা খুলুন
+              </a>
+            </details>
             <button type="button" className="rounded-lg border px-3 py-2" disabled={checkingGateway}
               onClick={() => void checkGateway()}>
               {checkingGateway ? "পরীক্ষা চলছে…" : "Gateway স্ট্যাটাস দেখুন"}
@@ -2952,21 +3044,33 @@ function History() {
     () => Object.fromEntries(products.map((p) => [p.id, p.name_bn])),
     [products],
   );
+  const [me, setMe] = useState("");
+  useEffect(() => {
+    void supabase.auth.getSession().then(({ data: d }) => setMe(d.session?.user.id ?? ""));
+  }, []);
+  const ACTION_BN: Record<string, string> = { INSERT: "নতুন যোগ হয়েছে", UPDATE: "পরিবর্তন হয়েছে", DELETE: "মুছে ফেলা হয়েছে" };
+  const TABLE_BN: Record<string, string> = { products: "প্রোডাক্ট" };
+  const STATUS_LABEL_BN: Record<string, string> = { published: "দেখানো হচ্ছে", hidden: "লুকানো", draft: "খসড়া", archived: "আর্কাইভ" };
   return (
     <div className="space-y-2">
       {!data.length && <p className="text-muted-foreground">এখনো কোনো পরিবর্তন রেকর্ড হয়নি।</p>}
       {data.map((a) => {
         const c = a.changes as Record<string, unknown>;
         const price = c["price"] as [number, number] | undefined;
+        const status = c["status"] as [string, string] | undefined;
+        const item = names[a.row_id] ?? (a.action === "DELETE" ? "মুছে ফেলা আইটেম" : "নাম পাওয়া যায়নি");
         return (
           <div key={a.id} className="rounded-2xl bg-card p-3 text-sm shadow-pill">
             <p className="font-semibold">
-              {names[a.row_id] ?? a.row_id} · {a.action}
+              {TABLE_BN[a.table_name] ?? a.table_name}: {item} — {ACTION_BN[a.action] ?? a.action}
             </p>
             <p className="text-xs text-muted-foreground">
-              {new Date(a.created_at).toLocaleString("bn-BD")} ·{" "}
-              {a.actor ? `অ্যাডমিন ${a.actor.slice(0, 8)}` : "সিস্টেম"}
+              {new Date(a.created_at).toLocaleString("bn-BD", { timeZone: "Asia/Dhaka", hour12: true })} ·{" "}
+              {!a.actor ? "সিস্টেম" : a.actor === me ? "আপনি" : `অন্য অ্যাডমিন (#${a.actor.slice(0, 4)})`}
               {price && price[0] !== price[1] ? ` · দাম ${BDT(price[0])} → ${BDT(price[1])}` : ""}
+              {status && status[0] !== status[1]
+                ? ` · অবস্থা ${STATUS_LABEL_BN[status[0]] ?? status[0]} → ${STATUS_LABEL_BN[status[1]] ?? status[1]}`
+                : ""}
               {c["variants_changed"] ? " · ভ্যারিয়েন্ট বদলেছে" : ""}
               {c["content_changed"] ? " · কনটেন্ট বদলেছে" : ""}
             </p>
@@ -3472,6 +3576,13 @@ function Crud({ table }: { table: CT }) {
                     v={v[f.key]}
                     on={(s) => set(f.key, s || null)}
                   />
+                );
+              if (f.type === "date" && el)
+                el = (
+                  <>
+                    {el}
+                    <AdminDateHint value={typeof v[f.key] === "string" ? (v[f.key] as string) : ""} />
+                  </>
                 );
               else if (f.type === "image")
                 el = (

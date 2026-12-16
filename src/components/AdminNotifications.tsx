@@ -6,6 +6,18 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { notificationPath } from "@/lib/notification-links";
 import type { Message } from "./Notifications";
+import { AdminDateHint } from "@/components/AdminDateHint";
+
+const KIND_BN: Record<string, string> = { offer: "অফার", message: "মেসেজ", tip: "হেলথ টিপস" };
+const LOG_STATUS_BN: Record<string, string> = {
+  sent: "পাঠানো হয়েছে",
+  delivered: "পৌঁছেছে",
+  failed: "ব্যর্থ",
+  error: "ব্যর্থ",
+  skipped: "বাদ পড়েছে",
+  queued: "লাইনে আছে",
+  pending: "লাইনে আছে",
+};
 const db = supabase as SupabaseClient;
 function localDate(value: string | null | undefined) {
   if (!value) return "";
@@ -48,7 +60,7 @@ export function AdminNotifications() {
             onClick={() => setTab(t)}
             className={`rounded-xl px-4 py-3 font-bold ${tab === t ? "bg-primary text-white" : "border bg-white"}`}
           >
-            {t === "offer" ? "Offer" : "Health Tips"}
+            {t === "offer" ? "অফার ও মেসেজ" : "হেলথ টিপস"}
           </button>
         ))}
       </div>
@@ -63,7 +75,7 @@ export function AdminNotifications() {
           {slots.map(([key, label, time], index) => (
             <details key={key} className="rounded-xl border bg-white p-4">
               <summary className="cursor-pointer font-bold">
-                Health Tips {index + 1} — {label}
+                হেলথ টিপস {(index + 1).toLocaleString("bn-BD")} — {label}
               </summary>
               <div className="mt-4">
                 <NotificationEditor slot={key} label={label} time={time} />
@@ -217,7 +229,7 @@ function NotificationEditor({
       !editing &&
       (!f.starts_at || new Date(f.starts_at + "+06:00").getTime() <= Date.now())
     ) {
-      toast.error("Schedule করার জন্য ভবিষ্যতের তারিখ ও সময় দিন। এখন পাঠাতে এখনই পাঠান চাপুন।");
+      toast.error("নির্দিষ্ট সময়ে পাঠাতে ভবিষ্যতের তারিখ ও সময় দিন। এখন পাঠাতে এখনই পাঠান চাপুন।");
       return;
     }
     const start =
@@ -278,7 +290,7 @@ function NotificationEditor({
       } else
         toast.success(
           f.schedule_mode === "daily"
-            ? "প্রতিদিনের Schedule সেভ হয়েছে। স্বয়ংক্রিয় Schedule চালু রাখুন।"
+            ? "প্রতিদিনের সময়সূচি সেভ হয়েছে। স্বয়ংক্রিয়ভাবে সময়মতো পাঠানো চালু রাখুন।"
             : editing
               ? "মেসেজের পরিবর্তন সেভ হয়েছে।"
               : "মেসেজ সেভ হয়েছে। লেখা এখানে থাকবে; এখনই পাঠান চাপলে পাঠাবে।",
@@ -296,10 +308,10 @@ function NotificationEditor({
   };
   return (
     <section ref={formRef} className="space-y-4 scroll-mt-4">
-      <h3 className="font-bold">{label ? `${label} — Health Tips` : "Offer ও মেসেজ"}</h3>
+      <h3 className="font-bold">{label ? `${label} — হেলথ টিপস` : "অফার ও মেসেজ"}</h3>
       <p className="rounded-2xl bg-primary-soft p-3 text-sm">
-        প্রতিদিন পাঠান বাছলে একই tips বা offer নির্ধারিত সময়ে প্রতিদিন একবার যাবে। সময় বাংলাদেশ সময়
-        অনুযায়ী। এখনই পাঠান দিয়েও পাঠানো যায়; daily মেসেজ একই ফোনে একই দিনে দ্বিতীয়বার যাবে না।
+        প্রতিদিন পাঠান বাছলে একই টিপস বা অফার নির্ধারিত সময়ে প্রতিদিন একবার যাবে। সময় বাংলাদেশ সময়
+        অনুযায়ী। এখনই পাঠান দিয়েও পাঠানো যায়; প্রতিদিনের মেসেজ একই ফোনে একই দিনে দ্বিতীয়বার যাবে না।
       </p>
       {settings.error && (
         <p role="alert" className="text-sm text-destructive">
@@ -323,11 +335,11 @@ function NotificationEditor({
               });
           }}
         />
-        স্বয়ংক্রিয় Schedule চালু
+        স্বয়ংক্রিয়ভাবে সময়মতো পাঠানো চালু
       </label>
       {editing && (
         <div className="rounded-xl border bg-primary-soft p-3 text-sm">
-          মেসেজ সম্পাদনা করছেন। Daily Schedule-এ পরিবর্তন সেভ করলে পরের পাঠানোর সময় নতুন লেখা যাবে।
+          মেসেজ সম্পাদনা করছেন। প্রতিদিনের সময়সূচিতে পরিবর্তন সেভ করলে পরের পাঠানোর সময় নতুন লেখা যাবে।
           আজ আগে পাঠানো ফোনে একই মেসেজ আবার যাবে না।
         </div>
       )}
@@ -342,10 +354,10 @@ function NotificationEditor({
               {
                 {
                   title_bn: "শিরোনাম (বাংলা)",
-                  title_en: "Title (English)",
+                  title_en: "শিরোনাম (ইংরেজি)",
                   body_bn: slot ? "স্বাস্থ্য টিপস (বাংলা)" : "মেসেজ (বাংলা)",
-                  body_en: slot ? "Health Tips (English)" : "Message (English)",
-                  link: "Product / Offer page-এর লিংক",
+                  body_en: slot ? "স্বাস্থ্য টিপস (ইংরেজি)" : "মেসেজ (ইংরেজি)",
+                  link: "প্রোডাক্ট বা অফার পেজের লিংক",
                 }[k]
               }
               {slot && k.startsWith("body") ? (
@@ -380,8 +392,8 @@ function NotificationEditor({
             value={f.kind}
             onChange={(e) => setF({ ...f, kind: e.target.value })}
           >
-            <option value="offer">Offer</option>
-            <option value="message">Message</option>
+            <option value="offer">অফার</option>
+            <option value="message">সাধারণ মেসেজ</option>
           </select>
         </label>
         <label className="text-sm">
@@ -418,6 +430,7 @@ function NotificationEditor({
                 value={f[k]}
                 onChange={(e) => setF({ ...f, [k]: e.target.value })}
               />
+              <AdminDateHint value={f[k]} />
             </label>
           ))}
       </div>
@@ -427,12 +440,21 @@ function NotificationEditor({
           onClick={() => void save()}
           className="rounded-full bg-primary px-5 py-2 font-bold text-primary-foreground disabled:opacity-60"
         >
-          {editing ? "পরিবর্তন সেভ / Schedule" : "সেভ / Schedule করুন"}
+          {editing ? "পরিবর্তন সেভ করুন" : "সেভ করে সময়মতো পাঠান"}
         </button>
         <button
           disabled={busy}
-          onClick={() => void save(true)}
-          className="rounded-full bg-primary px-5 py-2 font-bold text-primary-foreground disabled:opacity-60"
+          onClick={() => {
+            // Sends straight to every customer's phone, so make it a deliberate choice.
+            if (
+              !window.confirm(
+                "এই মেসেজ এখনই সব কাস্টমারের ফোনে নোটিফিকেশন হিসেবে চলে যাবে। পাঠানোর পর ফেরানো যাবে না।\n\nএখনই পাঠাবেন?",
+              )
+            )
+              return;
+            void save(true);
+          }}
+          className="admin-send-now rounded-full border-2 px-5 py-2 font-bold disabled:opacity-60"
         >
           {busy ? "অপেক্ষা করুন…" : "এখনই পাঠান"}
         </button>
@@ -473,8 +495,8 @@ function NotificationEditor({
         </button>
       </div>
       <p className="text-xs text-muted-foreground">
-        Daily মেসেজ একই ফোনে দিনে একবার; একবারের Schedule একই ফোনে মোট একবার। এখনই পাঠালে daily
-        মেসেজ আজ আবার automatic যাবে না।
+        প্রতিদিনের মেসেজ একই ফোনে দিনে একবার; একবারের মেসেজ একই ফোনে মোট একবার। এখনই পাঠালে প্রতিদিনের
+        মেসেজ আজ আবার নিজে থেকে যাবে না।
       </p>
       {deleting && (
         <div
@@ -523,20 +545,20 @@ function NotificationEditor({
                 onClick={() => edit(m)}
                 className="admin-edit-button rounded-full border px-3 py-1.5 text-sm"
               >
-                Edit / সম্পাদনা
+                সম্পাদনা
               </button>
               <button
                 disabled={busy}
                 onClick={() => setDeleting(m)}
                 className="admin-delete-button rounded-full border border-destructive px-3 py-1.5 text-sm text-destructive"
               >
-                Delete / মুছুন
+                মুছুন
               </button>
             </div>
             <p className="text-xs">
               {m.schedule_mode === "daily"
                 ? `প্রতিদিন ${m.daily_time?.slice(0, 5)} (বাংলাদেশ)`
-                : `${m.kind} · ${new Date(m.starts_at).toLocaleString("bn-BD", { timeZone: "Asia/Dhaka", hour12: true })}`}
+                : `${KIND_BN[m.kind] ?? m.kind} · ${new Date(m.starts_at).toLocaleString("bn-BD", { timeZone: "Asia/Dhaka", hour12: true })}`}
               {" · "}
               {m.published ? "চালু" : "বন্ধ"}
             </p>
@@ -560,22 +582,22 @@ function NotificationEditor({
         ))
       )}
       <div className="rounded-xl border p-3">
-        <h3 className="font-bold">সাম্প্রতিক push delivery</h3>
+        <h3 className="font-bold">সাম্প্রতিক নোটিফিকেশন পাঠানোর ফলাফল</h3>
         <button
           className="mt-2 rounded-full border px-3 py-1 text-sm"
           onClick={() => void logs.refetch()}
         >
-          ফলাফল Refresh করুন
+          ফলাফল আবার দেখুন
         </button>
         {logs.error && (
           <p role="alert" className="mt-2 text-sm">
-            Delivery record লোড হয়নি। আবার Refresh করুন।
+            ফলাফল লোড হয়নি। "ফলাফল আবার দেখুন" চাপুন।
           </p>
         )}
         {logs.data?.map((l) => (
           <p key={l.id} className="mt-1 break-words text-xs">
             {new Date(l.sent_at).toLocaleString("bn-BD", { timeZone: "Asia/Dhaka", hour12: true })}{" "}
-            · {l.status} {l.error}
+            · {LOG_STATUS_BN[l.status] ?? l.status} {l.error}
           </p>
         ))}
         {!logs.data?.length && (

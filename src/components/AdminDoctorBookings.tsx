@@ -34,7 +34,7 @@ type Booking = {
   created_at: string;
 };
 function bookingPaymentLabel(booking: Booking) {
-  if (booking.payment_status === "paid") return "Paid · পেমেন্ট যাচাই হয়েছে";
+  if (booking.payment_status === "paid") return "পরিশোধিত · পেমেন্ট যাচাই হয়েছে";
   if (booking.bkash_link_booking && booking.payment_status === "unpaid")
     return booking.bkash_submitted_trx ? "TrxID জমা · যাচাই বাকি" : "পেমেন্ট ধাপ শুরু · TrxID নেই";
   return bookingStatus(booking.payment_status, true);
@@ -64,7 +64,7 @@ function DoctorGatewayPayments({ doctorNames }: { doctorNames: Record<string, st
   const rows = pending.data ?? [];
   return (
     <details className="rounded-xl border bg-white p-3">
-      <summary className="cursor-pointer font-semibold">ডাক্তার Gateway · পেমেন্ট যাচাই হয়নি</summary>
+      <summary className="cursor-pointer font-semibold">অনলাইন পেমেন্ট · যাচাই বাকি</summary>
       {pending.isLoading && <p className="mt-2">লোড হচ্ছে…</p>}
       {pending.isError && <button type="button" className="mt-2 underline" onClick={() => void pending.refetch()}>আবার চেষ্টা করুন</button>}
       {pending.isSuccess && !rows.length && <p className="mt-2 text-sm">এই অবস্থায় কোনো পেমেন্ট নেই।</p>}
@@ -182,7 +182,7 @@ export function AdminDoctorBookings() {
       if (result.error) throw result.error;
       await qc.invalidateQueries({ queryKey: ["admin-doctor-bookings"] });
       await qc.invalidateQueries({ queryKey: ["doctor-booking", id] });
-      toast.success("পেমেন্ট Paid হয়েছে");
+      toast.success("পেমেন্ট পরিশোধিত হিসেবে চিহ্নিত হয়েছে");
     } catch (error) {
       toast.error(
         (error as { message?: string }).message || "পেমেন্ট সেভ হয়নি",
@@ -194,7 +194,7 @@ export function AdminDoctorBookings() {
   const input = "mt-1 w-full rounded-lg border p-2";
   return (
     <section className="mt-6 space-y-3">
-      <h3 className="font-semibold">Doctor booking / Serial ও Schedule</h3>
+      <h3 className="font-semibold">ডাক্তারের বুকিং, সিরিয়াল ও সময়</h3>
       {stats.data && (
         <div className="admin-mini-stats">
           {["মোট বুকিং", "অপেক্ষমাণ", "নিশ্চিত", "বাতিল"].map((label, i) => (
@@ -224,7 +224,7 @@ export function AdminDoctorBookings() {
           আগের পাতা
         </button>
         <span>
-          {page + 1} / {Math.max(1, Math.ceil((result?.count || 0) / pageSize))}
+          {(page + 1).toLocaleString("bn-BD")} / {Math.max(1, Math.ceil((result?.count || 0) / pageSize)).toLocaleString("bn-BD")}
         </span>
         <button
           className="rounded-lg border px-3 py-2 disabled:opacity-40"
@@ -250,7 +250,7 @@ export function AdminDoctorBookings() {
               {bookingPaymentLabel(b)}
             </p>
             <p className="mt-1 text-xs">
-              Serial: {b.serial_number || "—"} ·{" "}
+              সিরিয়াল: {b.serial_number || "—"} ·{" "}
               {bookingDate(b.preferred_date, true)}{" "}
               {bookingTime(b.preferred_time)}
             </p>
@@ -278,7 +278,7 @@ export function AdminDoctorBookings() {
                   disabled={!!busy}
                   className="rounded-lg bg-primary px-4 py-2 text-white"
                 >
-                  যাচাই করেছি · Paid করুন
+                  যাচাই করেছি · পরিশোধিত করুন
                 </button>
               </form>
             )}

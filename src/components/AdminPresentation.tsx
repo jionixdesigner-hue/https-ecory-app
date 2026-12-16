@@ -116,7 +116,7 @@ export function AdminPresentation() {
   if (q.isError)
     return (
       <p role="alert" className="rounded-xl border p-4">
-        UI Settings.sql এখনও চালানো হয়নি বা সেটিংস লোড হয়নি।{" "}
+        সেটিংস লোড হয়নি।{" "}
         <button className="underline" onClick={() => void q.refetch()}>
           আবার দেখুন
         </button>

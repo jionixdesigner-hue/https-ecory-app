@@ -246,8 +246,7 @@ export function AdminSpinParticipants() {
           <p role="status">হিসাব লোড হচ্ছে…</p>
         ) : overview.isError ? (
           <p role="alert" className="admin-report-error">
-            স্পিনের মোট হিসাব পাওয়া যায়নি। ADMIN-SPIN-DASHBOARD.sql চালিয়ে
-            রিফ্রেশ করুন।
+            স্পিনের মোট হিসাব লোড হয়নি। একটু পরে আবার চেষ্টা করুন; বারবার হলে ডেভেলপারকে জানান।
           </p>
         ) : (
           summary && (
@@ -410,7 +409,7 @@ export function AdminSpinParticipants() {
           <p role="status">অংশগ্রহণকারীর তালিকা লোড হচ্ছে…</p>
         ) : q.isError ? (
           <p role="alert">
-            তালিকা লোড হয়নি। ADMIN-SPIN-DASHBOARD.sql চালিয়ে আবার চেষ্টা করুন।
+            তালিকা লোড হয়নি। একটু পরে আবার চেষ্টা করুন; বারবার হলে ডেভেলপারকে জানান।
           </p>
         ) : (
           <>
@@ -418,6 +417,14 @@ export function AdminSpinParticipants() {
               মোট {q.data?.total.toLocaleString("bn-BD")} জন
             </p>
             <div className="admin-spin-rows">
+              {!!q.data?.rows.length && (
+                <div className="admin-spin-row-head" aria-hidden="true">
+                  <span>{t("নাম ও নম্বর", "Name and phone")}</span>
+                  <span>{t("পুরস্কার ও কুপন", "Reward and coupon")}</span>
+                  <span>{t("অবস্থা", "Status")}</span>
+                  <span />
+                </div>
+              )}
               {q.data?.rows.map((r) => (
                 <div key={r.id} className="admin-spin-row">
                   <button

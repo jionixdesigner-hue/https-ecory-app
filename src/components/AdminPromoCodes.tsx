@@ -1,3 +1,4 @@
+import { AdminDateHint } from "@/components/AdminDateHint";
 import { AdminEditor } from "./AdminEditor";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -189,6 +190,7 @@ export function AdminPromoCodes() {
                 value={form.expires_at}
                 onChange={(e) => setForm({ ...form, expires_at: e.target.value })}
               />
+              <AdminDateHint value={form.expires_at} />
             </label>
             <label className="flex items-center gap-2 text-sm">
               <input
@@ -225,9 +227,9 @@ export function AdminPromoCodes() {
               <div>
                 <strong>{p.code}</strong>
                 <p className="text-sm">
-                  {p.discount_type === "percent" ? `${p.value}%` : BDT(p.value)} ছাড় ·{" "}
-                  {p.enabled ? "চালু" : "বন্ধ"} · ব্যবহৃত {p.used_count}
-                  {p.max_uses ? ` / ${p.max_uses}` : ""}
+                  {p.discount_type === "percent" ? `${p.value.toLocaleString("bn-BD")}%` : BDT(p.value)} ছাড় ·{" "}
+                  {p.enabled ? "চালু" : "বন্ধ"} · ব্যবহৃত {p.used_count.toLocaleString("bn-BD")}
+                  {p.max_uses ? ` / ${p.max_uses.toLocaleString("bn-BD")}` : ""}
                 </p>
                 <p className="text-xs">
                   ন্যূনতম {BDT(p.min_subtotal)}
