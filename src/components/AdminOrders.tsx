@@ -1,0 +1,743 @@
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import {
+  ArrowLeft,
+  CalendarDays,
+  Check,
+  Copy,
+  Download,
+  Phone,
+  Search,
+  ShoppingBag,
+  Timer,
+  Wallet,
+  X,
+} from "lucide-react";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { supabase } from "@/integrations/supabase/client";
+import type { Tables } from "@/integrations/supabase/types";
+import { useQuery } from "@/lib/query";
+import { useAppBack } from "@/lib/app-back";
+import { AdminDateHint } from "@/components/AdminDateHint";
+import { EmptyRow, Field, KpiCard, Pager, Panel, Pill, SegTabs, bn, taka, type Tone } from "./AdminDataUi";
+
+type Order = Tables<"orders">;
+type Item = { id?: string; name: string; qty: number; price: number; variant?: string; image?: string };
+type BkashDetail = { order_code: string; id: string; trx_id: string; amount: number };
+
+export const ORDER_STATUS: { key: string; bn: string; tone: Tone }[] = [
+  { key: "pending", bn: "নতুন", tone: "amber" },
+  { key: "confirmed", bn: "কনফার্মড", tone: "blue" },
+  { key: "shipped", bn: "কুরিয়ারে", tone: "violet" },
+  { key: "delivered", bn: "ডেলিভারড", tone: "green" },
+  { key: "cancelled", bn: "ক্যানসেল", tone: "red" },
+];
+const statusOf = (key: string) => ORDER_STATUS.find((s) => s.key === key) ?? { key, bn: key, tone: "gray" as Tone };
+const PAY_BN: Record<string, string> = { cod: "ক্যাশ অন ডেলিভারি", bkash: "বিকাশ", nagad: "নগদ", online: "অনলাইন" };
+const PAY_SHORT: Record<string, string> = { cod: "COD", bkash: "বিকাশ", nagad: "নগদ", online: "অনলাইন" };
+
+/* Bangladesh time has no daylight saving, so a day starts at 00:00 UTC+6. */
+const DHAKA = 6 * 3600e3;
+const dayStart = (offsetDays = 0) => {
+  const now = new Date(Date.now() + DHAKA);
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + offsetDays) - DHAKA);
+};
+const monthStart = (offsetMonths = 0) => {
+  const now = new Date(Date.now() + DHAKA);
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + offsetMonths, 1) - DHAKA);
+};
+const fromDateInput = (v: string, endOfDay = false) => {
+  const [y, m, d] = v.split("-").map(Number);
+  return new Date(Date.UTC(y!, m! - 1, d! + (endOfDay ? 1 : 0)) - DHAKA);
+};
+type Range = "all" | "today" | "yesterday" | "7d" | "30d" | "month" | "lastmonth" | "custom";
+const RANGES: { key: Range; bn: string }[] = [
+  { key: "all", bn: "সব" },
+  { key: "today", bn: "আজ" },
+  { key: "yesterday", bn: "গতকাল" },
+  { key: "7d", bn: "৭ দিন" },
+  { key: "30d", bn: "৩০ দিন" },
+  { key: "month", bn: "এই মাস" },
+  { key: "lastmonth", bn: "গত মাস" },
+];
+function rangeBounds(range: Range, from: string, to: string): [Date | null, Date | null] {
+  switch (range) {
+    case "today": return [dayStart(0), null];
+    case "yesterday": return [dayStart(-1), dayStart(0)];
+    case "7d": return [dayStart(-6), null];
+    case "30d": return [dayStart(-29), null];
+    case "month": return [monthStart(0), null];
+    case "lastmonth": return [monthStart(-1), monthStart(0)];
+    case "custom": return [from ? fromDateInput(from) : null, to ? fromDateInput(to, true) : null];
+    default: return [null, null];
+  }
+}
+const when = (iso: string, withYear = false) =>
+  new Intl.DateTimeFormat("bn-BD", {
+    timeZone: "Asia/Dhaka",
+    day: "numeric",
+    month: "short",
+    ...(withYear ? { year: "numeric" } : {}),
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  }).format(new Date(iso));
+const ago = (iso: string) => {
+  const h = (Date.now() - new Date(iso).getTime()) / 3600e3;
+  if (h < 1) return "এক ঘণ্টার কম";
+  if (h < 24) return `${bn(Math.floor(h))} ঘণ্টা`;
+  return `${bn(Math.floor(h / 24))} দিন`;
+};
+const items = (o: Order) => (Array.isArray(o.items) ? (o.items as unknown as Item[]) : []);
+const cleanSearch = (q: string) => q.replace(/[^\p{L}\p{M}\p{N}\s+-]/gu, "").trim();
+
+/** Applies the shared date, search and payment filters to an orders query. */
+function filtered<Q extends { gte: Function; lt: Function; or: Function; eq: Function }>(
+  q: Q,
+  bounds: [Date | null, Date | null],
+  search: string,
+  pay: string,
+): Q {
+  let r = q;
+  if (bounds[0]) r = r.gte("created_at", bounds[0].toISOString());
+  if (bounds[1]) r = r.lt("created_at", bounds[1].toISOString());
+  const s = cleanSearch(search);
+  if (s) r = r.or(`code.ilike.%${s}%,phone.ilike.%${s}%,customer_name.ilike.%${s}%`);
+  if (pay !== "all") r = r.eq("payment_method", pay);
+  return r;
+}
+
+const confirmStatus = (codes: string[], next: string, current?: string) =>
+  window.confirm(
+    `${codes.length > 1 ? `${bn(codes.length)}টা অর্ডার` : codes[0]} "${statusOf(next).bn}" করবেন?` +
+      (current ? `\nএখন: ${statusOf(current).bn}` : "") +
+      (next === "cancelled" ? "\nক্যানসেল করলে অর্ডারটি আর ডেলিভারির তালিকায় থাকবে না।" : ""),
+  );
+
+export function AdminOrders({ banner }: { banner?: ReactNode }) {
+  const [openId, setOpenId] = useState<string | null>(null);
+  useAppBack(() => setOpenId(null), !!openId, 20);
+  if (openId) return <OrderView id={openId} onBack={() => setOpenId(null)} />;
+  return <OrderList onOpen={setOpenId} banner={banner} />;
+}
+
+function OrderList({ onOpen, banner }: { onOpen: (id: string) => void; banner?: ReactNode }) {
+  const qc = useQueryClient();
+  const [range, setRange] = useState<Range>("all");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [tab, setTab] = useState("all");
+  const [pay, setPay] = useState("all");
+  const [searchText, setSearchText] = useState("");
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(0);
+  const [perPage, setPerPage] = useState(25);
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const bounds = rangeBounds(range, from, to);
+  const boundsKey = bounds.map((b) => b?.toISOString() ?? "").join("|");
+  useEffect(() => { setPage(0); setPicked(new Set()); }, [boundsKey, tab, pay, search, perPage]);
+
+  const kpi = useQuery({
+    queryKey: ["ao-kpi"],
+    refetchInterval: 30000,
+    queryFn: async () => {
+      const today = dayStart(0).toISOString();
+      const yStart = dayStart(-1).toISOString();
+      const ySameTime = new Date(Date.now() - 86400e3).toISOString();
+      const [t, y, sales, pending, oldest] = await Promise.all([
+        supabase.from("orders").select("id", { count: "exact", head: true }).gte("created_at", today),
+        supabase.from("orders").select("id", { count: "exact", head: true }).gte("created_at", yStart).lt("created_at", ySameTime),
+        supabase.from("orders").select("total,status").gte("created_at", today).limit(2000),
+        supabase.from("orders").select("id", { count: "exact", head: true }).eq("status", "pending"),
+        supabase.from("orders").select("created_at").eq("status", "pending").order("created_at").limit(1),
+      ]);
+      const err = t.error || y.error || sales.error || pending.error || oldest.error;
+      if (err) throw err;
+      const live = (sales.data ?? []).filter((o) => o.status !== "cancelled");
+      const sum = live.reduce((a, o) => a + (o.total ?? 0), 0);
+      return {
+        today: t.count ?? 0,
+        yesterday: y.count ?? 0,
+        sales: sum,
+        avg: live.length ? Math.round(sum / live.length) : 0,
+        pending: pending.count ?? 0,
+        oldest: oldest.data?.[0]?.created_at ?? null,
+      };
+    },
+  });
+
+  const counts = useQuery({
+    queryKey: ["ao-counts", boundsKey, search, pay],
+    refetchInterval: 30000,
+    queryFn: async () => {
+      const keys = ["all", ...ORDER_STATUS.map((s) => s.key)];
+      const res = await Promise.all(
+        keys.map((k) => {
+          let q = filtered(supabase.from("orders").select("id", { count: "exact", head: true }), bounds, search, pay);
+          if (k !== "all") q = q.eq("status", k);
+          return q;
+        }),
+      );
+      const bad = res.find((r) => r.error);
+      if (bad?.error) throw bad.error;
+      return Object.fromEntries(keys.map((k, i) => [k, res[i]!.count ?? 0])) as Record<string, number>;
+    },
+  });
+
+  const list = useQuery({
+    queryKey: ["ao-list", boundsKey, tab, search, pay, page, perPage],
+    refetchInterval: 15000,
+    queryFn: async () => {
+      let q = filtered(supabase.from("orders").select("*", { count: "exact" }), bounds, search, pay);
+      if (tab !== "all") q = q.eq("status", tab);
+      const r = await q.order("created_at", { ascending: false }).order("id").range(page * perPage, (page + 1) * perPage - 1);
+      if (r.error) throw r.error;
+      return { rows: r.data as Order[], total: r.count ?? 0 };
+    },
+  });
+  const rows = list.data?.rows ?? [];
+
+  const phones = useMemo(() => [...new Set(rows.map((o) => o.phone))], [rows]);
+  const history = useQuery({
+    queryKey: ["ao-history", phones],
+    enabled: phones.length > 0,
+    queryFn: async () => {
+      const r = await supabase.from("orders").select("phone").in("phone", phones).limit(5000);
+      if (r.error) throw r.error;
+      const c: Record<string, number> = {};
+      for (const o of r.data ?? []) c[o.phone] = (c[o.phone] ?? 0) + 1;
+      return c;
+    },
+  });
+
+  const refresh = () => {
+    void qc.invalidateQueries({ queryKey: ["ao-list"] });
+    void qc.invalidateQueries({ queryKey: ["ao-counts"] });
+    void qc.invalidateQueries({ queryKey: ["ao-kpi"] });
+  };
+
+  async function setStatus(ids: string[], next: string) {
+    const codes = rows.filter((o) => ids.includes(o.id)).map((o) => o.code);
+    const current = ids.length === 1 ? rows.find((o) => o.id === ids[0])?.status : undefined;
+    if (!ids.length || !confirmStatus(codes, next, current)) return false;
+    setBulkBusy(true);
+    const { error } = await supabase.from("orders").update({ status: next }).in("id", ids);
+    setBulkBusy(false);
+    if (error) {
+      toast.error("স্ট্যাটাস বদলানো যায়নি: " + error.message);
+      return false;
+    }
+    toast.success(`${bn(ids.length)}টা অর্ডার "${statusOf(next).bn}" হয়েছে`);
+    setPicked(new Set());
+    refresh();
+    return true;
+  }
+
+  async function exportCsv() {
+    let data: Order[] = rows.filter((o) => picked.has(o.id));
+    if (!data.length) {
+      let q = filtered(supabase.from("orders").select("*"), bounds, search, pay);
+      if (tab !== "all") q = q.eq("status", tab);
+      const r = await q.order("created_at", { ascending: false }).limit(5000);
+      if (r.error) return void toast.error(r.error.message);
+      data = r.data as Order[];
+    }
+    const head = ["অর্ডার", "সময়", "নাম", "মোবাইল", "ঠিকানা", "এলাকা", "প্রোডাক্ট", "সাবটোটাল", "ডেলিভারি", "ছাড়", "মোট", "পেমেন্ট", "পেমেন্টের অবস্থা", "স্ট্যাটাস", "ট্র্যাকিং", "নোট"];
+    const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const lines = data.map((o) =>
+      [
+        o.code, when(o.created_at, true), o.customer_name, o.phone, o.address, o.area === "dhaka" ? "ঢাকা" : "ঢাকার বাইরে",
+        items(o).map((i) => `${i.name}${i.variant ? ` (${i.variant})` : ""} x${i.qty}`).join("; "),
+        o.subtotal, o.delivery_fee, o.discount_amount ?? 0, o.total, PAY_SHORT[o.payment_method] ?? o.payment_method,
+        o.payment_status === "paid" ? "পরিশোধিত" : "বাকি", statusOf(o.status).bn, o.tracking, o.note,
+      ].map(esc).join(","),
+    );
+    const blob = new Blob(["﻿" + [head.map(esc).join(","), ...lines].join("\n")], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `ecory-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  const allPicked = rows.length > 0 && rows.every((o) => picked.has(o.id));
+  const k = kpi.data;
+  const diff = k ? k.today - k.yesterday : 0;
+
+  return (
+    <div className="ad-page">
+      <div className="ad-toolbar">
+        <div className="ad-ranges" role="group" aria-label="সময়">
+          {RANGES.map((r) => (
+            <button key={r.key} type="button" className={range === r.key ? "is-active" : ""} onClick={() => setRange(r.key)}>
+              {r.bn}
+            </button>
+          ))}
+          <button type="button" className={range === "custom" ? "is-active" : ""} onClick={() => setRange("custom")}>
+            <CalendarDays size={14} /> তারিখ বাছুন
+          </button>
+        </div>
+        <button type="button" className="ad-btn ad-btn-ghost" onClick={() => void exportCsv()}>
+          <Download size={15} /> {picked.size ? `${bn(picked.size)}টা ডাউনলোড` : "CSV ডাউনলোড"}
+        </button>
+      </div>
+      {range === "custom" && (
+        <div className="ad-custom-range">
+          <label>
+            থেকে
+            <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+            <AdminDateHint value={from} />
+          </label>
+          <label>
+            পর্যন্ত
+            <input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+            <AdminDateHint value={to} />
+          </label>
+        </div>
+      )}
+
+      <div className="ad-kpis">
+        <KpiCard
+          label="আজকের অর্ডার"
+          tone="blue"
+          icon={<ShoppingBag size={18} />}
+          value={k ? bn(k.today) : "…"}
+          note={k ? `গতকাল এই সময় পর্যন্ত ${bn(k.yesterday)}টা (${diff >= 0 ? "+" : "−"}${bn(Math.abs(diff))})` : " "}
+        />
+        <KpiCard
+          label="আজকের বিক্রি"
+          tone="green"
+          icon={<Wallet size={18} />}
+          value={k ? taka(k.sales) : "…"}
+          note={k ? `ক্যানসেল বাদে · গড় অর্ডার ${taka(k.avg)}` : " "}
+        />
+        <KpiCard
+          label="কনফার্ম বাকি (নতুন)"
+          tone="amber"
+          icon={<Timer size={18} />}
+          value={k ? bn(k.pending) : "…"}
+          note={k?.oldest ? `সবচেয়ে পুরনোটা ${ago(k.oldest)} আগের` : k ? "সব অর্ডার দেখা হয়েছে" : " "}
+        />
+      </div>
+
+      {banner}
+
+      <div className="ad-card">
+        <div className="ad-card-head">
+          <SegTabs
+            label="স্ট্যাটাস"
+            value={tab}
+            onChange={setTab}
+            items={[
+              { key: "all", label: "সব", count: counts.data?.["all"] ?? null },
+              ...ORDER_STATUS.map((s) => ({ key: s.key, label: s.bn, count: counts.data?.[s.key] ?? null, tone: s.tone })),
+            ]}
+          />
+          <div className="ad-filters">
+            <form
+              role="search"
+              className="ad-search"
+              onSubmit={(e) => {
+                e.preventDefault();
+                setSearch(searchText);
+              }}
+            >
+              <Search size={16} aria-hidden="true" />
+              <input
+                type="search"
+                value={searchText}
+                placeholder="অর্ডার কোড, মোবাইল বা নাম"
+                aria-label="অর্ডার খুঁজুন"
+                onChange={(e) => {
+                  setSearchText(e.target.value);
+                  if (!e.target.value) setSearch("");
+                }}
+              />
+            </form>
+            <select className="ad-select" value={pay} onChange={(e) => setPay(e.target.value)} aria-label="পেমেন্ট">
+              <option value="all">সব পেমেন্ট</option>
+              <option value="cod">ক্যাশ অন ডেলিভারি</option>
+              <option value="bkash">বিকাশ</option>
+            </select>
+          </div>
+        </div>
+
+        {picked.size > 0 && (
+          <div className="ad-bulk" role="region" aria-label="একসাথে একাধিক কাজ">
+            <strong>{bn(picked.size)}টা নির্বাচিত</strong>
+            <select
+              className="ad-select"
+              value=""
+              disabled={bulkBusy}
+              aria-label="স্ট্যাটাস বদলান"
+              onChange={(e) => e.target.value && void setStatus([...picked], e.target.value)}
+            >
+              <option value="">স্ট্যাটাস বদলান…</option>
+              {ORDER_STATUS.map((s) => <option key={s.key} value={s.key}>{s.bn}</option>)}
+            </select>
+            <button type="button" className="ad-btn ad-btn-ghost" onClick={() => void exportCsv()}>
+              <Download size={15} /> CSV
+            </button>
+            <button type="button" className="ad-link" onClick={() => setPicked(new Set())}>
+              <X size={14} /> বাতিল
+            </button>
+          </div>
+        )}
+
+        <div className="ad-table" role="table" aria-label="অর্ডার তালিকা">
+          <div className="ad-tr ad-th ad-order-grid" role="row">
+            <span role="columnheader">
+              <input
+                type="checkbox"
+                aria-label="এই পাতার সব নির্বাচন"
+                checked={allPicked}
+                onChange={() => setPicked(allPicked ? new Set() : new Set(rows.map((o) => o.id)))}
+              />
+            </span>
+            <span role="columnheader">অর্ডার</span>
+            <span role="columnheader">কাস্টমার</span>
+            <span role="columnheader">প্রোডাক্ট</span>
+            <span role="columnheader" className="ad-right">মোট</span>
+            <span role="columnheader">স্ট্যাটাস</span>
+            <span role="columnheader" />
+          </div>
+          {list.isLoading && <EmptyRow text="লোড হচ্ছে…" />}
+          {list.isError && <EmptyRow text="অর্ডার লোড হয়নি। একটু পরে আবার চেষ্টা করুন।" />}
+          {!list.isLoading && !list.isError && !rows.length && (
+            <EmptyRow text={search ? "এই খোঁজে কোনো অর্ডার পাওয়া যায়নি।" : "এই সময়ে কোনো অর্ডার নেই।"} />
+          )}
+          {rows.map((o) => {
+            const its = items(o);
+            const first = its[0];
+            const before = (history.data?.[o.phone] ?? 1) - 1;
+            const st = statusOf(o.status);
+            return (
+              <div
+                key={o.id}
+                role="row"
+                className={`ad-tr ad-order-grid${picked.has(o.id) ? " is-picked" : ""}`}
+                onClick={(e) => {
+                  if (!(e.target instanceof Element) || !e.target.closest("a, button, select, input, label")) onOpen(o.id);
+                }}
+              >
+                <span role="cell" className="ad-check">
+                  <input
+                    type="checkbox"
+                    aria-label={`${o.code} নির্বাচন`}
+                    checked={picked.has(o.id)}
+                    onChange={() => {
+                      const n = new Set(picked);
+                      if (n.has(o.id)) n.delete(o.id);
+                      else n.add(o.id);
+                      setPicked(n);
+                    }}
+                  />
+                </span>
+                <span role="cell" className="ad-cell-main">
+                  <strong className="ad-code">{o.code}</strong>
+                  <small>{when(o.created_at)}</small>
+                </span>
+                <span role="cell" className="ad-cell-main">
+                  <strong>{o.customer_name}</strong>
+                  <a href={`tel:${o.phone}`} className="ad-phone">{o.phone}</a>
+                  {before > 0 && <small className="ad-returning">পুরনো কাস্টমার · আগে {bn(before)}টা অর্ডার</small>}
+                </span>
+                <span role="cell" className="ad-cell-main ad-products">
+                  {first ? (
+                    <>
+                      <span>
+                        {first.name}
+                        {first.variant ? <em> · {first.variant}</em> : null}
+                        {first.qty > 1 ? <em> × {bn(first.qty)}</em> : null}
+                      </span>
+                      {its.length > 1 && <small>আরও {bn(its.length - 1)}টা প্রোডাক্ট</small>}
+                    </>
+                  ) : (
+                    <small>—</small>
+                  )}
+                </span>
+                <span role="cell" className="ad-cell-main ad-right">
+                  <strong className="ad-money">{taka(o.total)}</strong>
+                  <small>
+                    {PAY_SHORT[o.payment_method] ?? o.payment_method}
+                    {o.payment_status === "paid" ? " · পরিশোধিত" : o.payment_method === "cod" ? "" : " · যাচাই বাকি"}
+                  </small>
+                </span>
+                <span role="cell">
+                  <StatusSelect
+                    label={`${o.code} স্ট্যাটাস`}
+                    value={o.status}
+                    onPick={(next) => setStatus([o.id], next)}
+                  />
+                </span>
+                <span role="cell" className="ad-actions">
+                  <button type="button" className="ad-btn ad-btn-primary" onClick={() => onOpen(o.id)}>
+                    দেখুন
+                  </button>
+                </span>
+              </div>
+            );
+          })}
+        </div>
+        <Pager page={page} perPage={perPage} total={list.data?.total ?? 0} onPage={setPage} onPerPage={setPerPage} />
+      </div>
+    </div>
+  );
+}
+
+function OrderView({ id, onBack }: { id: string; onBack: () => void }) {
+  const qc = useQueryClient();
+  const q = useQuery({
+    queryKey: ["ao-order", id],
+    refetchInterval: 20000,
+    queryFn: async () => {
+      const r = await supabase.from("orders").select("*").eq("id", id).single();
+      if (r.error) throw r.error;
+      return r.data as Order;
+    },
+  });
+  const o = q.data;
+  const events = useQuery({
+    queryKey: ["ao-events", id],
+    queryFn: async () => {
+      const r = await supabase.from("order_events").select("status,occurred_at").eq("order_id", id).order("occurred_at");
+      if (r.error) throw r.error;
+      return r.data;
+    },
+  });
+  const past = useQuery({
+    queryKey: ["ao-past", o?.phone],
+    enabled: !!o?.phone,
+    queryFn: async () => {
+      const r = await supabase.from("orders").select("code,status,total,created_at").eq("phone", o!.phone).neq("id", id).order("created_at", { ascending: false }).limit(10);
+      if (r.error) throw r.error;
+      return r.data;
+    },
+  });
+  const bkash = useQuery({
+    queryKey: ["ao-bkash", o?.code],
+    enabled: !!o && o.payment_method === "bkash" && o.payment_status !== "paid",
+    queryFn: async (): Promise<BkashDetail | null> => {
+      const { data, error } = await (supabase as unknown as SupabaseClient).rpc("admin_order_bkash_details", { p_codes: [o!.code] });
+      if (error) throw error;
+      return (data as BkashDetail[] | null)?.[0] ?? null;
+    },
+  });
+  const [tracking, setTracking] = useState("");
+  useEffect(() => { setTracking(o?.tracking ?? ""); }, [o?.tracking]);
+  const [busy, setBusy] = useState(false);
+
+  const reload = () => {
+    void qc.invalidateQueries({ queryKey: ["ao-order", id] });
+    void qc.invalidateQueries({ queryKey: ["ao-events", id] });
+    void qc.invalidateQueries({ queryKey: ["ao-list"] });
+    void qc.invalidateQueries({ queryKey: ["ao-counts"] });
+    void qc.invalidateQueries({ queryKey: ["ao-kpi"] });
+  };
+  async function patch(change: Partial<Order>, ok: string) {
+    setBusy(true);
+    const { error } = await supabase.from("orders").update(change).eq("id", id);
+    setBusy(false);
+    if (error) return void toast.error(error.message);
+    toast.success(ok);
+    reload();
+  }
+  async function verify(p: BkashDetail) {
+    if (!window.confirm(`বিকাশ মার্চেন্ট ড্যাশবোর্ডে TrxID ${p.trx_id} আর ${taka(p.amount)} মিলেছে?`)) return;
+    setBusy(true);
+    const { error } = await (supabase as unknown as SupabaseClient).rpc("approve_shop_bkash_checkout", { p_id: p.id, p_trx: p.trx_id });
+    setBusy(false);
+    if (error) return void toast.error(error.message);
+    toast.success("পেমেন্ট যাচাই হয়েছে");
+    void qc.invalidateQueries({ queryKey: ["ao-bkash"] });
+    reload();
+  }
+
+  if (q.isLoading) return <div className="ad-page"><EmptyRow text="লোড হচ্ছে…" /></div>;
+  if (!o) return (
+    <div className="ad-page">
+      <button type="button" className="ad-back" onClick={onBack}><ArrowLeft size={16} /> অর্ডার তালিকা</button>
+      <EmptyRow text="অর্ডারটি পাওয়া যায়নি।" />
+    </div>
+  );
+  const its = items(o);
+  const st = statusOf(o.status);
+  const due = o.payment_status === "paid" ? 0 : o.total;
+
+  return (
+    <div className="ad-page">
+      <button type="button" className="ad-back" onClick={onBack}><ArrowLeft size={16} /> অর্ডার তালিকা</button>
+      <header className="ad-view-head">
+        <div>
+          <div className="ad-view-title">
+            <h2>{o.code}</h2>
+            <button type="button" className="ad-icon-btn" aria-label="অর্ডার কোড কপি" onClick={() => { void navigator.clipboard?.writeText(o.code); toast.success("কপি হয়েছে"); }}>
+              <Copy size={15} />
+            </button>
+          </div>
+          <p>{when(o.created_at, true)} · {PAY_BN[o.payment_method] ?? o.payment_method}</p>
+        </div>
+        <div className="ad-view-actions">
+          <a className="ad-btn ad-btn-ghost" href={`tel:${o.phone}`}><Phone size={15} /> কল করুন</a>
+          <StatusSelect
+            label="স্ট্যাটাস বদলান"
+            value={o.status}
+            disabled={busy}
+            onPick={async (next) => {
+              if (!confirmStatus([o.code], next, o.status)) return false;
+              await patch({ status: next }, `স্ট্যাটাস "${statusOf(next).bn}" হয়েছে`);
+              return true;
+            }}
+          />
+        </div>
+      </header>
+
+      <div className="ad-view-grid">
+        <div className="ad-view-main">
+          <Panel title="প্রোডাক্ট" action={<span className="ad-muted">{bn(its.length)}টা আইটেম</span>}>
+            <div className="ad-items">
+              <div className="ad-item ad-item-head">
+                <span>প্রোডাক্ট</span><span>প্যাকেজ</span><span className="ad-right">পরিমাণ</span><span className="ad-right">দাম</span><span className="ad-right">মোট</span>
+              </div>
+              {its.map((i, n) => (
+                <div className="ad-item" key={n}>
+                  <span className="ad-item-name">
+                    {i.image ? <img src={i.image} alt="" /> : <i className="ad-item-ph" />}
+                    {i.name}
+                  </span>
+                  <span>{i.variant || "—"}</span>
+                  <span className="ad-right">{bn(i.qty)}</span>
+                  <span className="ad-right">{taka(i.price)}</span>
+                  <span className="ad-right ad-money">{taka(i.price * i.qty)}</span>
+                </div>
+              ))}
+            </div>
+            <dl className="ad-sum">
+              <div><dt>সাবটোটাল</dt><dd>{taka(o.subtotal)}</dd></div>
+              <div><dt>ডেলিভারি ({o.area === "dhaka" ? "ঢাকা" : "ঢাকার বাইরে"})</dt><dd>{o.delivery_fee ? taka(o.delivery_fee) : "ফ্রি"}</dd></div>
+              <div><dt>ছাড়{o.promo_code ? ` (${o.promo_code})` : ""}</dt><dd>{o.discount_amount ? `− ${taka(o.discount_amount)}` : taka(0)}</dd></div>
+              <div className="ad-sum-total">
+                <dt>{o.payment_status === "paid" ? "মোট (পরিশোধিত)" : o.payment_method === "cod" ? "COD-তে নেবে" : "মোট"}</dt>
+                <dd>{taka(o.payment_method === "cod" ? due : o.total)}</dd>
+              </div>
+            </dl>
+          </Panel>
+
+          <Panel title="অবস্থার ইতিহাস">
+            <ol className="ad-timeline">
+              {(events.data ?? []).map((e, n) => {
+                const s = statusOf(e.status);
+                return (
+                  <li key={n}>
+                    <i className={`ad-dot ad-tone-${s.tone}`} aria-hidden="true" />
+                    <strong>{s.bn}</strong>
+                    <time>{when(e.occurred_at, true)}</time>
+                  </li>
+                );
+              })}
+              {!events.data?.length && <li className="ad-muted">এখনো কোনো রেকর্ড নেই।</li>}
+            </ol>
+          </Panel>
+        </div>
+
+        <aside className="ad-view-side">
+          <Panel title="কাস্টমার">
+            <Field label="নাম">{o.customer_name}</Field>
+            <Field label="মোবাইল">
+              <a className="ad-phone" href={`tel:${o.phone}`}>{o.phone}</a>
+              <button type="button" className="ad-icon-btn" aria-label="মোবাইল কপি" onClick={() => { void navigator.clipboard?.writeText(o.phone); toast.success("কপি হয়েছে"); }}>
+                <Copy size={14} />
+              </button>
+            </Field>
+            <Field label="ঠিকানা">{o.address}</Field>
+            <Field label="কাস্টমারের নোট">{o.note || "—"}</Field>
+            <Field label="আগের অর্ডার">
+              {past.data?.length ? (
+                <ul className="ad-past">
+                  {past.data.map((p) => (
+                    <li key={p.code}>
+                      <span>{p.code}</span>
+                      <Pill tone={statusOf(p.status).tone}>{statusOf(p.status).bn}</Pill>
+                      <span className="ad-money">{taka(p.total)}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <span className="ad-muted">প্রথম অর্ডার</span>
+              )}
+            </Field>
+          </Panel>
+
+          <Panel title="পেমেন্ট">
+            <Field label="পদ্ধতি">{PAY_BN[o.payment_method] ?? o.payment_method}</Field>
+            <Field label="অবস্থা">
+              {o.payment_status === "paid" ? <Pill tone="green">পরিশোধিত · {taka(o.paid_amount ?? o.total)}</Pill>
+                : o.payment_method === "cod" ? <Pill tone="gray">ডেলিভারিতে নেবে</Pill>
+                : <Pill tone="amber">যাচাই বাকি</Pill>}
+            </Field>
+            {o.payment_method !== "cod" && (
+              <Field label="TrxID"><span className="ad-mono">{bkash.data?.trx_id || o.trx_id || "—"}</span></Field>
+            )}
+            {bkash.data && o.status !== "cancelled" && (
+              <div className="ad-verify">
+                <p>বিকাশ মার্চেন্ট ড্যাশবোর্ডে TrxID আর {taka(bkash.data.amount)} মিলিয়ে দেখুন।</p>
+                <button type="button" className="ad-btn ad-btn-primary" disabled={busy} onClick={() => void verify(bkash.data!)}>
+                  <Check size={15} /> পেমেন্ট যাচাই করুন
+                </button>
+              </div>
+            )}
+          </Panel>
+
+          <Panel title="কুরিয়ার ও ট্র্যাকিং">
+            <form
+              className="ad-inline-form"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void patch({ tracking }, "ট্র্যাকিং সেভ হয়েছে");
+              }}
+            >
+              <input value={tracking} placeholder="কুরিয়ারের নাম ও ট্র্যাকিং নম্বর" onChange={(e) => setTracking(e.target.value)} />
+              <button type="submit" className="ad-btn ad-btn-ghost" disabled={busy || tracking === (o.tracking ?? "")}>সেভ</button>
+            </form>
+            <p className="ad-muted ad-small">কাস্টমার ট্র্যাক পেজে এটা দেখতে পাবেন।</p>
+          </Panel>
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+/** The status shown as a coloured pill that is itself the dropdown; the change is confirmed by the caller. */
+function StatusSelect({
+  value,
+  label,
+  disabled,
+  onPick,
+}: {
+  value: string;
+  label: string;
+  disabled?: boolean;
+  onPick: (next: string) => Promise<boolean | void> | boolean | void;
+}) {
+  const st = statusOf(value);
+  return (
+    <label className={`ad-status-select ad-tone-${st.tone}`}>
+      <i className={`ad-dot ad-tone-${st.tone}`} aria-hidden="true" />
+      <select
+        aria-label={label}
+        value={value}
+        disabled={disabled}
+        onChange={(e) => {
+          const target = e.target;
+          const next = target.value;
+          target.value = value;
+          void Promise.resolve(onPick(next));
+        }}
+      >
+        {ORDER_STATUS.map((s) => <option key={s.key} value={s.key}>{s.bn}</option>)}
+      </select>
+    </label>
+  );
+}

@@ -6,6 +6,8 @@ import { useQuery } from "@/lib/query";
 import { uiClient } from "@/lib/presentation";
 import { BDT } from "@/lib/store";
 import { toast } from "sonner";
+import { BadgeCheck, Plus, Search, ShoppingBag, TicketPercent } from "lucide-react";
+import { EmptyRow, KpiCard, Pill, SegTabs, bn } from "./AdminDataUi";
 type Promo = {
   id: string;
   code: string;
@@ -113,30 +115,32 @@ export function AdminPromoCodes() {
     });
     setEditing(true);
   };
+  const [tab, setTab] = useState<"all" | "on" | "off" | "expired">("all");
+  const [search, setSearch] = useState("");
+  const now = Date.now();
+  const isExpired = (p: Promo) => !!p.expires_at && new Date(p.expires_at).getTime() < now;
+  const all = q.data ?? [];
+  const shown = all.filter((p) => {
+    if (search && !p.code.includes(search.trim().toUpperCase())) return false;
+    if (tab === "on") return p.enabled && !isExpired(p);
+    if (tab === "off") return !p.enabled;
+    if (tab === "expired") return isExpired(p);
+    return true;
+  });
+  const toggle = async (p: Promo) => {
+    const r = await uiClient.from("promo_codes").update({ enabled: !p.enabled }).eq("id", p.id);
+    if (r.error) return void toast.error(r.error.message);
+    toast.success(p.enabled ? `${p.code} বন্ধ হয়েছে` : `${p.code} চালু হয়েছে`);
+    void qc.invalidateQueries({ queryKey: ["admin-promos"] });
+  };
   return (
     <section className="space-y-4">
-      <h2 className="text-lg font-semibold">প্রোমো কোড ও ছাড়</h2>
-      <p className="text-sm">
-        সাধারণ প্রোডাক্ট ও অফার—দুই Checkout-এ কাজ করবে। ছাড় পণ্যের মোট দামে প্রযোজ্য; ডেলিভারি
-        চার্জে নয়। ব্যবহারের সীমা অর্ডার তৈরি হলে গণনা হয়।
-      </p>
       {q.isError ? (
         <p role="alert">প্রোমো সেটিংস লোড হয়নি। Promo SQL চালানো হয়েছে কি না দেখুন।</p>
       ) : null}
-      {!editing ? (
-        <button
-          data-admin-open
-          className="rounded-lg bg-primary px-4 py-2"
-          onClick={() => {
-            reset();
-            setEditing(true);
-          }}
-        >
-          নতুন প্রোমো কোড
-        </button>
-      ) : (
+      {editing && (
         <AdminEditor
-          title={id ? "প্রোমো কোড সম্পাদনা" : "নতুন প্রোমো কোড"}
+          title={id ? "কুপন সম্পাদনা" : "নতুন কুপন"}
           onBack={() => {
             if (!busy) reset();
           }}
@@ -215,46 +219,125 @@ export function AdminPromoCodes() {
           </div>
         </AdminEditor>
       )}
-      {!editing &&
-        (q.isLoading ? (
-          <p>লোড হচ্ছে…</p>
-        ) : (
-          q.data?.map((p) => (
-            <article
-              key={p.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-white p-4"
+      {!editing && (
+        <div className="ad-page">
+          <div className="ad-toolbar">
+            <p className="ad-muted" style={{ margin: 0 }}>
+              প্রোডাক্ট ও অফার দুই চেকআউটেই কাজ করে। ছাড় শুধু পণ্যের দামে, ডেলিভারি চার্জে নয়।
+            </p>
+            <button
+              type="button"
+              data-admin-open
+              className="ad-btn ad-btn-primary"
+              onClick={() => {
+                reset();
+                setEditing(true);
+              }}
             >
-              <div>
-                <strong>{p.code}</strong>
-                <p className="text-sm">
-                  {p.discount_type === "percent" ? `${p.value.toLocaleString("bn-BD")}%` : BDT(p.value)} ছাড় ·{" "}
-                  {p.enabled ? "চালু" : "বন্ধ"} · ব্যবহৃত {p.used_count.toLocaleString("bn-BD")}
-                  {p.max_uses ? ` / ${p.max_uses.toLocaleString("bn-BD")}` : ""}
-                </p>
-                <p className="text-xs">
-                  ন্যূনতম {BDT(p.min_subtotal)}
-                  {p.expires_at ? ` · মেয়াদ ${new Date(p.expires_at).toLocaleString("bn-BD")}` : ""}
-                </p>
+              <Plus size={15} /> নতুন কুপন
+            </button>
+          </div>
+          <div className="ad-kpis">
+            <KpiCard label="মোট কুপন" tone="blue" icon={<TicketPercent size={18} />} value={bn(all.length)} note="সব সময়ের" />
+            <KpiCard label="চালু আছে" tone="green" icon={<BadgeCheck size={18} />} value={bn(all.filter((p) => p.enabled && !isExpired(p)).length)} note="এখন ব্যবহার করা যায়" />
+            <KpiCard label="মোট ব্যবহার" tone="violet" icon={<ShoppingBag size={18} />} value={bn(all.reduce((n, p) => n + p.used_count, 0))} note="কুপন দিয়ে হওয়া অর্ডার" />
+          </div>
+          <div className="ad-card">
+            <div className="ad-card-head">
+              <SegTabs
+                label="কুপনের অবস্থা"
+                value={tab}
+                onChange={setTab}
+                items={[
+                  { key: "all", label: "সব", count: all.length },
+                  { key: "on", label: "চালু", count: all.filter((p) => p.enabled && !isExpired(p)).length, tone: "green" },
+                  { key: "off", label: "বন্ধ", count: all.filter((p) => !p.enabled).length, tone: "gray" },
+                  { key: "expired", label: "মেয়াদ শেষ", count: all.filter(isExpired).length, tone: "red" },
+                ]}
+              />
+              <div className="ad-filters">
+                <label className="ad-search">
+                  <Search size={16} aria-hidden="true" />
+                  <input type="search" value={search} placeholder="কুপন কোড খুঁজুন" aria-label="কুপন খুঁজুন" onChange={(e) => setSearch(e.target.value)} />
+                </label>
               </div>
-              <div className="flex gap-3">
-                <button onClick={() => edit(p)} className="admin-edit-button underline">
-                  এডিট
-                </button>
-                <button
-                  className="admin-delete-button text-destructive"
-                  onClick={async () => {
-                    if (!confirm("এই প্রোমো কোড মুছবেন?")) return;
-                    const r = await uiClient.from("promo_codes").delete().eq("id", p.id);
-                    if (r.error) toast.error(r.error.message);
-                    else void qc.invalidateQueries({ queryKey: ["admin-promos"] });
-                  }}
-                >
-                  মুছুন
-                </button>
+            </div>
+            <div className="ad-table" role="table" aria-label="কুপন তালিকা">
+              <div className="ad-tr ad-th ad-coupon-grid" role="row">
+                <span role="columnheader">কোড</span>
+                <span role="columnheader">ছাড়</span>
+                <span role="columnheader">ব্যবহার</span>
+                <span role="columnheader">মেয়াদ</span>
+                <span role="columnheader">চালু</span>
+                <span role="columnheader" />
               </div>
-            </article>
-          ))
-        ))}
+              {q.isLoading && <EmptyRow text="লোড হচ্ছে…" />}
+              {q.isError && <EmptyRow text="কুপন লোড হয়নি। একটু পরে আবার চেষ্টা করুন।" />}
+              {!q.isLoading && !q.isError && !shown.length && (
+                <EmptyRow text={all.length ? "এই ফিল্টারে কোনো কুপন নেই।" : "এখনো কোনো কুপন নেই। \"নতুন কুপন\" চেপে বানান।"} />
+              )}
+              {shown.map((p) => {
+                const pct = p.max_uses ? Math.min(100, Math.round((p.used_count / p.max_uses) * 100)) : null;
+                return (
+                  <div key={p.id} role="row" className="ad-tr ad-coupon-grid" onClick={(e) => {
+                    if (!(e.target instanceof Element) || !e.target.closest("button, input, label")) edit(p);
+                  }}>
+                    <span role="cell" className="ad-cell-main">
+                      <strong className="ad-code">{p.code}</strong>
+                      <small>ন্যূনতম কেনা {BDT(p.min_subtotal)}</small>
+                    </span>
+                    <span role="cell" className="ad-cell-main">
+                      <strong>{p.discount_type === "percent" ? `${bn(p.value)}%` : BDT(p.value)}</strong>
+                      <small>{p.discount_type === "percent" && p.max_discount ? `সর্বোচ্চ ${BDT(p.max_discount)}` : p.discount_type === "percent" ? "শতাংশ ছাড়" : "নির্দিষ্ট টাকা"}</small>
+                    </span>
+                    <span role="cell" className="ad-cell-main">
+                      <strong>{bn(p.used_count)}{p.max_uses ? ` / ${bn(p.max_uses)}` : ""}</strong>
+                      {pct !== null ? <span className="ad-meter"><i style={{ width: `${pct}%` }} /></span> : <small>সীমা নেই</small>}
+                    </span>
+                    <span role="cell" className="ad-cell-main">
+                      {p.expires_at ? (
+                        <>
+                          <strong>{new Date(p.expires_at).toLocaleDateString("bn-BD", { day: "numeric", month: "short", year: "numeric" })}</strong>
+                          {isExpired(p) ? <Pill tone="red">মেয়াদ শেষ</Pill> : <small>পর্যন্ত চলবে</small>}
+                        </>
+                      ) : (
+                        <small>মেয়াদ নেই</small>
+                      )}
+                    </span>
+                    <span role="cell">
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={p.enabled}
+                        aria-label={`${p.code} চালু`}
+                        className={`ad-switch${p.enabled ? " is-on" : ""}`}
+                        onClick={() => void toggle(p)}
+                      >
+                        <i />
+                      </button>
+                    </span>
+                    <span role="cell" className="ad-actions">
+                      <button type="button" className="ad-btn ad-btn-ghost" onClick={() => edit(p)}>এডিট</button>
+                      <button
+                        type="button"
+                        className="ad-btn ad-btn-danger"
+                        onClick={async () => {
+                          if (!confirm(`${p.code} কুপনটি মুছবেন? মুছলে আর ফেরানো যাবে না।`)) return;
+                          const r = await uiClient.from("promo_codes").delete().eq("id", p.id);
+                          if (r.error) toast.error(r.error.message);
+                          else void qc.invalidateQueries({ queryKey: ["admin-promos"] });
+                        }}
+                      >
+                        মুছুন
+                      </button>
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
