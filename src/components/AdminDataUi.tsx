@@ -9,7 +9,7 @@ export const taka = (n: number) => `৳${n.toLocaleString("bn-BD")}`;
 export type Tone = "amber" | "blue" | "violet" | "green" | "red" | "gray";
 
 export function Pill({ tone, children }: { tone: Tone; children: ReactNode }) {
-  return <span className={`ad-pill ad-tone-${tone}`}>{children}</span>;
+  return <span className={`eca-pill eca-tone-${tone}`}>{children}</span>;
 }
 
 export function KpiCard({
@@ -26,13 +26,13 @@ export function KpiCard({
   icon?: ReactNode;
 }) {
   return (
-    <div className={`ad-kpi ad-kpi-${tone}`}>
-      <div className="ad-kpi-top">
-        <span className="ad-kpi-label">{label}</span>
-        {icon && <span className="ad-kpi-icon">{icon}</span>}
+    <div className={`eca-kpi eca-kpi-${tone}`}>
+      <div className="eca-kpi-top">
+        <span className="eca-kpi-label">{label}</span>
+        {icon && <span className="eca-kpi-icon">{icon}</span>}
       </div>
-      <strong className="ad-kpi-value">{value}</strong>
-      {note && <span className="ad-kpi-note">{note}</span>}
+      <strong className="eca-kpi-value">{value}</strong>
+      {note && <span className="eca-kpi-note">{note}</span>}
     </div>
   );
 }
@@ -49,19 +49,19 @@ export function SegTabs<T extends string>({
   label: string;
 }) {
   return (
-    <div className="ad-tabs" role="tablist" aria-label={label}>
+    <div className="eca-tabs" role="tablist" aria-label={label}>
       {items.map((item) => (
         <button
           key={item.key}
           type="button"
           role="tab"
           aria-selected={value === item.key}
-          className={`ad-tab${value === item.key ? " is-active" : ""}`}
+          className={`eca-tab${value === item.key ? " is-active" : ""}`}
           onClick={() => onChange(item.key)}
         >
-          {item.tone && <i className={`ad-dot ad-tone-${item.tone}`} aria-hidden="true" />}
+          {item.tone && <i className={`eca-dot eca-tone-${item.tone}`} aria-hidden="true" />}
           <span>{item.label}</span>
-          {item.count != null && <span className="ad-tab-count">{bn(item.count)}</span>}
+          {item.count != null && <span className="eca-tab-count">{bn(item.count)}</span>}
         </button>
       ))}
     </div>
@@ -89,12 +89,12 @@ export function Pager({
   const around = [page - 1, page, page + 1].filter((p) => p > 0 && p < pages - 1);
   const list = [0, ...around, pages - 1].filter((p, i, all) => p >= 0 && all.indexOf(p) === i);
   return (
-    <div className="ad-pager">
-      <span className="ad-pager-info">
+    <div className="eca-pager">
+      <span className="eca-pager-info">
         {bn(total)}-এর মধ্যে {bn(from)}–{bn(to)}
       </span>
       {onPerPage && (
-        <label className="ad-pager-size">
+        <label className="eca-pager-size">
           প্রতি পাতায়
           <select value={perPage} onChange={(e) => onPerPage(Number(e.target.value))}>
             {perPageOptions.map((n) => (
@@ -105,13 +105,13 @@ export function Pager({
           </select>
         </label>
       )}
-      <div className="ad-pager-pages">
+      <div className="eca-pager-pages">
         <button type="button" aria-label="আগের পাতা" disabled={page === 0} onClick={() => onPage(page - 1)}>
           <ChevronLeft size={16} />
         </button>
         {list.map((p, i) => (
           <span key={p} className="contents">
-            {i > 0 && p - list[i - 1]! > 1 && <span className="ad-pager-gap">…</span>}
+            {i > 0 && p - list[i - 1]! > 1 && <span className="eca-pager-gap">…</span>}
             <button
               type="button"
               className={p === page ? "is-active" : ""}
@@ -147,21 +147,21 @@ export function Panel({
   className?: string;
 }) {
   return (
-    <section className={`ad-panel ${className}`}>
+    <section className={`eca-panel ${className}`}>
       {(title || action) && (
-        <header className="ad-panel-head">
+        <header className="eca-panel-head">
           {title && <h3>{title}</h3>}
           {action}
         </header>
       )}
-      <div className="ad-panel-body">{children}</div>
+      <div className="eca-panel-body">{children}</div>
     </section>
   );
 }
 
 export function Field({ label, children, wide }: { label: string; children: ReactNode; wide?: boolean }) {
   return (
-    <div className={`ad-field${wide ? " ad-field-wide" : ""}`}>
+    <div className={`eca-field${wide ? " eca-field-wide" : ""}`}>
       <span>{label}</span>
       <div>{children}</div>
     </div>
@@ -169,13 +169,13 @@ export function Field({ label, children, wide }: { label: string; children: Reac
 }
 
 export function EmptyRow({ text }: { text: string }) {
-  return <div className="ad-empty">{text}</div>;
+  return <div className="eca-empty">{text}</div>;
 }
 
 /** "অর্ডার › 901394 › দেখুন" style trail; the first item goes back to the list. */
 export function Crumbs({ back, onBack, items }: { back: string; onBack: () => void; items: string[] }) {
   return (
-    <nav className="ad-crumbs" aria-label="অবস্থান">
+    <nav className="eca-crumbs" aria-label="অবস্থান">
       <button type="button" onClick={onBack}>{back}</button>
       {items.map((t, n) => (
         <span key={n}><i aria-hidden="true">›</i>{t}</span>
@@ -187,7 +187,7 @@ export function Crumbs({ back, onBack, items }: { back: string; onBack: () => vo
 /** Figures shown side by side under a table: সাবটোটাল | ডেলিভারি | ডিসকাউন্ট | মোট. */
 export function Totals({ items }: { items: { label: string; value: ReactNode; note?: ReactNode; strong?: boolean }[] }) {
   return (
-    <dl className="ad-totals">
+    <dl className="eca-totals">
       {items.map((i) => (
         <div key={i.label} className={i.strong ? "is-total" : undefined}>
           <dt>{i.label}</dt>
