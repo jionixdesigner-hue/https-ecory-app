@@ -2698,8 +2698,8 @@ body[data-ecory-admin] [role="dialog"] {
 /* Full-width admin shell with a solid sidebar and centered workspace. */
 .ecory-admin {
   --admin-shadow: none;
-  --admin-workspace-width: 1200px;
-  --admin-workspace-gutter: clamp(20px, 4vw, 64px);
+  --admin-workspace-width: 1500px;
+  --admin-workspace-gutter: clamp(16px, 2.5vw, 40px);
   padding: 0;
   background: #fff;
 }
@@ -3585,7 +3585,8 @@ body[data-ecory-admin] [role="dialog"] {
   .ecory-admin .admin-section-body .eca-of .eca-of-bulk select { width: auto; flex: 1; }
   .ecory-admin .admin-section-body .eca-of .eca-of-all { margin-left: 0; }
 }
-.ecory-admin .admin-section-body .eca-of .eca-of-row { grid-template-columns: 20px 122px minmax(0, 1.35fr) minmax(0, .7fr) minmax(0, 1.25fr) 118px 108px 76px 84px; }
+.ecory-admin .admin-section-body .eca-of .eca-of-row { grid-template-columns: 20px 122px minmax(0, 1.35fr) minmax(0, .8fr) minmax(0, 1.25fr) 136px 132px 80px 84px; }
+.ecory-admin .admin-section-body .eca-of .eca-of-rate b, .ecory-admin .admin-section-body .eca-of .eca-of-tag { white-space: nowrap; }
 .ecory-admin .admin-section-body .eca-of .eca-of-created strong { font-size: 14px; white-space: nowrap; }
 .ecory-admin .admin-section-body .eca-of .eca-of-note span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 @media (max-width: 1100px) {
@@ -3602,4 +3603,21 @@ body[data-ecory-admin] [role="dialog"] {
 @media (max-width: 1250px) and (min-width: 761px) {
   .ecory-admin .admin-section-body .eca-of .eca-of-row { grid-template-columns: 20px 112px minmax(0, 1.3fr) minmax(0, 1.3fr) 112px 76px 84px; }
   .ecory-admin .admin-section-body .eca-of .eca-of-row > :nth-child(7) { display: none; }
+}
+/* OrderFlow-style top area */
+.ecory-admin .admin-section-body .eca-of .eca-of-top { justify-content: flex-start; }
+.ecory-admin .admin-section-body .eca-of select.eca-of-store { width: 190px; min-height: 42px !important; height: 42px; padding: 0 12px !important; border-radius: 11px !important; font-size: 15px; font-weight: 700; }
+.ecory-admin .admin-section-body .eca-of .eca-of-top-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+.ecory-admin .admin-section-body .eca-of .eca-of-live { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #6b7b73; }
+.ecory-admin .admin-section-body .eca-of .eca-of-live i { width: 8px; height: 8px; border-radius: 50%; background: #22a061; box-shadow: 0 0 0 3px #22a06126; }
+.ecory-admin .admin-section-body .eca-of button.eca-of-sync { display: inline-flex; align-items: center; gap: 7px; min-height: 42px; padding: 0 16px; border: 1px solid #d8e3dc; border-radius: 11px; background: #fff; color: #13241c; font-size: 14.5px; font-weight: 800; }
+.ecory-admin .admin-section-body .eca-of button.eca-of-sync:hover { background: #f1f7f3; }
+.ecory-admin .admin-section-body .eca-of .is-spin { animation: eca-spin 1s linear infinite; }
+@keyframes eca-spin { to { transform: rotate(360deg); } }
+.ecory-admin .admin-section-body .eca-of .eca-of-dl-right { margin-left: auto; }
+@media (max-width: 760px) {
+  .ecory-admin .admin-section-body .eca-of select.eca-of-store { flex: 1; width: auto; }
+  .ecory-admin .admin-section-body .eca-of .eca-of-live { display: none; }
+  .ecory-admin .admin-section-body .eca-of .eca-of-top-right { margin-left: 0; }
+  .ecory-admin .admin-section-body .eca-of .eca-of-dl-right { margin-left: 0; }
 }

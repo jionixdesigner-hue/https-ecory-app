@@ -7,6 +7,7 @@ import {
   Check,
   Copy,
   Download,
+  RefreshCw,
   ArrowUpRight,
   MessageCircle,
   PencilLine,
@@ -102,6 +103,7 @@ function filtered<Q extends { gte: Function; lt: Function; or: Function; eq: Fun
   bounds: [Date | null, Date | null],
   search: string,
   pay: string,
+  area = "all",
 ): Q {
   let r = q;
   if (bounds[0]) r = r.gte("created_at", bounds[0].toISOString());
@@ -109,6 +111,7 @@ function filtered<Q extends { gte: Function; lt: Function; or: Function; eq: Fun
   const s = cleanSearch(search);
   if (s) r = r.or(`code.ilike.%${s}%,phone.ilike.%${s}%,customer_name.ilike.%${s}%`);
   if (pay !== "all") r = r.eq("payment_method", pay);
+  if (area !== "all") r = r.eq("area", area);
   return r;
 }
 
@@ -148,6 +151,7 @@ function OrderList({ onOpen, banner }: { onOpen: (id: string) => void; banner?: 
   const [to, setTo] = useState("");
   const [tab, setTab] = useState("all");
   const [pay, setPay] = useState("all");
+  const [area, setArea] = useState("all");
   const [searchText, setSearchText] = useState("");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);
@@ -156,16 +160,16 @@ function OrderList({ onOpen, banner }: { onOpen: (id: string) => void; banner?: 
   const [bulkBusy, setBulkBusy] = useState(false);
   const bounds = rangeBounds(range, from, to);
   const boundsKey = bounds.map((b) => b?.toISOString() ?? "").join("|");
-  useEffect(() => { setPage(0); setPicked(new Set()); }, [boundsKey, tab, pay, search, perPage]);
+  useEffect(() => { setPage(0); setPicked(new Set()); }, [boundsKey, tab, pay, area, search, perPage]);
 
   const counts = useQuery({
-    queryKey: ["ao-counts", boundsKey, search, pay],
+    queryKey: ["ao-counts", boundsKey, search, pay, area],
     refetchInterval: 30000,
     queryFn: async () => {
       const keys = ["all", ...ORDER_STATUS.map((s) => s.key)];
       const res = await Promise.all(
         keys.map((k) => {
-          let q = filtered(supabase.from("orders").select("id", { count: "exact", head: true }), bounds, search, pay);
+          let q = filtered(supabase.from("orders").select("id", { count: "exact", head: true }), bounds, search, pay, area);
           if (k !== "all") q = q.eq("status", k);
           return q;
         }),
@@ -177,10 +181,10 @@ function OrderList({ onOpen, banner }: { onOpen: (id: string) => void; banner?: 
   });
 
   const list = useQuery({
-    queryKey: ["ao-list", boundsKey, tab, search, pay, page, perPage],
+    queryKey: ["ao-list", boundsKey, tab, search, pay, area, page, perPage],
     refetchInterval: 15000,
     queryFn: async () => {
-      let q = filtered(supabase.from("orders").select("*", { count: "exact" }), bounds, search, pay);
+      let q = filtered(supabase.from("orders").select("*", { count: "exact" }), bounds, search, pay, area);
       if (tab !== "all") q = q.eq("status", tab);
       const r = await q.order("created_at", { ascending: false }).order("id").range(page * perPage, (page + 1) * perPage - 1);
       if (r.error) throw r.error;
@@ -232,7 +236,7 @@ function OrderList({ onOpen, banner }: { onOpen: (id: string) => void; banner?: 
   async function exportFile(kind: "csv" | "xls") {
     let data: Order[] = rows.filter((o) => picked.has(o.id));
     if (!data.length) {
-      let q = filtered(supabase.from("orders").select("*"), bounds, search, pay);
+      let q = filtered(supabase.from("orders").select("*"), bounds, search, pay, area);
       if (tab !== "all") q = q.eq("status", tab);
       const r = await q.order("created_at", { ascending: false }).limit(5000);
       if (r.error) return void toast.error(r.error.message);
@@ -297,10 +301,16 @@ function OrderList({ onOpen, banner }: { onOpen: (id: string) => void; banner?: 
             }}
           />
         </form>
-        <div className="eca-of-dl" role="group" aria-label="ডাউনলোড">
-          <span><Download size={15} aria-hidden="true" /> ডাউনলোড{picked.size ? ` (${bn(picked.size)})` : ""}</span>
-          <button type="button" onClick={() => void exportFile("csv")}>CSV</button>
-          <button type="button" className="is-excel" onClick={() => void exportFile("xls")}>Excel</button>
+        <select className="eca-of-store" value={area} onChange={(e) => setArea(e.target.value)} aria-label="এলাকা">
+          <option value="all">সব এলাকা</option>
+          <option value="dhaka">ঢাকার ভেতরে</option>
+          <option value="outside">ঢাকার বাইরে</option>
+        </select>
+        <div className="eca-of-top-right">
+          <span className="eca-of-live"><i aria-hidden="true" /> প্রতি ১৫ সেকেন্ডে আপডেট</span>
+          <button type="button" className="eca-of-sync" disabled={list.isFetching} onClick={() => refresh()}>
+            <RefreshCw size={15} className={list.isFetching ? "is-spin" : undefined} /> রিফ্রেশ
+          </button>
         </div>
       </div>
 
@@ -339,11 +349,16 @@ function OrderList({ onOpen, banner }: { onOpen: (id: string) => void; banner?: 
             <AdminDateHint value={from} />
           </span>
         )}
-        {(range !== "all" || pay !== "all" || search) && (
-          <button type="button" className="eca-of-clear" onClick={() => { setRange("all"); setPay("all"); setSearch(""); setSearchText(""); }}>
+        {(range !== "all" || pay !== "all" || area !== "all" || search) && (
+          <button type="button" className="eca-of-clear" onClick={() => { setRange("all"); setPay("all"); setArea("all"); setSearch(""); setSearchText(""); }}>
             <X size={14} /> ফিল্টার মুছুন
           </button>
         )}
+        <div className="eca-of-dl eca-of-dl-right" role="group" aria-label="ডাউনলোড">
+          <span><Download size={15} aria-hidden="true" /> ডাউনলোড{picked.size ? ` (${bn(picked.size)})` : ""}</span>
+          <button type="button" onClick={() => void exportFile("csv")}>CSV</button>
+          <button type="button" className="is-excel" onClick={() => void exportFile("xls")}>Excel</button>
+        </div>
       </div>
 
       {banner}
