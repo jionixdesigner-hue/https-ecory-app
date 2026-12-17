@@ -21,6 +21,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { useQuery } from "@/lib/query";
 import { useAppBack } from "@/lib/app-back";
+import { takeAdminIntent } from "@/lib/admin-intent";
 import { AdminDateHint } from "@/components/AdminDateHint";
 import { EmptyRow, Field, KpiCard, Pager, Panel, Pill, SegTabs, bn, taka, type Tone, Crumbs, Totals } from "./AdminDataUi";
 
@@ -120,6 +121,21 @@ const confirmStatus = (codes: string[], next: string, current?: string) =>
 export function AdminOrders({ banner }: { banner?: ReactNode }) {
   const [openId, setOpenId] = useState<string | null>(null);
   useAppBack(() => setOpenId(null), !!openId, 20);
+  // Opened from the daily report with one order code: go straight to that order.
+  useEffect(() => {
+    const code = takeAdminIntent()?.orderCode;
+    if (!code) return;
+    void supabase
+      .from("orders")
+      .select("id")
+      .eq("code", code)
+      .limit(1)
+      .then(({ data }) => {
+        const id = data?.[0]?.id;
+        if (id) setOpenId(id);
+        else toast.error(`${code} অর্ডারটি পাওয়া যায়নি`);
+      });
+  }, []);
   if (openId) return <OrderView id={openId} onBack={() => setOpenId(null)} />;
   return <OrderList onOpen={setOpenId} banner={banner} />;
 }
