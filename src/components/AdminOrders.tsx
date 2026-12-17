@@ -7,7 +7,8 @@ import {
   Check,
   Copy,
   Download,
-  Eye,
+  ArrowUpRight,
+  MessageCircle,
   PencilLine,
   Phone,
   Search,
@@ -157,35 +158,6 @@ function OrderList({ onOpen, banner }: { onOpen: (id: string) => void; banner?: 
   const boundsKey = bounds.map((b) => b?.toISOString() ?? "").join("|");
   useEffect(() => { setPage(0); setPicked(new Set()); }, [boundsKey, tab, pay, search, perPage]);
 
-  const kpi = useQuery({
-    queryKey: ["ao-kpi"],
-    refetchInterval: 30000,
-    queryFn: async () => {
-      const today = dayStart(0).toISOString();
-      const yStart = dayStart(-1).toISOString();
-      const ySameTime = new Date(Date.now() - 86400e3).toISOString();
-      const [t, y, sales, pending, oldest] = await Promise.all([
-        supabase.from("orders").select("id", { count: "exact", head: true }).gte("created_at", today),
-        supabase.from("orders").select("id", { count: "exact", head: true }).gte("created_at", yStart).lt("created_at", ySameTime),
-        supabase.from("orders").select("total,status").gte("created_at", today).limit(2000),
-        supabase.from("orders").select("id", { count: "exact", head: true }).eq("status", "pending"),
-        supabase.from("orders").select("created_at").eq("status", "pending").order("created_at").limit(1),
-      ]);
-      const err = t.error || y.error || sales.error || pending.error || oldest.error;
-      if (err) throw err;
-      const live = (sales.data ?? []).filter((o) => o.status !== "cancelled");
-      const sum = live.reduce((a, o) => a + (o.total ?? 0), 0);
-      return {
-        today: t.count ?? 0,
-        yesterday: y.count ?? 0,
-        sales: sum,
-        avg: live.length ? Math.round(sum / live.length) : 0,
-        pending: pending.count ?? 0,
-        oldest: oldest.data?.[0]?.created_at ?? null,
-      };
-    },
-  });
-
   const counts = useQuery({
     queryKey: ["ao-counts", boundsKey, search, pay],
     refetchInterval: 30000,
@@ -222,10 +194,15 @@ function OrderList({ onOpen, banner }: { onOpen: (id: string) => void; banner?: 
     queryKey: ["ao-history", phones],
     enabled: phones.length > 0,
     queryFn: async () => {
-      const r = await supabase.from("orders").select("phone").in("phone", phones).limit(5000);
+      const r = await supabase.from("orders").select("phone,status").in("phone", phones).limit(5000);
       if (r.error) throw r.error;
-      const c: Record<string, number> = {};
-      for (const o of r.data ?? []) c[o.phone] = (c[o.phone] ?? 0) + 1;
+      const c: Record<string, { all: number; delivered: number; cancelled: number }> = {};
+      for (const o of r.data ?? []) {
+        const x = (c[o.phone] ??= { all: 0, delivered: 0, cancelled: 0 });
+        x.all += 1;
+        if (o.status === "delivered") x.delivered += 1;
+        if (o.status === "cancelled") x.cancelled += 1;
+      }
       return c;
     },
   });
@@ -233,7 +210,6 @@ function OrderList({ onOpen, banner }: { onOpen: (id: string) => void; banner?: 
   const refresh = () => {
     void qc.invalidateQueries({ queryKey: ["ao-list"] });
     void qc.invalidateQueries({ queryKey: ["ao-counts"] });
-    void qc.invalidateQueries({ queryKey: ["ao-kpi"] });
   };
 
   async function setStatus(ids: string[], next: string) {
@@ -253,7 +229,7 @@ function OrderList({ onOpen, banner }: { onOpen: (id: string) => void; banner?: 
     return true;
   }
 
-  async function exportCsv() {
+  async function exportFile(kind: "csv" | "xls") {
     let data: Order[] = rows.filter((o) => picked.has(o.id));
     if (!data.length) {
       let q = filtered(supabase.from("orders").select("*"), bounds, search, pay);
@@ -272,231 +248,254 @@ function OrderList({ onOpen, banner }: { onOpen: (id: string) => void; banner?: 
         o.payment_status === "paid" ? "পরিশোধিত" : "বাকি", statusOf(o.status).bn, o.tracking, o.note,
       ].map(esc).join(","),
     );
-    const blob = new Blob(["﻿" + [head.map(esc).join(","), ...lines].join("\n")], { type: "text/csv;charset=utf-8" });
+    const stamp = new Date().toISOString().slice(0, 10);
+    let blob: Blob;
+    if (kind === "xls") {
+      // An HTML table saved as .xls opens directly in Excel with Bangla intact.
+      const cell = (v: unknown) => `<td>${String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;")}</td>`;
+      const rowsHtml = data.map((o) =>
+        `<tr>${[o.code, when(o.created_at, true), o.customer_name, o.phone, o.address, o.area === "dhaka" ? "ঢাকা" : "ঢাকার বাইরে",
+          items(o).map((i) => `${i.name}${i.variant ? ` (${i.variant})` : ""} x${i.qty}`).join("; "),
+          o.subtotal, o.delivery_fee, o.discount_amount ?? 0, o.total, PAY_SHORT[o.payment_method] ?? o.payment_method,
+          o.payment_status === "paid" ? "পরিশোধিত" : "বাকি", statusOf(o.status).bn, o.tracking, o.note].map(cell).join("")}</tr>`);
+      blob = new Blob([`<html><head><meta charset="utf-8"></head><body><table><tr>${head.map((x) => `<th>${x}</th>`).join("")}</tr>${rowsHtml.join("")}</table></body></html>`], { type: "application/vnd.ms-excel;charset=utf-8" });
+    } else {
+      blob = new Blob(["\ufeff" + [head.map(esc).join(","), ...lines].join("\n")], { type: "text/csv;charset=utf-8" });
+    }
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `ecory-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `ecory-orders-${stamp}.${kind}`;
     a.click();
     URL.revokeObjectURL(a.href);
   }
 
   const allPicked = rows.length > 0 && rows.every((o) => picked.has(o.id));
-  const k = kpi.data;
-  const diff = k ? k.today - k.yesterday : 0;
+  const [bulkTo, setBulkTo] = useState("");
+  const copy = (t: string) => { void navigator.clipboard?.writeText(t); toast.success("কপি হয়েছে"); };
+  const TAB_ORDER = [...ORDER_STATUS.map((x) => ({ key: x.key, label: x.bn, tone: x.tone as Tone })), { key: "all", label: "সব", tone: "gray" as Tone }];
 
   return (
-    <div className="eca-page">
-      <div className="eca-toolbar">
-        <div className="eca-ranges" role="group" aria-label="সময়">
-          {RANGES.map((r) => (
-            <button key={r.key} type="button" className={range === r.key ? "is-active" : ""} onClick={() => setRange(r.key)}>
-              {r.bn}
-            </button>
-          ))}
-          <button type="button" className={range === "custom" ? "is-active" : ""} onClick={() => setRange("custom")}>
-            <CalendarDays size={14} /> তারিখ বাছুন
-          </button>
+    <div className="eca-page eca-of">
+      <div className="eca-of-top">
+        <form
+          role="search"
+          className="eca-of-search"
+          onSubmit={(e) => {
+            e.preventDefault();
+            setSearch(searchText);
+          }}
+        >
+          <Search size={16} aria-hidden="true" />
+          <input
+            type="search"
+            value={searchText}
+            placeholder="অর্ডার, মোবাইল বা নাম খুঁজুন"
+            aria-label="অর্ডার খুঁজুন"
+            onChange={(e) => {
+              setSearchText(e.target.value);
+              if (!e.target.value) setSearch("");
+            }}
+          />
+        </form>
+        <div className="eca-of-dl" role="group" aria-label="ডাউনলোড">
+          <span><Download size={15} aria-hidden="true" /> ডাউনলোড{picked.size ? ` (${bn(picked.size)})` : ""}</span>
+          <button type="button" onClick={() => void exportFile("csv")}>CSV</button>
+          <button type="button" className="is-excel" onClick={() => void exportFile("xls")}>Excel</button>
         </div>
-        <button type="button" className="eca-btn eca-btn-ghost" onClick={() => void exportCsv()}>
-          <Download size={15} /> {picked.size ? `${bn(picked.size)}টা ডাউনলোড` : "CSV ডাউনলোড"}
-        </button>
       </div>
-      {range === "custom" && (
-        <div className="eca-custom-range">
-          <label>
-            থেকে
-            <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
-            <AdminDateHint value={from} />
-          </label>
-          <label>
-            পর্যন্ত
-            <input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
-            <AdminDateHint value={to} />
-          </label>
-        </div>
-      )}
 
-      <div className="eca-kpis">
-        <KpiCard
-          label="আজকের অর্ডার"
-          tone="blue"
-          icon={<ShoppingBag size={18} />}
-          value={k ? bn(k.today) : "…"}
-          note={k ? `গতকাল এই সময় পর্যন্ত ${bn(k.yesterday)}টা (${diff >= 0 ? "+" : "−"}${bn(Math.abs(diff))})` : " "}
-        />
-        <KpiCard
-          label="আজকের বিক্রি"
-          tone="green"
-          icon={<Wallet size={18} />}
-          value={k ? taka(k.sales) : "…"}
-          note={k ? `ক্যানসেল বাদে · গড় অর্ডার ${taka(k.avg)}` : " "}
-        />
-        <KpiCard
-          label="কনফার্ম বাকি (নতুন)"
-          tone="amber"
-          icon={<Timer size={18} />}
-          value={k ? bn(k.pending) : "…"}
-          note={k?.oldest ? `সবচেয়ে পুরনোটা ${ago(k.oldest)} আগের` : k ? "সব অর্ডার দেখা হয়েছে" : " "}
-        />
+      <nav className="eca-of-tabs" aria-label="স্ট্যাটাস">
+        {TAB_ORDER.map((t) => (
+          <button key={t.key} type="button" aria-pressed={tab === t.key} className={tab === t.key ? "is-active" : undefined} onClick={() => setTab(t.key)}>
+            {t.label}
+            <b className={`eca-of-count eca-tone-${t.tone}`}>{counts.data ? bn(counts.data[t.key] ?? 0) : "…"}</b>
+          </button>
+        ))}
+      </nav>
+
+      <div className="eca-of-filters">
+        <label className={`eca-of-chip${range !== "all" ? " is-on" : ""}`}>
+          <CalendarDays size={14} aria-hidden="true" />
+          <span>তৈরি:</span>
+          <select value={range} onChange={(e) => setRange(e.target.value as Range)} aria-label="তৈরির সময়">
+            <option value="all">যেকোনো সময়</option>
+            {RANGES.filter((r) => r.key !== "all").map((r) => <option key={r.key} value={r.key}>{r.bn}</option>)}
+            <option value="custom">তারিখ বাছুন…</option>
+          </select>
+        </label>
+        <label className={`eca-of-chip${pay !== "all" ? " is-on" : ""}`}>
+          <span>পেমেন্ট:</span>
+          <select value={pay} onChange={(e) => setPay(e.target.value)} aria-label="পেমেন্ট">
+            <option value="all">সব</option>
+            <option value="cod">COD</option>
+            <option value="bkash">বিকাশ</option>
+          </select>
+        </label>
+        {range === "custom" && (
+          <span className="eca-of-dates">
+            <input type="date" value={from} aria-label="থেকে" onChange={(e) => setFrom(e.target.value)} />
+            <i aria-hidden="true">→</i>
+            <input type="date" value={to} aria-label="পর্যন্ত" onChange={(e) => setTo(e.target.value)} />
+            <AdminDateHint value={from} />
+          </span>
+        )}
+        {(range !== "all" || pay !== "all" || search) && (
+          <button type="button" className="eca-of-clear" onClick={() => { setRange("all"); setPay("all"); setSearch(""); setSearchText(""); }}>
+            <X size={14} /> ফিল্টার মুছুন
+          </button>
+        )}
       </div>
 
       {banner}
 
-      <div className="eca-card">
-        <div className="eca-card-head">
-          <SegTabs
-            label="স্ট্যাটাস"
-            value={tab}
-            onChange={setTab}
-            items={[
-              { key: "all", label: "সব", count: counts.data?.["all"] ?? null },
-              ...ORDER_STATUS.map((s) => ({ key: s.key, label: s.bn, count: counts.data?.[s.key] ?? null, tone: s.tone })),
-            ]}
+      <div className="eca-of-bulk" role="region" aria-label="একসাথে একাধিক কাজ">
+        <span className="eca-of-bulk-label">নির্বাচিত → <b>{bn(picked.size)}</b></span>
+        <select value={bulkTo} onChange={(e) => setBulkTo(e.target.value)} aria-label="নতুন স্ট্যাটাস" disabled={bulkBusy}>
+          <option value="">স্ট্যাটাস বাছুন…</option>
+          {ORDER_STATUS.map((x) => <option key={x.key} value={x.key}>{x.bn}</option>)}
+        </select>
+        <button
+          type="button"
+          className="eca-of-bulk-btn"
+          disabled={!picked.size || !bulkTo || bulkBusy}
+          onClick={() => void setStatus([...picked], bulkTo).then((ok) => ok && setBulkTo(""))}
+        >
+          বাল্ক আপডেট
+        </button>
+        {picked.size > 0 && (
+          <button type="button" className="eca-of-clear" onClick={() => setPicked(new Set())}>
+            <X size={14} /> বাতিল
+          </button>
+        )}
+        <label className="eca-of-all">
+          <input
+            type="checkbox"
+            checked={allPicked}
+            onChange={() => setPicked(allPicked ? new Set() : new Set(rows.map((o) => o.id)))}
           />
-          <div className="eca-filters">
-            <form
-              role="search"
-              className="eca-search"
-              onSubmit={(e) => {
-                e.preventDefault();
-                setSearch(searchText);
+          সব
+        </label>
+      </div>
+
+      <div className="eca-of-table" role="table" aria-label="অর্ডার তালিকা">
+        <div className="eca-of-row eca-of-head" role="row">
+          <span role="columnheader" />
+          <span role="columnheader">তৈরি</span>
+          <span role="columnheader">কাস্টমার</span>
+          <span role="columnheader">নোট</span>
+          <span role="columnheader">অর্ডার আইটেম</span>
+          <span role="columnheader">সাফল্যের হার</span>
+          <span role="columnheader">পেমেন্ট</span>
+          <span role="columnheader" className="eca-right">COD</span>
+          <span role="columnheader" className="eca-right">অ্যাকশন</span>
+        </div>
+        {list.isLoading && <EmptyRow text="লোড হচ্ছে…" />}
+        {list.isError && <EmptyRow text="অর্ডার লোড হয়নি। একটু পরে আবার চেষ্টা করুন।" />}
+        {!list.isLoading && !list.isError && !rows.length && (
+          <EmptyRow text={search ? "এই খোঁজে কোনো অর্ডার পাওয়া যায়নি।" : "এই ফিল্টারে কোনো অর্ডার নেই।"} />
+        )}
+        {rows.map((o) => {
+          const its = items(o);
+          const h = history.data?.[o.phone];
+          const others = Math.max(0, (h?.all ?? 1) - 1);
+          const finished = (h?.delivered ?? 0) + (h?.cancelled ?? 0);
+          const rate = finished ? Math.round(((h?.delivered ?? 0) / finished) * 100) : null;
+          const st = statusOf(o.status);
+          const due = o.payment_status === "paid" ? Math.max(0, o.total - (o.paid_amount ?? o.total)) : o.total;
+          const wa = `https://wa.me/88${o.phone.replace(/\D/g, "").replace(/^88/, "")}`;
+          return (
+            <div
+              key={o.id}
+              role="row"
+              className={`eca-of-row${picked.has(o.id) ? " is-picked" : ""}`}
+              onClick={(e) => {
+                if (!(e.target instanceof Element) || !e.target.closest("a, button, select, input, label")) onOpen(o.id);
               }}
             >
-              <Search size={16} aria-hidden="true" />
-              <input
-                type="search"
-                value={searchText}
-                placeholder="অর্ডার কোড, মোবাইল বা নাম"
-                aria-label="অর্ডার খুঁজুন"
-                onChange={(e) => {
-                  setSearchText(e.target.value);
-                  if (!e.target.value) setSearch("");
-                }}
-              />
-            </form>
-            <select className="eca-select" value={pay} onChange={(e) => setPay(e.target.value)} aria-label="পেমেন্ট">
-              <option value="all">সব পেমেন্ট</option>
-              <option value="cod">ক্যাশ অন ডেলিভারি</option>
-              <option value="bkash">বিকাশ</option>
-            </select>
-          </div>
-        </div>
-
-        {picked.size > 0 && (
-          <div className="eca-bulk" role="region" aria-label="একসাথে একাধিক কাজ">
-            <strong>{bn(picked.size)}টা নির্বাচিত</strong>
-            <select
-              className="eca-select"
-              value=""
-              disabled={bulkBusy}
-              aria-label="স্ট্যাটাস বদলান"
-              onChange={(e) => e.target.value && void setStatus([...picked], e.target.value)}
-            >
-              <option value="">স্ট্যাটাস বদলান…</option>
-              {ORDER_STATUS.map((s) => <option key={s.key} value={s.key}>{s.bn}</option>)}
-            </select>
-            <button type="button" className="eca-btn eca-btn-ghost" onClick={() => void exportCsv()}>
-              <Download size={15} /> CSV
-            </button>
-            <button type="button" className="eca-link" onClick={() => setPicked(new Set())}>
-              <X size={14} /> বাতিল
-            </button>
-          </div>
-        )}
-
-        <div className="eca-table" role="table" aria-label="অর্ডার তালিকা">
-          <div className="eca-tr eca-th eca-order-grid" role="row">
-            <span role="columnheader">
-              <input
-                type="checkbox"
-                aria-label="এই পাতার সব নির্বাচন"
-                checked={allPicked}
-                onChange={() => setPicked(allPicked ? new Set() : new Set(rows.map((o) => o.id)))}
-              />
-            </span>
-            <span role="columnheader">অর্ডার</span>
-            <span role="columnheader">কাস্টমার</span>
-            <span role="columnheader">প্রোডাক্ট</span>
-            <span role="columnheader" className="eca-right">মোট</span>
-            <span role="columnheader">স্ট্যাটাস</span>
-            <span role="columnheader" />
-          </div>
-          {list.isLoading && <EmptyRow text="লোড হচ্ছে…" />}
-          {list.isError && <EmptyRow text="অর্ডার লোড হয়নি। একটু পরে আবার চেষ্টা করুন।" />}
-          {!list.isLoading && !list.isError && !rows.length && (
-            <EmptyRow text={search ? "এই খোঁজে কোনো অর্ডার পাওয়া যায়নি।" : "এই সময়ে কোনো অর্ডার নেই।"} />
-          )}
-          {rows.map((o) => {
-            const its = items(o);
-            const first = its[0];
-            const before = (history.data?.[o.phone] ?? 1) - 1;
-            const st = statusOf(o.status);
-            return (
-              <div
-                key={o.id}
-                role="row"
-                className={`eca-tr eca-order-grid${picked.has(o.id) ? " is-picked" : ""}`}
-                onClick={(e) => {
-                  if (!(e.target instanceof Element) || !e.target.closest("a, button, select, input, label")) onOpen(o.id);
-                }}
-              >
-                <span role="cell" className="eca-check">
-                  <input
-                    type="checkbox"
-                    aria-label={`${o.code} নির্বাচন`}
-                    checked={picked.has(o.id)}
-                    onChange={() => {
-                      const n = new Set(picked);
-                      if (n.has(o.id)) n.delete(o.id);
-                      else n.add(o.id);
-                      setPicked(n);
-                    }}
-                  />
+              <span role="cell" className="eca-of-check">
+                <input
+                  type="checkbox"
+                  aria-label={`${o.code} নির্বাচন`}
+                  checked={picked.has(o.id)}
+                  onChange={() => {
+                    const n = new Set(picked);
+                    if (n.has(o.id)) n.delete(o.id);
+                    else n.add(o.id);
+                    setPicked(n);
+                  }}
+                />
+              </span>
+              <span role="cell" className="eca-of-created">
+                <strong>{when(o.created_at)}</strong>
+                <small>ID: {o.code}</small>
+                <Pill tone={st.tone}>{st.bn}</Pill>
+              </span>
+              <span role="cell" className="eca-of-customer">
+                <span className="eca-of-phone">
+                  <a href={`tel:${o.phone}`}>{o.phone}</a>
+                  <button type="button" aria-label="মোবাইল কপি" onClick={() => copy(o.phone)}><Copy size={13} /></button>
+                  <a className="eca-of-wa" href={wa} target="_blank" rel="noopener noreferrer"><MessageCircle size={12} aria-hidden="true" /> WhatsApp</a>
                 </span>
-                <span role="cell" className="eca-cell-main">
-                  <strong className="eca-code">{o.code}</strong>
-                  <small>{when(o.created_at)}</small>
-                </span>
-                <span role="cell" className="eca-cell-main">
-                  <strong>{o.customer_name}</strong>
-                  <a href={`tel:${o.phone}`} className="eca-phone">{o.phone}</a>
-                  {before > 0 && <small className="eca-returning">পুরনো কাস্টমার · আগে {bn(before)}টা অর্ডার</small>}
-                </span>
-                <span role="cell" className="eca-cell-main eca-products">
-                  {first ? (
-                    <>
-                      <span>
-                        {first.name}
-                        {first.variant ? <em> · {first.variant}</em> : null}
-                        {first.qty > 1 ? <em> × {bn(first.qty)}</em> : null}
-                      </span>
-                      {its.length > 1 && <small>আরও {bn(its.length - 1)}টা প্রোডাক্ট</small>}
-                    </>
-                  ) : (
-                    <small>—</small>
-                  )}
-                </span>
-                <span role="cell" className="eca-cell-main eca-right">
-                  <strong className="eca-money">{taka(o.total)}</strong>
-                  <small>
-                    {PAY_SHORT[o.payment_method] ?? o.payment_method}
-                    {o.payment_status === "paid" ? " · পরিশোধিত" : o.payment_method === "cod" ? "" : " · যাচাই বাকি"}
-                  </small>
-                </span>
-                <span role="cell">
-                  <Pill tone={st.tone}>{st.bn}</Pill>
-                </span>
-                <span role="cell" className="eca-actions">
-                  <button type="button" className="eca-btn eca-btn-ghost eca-btn-view" onClick={() => onOpen(o.id)}>
-                    <Eye size={15} /> দেখুন
+                <strong>{o.customer_name}</strong>
+                <small className="eca-of-addr">{o.address}</small>
+                {others > 0 && (
+                  <button type="button" className="eca-of-more" onClick={() => { setSearchText(o.phone); setSearch(o.phone); setTab("all"); }}>
+                    আরও {bn(others)}টা অর্ডার →
                   </button>
-                </span>
-              </div>
-            );
-          })}
-        </div>
-        <Pager page={page} perPage={perPage} total={list.data?.total ?? 0} onPage={setPage} onPerPage={setPerPage} />
+                )}
+              </span>
+              <span role="cell" className="eca-of-note">
+                <small>{ago(o.created_at)} আগে</small>
+                <span>{o.note ? `“${o.note}”` : "—"}</span>
+                {o.tracking && <small className="eca-of-track">ট্র্যাকিং: {o.tracking}</small>}
+              </span>
+              <span role="cell" className="eca-of-items">
+                {its.slice(0, 2).map((i, n) => (
+                  <span className="eca-of-item" key={n}>
+                    {i.image ? <img src={i.image} alt="" loading="lazy" /> : <i className="eca-of-thumb" aria-hidden="true" />}
+                    <span>
+                      <strong>{i.name}</strong>
+                      <small>{i.variant ? `${i.variant} · ` : ""}{taka(i.price)}</small>
+                    </span>
+                    <em>{bn(i.qty)}x</em>
+                  </span>
+                ))}
+                {its.length > 2 && <small className="eca-of-more-items">আরও {bn(its.length - 2)}টা আইটেম</small>}
+              </span>
+              <span role="cell" className="eca-of-rate">
+                {rate === null ? (
+                  <span className="eca-of-new">{others ? "চলমান অর্ডার" : "নতুন কাস্টমার"}</span>
+                ) : (
+                  <>
+                    <svg viewBox="0 0 36 36" className={`eca-of-ring ${rate >= 70 ? "is-good" : rate >= 40 ? "is-mid" : "is-bad"}`} aria-hidden="true">
+                      <circle cx="18" cy="18" r="15" />
+                      <circle cx="18" cy="18" r="15" style={{ strokeDasharray: `${(rate / 100) * 94.25} 94.25` }} />
+                    </svg>
+                    <span>
+                      <b className={rate >= 70 ? "is-good" : rate >= 40 ? "is-mid" : "is-bad"}>সাফল্য: {bn(rate)}%</b>
+                      <small>অর্ডার: {bn(h?.delivered ?? 0)}/{bn(h?.all ?? 0)}</small>
+                      {rate < 50 && finished >= 2 && <em className="eca-of-risky">ঝুঁকিপূর্ণ</em>}
+                    </span>
+                  </>
+                )}
+              </span>
+              <span role="cell" className="eca-of-pay">
+                <span className="eca-of-tag">{PAY_SHORT[o.payment_method] ?? o.payment_method}{o.payment_status === "paid" ? " · পরিশোধিত" : o.payment_method === "cod" ? "" : " · যাচাই বাকি"}</span>
+                <strong>{o.area === "dhaka" ? "ঢাকা" : "ঢাকার বাইরে"}</strong>
+                <small>{o.user_id ? "অ্যাকাউন্ট থেকে" : "গেস্ট অর্ডার"}</small>
+              </span>
+              <span role="cell" className="eca-of-cod">
+                <strong>{taka(due)}</strong>
+                {due !== o.total && <small>মোট {taka(o.total)}</small>}
+              </span>
+              <span role="cell" className="eca-of-act">
+                <button type="button" onClick={() => onOpen(o.id)}>দেখুন <ArrowUpRight size={14} aria-hidden="true" /></button>
+              </span>
+            </div>
+          );
+        })}
       </div>
+      <Pager page={page} perPage={perPage} total={list.data?.total ?? 0} onPage={setPage} onPerPage={setPerPage} />
     </div>
   );
 }
@@ -548,7 +547,6 @@ function OrderView({ id, onBack }: { id: string; onBack: () => void }) {
     void qc.invalidateQueries({ queryKey: ["ao-events", id] });
     void qc.invalidateQueries({ queryKey: ["ao-list"] });
     void qc.invalidateQueries({ queryKey: ["ao-counts"] });
-    void qc.invalidateQueries({ queryKey: ["ao-kpi"] });
   };
   async function patch(change: Partial<Order>, ok: string) {
     setBusy(true);
