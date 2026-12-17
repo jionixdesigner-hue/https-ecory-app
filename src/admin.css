@@ -3468,3 +3468,9 @@ body[data-ecory-admin] [role="dialog"] {
   .ecory-admin .admin-section-body .eca-page .eca-report-strip-text small { white-space: normal; }
 }
 .ecory-admin .admin-section-body .eca-page .eca-report-strip > .eca-btn { flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 0 18px; border-radius: 11px; font-size: 14.5px; font-weight: 700; }
+.ecory-admin .admin-section-body .eca-page .eca-find-fix { display: flex; flex-direction: column; gap: 10px; }
+.ecory-admin .admin-section-body .eca-page .eca-go-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.ecory-admin .admin-section-body .eca-page button.eca-go { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border: 1px solid #0e554d; border-radius: 9px; background: #0e554d; color: #fff; font-size: 13.5px; font-weight: 700; line-height: 1; }
+.ecory-admin .admin-section-body .eca-page button.eca-go:hover { background: #0b463f; }
+.ecory-admin .admin-section-body .eca-page button.eca-go-code { background: #fff; color: #0e554d; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+.ecory-admin .admin-section-body .eca-page button.eca-go-code:hover { background: #f1f7f3; }

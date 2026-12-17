@@ -638,7 +638,7 @@ function Panel({ email }: { email: string }) {
                   <AdminAppMenus key="profile_menu" section="profile_items" />
                 )}
                 {tab === "history" && <History />}
-                {tab === "daily_report" && <AdminDailyReport />}
+                {tab === "daily_report" && <AdminDailyReport go={(t) => setTab(t as Tab)} />}
                 {(
                   ["offers", "posts", "reviews", "certifications", "doctors", "outlets"] as const
                 ).map(

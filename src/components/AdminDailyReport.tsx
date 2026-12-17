@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { AlertTriangle, CheckCircle2, ExternalLink, Info, RefreshCw, ShieldAlert, Wrench } from "lucide-react";
+import { AlertTriangle, ArrowRight, CheckCircle2, ExternalLink, Info, RefreshCw, ShieldAlert, Wrench } from "lucide-react";
+import { setAdminIntent } from "@/lib/admin-intent";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@/lib/query";
 import { EmptyRow, KpiCard, Panel, Pill, SegTabs, bn, type Tone } from "./AdminDataUi";
@@ -45,9 +46,35 @@ const day = (d: string, long = false) =>
     month: long ? "long" : "short",
     ...(long ? { year: "numeric", weekday: "long" } : {}),
   }).format(new Date(`${d}T00:00:00+06:00`));
+/** Admin pages a problem can point to, matched from the words in its "where" line (then its title). */
+const SECTIONS: { tab: string; label: string; test: RegExp }[] = [
+  { tab: "orders", label: "অর্ডারে যান", test: /অর্ডার|orders?\b/i },
+  { tab: "spin_portal", label: "স্পিন পোর্টালে যান", test: /স্পিন|spin/i },
+  { tab: "reviews", label: "রিভিউতে যান", test: /রিভিউ|review/i },
+  { tab: "customers", label: "গ্রাহকে যান", test: /কাস্টমার|গ্রাহক|customers?\b/i },
+  { tab: "notifications", label: "নোটিফিকেশনে যান", test: /নোটিফিকেশন|notification_messages/i },
+  { tab: "settings", label: "SMS সেটিংসে যান", test: /SMS|customer_communication/i },
+  { tab: "doctors", label: "ডাক্তারে যান", test: /ডাক্তার|doctor/i },
+  { tab: "promos", label: "প্রোমো কোডে যান", test: /প্রোমো|promo/i },
+  { tab: "banners", label: "ব্যানারে যান", test: /ব্যানার|banner/i },
+  { tab: "categories", label: "ক্যাটাগরিতে যান", test: /ক্যাটাগরি|categor/i },
+  { tab: "certifications", label: "সার্টিফিকেটে যান", test: /সার্টিফিকেট|BSTI|certif/i },
+  { tab: "products", label: "প্রোডাক্টে যান", test: /প্রোডাক্ট|পণ্য|product/i },
+];
+const CODE = /EC\d{10}/g;
+function sectionsFor(f: Finding) {
+  // The "where" line decides; the title is used only when the "where" line names no admin page.
+  const byArea = SECTIONS.filter((x) => x.test.test(f.area));
+  const list = byArea.length ? byArea : SECTIONS.filter((x) => x.test.test(f.title));
+  return list.slice(0, 2);
+}
+function orderCodesFor(f: Finding) {
+  return [...new Set(`${f.title} ${f.affected} ${f.fix}`.match(CODE) ?? [])].slice(0, 3);
+}
+
 const todayDhaka = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(new Date());
 
-export function AdminDailyReport() {
+export function AdminDailyReport({ go }: { go?: (tab: string) => void }) {
   const db = supabase as unknown as SupabaseClient;
   const list = useQuery({
     queryKey: ["daily-reports"],
@@ -164,7 +191,32 @@ export function AdminDailyReport() {
                 <small>{f.area}</small>
               </span>
               <span role="cell" className="eca-find-text">{f.affected}</span>
-              <span role="cell" className="eca-find-text eca-find-fix"><Wrench size={14} aria-hidden="true" /> {f.fix}</span>
+              <span role="cell" className="eca-find-text eca-find-fix">
+                <span><Wrench size={14} aria-hidden="true" /> {f.fix}</span>
+                {go && (sectionsFor(f).length > 0 || orderCodesFor(f).length > 0) && (
+                  <span className="eca-go-row">
+                    {sectionsFor(f).map((x) => (
+                      <button key={x.tab} type="button" className="eca-go" onClick={() => go(x.tab)}>
+                        {x.label} <ArrowRight size={14} aria-hidden="true" />
+                      </button>
+                    ))}
+                    {orderCodesFor(f).map((code) => (
+                      <button
+                        key={code}
+                        type="button"
+                        className="eca-go eca-go-code"
+                        title={`${code} অর্ডারটি খুলুন`}
+                        onClick={() => {
+                          setAdminIntent({ orderCode: code });
+                          go("orders");
+                        }}
+                      >
+                        {code} খুলুন
+                      </button>
+                    ))}
+                  </span>
+                )}
+              </span>
             </div>
           ))}
         </div>
