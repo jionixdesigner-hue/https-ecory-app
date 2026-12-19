@@ -17,13 +17,14 @@ import { AdminEntryOffer } from "@/components/AdminEntryOffer";
 import { AdminDoctorMedia } from "@/components/AdminDoctorMedia";
 import { AdminAppMenus } from "@/components/AdminAppMenus";
 import { AdminPromoCodes } from "@/components/AdminPromoCodes";
-import { Tags, ChevronLeft, Check } from "lucide-react";
+import { Tags, ChevronLeft, Check, Phone, Truck, CreditCard, MessageSquare, Share2, Smartphone } from "lucide-react";
 import { safeOfferLink } from "@/lib/presentation";
 import { AdminDoctorBookings } from "@/components/AdminDoctorBookings";
 import { AdminDoctorEditor } from "@/components/AdminDoctorEditor";
 import { AdminContentEditor } from "@/components/AdminContentEditor";
 import { AdminEditorShell, EdArea, EdBlock, EdField, EdGrid, EdInput, EdSeg, EdSelect, EdSwitch } from "@/components/AdminEditorShell";
 import { flagFields } from "@/lib/field-validation";
+import { forgetSection, readPersisted, usePersisted, writePersisted } from "@/lib/admin-persist";
 import { AdminDoctorPayments } from "@/components/AdminDoctorPayments";
 import { AdminPresentation, OfferLinkEditor } from "@/components/AdminPresentation";
 import { loginIdentity } from "@/lib/customer-identity";
@@ -456,11 +457,22 @@ function Panel({ email }: { email: string }) {
     try { localStorage.setItem("ecory-admin-language", next); } catch { /* optional persistence */ }
   };
   const t = (bn: string, en: string) => language === "en" ? en : bn;
-  const [sectionPath, setSectionPath] = useState<Tab[]>(["dash"]);
+  // Where you are (and how you got there) survives a refresh.
+  const [sectionPath, setSectionPath] = useState<Tab[]>(() => {
+    const saved = readPersisted<string[]>("path", ["dash"]).filter((x): x is Tab => TABS.some(([k]) => k === x));
+    return saved.length ? saved.slice(-12) : ["dash"];
+  });
+  useEffect(() => writePersisted("path", sectionPath), [sectionPath]);
   const tab = sectionPath.at(-1) ?? "dash";
   const setTab = (next: Tab) => setSectionPath((path) =>
-    path.at(-1) === next ? path : [...path, next],
+    path.at(-1) === next ? path : [...path.filter((x) => x !== next), next],
   );
+  /** Opening a section from the menu starts it fresh (no old order or editor left open). */
+  const openFresh = (next: Tab) => {
+    if (next !== tab) forgetSection(next);
+    setTab(next);
+  };
+  const prevTab = sectionPath.length > 1 ? sectionPath.at(-2) : undefined;
   const goBack = () => {
     if (menuOpen) {
       setMenuOpen(false);
@@ -529,7 +541,7 @@ function Panel({ email }: { email: string }) {
                     type="button"
                     key={key}
                     onClick={() => {
-                      setTab(key);
+                      openFresh(key);
                       setMenuOpen(false);
                     }}
                     aria-current={tab === key ? "page" : undefined}
@@ -568,6 +580,12 @@ function Panel({ email }: { email: string }) {
         <div className="admin-workspace">
           <header className="admin-header">
             <div className="admin-heading-meta">
+              {prevTab && (
+                <button type="button" className="admin-back-to" onClick={goBack}>
+                  <ChevronLeft size={15} />
+                  {t("ফিরে যান", "Back to")}: {t(TABS.find(([key]) => key === prevTab)?.[1] ?? "", TAB_EN[prevTab])}
+                </button>
+              )}
               <p className="admin-eyebrow">ECORY · ADMIN WORKSPACE</p>
               <h1>{activeLabel}</h1>
               <nav className="admin-breadcrumb" aria-label="পেজের অবস্থান">
@@ -615,7 +633,7 @@ function Panel({ email }: { email: string }) {
                 <h2>{activeLabel}</h2>
               </div>
               <div key={tab} className="admin-section-body admin-section-enter">
-                {tab === "dash" && <Dashboard go={setTab} />}
+                {tab === "dash" && <Dashboard go={openFresh} />}
                 {tab === "order_summary" && <AdminBusinessDashboard />}
                 {tab === "spin_portal" && <AdminEntryOffer />}
                 {tab === "spin_participants" && <AdminSpinParticipants />}
@@ -626,10 +644,7 @@ function Panel({ email }: { email: string }) {
                 {tab === "customers" && <AdminCustomers />}
                 {tab === "notifications" && <AdminNotifications />}
                 {tab === "settings" && (
-                  <>
-                    <AdminCustomerSms />
-                    <Settings />
-                  </>
+              <Settings />
                 )}
                 {tab === "promos" && <AdminPromoCodes />}
                 {tab === "branding" && (
@@ -643,7 +658,7 @@ function Panel({ email }: { email: string }) {
                   <AdminAppMenus key="profile_menu" section="profile_items" />
                 )}
                 {tab === "history" && <History />}
-                {tab === "daily_report" && <AdminDailyReport go={(t) => setTab(t as Tab)} />}
+                {tab === "daily_report" && <AdminDailyReport go={(t) => openFresh(t as Tab)} />}
                 {(
                   ["offers", "posts", "reviews", "certifications", "doctors", "outlets"] as const
                 ).map(
@@ -1146,7 +1161,19 @@ function AdminReviewMedia({ url, video, name }: { url: string; video: boolean; n
 
 function Products() {
   const { data = [], refetch, isPending, isError } = useAdminProducts();
-  const [edit, setEdit] = useState<Row | null>(null);
+  const [edit, setEditRow] = useState<Row | null>(null);
+  // The open product survives a refresh; a new unsaved one cannot.
+  const [editId, setEditId] = usePersisted<string>("products:edit", "");
+  const setEdit = (row: Row | null) => {
+    setEditRow(row);
+    setEditId(row && row["id"] ? String(row["id"]) : "");
+  };
+  useEffect(() => {
+    if (edit || !editId || !data.length) return;
+    const row = (data as Row[]).find((p) => p["id"] === editId);
+    if (row) setEditRow(row);
+    else setEditId("");
+  }, [editId, data, edit]);
   const [filter, setFilter] = useState("all");
   const [q, setQ] = useState("");
   const inv = useInvalidate();
@@ -2297,6 +2324,7 @@ function OrderCard({
 /* ---------------- settings ---------------- */
 function Settings() {
   const inv = useInvalidate();
+  const [sTab, setSTab] = usePersisted<"contact" | "delivery" | "payment" | "sms" | "social" | "app">("settings:tab", "contact");
   const [checkingGateway, setCheckingGateway] = useState(false);
   const [gatewayMessage, setGatewayMessage] = useState("");
   const [init, setInit] = useState<Row | null>(null);
@@ -2335,24 +2363,28 @@ function Settings() {
     }
   };
   const save = async () => {
-    if (shopLinkInput && !shopLink) return void toast.error("শপের জন্য সঠিক HTTPS bKash লিংক দিন");
+    const goFix = (tabKey: typeof sTab, key: string, msg: string) => {
+      setSTab(tabKey);
+      window.setTimeout(() => flagFields({ [key]: msg }, document.querySelector(".eca-settings")), 40);
+    };
+    if (shopLinkInput && !shopLink) return goFix("payment", "shop_bkash_payment_link", "https:// দিয়ে শুরু হওয়া সঠিক বিকাশ লিংক দিন");
     if (
       str(v["play_store_url"]) &&
       !/^https:\/\/play\.google\.com\/store\/apps\/details\?id=/.test(str(v["play_store_url"]))
     )
-      return void toast.error("সঠিক Play Store app link দিন");
+      return goFix("app", "play_store_url", "সঠিক Play Store অ্যাপ লিংক দিন");
     for (const k of ["facebook", "instagram", "tiktok", "youtube"])
       if (str(v[k]) && !/^https?:\/\//.test(str(v[k])))
-        return void toast.error(`${k} লিংক https:// দিয়ে শুরু করুন`);
+        return goFix("social", k, "লিংক https:// দিয়ে শুরু করুন");
     let imoValue = str(v["imo"]).trim();
     if (imoValue && !/^https?:\/\//.test(imoValue)) {
       const identity = loginIdentity(imoValue);
       if (!identity || !("phone" in identity))
-        return void toast.error("সঠিক IMO মোবাইল নম্বর দিন (01XXXXXXXXX)");
+        return goFix("contact", "imo", "সঠিক IMO নম্বর দিন (01XXXXXXXXX)");
       imoValue = identity.phone;
     }
     if (!(Number(v["fee_dhaka"]) >= 0) || !(Number(v["fee_outside"]) >= 0))
-      return void toast.error("ডেলিভারি চার্জ ঠিক করুন");
+      return goFix("delivery", !(Number(v["fee_dhaka"]) >= 0) ? "fee_dhaka" : "fee_outside", "সঠিক চার্জ দিন");
     const { ticker_bn: _bn, ticker_en: _en, ticker_enabled: _enabled, ...contactSettings } = v;
     const changed = Object.fromEntries(
       Object.entries({ ...contactSettings, shop_bkash_payment_link: shopLink, imo: imoValue })
@@ -2367,113 +2399,130 @@ function Settings() {
     setInit(saved);
     inv("settings");
   };
-  const t = (k: string, l: string, ph?: string) => (
-    <Field key={k} label={l}>
-      <Text
-        translationKey={typeof k === "string" ? k : undefined}
-        v={v[k]}
-        ph={ph}
-        on={(s) => set(k, s)}
-      />
-    </Field>
+  const field = (k: string, l: string, ph?: string, hint?: string, wide?: boolean) => (
+    <EdField key={k} label={l} hint={hint} wide={wide}>
+      <EdInput check={k} data-admin-translation-field={k} value={v[k]} placeholder={ph} onChange={(s) => set(k, s)} />
+    </EdField>
   );
+  const changedCount = Object.keys(v).filter((k) => JSON.stringify(v[k]) !== JSON.stringify(init?.[k])).length;
+  const TABS_S = [
+    ["contact", "যোগাযোগ", Phone],
+    ["delivery", "ডেলিভারি", Truck],
+    ["payment", "শপ পেমেন্ট", CreditCard],
+    ["sms", "কাস্টমার SMS", MessageSquare],
+    ["social", "সোশ্যাল", Share2],
+    ["app", "অ্যাপ ও লগইন", Smartphone],
+  ] as const;
   return (
-    <div className="admin-settings-groups">
-      <details className="admin-compact-disclosure">
-        <summary>অ্যাপ ও SMS OTP</summary>
-        <div className="admin-settings-fields">
-      {t(
-        "play_store_url",
-        "Rate Us — প্রকাশিত Play Store app link",
-        "https://play.google.com/store/apps/details?id=…",
+    <div className="eca-page eca-doc eca-settings">
+      <div className="eca-doc-bar">
+        <nav className="eca-doc-tabs" aria-label="সেটিংসের অংশ">
+          {TABS_S.map(([key, label, Icon], i) => (
+            <button key={key} type="button" aria-current={sTab === key ? "step" : undefined} className={`eca-doc-tab${sTab === key ? " is-on" : ""}`} onClick={() => setSTab(key)}>
+              <span className="eca-doc-tab-no">{(i + 1).toLocaleString("bn-BD")}</span>
+              <Icon size={16} />
+              <span>{label}</span>
+            </button>
+          ))}
+        </nav>
+      </div>
+      <section className="eca-doc-card">
+        <div className="eca-doc-card-head">
+          <h4>{TABS_S.find(([k]) => k === sTab)?.[1]}</h4>
+          <p>
+            {{
+              contact: "গ্রাহক যে নম্বর ও ইমেইলে যোগাযোগ করবেন",
+              delivery: "ঢাকার ভেতরে ও বাইরে চার্জ, আর ফ্রি ডেলিভারির সীমা",
+              payment: "চেকআউটে কোন কোন পেমেন্ট দেখাবে",
+              sms: "অর্ডার ও বুকিংয়ের SMS",
+              social: "অ্যাপে দেখানো সোশ্যাল লিংক",
+              app: "প্লে স্টোর লিংক ও SMS OTP লগইন",
+            }[sTab]}
+          </p>
+        </div>
+        {sTab === "sms" ? (
+          <AdminCustomerSms />
+        ) : (
+          <div className="eca-doc-grid">
+            {sTab === "contact" && (
+              <>
+                {field("support_phone", "কল করার নম্বর", "01XXXXXXXXX")}
+                {field("whatsapp", "WhatsApp", "8801XXXXXXXXX")}
+                {field("email", "সাপোর্ট ইমেইল", "support@…")}
+                {field("imo", "IMO নম্বর", "01XXXXXXXXX")}
+              </>
+            )}
+            {sTab === "delivery" && (
+              <>
+                <EdField label="ঢাকার ভেতরে ৳">
+                  <EdInput check="fee_dhaka" type="number" inputMode="numeric" value={v["fee_dhaka"]} onChange={(s) => set("fee_dhaka", num(s) ?? 0)} />
+                </EdField>
+                <EdField label="ঢাকার বাইরে ৳">
+                  <EdInput check="fee_outside" type="number" inputMode="numeric" value={v["fee_outside"]} onChange={(s) => set("fee_outside", num(s) ?? 0)} />
+                </EdField>
+                <EdField label="এত টাকার বেশি অর্ডারে ফ্রি ডেলিভারি ৳" hint="খালি রাখলে ফ্রি ডেলিভারি বন্ধ" wide>
+                  <EdInput type="number" inputMode="numeric" value={v["free_delivery_min"]} onChange={(s) => set("free_delivery_min", num(s))} />
+                </EdField>
+              </>
+            )}
+            {sTab === "payment" && (
+              <>
+                <EdSwitch title="ক্যাশ অন ডেলিভারি" text="পণ্য পেয়ে টাকা" checked={pay["cod"] !== false} onChange={(c) => set("payments", { ...pay, cod: c })} wide={false} />
+                <EdSwitch title="বিকাশ" text="বিকাশ পেমেন্ট লিংকে" checked={pay["bkash"] !== false} onChange={(c) => set("payments", { ...pay, bkash: c })} wide={false} />
+                <EdSwitch title="নগদ" text="নগদ নম্বরে" checked={pay["nagad"] !== false} onChange={(c) => set("payments", { ...pay, nagad: c })} wide={false} />
+                <EdSwitch title="অনলাইন গেটওয়ে" text="SSLCommerz — কার্ড/মোবাইল ব্যাংকিং" checked={pay["online"] === true} onChange={(c) => set("payments", { ...pay, online: c })} wide={false} />
+                {field("shop_bkash_payment_link", "প্রোডাক্টের বিকাশ পেমেন্ট লিংক", "https://shop.bkash.com/…", undefined, true)}
+                {field("nagad", "নগদ নম্বর", "01XXXXXXXXX")}
+                <EdBlock
+                  title="অনলাইন গেটওয়ে (SSLCommerz)"
+                  text={gatewayMessage || "চালু আছে কিনা পরীক্ষা করুন"}
+                  action={
+                    <button type="button" className="eca-ed-chip" disabled={checkingGateway} onClick={() => void checkShopGateway()}>
+                      {checkingGateway ? "দেখা হচ্ছে…" : "পরীক্ষা করুন"}
+                    </button>
+                  }
+                >
+                  <a className="eca-ed-live" target="_blank" rel="noopener noreferrer" href="https://supabase.com/dashboard/project/zscgpczuneuqltbrgnck/functions/secrets">
+                    সেটআপ পাতা খুলুন <ExternalLink size={13} />
+                  </a>
+                </EdBlock>
+              </>
+            )}
+            {sTab === "social" && (
+              <>
+                {field("facebook", "Facebook", "https://facebook.com/…")}
+                {field("instagram", "Instagram", "https://instagram.com/…")}
+                {field("tiktok", "TikTok", "https://tiktok.com/@…")}
+                {field("youtube", "YouTube", "https://youtube.com/@…")}
+              </>
+            )}
+            {sTab === "app" && (
+              <>
+                {field("play_store_url", "প্লে স্টোরের লিংক (Rate Us)", "https://play.google.com/store/apps/details?id=…", undefined, true)}
+                <EdSwitch
+                  title="SMS OTP দিয়ে লগইন"
+                  text="SMS কোম্পানি ও যাচাই সেটআপ হওয়ার পরেই চালু করুন"
+                  checked={v["phone_auth_enabled"] === true}
+                  onChange={(c) => set("phone_auth_enabled", c)}
+                />
+              </>
+            )}
+          </div>
+        )}
+      </section>
+      {sTab !== "sms" && (
+        <footer className={`eca-doc-save${dirty ? " is-dirty" : ""}`}>
+          <span>{dirty ? `${changedCount.toLocaleString("bn-BD")}টি পরিবর্তন সেভ হয়নি` : "সব পরিবর্তন সেভ করা আছে"}</span>
+          <div>
+            <button type="button" className="eca-doc-btn is-ghost" disabled={!dirty} onClick={() => confirmDiscard(dirty) && setV(init)}>
+              বাতিল
+            </button>
+            <button type="button" className="eca-doc-btn is-primary" disabled={!dirty} onClick={() => void save()}>
+              সেভ করুন
+            </button>
+          </div>
+        </footer>
       )}
-      <label className="flex items-center gap-2 text-sm sm:col-span-2">
-        <input
-          type="checkbox"
-          checked={v["phone_auth_enabled"] === true}
-          onChange={(e) => set("phone_auth_enabled", e.target.checked)}
-        />
-        SMS OTP লগইন চালু (SMS provider ও Cloud verification সেটআপ করার পর)
-      </label>
-        </div>
-      </details>
-      <details className="admin-compact-disclosure" open>
-        <summary>যোগাযোগ</summary>
-        <div className="admin-settings-fields">
-
-      {t("support_phone", "সাধারণ কল নম্বর")}
-      {t("whatsapp", "WhatsApp (8801…)")}
-      {t("email", "সাপোর্ট ইমেইল")}
-      {t("imo", "IMO মোবাইল নম্বর", "01XXXXXXXXX")}
-        </div>
-      </details>
-      <details className="admin-compact-disclosure">
-        <summary>সোশ্যাল লিংক</summary>
-        <div className="admin-settings-fields">
-
-      {t("facebook", "Facebook", "https://")}
-      {t("instagram", "Instagram", "https://")}
-      {t("tiktok", "TikTok", "https://")}
-      {t("youtube", "YouTube", "https://")}
-        </div>
-      </details>
-      <details className="admin-compact-disclosure">
-        <summary>ডেলিভারি</summary>
-        <div className="admin-settings-fields">
-
-      <Field label="ঢাকা ৳">
-        <Text type="number" v={v["fee_dhaka"]} on={(s) => set("fee_dhaka", num(s) ?? 0)} />
-      </Field>
-      <Field label="ঢাকার বাইরে ৳">
-        <Text type="number" v={v["fee_outside"]} on={(s) => set("fee_outside", num(s) ?? 0)} />
-      </Field>
-      <Field label="এত টাকার বেশি অর্ডারে ফ্রি ডেলিভারি ৳ (খালি = বন্ধ)">
-        <Text
-          type="number"
-          v={v["free_delivery_min"]}
-          on={(s) => set("free_delivery_min", num(s))}
-        />
-      </Field>
-        </div>
-      </details>
-      <details className="admin-compact-disclosure">
-        <summary>শপ চেকআউটের পেমেন্ট</summary>
-        <div className="admin-settings-fields">
-
-      <div className="flex flex-wrap gap-4 sm:col-span-2">
-        {(["cod", "bkash", "nagad"] as const).map((k) => (
-          <label key={k} className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={pay[k] !== false}
-              onChange={(e) => set("payments", { ...pay, [k]: e.target.checked })}
-            />
-            {PAY[k]}
-          </label>
-        ))}
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={pay["online"] === true}
-            onChange={(e) => set("payments", { ...pay, online: e.target.checked })} />
-          শপ অনলাইন গেটওয়ে
-        </label>
-      </div>
-      {t("shop_bkash_payment_link", "প্রোডাক্টের bKash Payment Link", "https://")}
-      {t("nagad", "নগদ নম্বর")}
-      <div className="space-y-2 rounded-xl border p-4 text-sm sm:col-span-2">
-        <p className="font-semibold">প্রোডাক্ট Payment Gateway · SSLCommerz</p>
-        <a className="mr-3 underline" target="_blank" rel="noopener noreferrer"
-          href="https://supabase.com/dashboard/project/zscgpczuneuqltbrgnck/functions/secrets">
-          Gateway সেটআপ খুলুন
-        </a>
-        <button type="button" className="rounded-lg border px-3 py-2" disabled={checkingGateway}
-          onClick={() => void checkShopGateway()}>
-          {checkingGateway ? "পরীক্ষা চলছে…" : "অনলাইন পেমেন্ট চালু আছে কিনা দেখুন"}
-        </button>
-        {gatewayMessage && <p role="status">{gatewayMessage}</p>}
-      </div>
-        </div>
-      </details>
-      <Actions onSave={save} onCancel={() => confirmDiscard(dirty) && setV(init)} />
     </div>
   );
 }
@@ -2481,7 +2530,7 @@ function Settings() {
 /** Bookings are the daily work, so they open first; doctor profiles and fee settings sit in their own tabs. */
 function DoctorsPage() {
   const t = useAdminText();
-  const [view, setView] = useState<"bookings" | "doctors" | "payment">("bookings");
+  const [view, setView] = usePersisted<"bookings" | "doctors" | "payment">("doctors:view", "bookings");
   const views: [typeof view, string, string][] = [
     ["bookings", "বুকিং ও সিরিয়াল", "Bookings"],
     ["doctors", "ডাক্তারের তালিকা", "Doctors"],
@@ -2802,7 +2851,12 @@ function Crud({ table, onOpenPayments }: { table: CT; onOpenPayments?: () => voi
   const cfg = CFG[table];
   const [postKind, setPostKind] = useState<"tip" | "article">("tip");
   const inv = useInvalidate();
-  const [edit, setEdit] = useState<{ init: Row; v: Row } | null>(null);
+  const [edit, setEditState] = useState<{ init: Row; v: Row } | null>(null);
+  const [editId, setEditId] = usePersisted<string>(`${table}:edit`, "");
+  const setEdit = (e: { init: Row; v: Row } | null) => {
+    setEditState(e);
+    if (!e || (e.init["id"] && e.v === e.init)) setEditId(e?.init["id"] ? String(e.init["id"]) : "");
+  };
   const {
     data = [],
     refetch,
@@ -2822,6 +2876,12 @@ function Crud({ table, onOpenPayments }: { table: CT; onOpenPayments?: () => voi
   });
   const { data: products = [] } = useAdminProducts();
   const dirty = !!edit && JSON.stringify(edit.v) !== JSON.stringify(edit.init);
+  useEffect(() => {
+    if (edit || !editId || !data.length) return;
+    const row = data.find((r) => r.id === editId);
+    if (row) setEditState({ init: row, v: row });
+    else setEditId("");
+  }, [editId, data, edit]);
   useDirtyGuard(dirty);
   const postTabs =
     table === "posts" ? (

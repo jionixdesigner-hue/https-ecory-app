@@ -19,6 +19,7 @@ import { useQuery } from "@/lib/query";
 import { uiClient } from "@/lib/presentation";
 import { useTable } from "@/lib/store";
 import { useAppBack } from "@/lib/app-back";
+import { usePersisted } from "@/lib/admin-persist";
 import { flagFields } from "@/lib/field-validation";
 import { bookingDate, bookingTime } from "@/lib/booking-format";
 import { AdminDateHint } from "@/components/AdminDateHint";
@@ -155,7 +156,7 @@ function applyFilters<
 }
 
 export function AdminDoctorBookings() {
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = usePersisted<string | null>("doctors:booking", null);
   useAppBack(() => setOpenId(null), !!openId, 20);
   if (openId) return <BookingView id={openId} onBack={() => setOpenId(null)} />;
   return <BookingList onOpen={setOpenId} />;

@@ -7,6 +7,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { notificationPath } from "@/lib/notification-links";
 import type { Message } from "./Notifications";
 import { AdminDateHint } from "@/components/AdminDateHint";
+import { BellRing, HeartPulse, Megaphone, Send, Trash2 } from "lucide-react";
+import { EdArea, EdField, EdInput, EdSeg, EdSwitch } from "@/components/AdminEditorShell";
+import { flagFields } from "@/lib/field-validation";
+import { usePersisted } from "@/lib/admin-persist";
 
 const KIND_BN: Record<string, string> = { offer: "অফার", message: "মেসেজ", tip: "হেলথ টিপস" };
 const LOG_STATUS_BN: Record<string, string> = {
@@ -47,46 +51,95 @@ const slots = [
   ["night", "রাত", "21:00"],
 ] as const;
 export function AdminNotifications() {
-  const [tab, setTab] = useState<"offer" | "tips">("offer");
+  const qc = useQueryClient();
+  const [tab, setTab] = usePersisted<"offer" | "tips">("notifications:tab", "offer");
+  const [slot, setSlot] = usePersisted<(typeof slots)[number][0]>("notifications:slot", "morning");
+  const settings = useQuery({
+    queryKey: ["notification-settings"],
+    queryFn: async () => {
+      const { data, error } = await db
+        .from("notification_settings")
+        .select("*")
+        .eq("id", 1)
+        .single();
+      if (error) throw error;
+      return data as { daily_enabled: boolean };
+    },
+  });
+  const current = slots.find(([k]) => k === slot)!;
   return (
-    <section className="space-y-4">
-      <h2 className="text-lg font-bold">নোটিফিকেশন</h2>
-      <div role="tablist" className="grid grid-cols-2 gap-2">
-        {(["offer", "tips"] as const).map((t) => (
-          <button
-            key={t}
-            role="tab"
-            aria-selected={tab === t}
-            onClick={() => setTab(t)}
-            className={`rounded-xl px-4 py-3 font-bold ${tab === t ? "bg-primary text-white" : "border bg-white"}`}
-          >
-            {t === "offer" ? "অফার ও মেসেজ" : "হেলথ টিপস"}
-          </button>
-        ))}
+    <div className="eca-page eca-doc eca-nt">
+      <header className="eca-doc-top">
+        <div className="eca-doc-avatar">
+          <BellRing size={22} />
+        </div>
+        <div className="eca-doc-id">
+          <h3>নোটিফিকেশন</h3>
+          <p>অ্যাপ ইনস্টল করা ফোনে অফার, মেসেজ ও হেলথ টিপস পাঠান</p>
+        </div>
+        <EdSwitch
+          title="সময়মতো নিজে থেকে পাঠানো"
+          text={
+            settings.error
+              ? "সেটআপ বাকি"
+              : settings.data?.daily_enabled
+                ? "চালু আছে"
+                : "বন্ধ — শুধু “এখনই পাঠান” কাজ করবে"
+          }
+          checked={settings.data?.daily_enabled ?? false}
+          wide={false}
+          onChange={async (on) => {
+            const { error } = await db
+              .from("notification_settings")
+              .update({ daily_enabled: on })
+              .eq("id", 1);
+            if (error) toast.error(error.message);
+            else void qc.invalidateQueries({ queryKey: ["notification-settings"] });
+          }}
+        />
+      </header>
+      <div className="eca-doc-bar">
+        <nav className="eca-doc-tabs" aria-label="নোটিফিকেশনের ধরন">
+          {(
+            [
+              ["offer", "অফার ও মেসেজ", Megaphone],
+              ["tips", "হেলথ টিপস", HeartPulse],
+            ] as const
+          ).map(([key, label, Icon], i) => (
+            <button
+              key={key}
+              type="button"
+              aria-current={tab === key ? "step" : undefined}
+              className={`eca-doc-tab${tab === key ? " is-on" : ""}`}
+              onClick={() => setTab(key)}
+            >
+              <span className="eca-doc-tab-no">{(i + 1).toLocaleString("bn-BD")}</span>
+              <Icon size={16} />
+              <span>{label}</span>
+            </button>
+          ))}
+        </nav>
+        {tab === "tips" && (
+          <EdSeg
+            label="টিপসের সময়"
+            value={slot}
+            options={slots.map(([k, l, t]) => [k, `${l} · ${t12(t)}`] as [string, string])}
+            onChange={(k) => setSlot(k as typeof slot)}
+          />
+        )}
       </div>
       {tab === "offer" ? (
         <NotificationEditor key="offer" />
       ) : (
-        <div className="space-y-3">
-          <p className="text-sm">
-            বাংলাদেশ সময় অনুযায়ী একবার অথবা প্রতিদিন পাঠানোর সময় বাছুন। প্রতিদিনের জন্য নতুন করে
-            টিপস যোগ করতে হবে না।
-          </p>
-          {slots.map(([key, label, time], index) => (
-            <details key={key} className="rounded-xl border bg-white p-4">
-              <summary className="cursor-pointer font-bold">
-                হেলথ টিপস {(index + 1).toLocaleString("bn-BD")} — {label}
-              </summary>
-              <div className="mt-4">
-                <NotificationEditor slot={key} label={label} time={time} />
-              </div>
-            </details>
-          ))}
-        </div>
+        <NotificationEditor key={slot} slot={current[0]} label={current[1]} time={current[2]} />
       )}
-    </section>
+    </div>
   );
 }
+const t12 = (hm: string) => {
+  const [h, m] = hm.split(":").map(Number);
+  return `${((h! + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h! < 12 ? "AM" : "PM"}`;
+};
 function NotificationEditor({
   slot,
   label,
@@ -118,7 +171,8 @@ function NotificationEditor({
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState<ScheduledMessage | null>(null);
   const [deleting, setDeleting] = useState<ScheduledMessage | null>(null);
-  const formRef = useRef<HTMLElement>(null);
+  const formRef = useRef<HTMLDivElement>(null);
+  const [lang, setLang] = useState<"bn" | "en">("bn");
   const refresh = () => {
     void qc.invalidateQueries({ queryKey: ["admin-notifications"] });
     void qc.invalidateQueries({ queryKey: ["notification-inbox"] });
@@ -194,42 +248,27 @@ function NotificationEditor({
     },
     refetchInterval: 30000,
   });
-  const settings = useQuery({
-    queryKey: ["notification-settings"],
-    queryFn: async () => {
-      const { data, error } = await db
-        .from("notification_settings")
-        .select("*")
-        .eq("id", 1)
-        .single();
-      if (error) throw error;
-      return data as { daily_enabled: boolean };
-    },
-  });
   const save = async (sendNow = false) => {
     if (busy) return;
-    if (!f.title_bn.trim() || !f.body_bn.trim()) {
-      toast.error("শিরোনাম ও মেসেজ দিন");
-      return;
-    }
     const link = slot ? "" : f.link.trim() ? notificationPath(f.link) : "";
-    if (link === null) {
-      toast.error(
-        "Ecory-এর product বা offer page-এর লিংক দিন, যেমন https://ecory.app/offers?offer=ID",
-      );
-      return;
-    }
-    if (f.schedule_mode === "daily" && !/^([01]\d|2[0-3]):[0-5]\d$/.test(f.daily_time)) {
-      toast.error("প্রতিদিন পাঠানোর সঠিক সময় দিন");
-      return;
-    }
-    if (
-      f.schedule_mode === "once" &&
-      !sendNow &&
-      !editing &&
-      (!f.starts_at || new Date(f.starts_at + "+06:00").getTime() <= Date.now())
-    ) {
-      toast.error("নির্দিষ্ট সময়ে পাঠাতে ভবিষ্যতের তারিখ ও সময় দিন। এখন পাঠাতে এখনই পাঠান চাপুন।");
+    const errors = {
+      title_bn: !f.title_bn.trim() && "শিরোনাম লিখুন",
+      body_bn: !f.body_bn.trim() && (slot ? "টিপসটা লিখুন" : "মেসেজটা লিখুন"),
+      link: link === null && "ইকোরির প্রোডাক্ট বা অফার পাতার লিংক দিন",
+      daily_time:
+        f.schedule_mode === "daily" &&
+        !/^([01]\d|2[0-3]):[0-5]\d$/.test(f.daily_time) &&
+        "সঠিক সময় দিন",
+      starts_at:
+        f.schedule_mode === "once" &&
+        !sendNow &&
+        !editing &&
+        (!f.starts_at || new Date(f.starts_at + "+06:00").getTime() <= Date.now()) &&
+        "সামনের কোনো তারিখ ও সময় দিন, অথবা “এখনই পাঠান” চাপুন",
+    };
+    if (Object.values(errors).some(Boolean)) {
+      if (lang !== "bn" && (errors.title_bn || errors.body_bn)) setLang("bn");
+      window.setTimeout(() => flagFields(errors, formRef.current), 30);
       return;
     }
     const start =
@@ -306,198 +345,304 @@ function NotificationEditor({
       setBusy(false);
     }
   };
+  const L = (k: "title" | "body") => `${k}_${lang}` as const;
+  const msgs = q.data ?? [];
   return (
-    <section ref={formRef} className="space-y-4 scroll-mt-4">
-      <h3 className="font-bold">{label ? `${label} — হেলথ টিপস` : "অফার ও মেসেজ"}</h3>
-      <p className="rounded-2xl bg-primary-soft p-3 text-sm">
-        প্রতিদিন পাঠান বাছলে একই টিপস বা অফার নির্ধারিত সময়ে প্রতিদিন একবার যাবে। সময় বাংলাদেশ সময়
-        অনুযায়ী। এখনই পাঠান দিয়েও পাঠানো যায়; প্রতিদিনের মেসেজ একই ফোনে একই দিনে দ্বিতীয়বার যাবে না।
-      </p>
-      {settings.error && (
-        <p role="alert" className="text-sm text-destructive">
-          Notification SQL migration চালাতে হবে।
-        </p>
-      )}
-      <label className="flex gap-2 text-sm">
-        <input
-          type="checkbox"
-          disabled={!settings.data || busy}
-          checked={settings.data?.daily_enabled ?? false}
-          onChange={async (e) => {
-            const { error } = await db
-              .from("notification_settings")
-              .update({ daily_enabled: e.target.checked })
-              .eq("id", 1);
-            if (error) toast.error(error.message);
-            else
-              void qc.invalidateQueries({
-                queryKey: ["notification-settings"],
-              });
-          }}
-        />
-        স্বয়ংক্রিয়ভাবে সময়মতো পাঠানো চালু
-      </label>
-      {editing && (
-        <div className="rounded-xl border bg-primary-soft p-3 text-sm">
-          মেসেজ সম্পাদনা করছেন। প্রতিদিনের সময়সূচিতে পরিবর্তন সেভ করলে পরের পাঠানোর সময় নতুন লেখা যাবে।
-          আজ আগে পাঠানো ফোনে একই মেসেজ আবার যাবে না।
+    <div ref={formRef} className="eca-ed-layout eca-nt-layout">
+      <section className="eca-doc-card">
+        <div className="eca-doc-card-head eca-nt-head">
+          <span>
+            <h4>
+              {editing ? "মেসেজ বদলাচ্ছেন" : label ? `${label}ের হেলথ টিপস` : "নতুন অফার বা মেসেজ"}
+            </h4>
+            <p>
+              {editing
+                ? "সেভ করলে পরের বার নতুন লেখা যাবে; আজ পাঠানো ফোনে আবার যাবে না"
+                : "লিখুন, সময় ঠিক করুন, তারপর সেভ বা এখনই পাঠান"}
+            </p>
+          </span>
+          <div className="eca-doc-lang" role="radiogroup" aria-label="কোন ভাষার লেখা">
+            {(["bn", "en"] as const).map((l) => (
+              <button
+                key={l}
+                type="button"
+                role="radio"
+                aria-checked={lang === l}
+                className={lang === l ? "is-on" : ""}
+                onClick={() => setLang(l)}
+              >
+                {l === "bn" ? "বাংলা" : "English"}
+                {l === "en" && !!f.title_bn.trim() && !f.title_en.trim() && <em>!</em>}
+              </button>
+            ))}
+          </div>
         </div>
-      )}
-      <div className="grid gap-3 sm:grid-cols-2">
-        {(["title_bn", "title_en", "body_bn", "body_en", "link"] as const)
-          .filter((k) => !slot || k !== "link")
-          .map((k) => (
-            <label
-              key={k}
-              className={`text-sm ${slot && k.startsWith("body") ? "sm:col-span-2" : ""}`}
-            >
-              {
-                {
-                  title_bn: "শিরোনাম (বাংলা)",
-                  title_en: "শিরোনাম (ইংরেজি)",
-                  body_bn: slot ? "স্বাস্থ্য টিপস (বাংলা)" : "মেসেজ (বাংলা)",
-                  body_en: slot ? "স্বাস্থ্য টিপস (ইংরেজি)" : "মেসেজ (ইংরেজি)",
-                  link: "প্রোডাক্ট বা অফার পেজের লিংক",
-                }[k]
-              }
-              {slot && k.startsWith("body") ? (
-                <textarea
-                  data-admin-translation-field={typeof k === "string" ? k : undefined}
-                  className={`${input} min-h-32 resize-y`}
-                  rows={5}
-                  maxLength={1500}
-                  placeholder={
-                    k === "body_bn"
-                      ? "সহজ ভাষায় আজকের স্বাস্থ্য টিপস লিখুন…"
-                      : "Write today's health tip in simple language…"
-                  }
-                  value={f[k]}
-                  onChange={(e) => setF({ ...f, [k]: e.target.value })}
-                />
-              ) : (
-                <input
-                  data-admin-translation-field={typeof k === "string" ? k : undefined}
-                  className={input}
-                  maxLength={k === "link" ? 2048 : k.startsWith("body") ? 1500 : 200}
-                  value={f[k]}
-                  onChange={(e) => setF({ ...f, [k]: e.target.value })}
-                />
-              )}
-            </label>
-          ))}
-        <label hidden={!!slot} className="text-sm">
-          ধরন
-          <select
-            className={input}
-            value={f.kind}
-            onChange={(e) => setF({ ...f, kind: e.target.value })}
-          >
-            <option value="offer">অফার</option>
-            <option value="message">সাধারণ মেসেজ</option>
-          </select>
-        </label>
-        <label className="text-sm">
-          পাঠানোর নিয়ম
-          <select
-            className={input}
-            value={f.schedule_mode}
-            onChange={(e) => setF({ ...f, schedule_mode: e.target.value as "once" | "daily" })}
-          >
-            <option value="once">একবার পাঠান</option>
-            <option value="daily">প্রতিদিন পাঠান</option>
-          </select>
-        </label>
-        {f.schedule_mode === "daily" && (
-          <label className="text-sm">
-            প্রতিদিন পাঠানোর সময় (বাংলাদেশ)
-            <input
-              type="time"
-              className={input}
-              value={f.daily_time}
-              onChange={(e) => setF({ ...f, daily_time: e.target.value })}
-            />
-          </label>
-        )}
-        {(["starts_at", "expires_at"] as const)
-          .filter((k) => f.schedule_mode !== "daily" || k !== "starts_at")
-          .map((k) => (
-            <label key={k} className="text-sm">
-              {k === "starts_at" ? "পাঠানোর তারিখ ও সময় (বাংলাদেশ)" : "শেষের সময় (ঐচ্ছিক)"}
-              <input
-                data-admin-translation-field={typeof k === "string" ? k : undefined}
-                type="datetime-local"
-                className={input}
-                value={f[k]}
-                onChange={(e) => setF({ ...f, [k]: e.target.value })}
+        <div className="eca-doc-grid">
+          {!slot && (
+            <EdField label="ধরন" wide={false}>
+              <EdSeg
+                label="ধরন"
+                value={f.kind}
+                options={[
+                  ["offer", "অফার"],
+                  ["message", "সাধারণ মেসেজ"],
+                ]}
+                onChange={(k) => setF({ ...f, kind: k })}
               />
-              <AdminDateHint value={f[k]} />
-            </label>
-          ))}
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <button
-          disabled={busy}
-          onClick={() => void save()}
-          className="rounded-full bg-primary px-5 py-2 font-bold text-primary-foreground disabled:opacity-60"
-        >
-          {editing ? "পরিবর্তন সেভ করুন" : "সেভ করে সময়মতো পাঠান"}
-        </button>
-        <button
-          disabled={busy}
-          onClick={() => {
-            // Sends straight to every customer's phone, so make it a deliberate choice.
-            if (
-              !window.confirm(
-                "এই মেসেজ এখনই সব কাস্টমারের ফোনে নোটিফিকেশন হিসেবে চলে যাবে। পাঠানোর পর ফেরানো যাবে না।\n\nএখনই পাঠাবেন?",
-              )
-            )
-              return;
-            void save(true);
-          }}
-          className="admin-send-now rounded-full border-2 px-5 py-2 font-bold disabled:opacity-60"
-        >
-          {busy ? "অপেক্ষা করুন…" : "এখনই পাঠান"}
-        </button>
-        {editing && (
+            </EdField>
+          )}
+          <EdField label="কখন পাঠাবেন" wide={!!slot}>
+            <EdSeg
+              label="পাঠানোর নিয়ম"
+              value={f.schedule_mode}
+              options={[
+                ["once", "একবার"],
+                ["daily", "প্রতিদিন"],
+              ]}
+              onChange={(k) => setF({ ...f, schedule_mode: k as "once" | "daily" })}
+            />
+          </EdField>
+          <EdField
+            key={`t-${lang}`}
+            label={lang === "bn" ? "শিরোনাম" : "Title (English)"}
+            required={lang === "bn"}
+            wide
+          >
+            <EdInput
+              check={L("title")}
+              data-admin-translation-field={L("title")}
+              maxLength={200}
+              value={f[L("title")]}
+              placeholder={lang === "bn" ? "যেমন: আজ ২০% ছাড়!" : ""}
+              onChange={(s) => setF({ ...f, [L("title")]: s })}
+            />
+          </EdField>
+          <EdField
+            key={`b-${lang}`}
+            label={
+              lang === "bn"
+                ? slot
+                  ? "হেলথ টিপস"
+                  : "মেসেজ"
+                : slot
+                  ? "Health tip (English)"
+                  : "Message (English)"
+            }
+            required={lang === "bn"}
+            wide
+            hint={`${f[L("body")].length.toLocaleString("bn-BD")}/১৫০০ · ফোনে প্রথম ~১৮০ অক্ষর দেখায়`}
+          >
+            <EdArea
+              check={L("body")}
+              data-admin-translation-field={L("body")}
+              maxLength={1500}
+              value={f[L("body")]}
+              placeholder={
+                lang === "bn"
+                  ? slot
+                    ? "সহজ ভাষায় আজকের টিপস লিখুন…"
+                    : "অফার বা মেসেজটা লিখুন…"
+                  : ""
+              }
+              onChange={(s) => setF({ ...f, [L("body")]: s })}
+            />
+          </EdField>
+          {!slot && (
+            <EdField label="চাপলে কোন পাতা খুলবে" wide hint="ঐচ্ছিক — প্রোডাক্ট বা অফার পাতার লিংক">
+              <EdInput
+                check="link"
+                maxLength={2048}
+                value={f.link}
+                placeholder="https://app.ecorybd.com/offers?offer=…"
+                onChange={(s) => setF({ ...f, link: s })}
+              />
+            </EdField>
+          )}
+          {f.schedule_mode === "daily" ? (
+            <EdField label="প্রতিদিন কখন (বাংলাদেশ সময়)">
+              <EdInput
+                check="daily_time"
+                type="time"
+                value={f.daily_time}
+                onChange={(s) => setF({ ...f, daily_time: s })}
+              />
+            </EdField>
+          ) : (
+            <EdField label="পাঠানোর তারিখ ও সময়" hint={<AdminDateHint value={f.starts_at} />}>
+              <EdInput
+                check="starts_at"
+                type="datetime-local"
+                value={f.starts_at}
+                onChange={(s) => setF({ ...f, starts_at: s })}
+              />
+            </EdField>
+          )}
+          <EdField label="কখন বন্ধ হবে" note="ঐচ্ছিক" hint={<AdminDateHint value={f.expires_at} />}>
+            <EdInput
+              check="expires_at"
+              type="datetime-local"
+              value={f.expires_at}
+              onChange={(s) => setF({ ...f, expires_at: s })}
+            />
+          </EdField>
+        </div>
+        <footer className="eca-pay-foot eca-nt-foot">
+          {editing && (
+            <button
+              type="button"
+              className="eca-doc-btn is-ghost"
+              disabled={busy}
+              onClick={() => {
+                setEditing(null);
+                setF(blank());
+              }}
+            >
+              নতুন লিখুন
+            </button>
+          )}
           <button
+            type="button"
+            className="eca-doc-btn is-ghost eca-nt-now"
             disabled={busy}
-            className="rounded-full border px-4 py-2"
             onClick={() => {
-              setEditing(null);
-              setF(blank());
+              // Sends straight to every customer's phone, so make it a deliberate choice.
+              if (
+                !window.confirm(
+                  "এই মেসেজ এখনই সব কাস্টমারের ফোনে নোটিফিকেশন হিসেবে চলে যাবে। পাঠানোর পর ফেরানো যাবে না।\n\nএখনই পাঠাবেন?",
+                )
+              )
+                return;
+              void save(true);
             }}
           >
-            সম্পাদনা বাতিল
+            <Send size={14} /> এখনই পাঠান
           </button>
+          <button
+            type="button"
+            className="eca-doc-btn is-primary"
+            disabled={busy}
+            onClick={() => void save()}
+          >
+            {busy ? "অপেক্ষা করুন…" : editing ? "পরিবর্তন সেভ করুন" : "সেভ করে সময়মতো পাঠান"}
+          </button>
+        </footer>
+      </section>
+
+      <aside className="eca-ed-aside eca-nt-side">
+        <p className="eca-ed-aside-title">ফোনে যেমন দেখাবে</p>
+        <div className="eca-nt-phone">
+          <div className="eca-nt-push">
+            <span className="eca-nt-app">ইকোরি · এখন</span>
+            <strong>{f[L("title")] || f.title_bn || "শিরোনাম"}</strong>
+            <p>{(f[L("body")] || f.body_bn || "মেসেজ এখানে দেখাবে").slice(0, 180)}</p>
+          </div>
+        </div>
+        <div className="eca-nt-list-head">
+          <strong>{slot ? "এই সময়ের টিপস" : "আগের মেসেজ"}</strong>
+          <small>{msgs.length.toLocaleString("bn-BD")}টা</small>
+        </div>
+        {q.error ? (
+          <p className="eca-ed-empty">মেসেজ লোড হয়নি।</p>
+        ) : !msgs.length ? (
+          <p className="eca-ed-empty">এখনো কিছু নেই।</p>
+        ) : (
+          <ul className="eca-nt-list">
+            {msgs.map((m) => (
+              <li key={m.id} className={editing?.id === m.id ? "is-editing" : undefined}>
+                <button
+                  type="button"
+                  className="eca-nt-item"
+                  disabled={busy}
+                  onClick={() => edit(m)}
+                >
+                  <strong>{m.title_bn}</strong>
+                  <small>
+                    {m.schedule_mode === "daily"
+                      ? `প্রতিদিন ${t12(m.daily_time?.slice(0, 5) || "08:00")}`
+                      : `${KIND_BN[m.kind] ?? m.kind} · ${new Date(m.starts_at).toLocaleString("bn-BD", { timeZone: "Asia/Dhaka", hour12: true, day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}`}
+                  </small>
+                </button>
+                <span className="eca-nt-actions">
+                  <button
+                    type="button"
+                    className={`eca-nt-state${m.published ? " is-on" : ""}`}
+                    title={m.published ? "বন্ধ করুন" : "চালু করুন"}
+                    onClick={async () => {
+                      const { error } = await db
+                        .from("notification_messages")
+                        .update({ published: !m.published })
+                        .eq("id", m.id);
+                      if (error) toast.error(error.message);
+                      else void qc.invalidateQueries({ queryKey: ["admin-notifications"] });
+                    }}
+                  >
+                    {m.published ? "চালু" : "বন্ধ"}
+                  </button>
+                  <button
+                    type="button"
+                    className="eca-nt-del"
+                    aria-label="মুছুন"
+                    disabled={busy}
+                    onClick={() => setDeleting(m)}
+                  >
+                    <Trash2 size={14} />
+                  </button>
+                </span>
+              </li>
+            ))}
+          </ul>
         )}
-        <button
-          disabled={busy}
-          onClick={async () => {
-            setBusy(true);
-            try {
-              const { data, error } = await supabase.functions.invoke("daily-notifications", {
-                body: {},
-              });
-              if (error || data?.error) throw error || new Error(data.error);
-              void qc.invalidateQueries({ queryKey: ["notification-delivery-log"] });
-              toast.success(
-                `পাঠানো: ${data.sent ?? 0}; ব্যর্থ: ${data.failed ?? 0}; ${data.reason ?? ""}`,
-              );
-            } catch (e) {
-              toast.error("Push পাঠানো যায়নি। Firebase/Edge Function সেটআপ ও logs দেখুন।");
-            } finally {
-              setBusy(false);
-            }
-          }}
-          className="rounded-full border px-4 py-2"
-        >
-          পরবর্তী নির্ধারিত মেসেজ পাঠান
-        </button>
-      </div>
-      <p className="text-xs text-muted-foreground">
-        প্রতিদিনের মেসেজ একই ফোনে দিনে একবার; একবারের মেসেজ একই ফোনে মোট একবার। এখনই পাঠালে প্রতিদিনের
-        মেসেজ আজ আবার নিজে থেকে যাবে না।
-      </p>
+        <details className="eca-nt-log">
+          <summary>পাঠানোর ফলাফল</summary>
+          <div className="eca-nt-log-tools">
+            <button type="button" className="eca-ed-chip" onClick={() => void logs.refetch()}>
+              আবার দেখুন
+            </button>
+            <button
+              type="button"
+              className="eca-ed-chip"
+              disabled={busy}
+              onClick={async () => {
+                setBusy(true);
+                try {
+                  const { data, error } = await supabase.functions.invoke("daily-notifications", {
+                    body: {},
+                  });
+                  if (error || data?.error) throw error || new Error(data.error);
+                  void qc.invalidateQueries({ queryKey: ["notification-delivery-log"] });
+                  toast.success(
+                    `পাঠানো: ${data.sent ?? 0}; ব্যর্থ: ${data.failed ?? 0}; ${data.reason ?? ""}`,
+                  );
+                } catch {
+                  toast.error("Push পাঠানো যায়নি। Firebase/Edge Function সেটআপ ও logs দেখুন।");
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            >
+              পরের নির্ধারিতটা পাঠান
+            </button>
+          </div>
+          {logs.data?.length ? (
+            logs.data.map((l) => (
+              <p key={l.id}>
+                {new Date(l.sent_at).toLocaleString("bn-BD", {
+                  timeZone: "Asia/Dhaka",
+                  hour12: true,
+                  day: "numeric",
+                  month: "short",
+                  hour: "numeric",
+                  minute: "2-digit",
+                })}{" "}
+                · {LOG_STATUS_BN[l.status] ?? l.status} {l.error}
+              </p>
+            ))
+          ) : (
+            <p>এখনও কোনো রেকর্ড নেই।</p>
+          )}
+        </details>
+      </aside>
+
       {deleting && (
         <div
           role="alertdialog"
@@ -505,26 +650,24 @@ function NotificationEditor({
           aria-labelledby="delete-notification-title"
           className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4"
         >
-          <div className="w-full max-w-sm rounded-2xl bg-card p-5 shadow-lg">
-            <h3 id="delete-notification-title" className="font-bold">
-              মেসেজ মুছে ফেলবেন?
-            </h3>
-            <p className="mt-2 break-words text-sm">{deleting.title_bn}</p>
-            <p className="mt-2 text-sm">
-              অ্যাপের তালিকা থেকে সরবে। ফোনে ইতিমধ্যে পাঠানো notification ফেরত নেওয়া যাবে না।
-            </p>
-            <div className="mt-4 flex gap-2">
+          <div className="eca-nt-dialog">
+            <h3 id="delete-notification-title">মেসেজ মুছে ফেলবেন?</h3>
+            <p className="eca-nt-dialog-title">{deleting.title_bn}</p>
+            <p>অ্যাপের তালিকা থেকে সরবে। ফোনে আগে পাঠানো নোটিফিকেশন ফেরত নেওয়া যাবে না।</p>
+            <div>
               <button
+                type="button"
                 disabled={busy}
                 onClick={() => setDeleting(null)}
-                className="admin-delete-button rounded-full border px-4 py-2"
+                className="eca-doc-btn is-ghost"
               >
                 বাতিল
               </button>
               <button
+                type="button"
                 disabled={busy}
                 onClick={remove}
-                className="rounded-full bg-destructive px-4 py-2 text-white"
+                className="eca-doc-btn is-danger"
               >
                 {busy ? "মুছছে…" : "মুছে ফেলুন"}
               </button>
@@ -532,78 +675,6 @@ function NotificationEditor({
           </div>
         </div>
       )}
-      {q.error ? (
-        <p role="alert">মেসেজ লোড হয়নি। SQL সেটআপ পরীক্ষা করুন।</p>
-      ) : (
-        q.data?.map((m) => (
-          <div key={m.id} className="rounded-xl border p-3">
-            <p className="font-bold break-words">{m.title_bn}</p>
-            <p className="mt-1 text-sm whitespace-pre-wrap break-words">{m.body_bn}</p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              <button
-                disabled={busy}
-                onClick={() => edit(m)}
-                className="admin-edit-button rounded-full border px-3 py-1.5 text-sm"
-              >
-                সম্পাদনা
-              </button>
-              <button
-                disabled={busy}
-                onClick={() => setDeleting(m)}
-                className="admin-delete-button rounded-full border border-destructive px-3 py-1.5 text-sm text-destructive"
-              >
-                মুছুন
-              </button>
-            </div>
-            <p className="text-xs">
-              {m.schedule_mode === "daily"
-                ? `প্রতিদিন ${m.daily_time?.slice(0, 5)} (বাংলাদেশ)`
-                : `${KIND_BN[m.kind] ?? m.kind} · ${new Date(m.starts_at).toLocaleString("bn-BD", { timeZone: "Asia/Dhaka", hour12: true })}`}
-              {" · "}
-              {m.published ? "চালু" : "বন্ধ"}
-            </p>
-            <button
-              className="mt-2 text-xs underline"
-              onClick={async () => {
-                const { error } = await db
-                  .from("notification_messages")
-                  .update({ published: !m.published })
-                  .eq("id", m.id);
-                if (error) toast.error(error.message);
-                else
-                  void qc.invalidateQueries({
-                    queryKey: ["admin-notifications"],
-                  });
-              }}
-            >
-              {m.published ? "বন্ধ করুন" : "প্রকাশ করুন"}
-            </button>
-          </div>
-        ))
-      )}
-      <div className="rounded-xl border p-3">
-        <h3 className="font-bold">সাম্প্রতিক নোটিফিকেশন পাঠানোর ফলাফল</h3>
-        <button
-          className="mt-2 rounded-full border px-3 py-1 text-sm"
-          onClick={() => void logs.refetch()}
-        >
-          ফলাফল আবার দেখুন
-        </button>
-        {logs.error && (
-          <p role="alert" className="mt-2 text-sm">
-            ফলাফল লোড হয়নি। "ফলাফল আবার দেখুন" চাপুন।
-          </p>
-        )}
-        {logs.data?.map((l) => (
-          <p key={l.id} className="mt-1 break-words text-xs">
-            {new Date(l.sent_at).toLocaleString("bn-BD", { timeZone: "Asia/Dhaka", hour12: true })}{" "}
-            · {LOG_STATUS_BN[l.status] ?? l.status} {l.error}
-          </p>
-        ))}
-        {!logs.data?.length && (
-          <p className="mt-2 text-xs text-muted-foreground">এখনও delivery record নেই।</p>
-        )}
-      </div>
-    </section>
+    </div>
   );
 }
