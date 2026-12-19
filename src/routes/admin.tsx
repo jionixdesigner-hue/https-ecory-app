@@ -20,6 +20,8 @@ import { AdminPromoCodes } from "@/components/AdminPromoCodes";
 import { Tags, ChevronLeft } from "lucide-react";
 import { safeOfferLink } from "@/lib/presentation";
 import { AdminDoctorBookings } from "@/components/AdminDoctorBookings";
+import { AdminDoctorEditor } from "@/components/AdminDoctorEditor";
+import { AdminDoctorPayments } from "@/components/AdminDoctorPayments";
 import { AdminPresentation, OfferLinkEditor } from "@/components/AdminPresentation";
 import { loginIdentity } from "@/lib/customer-identity";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -62,7 +64,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { doctorPaymentMode, safeDoctorPaymentLink } from "@/lib/doctor-payment-link";
+import { safeDoctorPaymentLink } from "@/lib/doctor-payment-link";
 import { BDT } from "@/lib/store";
 import { AdminNotifications } from "@/components/AdminNotifications";
 import { uploadMedia } from "@/lib/admin-upload";
@@ -2695,7 +2697,7 @@ function DoctorsPage() {
   const views: [typeof view, string, string][] = [
     ["bookings", "বুকিং ও সিরিয়াল", "Bookings"],
     ["doctors", "ডাক্তারের তালিকা", "Doctors"],
-    ["payment", "ফি পেমেন্ট", "Fee payment"],
+    ["payment", "ফি ও পেমেন্ট", "Fees and payment"],
   ];
   return (
     <div className="space-y-4">
@@ -2714,126 +2716,8 @@ function DoctorsPage() {
         ))}
       </div>
       {view === "bookings" && <AdminDoctorBookings />}
-      {view === "doctors" && <Crud table="doctors" />}
-      {view === "payment" && <DoctorPaymentSettings />}
-    </div>
-  );
-}
-function DoctorPaymentSettings() {
-  const inv = useInvalidate();
-  const [init, setInit] = useState<Row | null>(null);
-  const [v, setV] = useState<Row | null>(null);
-  const [checkingGateway, setCheckingGateway] = useState(false);
-  const [gatewayMessage, setGatewayMessage] = useState("");
-  const [saving, setSaving] = useState(false);
-  useEffect(() => {
-    void supabase.from("site_settings").select("*").eq("id", 1).single().then(({ data, error }) => {
-      if (error) return void toast.error(error.message);
-      setInit(data);
-      setV(data);
-    });
-  }, []);
-  const dirty = JSON.stringify(v) !== JSON.stringify(init);
-  useDirtyGuard(dirty);
-  if (!v) return null;
-  const set = (key: string, value: unknown) => setV({ ...v, [key]: value });
-  const paymentMode = doctorPaymentMode(v);
-  const gatewayProvider = v["doctor_gateway_provider"] === "sslcommerz" ? "sslcommerz" : "bkash";
-  const linkInput = str(v["doctor_bkash_payment_link"]).trim();
-  const paymentLink = safeDoctorPaymentLink(linkInput);
-  async function checkGateway() {
-    setCheckingGateway(true);
-    try {
-      const result = await supabase.functions.invoke("doctor-payment-start", {
-        body: { action: "ready", provider: gatewayProvider },
-      });
-      setGatewayMessage(result.error || result.data?.ready !== true
-        ? "অনলাইন পেমেন্ট এখনও চালু হয়নি। সেটআপের জন্য ডেভেলপারকে জানান।"
-        : "Gateway-এর সার্ভার কনফিগারেশন পাওয়া গেছে।");
-    } finally {
-      setCheckingGateway(false);
-    }
-  }
-  async function save() {
-    if ((paymentMode === "link" || linkInput) && !paymentLink)
-      return void toast.error("সঠিক HTTPS পেমেন্ট লিংক দিন");
-    const update = {
-      doctor_payment_mode: paymentMode,
-      doctor_gateway_provider: gatewayProvider,
-      doctor_bkash_payment_link: paymentLink,
-    };
-    setSaving(true);
-    try {
-      const { error } = await supabase.from("site_settings").update(update as never).eq("id", 1);
-      if (error) return void toast.error(error.message);
-      const saved = { ...v, ...update };
-      setV(saved);
-      setInit(saved);
-      inv("settings");
-      toast.success("ডাক্তারের পেমেন্ট সেটিং সেভ হয়েছে");
-    } finally {
-      setSaving(false);
-    }
-  }
-  return (
-    <div className="my-4 space-y-3">
-      <section className="space-y-3 rounded-xl border p-4 sm:col-span-2">
-        <h3 className="font-bold">ডাক্তারের ফি পেমেন্ট</h3>
-        <fieldset className="flex flex-wrap gap-4">
-          <legend className="mb-2 text-sm">পেমেন্ট মোড</legend>
-          <label className="flex items-center gap-2">
-            <input type="radio" name="doctor-payment-mode" checked={paymentMode === "gateway"}
-              onChange={() => set("doctor_payment_mode", "gateway")} />
-            Payment Gateway / API
-          </label>
-          <label className="flex items-center gap-2">
-            <input type="radio" name="doctor-payment-mode" checked={paymentMode === "link"}
-              onChange={() => set("doctor_payment_mode", "link")} />
-            bKash Payment Link
-          </label>
-        </fieldset>
-        {paymentMode === "gateway" ? (
-          <div className="space-y-2 text-sm">
-            <Field label="পেমেন্ট কোম্পানি">
-              <select className="w-full rounded-lg border p-2" value={gatewayProvider} onChange={(event) => {
-                set("doctor_gateway_provider", event.target.value);
-                setGatewayMessage("");
-              }}>
-                <option value="bkash">bKash Merchant API</option>
-                <option value="sslcommerz">SSLCommerz</option>
-              </select>
-            </Field>
-            <details className="text-xs text-muted-foreground">
-              <summary className="cursor-pointer">ডেভেলপারের জন্য সেটআপ নির্দেশনা</summary>
-              <p className="mt-1">{gatewayProvider === "bkash"
-                ? "Supabase Edge Function Secrets-এ BKASH_APP_KEY, BKASH_APP_SECRET, BKASH_USERNAME ও BKASH_PASSWORD দিন। লাইভ credentials হলে BKASH_LIVE=true দিন।"
-                : "Supabase Edge Function Secrets-এ SSLCommerz Store ID ও Store Password দিন।"}</p>
-              <a className="underline" target="_blank" rel="noopener noreferrer"
-                href="https://supabase.com/dashboard/project/zscgpczuneuqltbrgnck/functions/secrets">
-                সেটআপ পাতা খুলুন
-              </a>
-            </details>
-            <button type="button" className="rounded-lg border px-3 py-2" disabled={checkingGateway}
-              onClick={() => void checkGateway()}>
-              {checkingGateway ? "পরীক্ষা চলছে…" : "Gateway স্ট্যাটাস দেখুন"}
-            </button>
-            {gatewayMessage && <p role="status">{gatewayMessage}</p>}
-          </div>
-        ) : (
-          <div className="space-y-2">
-            <Field label="bKash বা অন্য Payment Link">
-              <Text v={v["doctor_bkash_payment_link"]} ph="https://" on={(value) => set("doctor_bkash_payment_link", value)} />
-            </Field>
-            {paymentLink && (
-              <a href={paymentLink} target="_blank" rel="noopener noreferrer" className="inline-block text-sm underline">
-                পেমেন্ট লিংক খুলুন
-              </a>
-            )}
-            <p className="text-sm">রোগী TrxID পাঠাবেন। এজেন্ট পেমেন্ট মিলিয়ে Paid করবেন।</p>
-          </div>
-        )}
-      </section>
-      <Actions onSave={save} saving={saving} onCancel={() => confirmDiscard(dirty) && setV(init)} />
+      {view === "doctors" && <Crud table="doctors" onOpenPayments={() => setView("payment")} />}
+      {view === "payment" && <AdminDoctorPayments />}
     </div>
   );
 }
@@ -3040,14 +2924,6 @@ const CFG: Record<CT, { title: string; sortable?: boolean; fields: F[]; note?: s
       { key: "schedule_en", label: "Schedule (English)" },
       { key: "phone", label: "ফোন" },
       { key: "whatsapp", label: "WhatsApp (8801…)" },
-      { key: "consultation_free", label: "ফোনে পরামর্শ বিনামূল্যে", type: "bool" },
-      {
-        key: "consultation_payment_url",
-        label: "ডাক্তারের পেমেন্ট লিংক (HTTPS, খালি হলে সাধারণ পেমেন্ট সেটিং চালু থাকবে)",
-      },
-      { key: "consultation_fee", label: "ফোনে পরামর্শ ফি ৳ (0 = বিনামূল্যে)", type: "number" },
-      { key: "in_person_free", label: "সরাসরি পরামর্শ বিনামূল্যে", type: "bool" },
-      { key: "in_person_fee", label: "সরাসরি ফি ৳ (0 = বিনামূল্যে)", type: "number" },
       { key: "in_person_schedule", label: "সরাসরি দেখানোর সময়সূচি", type: "area" },
       { key: "in_person_schedule_en", label: "In-person schedule (English)", type: "area" },
       { key: "workplace", label: "কর্মস্থল / চেম্বারের ঠিকানা", type: "area" },
@@ -3062,8 +2938,6 @@ const CFG: Record<CT, { title: string; sortable?: boolean; fields: F[]; note?: s
           ["offline", "অফলাইন"],
         ],
       },
-      { key: "followup_fee", label: "ফলো-আপ ফি ৳ (0 = ফ্রি)", type: "number" },
-      { key: "followup_days", label: "ফলো-আপ কত দিনের মধ্যে", type: "number" },
       {
         key: "profile_rating",
         label: "ডাক্তারের যাচাইকৃত গড় রেটিং (০–৫, তথ্য না থাকলে ফাঁকা)",
@@ -3136,7 +3010,7 @@ const PUBLIC_KEY: Record<CT, string> = {
   outlets: "outlets",
 };
 
-function Crud({ table }: { table: CT }) {
+function Crud({ table, onOpenPayments }: { table: CT; onOpenPayments?: () => void }) {
   const cfg = CFG[table];
   const [postKind, setPostKind] = useState<"tip" | "article">("tip");
   const inv = useInvalidate();
@@ -3274,6 +3148,27 @@ function Crud({ table }: { table: CT }) {
     if (error) toast.error(error.message);
     else refresh();
   };
+  if (edit && table === "doctors")
+    return (
+      <AdminDoctorEditor
+        initial={edit.init}
+        onOpenPayments={
+          onOpenPayments &&
+          (() => {
+            if (!confirmDiscard(dirty)) return;
+            setEdit(null);
+            onOpenPayments();
+          })
+        }
+        onDone={(saved) => {
+          setEdit(null);
+          if (saved) refresh();
+        }}
+        renderUpload={({ folder, value, onChange }) => (
+          <Upload folder={folder} value={value} onChange={onChange} />
+        )}
+      />
+    );
   if (edit) {
     const v = edit.v;
     const set = (k: string, val: unknown) => {

@@ -35,6 +35,7 @@ import {
   Check,
 } from "lucide-react";
 import { toast } from "sonner";
+import { flagFields } from "@/lib/field-validation";
 import { Shell } from "@/components/Shell";
 import { OrderBar } from "@/components/OrderBar";
 import { BDT, productVariants, useProducts, useStore } from "@/lib/store";
@@ -614,10 +615,14 @@ function EditProfile({
     img.src = URL.createObjectURL(file);
   };
   const save = async () => {
-    if (!f.full_name.trim() || (f.phone && !/^01\d{9}$/.test(f.phone))) {
-      toast.error(bn ? "নাম ও সঠিক মোবাইল নম্বর দিন" : "Enter name and valid mobile");
+    if (
+      flagFields({
+        profile_name: !f.full_name.trim() && (bn ? "আপনার নাম লিখুন" : "Enter your name"),
+        profile_phone: !!f.phone && !/^01\d{9}$/.test(f.phone) &&
+          (bn ? "সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন (01XXXXXXXXX)" : "Enter a valid 11-digit mobile (01XXXXXXXXX)"),
+      })
+    )
       return;
-    }
     setBusy(true);
     const { error } = await supabase.from("profiles").upsert({
       id: userId,
@@ -661,7 +666,8 @@ function EditProfile({
         className={input}
         maxLength={100}
         placeholder={bn ? "নাম" : "Name"}
-        value={f.full_name}
+        data-check="profile_name"
+          value={f.full_name}
         onChange={(e) => setF({ ...f, full_name: e.target.value })}
       />
       <input
@@ -669,7 +675,8 @@ function EditProfile({
         maxLength={11}
         inputMode="tel"
         placeholder={bn ? "মোবাইল নম্বর" : "Mobile"}
-        value={f.phone}
+        data-check="profile_phone"
+          value={f.phone}
         onChange={(e) => setF({ ...f, phone: e.target.value.replace(/\D/g, "") })}
       />
       <input
@@ -876,10 +883,16 @@ function Addresses({ userId }: { userId: string }) {
   };
   const save = async () => {
     if (!edit) return;
-    if (!edit.name.trim() || !/^01\d{9}$/.test(edit.phone) || edit.address.trim().length < 5) {
-      toast.error(bn ? "নাম, মোবাইল ও ঠিকানা দিন" : "Name, mobile and address required");
+    if (
+      flagFields({
+        addr_name: !edit.name.trim() && (bn ? "প্রাপকের নাম লিখুন" : "Enter the receiver's name"),
+        addr_phone: !edit.phone
+          ? bn ? "মোবাইল নম্বর লিখুন" : "Enter a mobile number"
+          : !/^01\d{9}$/.test(edit.phone) && (bn ? "সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন (01XXXXXXXXX)" : "Enter a valid 11-digit mobile (01XXXXXXXXX)"),
+        addr_address: edit.address.trim().length < 5 && (bn ? "বাড়ি, রাস্তা ও এলাকাসহ পূর্ণ ঠিকানা লিখুন" : "Enter the full address with house and road"),
+      })
+    )
       return;
-    }
     const row = {
       label: edit.label.slice(0, 40),
       name: edit.name.trim().slice(0, 100),
@@ -924,6 +937,7 @@ function Addresses({ userId }: { userId: string }) {
           className={input}
           maxLength={100}
           placeholder={bn ? "প্রাপকের নাম" : "Recipient name"}
+          data-check="addr_name"
           value={edit.name}
           onChange={(e) => setEdit({ ...edit, name: e.target.value })}
         />
@@ -932,6 +946,7 @@ function Addresses({ userId }: { userId: string }) {
           maxLength={11}
           inputMode="tel"
           placeholder={bn ? "মোবাইল নম্বর" : "Mobile"}
+          data-check="addr_phone"
           value={edit.phone}
           onChange={(e) => setEdit({ ...edit, phone: e.target.value.replace(/\D/g, "") })}
         />
@@ -940,6 +955,7 @@ function Addresses({ userId }: { userId: string }) {
           rows={2}
           maxLength={500}
           placeholder={bn ? "পূর্ণ ঠিকানা" : "Full address"}
+          data-check="addr_address"
           value={edit.address}
           onChange={(e) => setEdit({ ...edit, address: e.target.value })}
         />

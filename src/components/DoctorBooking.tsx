@@ -289,6 +289,8 @@ export function DoctorBooking({
                     name="name"
                     required
                     minLength={2}
+                    data-error-bn="রোগীর পূর্ণ নাম লিখুন"
+                    data-error-en="Enter the patient's full name"
                     maxLength={100}
                     defaultValue={user.user_metadata?.["name"] || ""}
                   />
@@ -301,7 +303,7 @@ export function DoctorBooking({
                       name="phone"
                       type="tel"
                       required
-                      pattern="[০-৯0-9]{11}"
+                      pattern="(01|০১)[০-৯0-9]{9}"
                       maxLength={11}
                     />
                   </label>
@@ -323,6 +325,8 @@ export function DoctorBooking({
                     name="address"
                     required
                     minLength={5}
+                    data-error-bn="বাড়ি, রাস্তা ও এলাকাসহ পূর্ণ ঠিকানা লিখুন"
+                    data-error-en="Enter the full address with house and road"
                     maxLength={1000}
                     rows={2}
                   />
