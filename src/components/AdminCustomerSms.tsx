@@ -4,6 +4,12 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { EdBlock, EdSwitch } from "@/components/AdminEditorShell";
 
+const SAMPLE_ORDER: [string, string][] = [
+  ["order", "১. অর্ডার করলে"],
+  ["booking_received", "২. ডাক্তার বুকিং করলে"],
+  ["booking_confirmed", "৩. তারিখ-সময় ঠিক করলে"],
+];
+
 const SMS_STATUS_BN: Record<string, string> = {
   accepted: "গ্রহণ করেছে",
   sent: "পাঠানো হয়েছে",
@@ -39,6 +45,14 @@ export function AdminCustomerSms() {
     },
     refetchInterval: 30000,
   });
+  const samples = useQuery({
+    queryKey: ["customer-sms-samples"],
+    queryFn: async () => {
+      const r = await uiClient.rpc("customer_sms_samples" as never);
+      if (r.error) throw r.error;
+      return (r.data ?? []) as { kind: string; body: string }[];
+    },
+  });
   const on = settings.data?.sms_enabled ?? false;
   return (
     <div className="eca-doc-grid">
@@ -63,20 +77,24 @@ export function AdminCustomerSms() {
         }}
       />
       <EdBlock
-        title="কখন SMS যায়"
-        text="SMS অ্যাকাউন্টে ব্যালান্স থাকতে হবে; এখানে কোনো পাসওয়ার্ড লিখবেন না"
+        title="কখন কোন SMS যায়"
+        text="অর্ডার বা বুকিং হওয়ার সাথে সাথেই পাঠানো হয়। নমুনা নাম-নম্বর দিয়ে দেখানো হলো।"
       >
-        <ol className="eca-sms-kinds">
-          <li>
-            <b>১</b> অর্ডার করলে — অর্ডার কোড, মোট টাকা ও ট্র্যাক লিংক
-          </li>
-          <li>
-            <b>২</b> ডাক্তার বুকিং করলে — অনুরোধ পেয়েছি
-          </li>
-          <li>
-            <b>৩</b> বুকিংয়ের তারিখ-সময় ঠিক করলে — ডাক্তার, তারিখ, সময়, সিরিয়াল
-          </li>
-        </ol>
+        <div className="eca-sms-samples">
+          {SAMPLE_ORDER.map(([kind, title]) => {
+            const body = samples.data?.find((x) => x.kind === kind)?.body ?? "";
+            const parts = body.length <= 70 ? 1 : Math.ceil(body.length / 67);
+            return (
+              <figure key={kind} className="eca-sms-sample">
+                <figcaption>
+                  <strong>{title}</strong>
+                  {body && <small>{parts.toLocaleString("bn-BD")} ভাগের SMS</small>}
+                </figcaption>
+                <p>{samples.isLoading ? "লোড হচ্ছে…" : body || "নমুনা পাওয়া যায়নি"}</p>
+              </figure>
+            );
+          })}
+        </div>
       </EdBlock>
       <EdBlock
         title="সাম্প্রতিক SMS"

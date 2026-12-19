@@ -125,7 +125,7 @@ const confirmStatus = (codes: string[], next: string, current?: string) =>
 
 export function AdminOrders({ banner }: { banner?: ReactNode }) {
   const [openId, setOpenId] = usePersisted<string | null>("orders:open", null);
-  useAppBack(() => setOpenId(null), !!openId, 20);
+  useAppBack(() => setOpenId(null), !!openId, 20, "অর্ডার তালিকা");
   // Opened from the daily report with one order code: go straight to that order.
   useEffect(() => {
     const code = takeAdminIntent()?.orderCode;

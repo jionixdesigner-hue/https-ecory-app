@@ -249,7 +249,7 @@ export function AdminDoctorEditor({
     if (dirty && !confirm("পরিবর্তন সেভ হয়নি। তবুও ফিরে যাবেন?")) return;
     onDone(false);
   };
-  useAppBack(back, true, 30);
+  useAppBack(back, true, 30, "ডাক্তারের তালিকা");
   useEffect(() => {
     if (!dirty) return;
     const warn = (e: BeforeUnloadEvent) => e.preventDefault();

@@ -4039,3 +4039,10 @@ body[data-ecory-admin] [role="dialog"] {
   .ecory-admin .admin-section-body .eca-page.eca-doc .eca-doc-tabs::-webkit-scrollbar { display: none; }
   .ecory-admin .admin-section-body .eca-page.eca-doc button.eca-doc-tab { flex: none; white-space: nowrap; }
 }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-sms-samples { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-sms-sample { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-sms-sample figcaption { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-sms-sample figcaption strong { font-size: 14px; color: var(--ad-ink); }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-sms-sample figcaption small { font-size: 12px; color: var(--ad-faint); white-space: nowrap; }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-sms-sample p { margin: 0; padding: 12px 14px; border-radius: 18px 18px 18px 6px; background: #e9eef0; color: #13241c; font-size: 13.5px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; box-shadow: inset 0 0 0 1px #0000000a; }
+@media (max-width: 1100px) { .ecory-admin .admin-section-body .eca-page.eca-doc .eca-sms-samples { grid-template-columns: 1fr; } }

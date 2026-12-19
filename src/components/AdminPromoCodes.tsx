@@ -140,6 +140,7 @@ export function AdminPromoCodes() {
       ) : null}
       {editing && (
         <AdminEditor
+          backLabel="প্রোমো কোড তালিকা"
           title={id ? "কুপন সম্পাদনা" : "নতুন কুপন"}
           onBack={() => {
             if (!busy) reset();
