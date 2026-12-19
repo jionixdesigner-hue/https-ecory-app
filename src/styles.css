@@ -2139,3 +2139,105 @@ html.dark .ecory-consumer .product-card.ecory-product-card-home {
 html.dark .ecory-menu-drawer :is(.ecory-menu-description, nav a) {
   color: #fff !important;
 }
+
+/* ---- Field errors (Dec 19): only the wrong box turns red, shakes once, and a small note floats under it. ---- */
+:root {
+  --ecory-error: #e5484d;
+  --ecory-error-ink: #b4232a;
+  --ecory-error-soft: rgba(229, 72, 77, 0.12);
+}
+.ecory-field-invalid {
+  border-color: var(--ecory-error) !important;
+  background-color: #fff8f8 !important;
+  box-shadow: 0 0 0 4px var(--ecory-error-soft) !important;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+.ecory-field-invalid:focus,
+.ecory-field-invalid:focus-within {
+  outline: none !important;
+  box-shadow: 0 0 0 4px rgba(229, 72, 77, 0.18) !important;
+}
+input.ecory-field-invalid[type="checkbox"],
+input.ecory-field-invalid[type="radio"] {
+  outline: 2px solid var(--ecory-error) !important;
+  outline-offset: 2px;
+  box-shadow: none !important;
+}
+.ecory-field-invalid svg {
+  color: var(--ecory-error) !important;
+}
+.ecory-field-shake {
+  animation: ecory-field-shake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+@keyframes ecory-field-shake {
+  0%, 100% { transform: translateX(0); }
+  15% { transform: translateX(-7px); }
+  32% { transform: translateX(6px); }
+  48% { transform: translateX(-4px); }
+  64% { transform: translateX(3px); }
+  80% { transform: translateX(-1.5px); }
+}
+.ecory-field-error {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  align-items: flex-start;
+  gap: 7px;
+  margin-top: 7px;
+  padding: 7px 11px 7px 9px;
+  border: 1px solid rgba(229, 72, 77, 0.16);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--ecory-error-ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0;
+  text-align: left;
+  box-shadow: 0 8px 22px -10px rgba(180, 35, 42, 0.38), 0 1px 2px rgba(20, 30, 15, 0.06);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  animation: ecory-field-note-in 0.26s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.ecory-field-error > svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--ecory-error);
+}
+@keyframes ecory-field-note-in {
+  from { opacity: 0; transform: translateY(-5px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+.dark .ecory-field-invalid { background-color: rgba(229, 72, 77, 0.08) !important; }
+.dark .ecory-field-error {
+  background: rgba(40, 20, 22, 0.92);
+  color: #ffb4b7;
+  border-color: rgba(255, 120, 125, 0.25);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ecory-field-shake, .ecory-field-error { animation: none; }
+}
+
+/* Error toasts: the same floating glass note, a little wider, with a red mark and one shake. */
+[data-sonner-toaster].ecory-toaster {
+  width: min(340px, calc(100vw - 40px)) !important;
+}
+[data-sonner-toaster].ecory-toaster [data-sonner-toast] {
+  width: fit-content !important;
+  max-width: min(340px, calc(100vw - 40px));
+  left: 0 !important;
+  right: 0 !important;
+  margin-inline: auto;
+}
+[data-sonner-toaster].ecory-toaster [data-sonner-toast][data-type="error"] {
+  border-color: rgba(229, 72, 77, 0.2) !important;
+  color: #3b1214 !important;
+  font-weight: 600;
+  box-shadow: 0 12px 30px -12px rgba(180, 35, 42, 0.45), 0 2px 6px rgba(20, 30, 15, 0.06) !important;
+}
+[data-sonner-toaster].ecory-toaster [data-sonner-toast][data-type="error"] [data-icon] {
+  color: var(--ecory-error);
+}
+[data-sonner-toaster].ecory-toaster [data-sonner-toast][data-type="error"] [data-content] {
+  animation: ecory-field-shake 0.42s 0.12s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}

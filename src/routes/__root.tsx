@@ -15,6 +15,7 @@ import { PresentationProvider } from "@/lib/presentation";
 import { StoreProvider } from "@/lib/store";
 import { BrandingHead } from "@/lib/branding";
 import { Toaster } from "@/components/ui/sonner";
+import { installFieldValidation, installFriendlyToasts } from "@/lib/field-validation";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
@@ -133,6 +134,10 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   useEffect(() => persistPublicQueries(queryClient), [queryClient]);
+  useEffect(() => {
+    installFriendlyToasts();
+    return installFieldValidation();
+  }, []);
   useEffect(() => {
     try {
       document.documentElement.classList.toggle("dark", localStorage.getItem("ecory-theme") === "dark");

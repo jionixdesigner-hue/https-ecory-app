@@ -18,6 +18,7 @@ import {
   ShoppingBag,
 } from "lucide-react";
 import { toast } from "sonner";
+import { flagFields } from "@/lib/field-validation";
 import { Shell } from "@/components/Shell";
 import { OrderItemRow } from "@/components/OrderItemRow";
 import { OrderAction } from "@/components/OrderAction";
@@ -404,19 +405,20 @@ function CheckoutForm() {
       );
       return false;
     }
-    if (
-      !f.name.trim() ||
-      !/^01\d{9}$/.test(f.phone) ||
-      f.address.trim().length < 5 ||
-      !district ||
-      (!upazila && !f.locality.trim())
-    ) {
+    const errors = {
+      name: !f.name.trim() && (bn ? "প্রাপকের নাম লিখুন" : "Enter the receiver's name"),
+      phone: !f.phone
+        ? bn ? "মোবাইল নম্বর লিখুন" : "Enter a mobile number"
+        : !/^01\d{9}$/.test(f.phone) && (bn ? "সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন (01XXXXXXXXX)" : "Enter a valid 11-digit mobile (01XXXXXXXXX)"),
+      address: f.address.trim().length < 5 && (bn ? "বাড়ি, রাস্তা ও এলাকাসহ পূর্ণ ঠিকানা লিখুন" : "Enter the full address with house and road"),
+      district: !district && (bn ? "জেলা বেছে নিন" : "Choose a district"),
+      upazila: !!district && !f.upazila && (bn ? "উপজেলা / থানা বেছে নিন" : "Choose an upazila / area"),
+      locality: f.upazila === "other" && !f.locality.trim() && (bn ? "থানা / এলাকার নাম লিখুন" : "Enter the thana / area name"),
+    };
+    if (Object.values(errors).some(Boolean)) {
       setEditing(true);
-      toast.error(
-        bn
-          ? "নাম, ১১ সংখ্যার ফোন, জেলা, উপজেলা/থানা ও পূর্ণ ঠিকানা দিন"
-          : "Enter name, mobile, district, upazila/area and full address",
-      );
+      // The address form may only appear after this render.
+      window.setTimeout(() => flagFields(errors), editing ? 0 : 60);
       return false;
     }
     return true;
@@ -973,6 +975,7 @@ function CheckoutForm() {
                   <input
                     className={`${field} mt-1`}
                     maxLength={100}
+                    data-check="name"
                     value={f.name}
                     onChange={(e) => setF({ ...f, name: e.target.value })}
                   />
@@ -983,6 +986,7 @@ function CheckoutForm() {
                     className={`${field} mt-1`}
                     inputMode="tel"
                     maxLength={11}
+                    data-check="phone"
                     value={f.phone}
                     onChange={(e) =>
                       setF({
@@ -1000,6 +1004,7 @@ function CheckoutForm() {
                     className={`${field} mt-1`}
                     rows={2}
                     maxLength={400}
+                    data-check="address"
                     value={f.address}
                     onChange={(e) => {
                       setPendingCode("");
@@ -1012,7 +1017,8 @@ function CheckoutForm() {
                     {bn ? "শহর / জেলা" : "City / District"}
                     <select
                       className={`${field} mt-1`}
-                      value={f.district}
+                      data-check="district"
+                    value={f.district}
                       onChange={(e) => {
                         setPendingCode("");
                         setF({ ...f, district: e.target.value, upazila: "", locality: "" });
@@ -1032,7 +1038,8 @@ function CheckoutForm() {
                     {bn ? "উপজেলা / থানা" : "Upazila / Area"}
                     <select
                       className={`${field} mt-1`}
-                      value={f.upazila}
+                      data-check="upazila"
+                    value={f.upazila}
                       disabled={!f.district}
                       onChange={(e) => {
                         setPendingCode("");
@@ -1056,7 +1063,8 @@ function CheckoutForm() {
                     {bn ? "থানা / এলাকার নাম" : "Thana / Local area"}
                     <input
                       className={`${field} mt-1`}
-                      value={f.locality}
+                      data-check="locality"
+                    value={f.locality}
                       onChange={(e) => setF({ ...f, locality: e.target.value })}
                     />
                   </label>

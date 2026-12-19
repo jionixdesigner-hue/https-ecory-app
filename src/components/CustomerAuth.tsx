@@ -1,4 +1,4 @@
-import { clearInvalid, markInvalid } from "@/lib/field-validation";
+import { clearInvalid, flagFields } from "@/lib/field-validation";
 import { EditableIcon } from "@/lib/presentation";
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -83,26 +83,24 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
     setAuthError("");
     formRef.current?.querySelectorAll('[aria-invalid="true"]').forEach(clearInvalid);
     const errors: Partial<Record<keyof typeof f | "token", string>> = {};
-    const message = bn ? "এই তথ্যটি সঠিকভাবে দিন" : "Please check this field";
     if (sent) {
       if (!/^\d{6,10}$/.test(token)) errors.token = bn ? "পাঠানো কোডটি লিখুন" : "Enter the code you received";
     } else {
-      if (!loginIdentity(f.identity)) errors.identity = bn ? "সঠিক ইমেইল বা ফোন নম্বর দিন" : "Enter a valid email or phone number";
-      if ((mode === "up" || method === "password") && f.password.length < 6) errors.password = bn ? "কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন" : "Use at least 6 characters";
+      if (!f.identity.trim()) errors.identity = bn ? "ইমেইল অথবা ফোন নম্বর লিখুন" : "Enter your email or phone number";
+      else if (!loginIdentity(f.identity)) errors.identity = bn ? "সঠিক ইমেইল বা ১১ সংখ্যার ফোন নম্বর দিন" : "Enter a valid email or 11-digit phone number";
+      if ((mode === "up" || method === "password") && !f.password) errors.password = bn ? "পাসওয়ার্ড লিখুন" : "Enter your password";
+      else if ((mode === "up" || method === "password") && f.password.length < 6) errors.password = bn ? "কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন" : "Use at least 6 characters";
       if (mode === "up") {
         if (!f.name.trim()) errors.name = bn ? "আপনার পূর্ণ নাম দিন" : "Enter your full name";
         if (f.address.trim().length < 5) errors.address = bn ? "আপনার পূর্ণ ঠিকানা দিন" : "Enter your full address";
-        if (!f.confirm || f.password !== f.confirm) errors.confirm = bn ? "পাসওয়ার্ড মিলছে না" : "Passwords must match";
-        if (!f.terms) errors.terms = message;
+        if (!f.confirm) errors.confirm = bn ? "পাসওয়ার্ডটি আবার লিখুন" : "Re-enter your password";
+        else if (f.password !== f.confirm) errors.confirm = bn ? "দুটি পাসওয়ার্ড মিলছে না" : "Passwords do not match";
+        if (!f.terms) errors.terms = bn ? "এগিয়ে যেতে শর্তাবলিতে সম্মতি দিন" : "Please accept the terms to continue";
         if (f.phone && !/^01\d{9}$/.test(f.phone)) errors.phone = bn ? "সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন" : "Enter a valid 11-digit mobile number";
       }
     }
-    for (const [name, error] of Object.entries(errors)) markInvalid(formRef.current?.elements.namedItem(name) as Element | null, error);
-    if (Object.keys(errors).length) {
-      (formRef.current?.querySelector('[aria-invalid="true"]') as HTMLElement | null)?.focus();
-      toast.error(bn ? "লাল চিহ্নিত তথ্যগুলো ঠিক করুন" : "Please check the highlighted fields");
-      return;
-    }
+    // Only the wrong boxes turn red; no separate banner.
+    if (flagFields(errors, formRef.current)) return;
 
     const identity = sent ? destination : loginIdentity(f.identity);
     if (!identity)
@@ -203,9 +201,9 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
       const error = e as Error & { code?: string };
       if (error.code === "invalid_credentials") {
         // Password is the retry target; the response does not identify a bad email.
-        markInvalid(formRef.current?.elements.namedItem("password") as Element | null,
-          bn ? "লগইনের তথ্য আবার যাচাই করুন" : "Please check your login details");
-        toast.error(bn ? "লগইনের তথ্য মেলেনি। আবার যাচাই করুন।" : "Login details did not match. Please try again.");
+        flagFields({
+          password: bn ? "ফোন/ইমেইল বা পাসওয়ার্ড মেলেনি। আবার দেখে লিখুন।" : "Phone/email or password did not match. Please check.",
+        }, formRef.current);
         return;
       }
       const accountMissing = mode === "in" && method === "otp" &&

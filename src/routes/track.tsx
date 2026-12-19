@@ -1,3 +1,4 @@
+import { flagFields } from "@/lib/field-validation";
 import { EditableIcon } from "@/lib/presentation";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
@@ -103,14 +104,15 @@ function Track() {
     if (busy) return;
     setError("");
     setRes(null);
-    if (!code.trim() || !/^01\d{9}$/.test(phone.trim())) {
-      setError(
-        bn
-          ? "অর্ডার কোড ও সঠিক ১১ সংখ্যার ফোন নম্বর দিন"
-          : "Enter order code and valid 11-digit mobile",
-      );
+    if (
+      flagFields({
+        track_code: !code.trim() && (bn ? "অর্ডার কোড লিখুন (যেমন EC2612…)" : "Enter the order code (e.g. EC2612…)"),
+        track_phone: !phone.trim()
+          ? bn ? "অর্ডারে দেওয়া মোবাইল নম্বর লিখুন" : "Enter the mobile used for the order"
+          : !/^01\d{9}$/.test(phone.trim()) && (bn ? "সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন" : "Enter a valid 11-digit mobile"),
+      })
+    )
       return;
-    }
     setBusy(true);
     try {
       const { data, error } = await (supabase as SupabaseClient).rpc("track_order_details", {
@@ -160,6 +162,7 @@ function Track() {
           <input
             className={input}
             maxLength={80}
+            data-check="track_code"
             placeholder={t("orderCode2")}
             value={code}
             onChange={(e) => setCode(e.target.value)}
@@ -169,6 +172,7 @@ function Track() {
           className={input}
           maxLength={11}
           inputMode="tel"
+          data-check="track_phone"
           placeholder={t("phone")}
           value={phone}
           onChange={(e) =>
