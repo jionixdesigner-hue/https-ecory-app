@@ -24,6 +24,7 @@ import type { Tables } from "@/integrations/supabase/types";
 import { useQuery } from "@/lib/query";
 import { useAppBack } from "@/lib/app-back";
 import { takeAdminIntent } from "@/lib/admin-intent";
+import { usePersisted } from "@/lib/admin-persist";
 import { AdminDateHint } from "@/components/AdminDateHint";
 import { EmptyRow, Field, KpiCard, Pager, Panel, Pill, SegTabs, bn, taka, type Tone, Crumbs, Totals } from "./AdminDataUi";
 
@@ -123,7 +124,7 @@ const confirmStatus = (codes: string[], next: string, current?: string) =>
   );
 
 export function AdminOrders({ banner }: { banner?: ReactNode }) {
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = usePersisted<string | null>("orders:open", null);
   useAppBack(() => setOpenId(null), !!openId, 20);
   // Opened from the daily report with one order code: go straight to that order.
   useEffect(() => {
