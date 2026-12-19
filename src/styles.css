@@ -2225,9 +2225,9 @@ input.ecory-field-invalid[type="radio"] {
 [data-sonner-toaster].ecory-toaster [data-sonner-toast] {
   width: fit-content !important;
   max-width: min(340px, calc(100vw - 40px));
-  left: 50% !important;
-  right: auto !important;
-  translate: -50% 0;
+  left: 0 !important;
+  right: 0 !important;
+  margin-inline: auto;
 }
 [data-sonner-toaster].ecory-toaster [data-sonner-toast][data-type="error"] {
   border-color: rgba(229, 72, 77, 0.2) !important;
