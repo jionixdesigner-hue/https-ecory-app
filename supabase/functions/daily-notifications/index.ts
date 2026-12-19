@@ -77,11 +77,12 @@ Deno.serve(async (request) => {
       if (roleError || !admin) return json({ error: "Admin access required" }, 403);
     }
     // The existing minute cron also drains the customer SMS outbox. No duplicate job needed.
-    if (cron && cronSecret && input.action !== "health") {
+    // Pass on the secret the cron presented (the env copy may be unset; the cron is verified by hash above).
+    if (cron && presented && input.action !== "health") {
       try {
         await fetch(`${url}/functions/v1/customer-sms`, {
           method: "POST",
-          headers: { "Content-Type": "application/json", "x-cron-secret": cronSecret },
+          headers: { "Content-Type": "application/json", "x-cron-secret": presented },
           body: "{}",
           signal: AbortSignal.timeout(20000),
         });

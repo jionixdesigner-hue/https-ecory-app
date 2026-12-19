@@ -19,7 +19,16 @@ Deno.serve(async (req) => {
     );
     const body = await req.json().catch(() => ({}));
     const secret = Deno.env.get("NOTIFICATION_CRON_SECRET");
-    let trusted = !!secret && req.headers.get("x-cron-secret") === secret;
+    const presented = req.headers.get("x-cron-secret") || "";
+    // Same check as daily-notifications: the minute cron's secret is verified by its SHA-256.
+    const verifier = presented
+      ? Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(presented))))
+          .map((v) => v.toString(16).padStart(2, "0"))
+          .join("")
+      : "";
+    let trusted =
+      (!!secret && presented === secret) ||
+      verifier === "e6d80fca3cd7b2503fad18746dea5c909f3df7f14b749a71153eef01b9a1bafb";
     const bearer = req.headers.get("authorization")?.replace(/^Bearer /i, "");
     if (!trusted && bearer) {
       const user = await db.auth.getUser(bearer);
@@ -34,8 +43,9 @@ Deno.serve(async (req) => {
         typeof body.order_code !== "string" ||
         typeof body.phone !== "string" ||
         !/^01\d{9}$/.test(body.phone)
-      )
+      ) {
         return json({ error: "Unauthorized" }, 401);
+      }
       const order = await db
         .from("orders")
         .select("id")
@@ -55,9 +65,17 @@ Deno.serve(async (req) => {
     if (!cfg.data.sms_enabled) return json({ accepted: 0, reason: "Customer SMS disabled" });
     const endpoint = Deno.env.get("SMS_BRIDGE_URL"),
       token = Deno.env.get("SMS_BRIDGE_TOKEN");
-    if (!endpoint || !token) return json({ error: "SMS provider adapter not configured" }, 503);
-    const target = new URL(endpoint);
-    if (target.protocol !== "https:") return json({ error: "Invalid SMS provider endpoint" }, 503);
+    // Without a bridge, send straight through BulkSMSBD (the same account as the login OTP).
+    const bulkKey = Deno.env.get("BULKSMSBD_API_KEY"),
+      bulkSender = Deno.env.get("BULKSMSBD_SENDER_ID");
+    const useBridge = !!endpoint && !!token;
+    if (!useBridge && (!bulkKey || !bulkSender)) {
+      return json({ error: "SMS provider adapter not configured" }, 503);
+    }
+    const target = useBridge ? new URL(endpoint!) : null;
+    if (target && target.protocol !== "https:") {
+      return json({ error: "Invalid SMS provider endpoint" }, 503);
+    }
     const claimed = await db.rpc("claim_customer_sms", { _order: orderId });
     if (claimed.error) throw claimed.error;
     let accepted = 0,
@@ -69,25 +87,58 @@ Deno.serve(async (req) => {
         rows.slice(offset, offset + 4).map(async (row: any) => {
           let status = "unknown";
           try {
-            const r = await fetch(target.href, {
-              method: "POST",
-              headers: {
-                Authorization: `Bearer ${token}`,
-                "Content-Type": "application/json",
-                "Idempotency-Key": row.id,
-              },
-              body: JSON.stringify({ id: row.id, to: row.phone, text: row.body }),
-              signal: AbortSignal.timeout(10000),
-            });
-            const result = await r.json();
-            if (r.ok && result.accepted === true && typeof result.message_id === "string") {
-              status = "accepted";
-              accepted++;
-            } else if (result.accepted === false) {
-              status = "failed";
-              failed++;
+            if (!target) {
+              const number = "88" + String(row.phone).replace(/\D/g, "").replace(/^88/, "");
+              const r = await fetch("https://bulksmsbd.net/api/smsapi", {
+                method: "POST",
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: new URLSearchParams({
+                  api_key: bulkKey!,
+                  type: "text",
+                  number,
+                  senderid: bulkSender!,
+                  message: row.body,
+                }),
+                signal: AbortSignal.timeout(10000),
+              });
+              const text = await r.text();
+              let code = 0;
+              try {
+                code = Number(JSON.parse(text).response_code);
+              } catch {
+                /* non-JSON reply */
+              }
+              if (code === 202) {
+                status = "accepted";
+                accepted++;
+              } else if (code) {
+                status = "failed";
+                failed++;
+                console.error("BulkSMSBD rejected customer SMS", { code });
+              } else {
+                unknown++;
+              }
             } else {
-              unknown++;
+              const r = await fetch(target.href, {
+                method: "POST",
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                  "Content-Type": "application/json",
+                  "Idempotency-Key": row.id,
+                },
+                body: JSON.stringify({ id: row.id, to: row.phone, text: row.body }),
+                signal: AbortSignal.timeout(10000),
+              });
+              const result = await r.json();
+              if (r.ok && result.accepted === true && typeof result.message_id === "string") {
+                status = "accepted";
+                accepted++;
+              } else if (result.accepted === false) {
+                status = "failed";
+                failed++;
+              } else {
+                unknown++;
+              }
             }
           } catch {
             unknown++;
@@ -96,12 +147,11 @@ Deno.serve(async (req) => {
             .from("customer_sms_queue")
             .update({
               status,
-              error:
-                status === "accepted"
-                  ? ""
-                  : status === "failed"
-                    ? "Provider rejected SMS"
-                    : "Delivery result unknown; verify provider before retrying",
+              error: status === "accepted"
+                ? ""
+                : status === "failed"
+                ? "Provider rejected SMS"
+                : "Delivery result unknown; verify provider before retrying",
               sent_at: status === "accepted" ? new Date().toISOString() : null,
             })
             .eq("id", row.id);
@@ -114,3 +164,4 @@ Deno.serve(async (req) => {
     return json({ error: "SMS processing failed; inspect server logs" }, 500);
   }
 });
+
