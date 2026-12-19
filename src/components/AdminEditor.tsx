@@ -15,15 +15,17 @@ export function AdminEditor({
   title,
   onBack,
   children,
+  backLabel = "তালিকা",
 }: {
   title: string;
   onBack: () => void;
   children: ReactNode;
+  backLabel?: string | undefined;
 }) {
   const t = useAdminText();
   const id = useId();
   const heading = useRef<HTMLHeadingElement>(null);
-  useAppBack(onBack, true, 30);
+  useAppBack(onBack, true, 30, backLabel);
   useLayoutEffect(() => {
     const scope =
       heading.current?.closest("[data-admin-scope]")?.getAttribute("data-admin-scope") || "admin";

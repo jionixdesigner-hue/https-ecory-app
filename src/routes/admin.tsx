@@ -8,7 +8,7 @@ import { AdminTranslation } from "@/components/AdminTranslation";
 import { AdminCollectionStats } from "@/components/AdminCollectionStats";
 import { AdminEditor, rememberAdminEditor } from "@/components/AdminEditor";
 import { DataConnectionNotice } from "@/components/DataConnectionNotice";
-import { useAppBack } from "@/lib/app-back";
+import { useAppBack, useTopAppBack } from "@/lib/app-back";
 import { AdminSpinParticipants } from "@/components/AdminSpinParticipants";
 import { AdminBusinessDashboard } from "@/components/AdminBusinessDashboard";
 import { AdminCustomerSms } from "@/components/AdminCustomerSms";
@@ -457,29 +457,19 @@ function Panel({ email }: { email: string }) {
     try { localStorage.setItem("ecory-admin-language", next); } catch { /* optional persistence */ }
   };
   const t = (bn: string, en: string) => language === "en" ? en : bn;
-  // Where you are (and how you got there) survives a refresh.
-  const [sectionPath, setSectionPath] = useState<Tab[]>(() => {
-    const saved = readPersisted<string[]>("path", ["dash"]).filter((x): x is Tab => TABS.some(([k]) => k === x));
-    return saved.length ? saved.slice(-12) : ["dash"];
+  // The open section survives a refresh. Back never jumps between main sections;
+  // it only steps back inside the current one (open order → order list, editor → list).
+  const [tab, setTabState] = useState<Tab>(() => {
+    const saved = readPersisted<string>("tab", readPersisted<string[]>("path", ["dash"]).at(-1) ?? "dash");
+    return TABS.some(([k]) => k === saved) ? (saved as Tab) : "dash";
   });
-  useEffect(() => writePersisted("path", sectionPath), [sectionPath]);
-  const tab = sectionPath.at(-1) ?? "dash";
-  const setTab = (next: Tab) => setSectionPath((path) =>
-    path.at(-1) === next ? path : [...path.filter((x) => x !== next), next],
-  );
-  /** Opening a section from the menu starts it fresh (no old order or editor left open). */
+  useEffect(() => writePersisted("tab", tab), [tab]);
+  /** Opening a section starts it fresh (no old order or editor left open). */
   const openFresh = (next: Tab) => {
     if (next !== tab) forgetSection(next);
-    setTab(next);
+    setTabState(next);
   };
-  const prevTab = sectionPath.length > 1 ? sectionPath.at(-2) : undefined;
-  const goBack = () => {
-    if (menuOpen) {
-      setMenuOpen(false);
-      return;
-    }
-    setSectionPath((path) => path.length > 1 ? path.slice(0, -1) : path);
-  };
+  const setTab = openFresh;
   const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => {
     const previous = document.body.getAttribute("data-ecory-admin");
@@ -489,7 +479,9 @@ function Panel({ email }: { email: string }) {
       else document.body.setAttribute("data-ecory-admin", previous);
     };
   }, []);
-  useAppBack(goBack);
+  // The menu sheet closes first on phone back.
+  useAppBack(() => setMenuOpen(false), menuOpen, 90);
+  const innerBack = useTopAppBack(15);
   const activeLabel = t(TABS.find(([key]) => key === tab)?.[1] ?? "ড্যাশবোর্ড", TAB_EN[tab]);
   return (
     <AdminLanguageContext.Provider value={language}>
@@ -580,10 +572,11 @@ function Panel({ email }: { email: string }) {
         <div className="admin-workspace">
           <header className="admin-header">
             <div className="admin-heading-meta">
-              {prevTab && (
-                <button type="button" className="admin-back-to" onClick={goBack}>
+              {innerBack && (
+                <button type="button" className="admin-back-to" onClick={innerBack.run}>
                   <ChevronLeft size={15} />
-                  {t("ফিরে যান", "Back to")}: {t(TABS.find(([key]) => key === prevTab)?.[1] ?? "", TAB_EN[prevTab])}
+                  {t("ফিরে যান", "Back")}
+                  {innerBack.label ? `: ${innerBack.label}` : ""}
                 </button>
               )}
               <p className="admin-eyebrow">ECORY · ADMIN WORKSPACE</p>
@@ -1487,6 +1480,7 @@ function ProductEditor({ initial, all, onDone }: { initial: Row; all: Row[]; onD
       saveLabel={initial["id"] ? "সেভ করুন" : "প্রোডাক্ট যোগ করুন"}
       onSave={() => void save()}
       onBack={onDone}
+      backLabel="প্রোডাক্ট তালিকা"
       aside={
         <>
           <p className="eca-ed-aside-title">মোবাইলে যেমন দেখাবে</p>
@@ -1788,7 +1782,7 @@ function Categories() {
   };
   if (draft)
     return (
-      <AdminEditor title="ক্যাটাগরি সম্পাদনা" onBack={() => setDraft(null)}>
+      <AdminEditor title="ক্যাটাগরি সম্পাদনা" backLabel="ক্যাটাগরি তালিকা" onBack={() => setDraft(null)}>
         <div className="grid gap-3 rounded-2xl bg-card p-4 shadow-pill sm:grid-cols-2">
           <Field label="কী (ইংরেজি, স্থায়ী)">
             <Text
@@ -1945,7 +1939,7 @@ function Banners() {
   };
   if (draft)
     return (
-      <AdminEditor title="ব্যানার সম্পাদনা" onBack={() => setDraft(null)}>
+      <AdminEditor title="ব্যানার সম্পাদনা" backLabel="ব্যানার তালিকা" onBack={() => setDraft(null)}>
         <div className="grid gap-3 rounded-2xl bg-card p-4 shadow-pill sm:grid-cols-2">
           <div className="sm:col-span-2">
             <Upload

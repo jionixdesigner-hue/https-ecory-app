@@ -37,6 +37,7 @@ export function AdminEditorShell<T extends string>({
   onBack,
   extraActions,
   shellRef,
+  backLabel = "তালিকা",
 }: {
   title: string;
   subtitle?: string | undefined;
@@ -61,6 +62,7 @@ export function AdminEditorShell<T extends string>({
   onBack: () => void;
   extraActions?: ReactNode | undefined;
   shellRef?: React.RefObject<HTMLDivElement | null> | undefined;
+  backLabel?: string | undefined;
 }) {
   const own = useRef<HTMLDivElement>(null);
   const root = shellRef ?? own;
@@ -69,7 +71,7 @@ export function AdminEditorShell<T extends string>({
     if (dirty && !window.confirm("পরিবর্তন সেভ হয়নি। তবুও ফিরে যাবেন?")) return;
     onBack();
   };
-  useAppBack(back, true, 30);
+  useAppBack(back, true, 30, backLabel);
   useEffect(() => {
     if (!dirty) return;
     const warn = (e: BeforeUnloadEvent) => e.preventDefault();

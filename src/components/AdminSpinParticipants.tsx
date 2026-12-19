@@ -63,7 +63,7 @@ export function AdminSpinParticipants() {
   const [search, setSearch] = useState("");
   const [state, setState] = useState<State>("all");
   const [open, setOpen] = useState<Row | null>(null);
-  useAppBack(() => setOpen(null), !!open, 20);
+  useAppBack(() => setOpen(null), !!open, 20, "অংশগ্রহণকারী তালিকা");
   useEffect(() => setPage(0), [search, state]);
 
   const q = useQuery({

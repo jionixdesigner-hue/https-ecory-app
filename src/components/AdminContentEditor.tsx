@@ -648,6 +648,7 @@ export function AdminContentEditor({
       saveLabel={isNew ? `${spec.noun} যোগ করুন` : "সেভ করুন"}
       onSave={() => void save()}
       onBack={onBack}
+      backLabel={`${spec.noun} তালিকা`}
     >
       <EdGrid>
         {current.fields

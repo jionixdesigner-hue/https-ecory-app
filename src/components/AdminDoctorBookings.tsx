@@ -157,7 +157,7 @@ function applyFilters<
 
 export function AdminDoctorBookings() {
   const [openId, setOpenId] = usePersisted<string | null>("doctors:booking", null);
-  useAppBack(() => setOpenId(null), !!openId, 20);
+  useAppBack(() => setOpenId(null), !!openId, 20, "বুকিং তালিকা");
   if (openId) return <BookingView id={openId} onBack={() => setOpenId(null)} />;
   return <BookingList onOpen={setOpenId} />;
 }
@@ -871,7 +871,6 @@ function BookingView({ id, onBack }: { id: string; onBack: () => void }) {
         .select("id");
       if (r.error || !r.data?.length) throw Error(r.error?.message || "সেভ হয়নি");
       toast.success(willSms ? "সেভ হয়েছে · রোগী তারিখ-সময়ের SMS পাবেন" : "সেভ হয়েছে");
-      if (willSms) void uiClient.functions.invoke("customer-sms", { body: {} });
       reload();
     } catch (e) {
       toast.error((e as Error).message);
