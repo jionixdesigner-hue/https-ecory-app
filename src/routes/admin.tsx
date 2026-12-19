@@ -17,10 +17,13 @@ import { AdminEntryOffer } from "@/components/AdminEntryOffer";
 import { AdminDoctorMedia } from "@/components/AdminDoctorMedia";
 import { AdminAppMenus } from "@/components/AdminAppMenus";
 import { AdminPromoCodes } from "@/components/AdminPromoCodes";
-import { Tags, ChevronLeft } from "lucide-react";
+import { Tags, ChevronLeft, Check } from "lucide-react";
 import { safeOfferLink } from "@/lib/presentation";
 import { AdminDoctorBookings } from "@/components/AdminDoctorBookings";
 import { AdminDoctorEditor } from "@/components/AdminDoctorEditor";
+import { AdminContentEditor } from "@/components/AdminContentEditor";
+import { AdminEditorShell, EdArea, EdBlock, EdField, EdGrid, EdInput, EdSeg, EdSelect, EdSwitch } from "@/components/AdminEditorShell";
+import { flagFields } from "@/lib/field-validation";
 import { AdminDoctorPayments } from "@/components/AdminDoctorPayments";
 import { AdminPresentation, OfferLinkEditor } from "@/components/AdminPresentation";
 import { loginIdentity } from "@/lib/customer-identity";
@@ -1326,9 +1329,33 @@ function Products() {
   );
 }
 
+type ProductTab = "info" | "price" | "about" | "media" | "links";
+const PRODUCT_TABS: { id: ProductTab; label: string; sub: string; icon: LucideIcon }[] = [
+  { id: "info", label: "মূল তথ্য", sub: "নাম, ক্যাটাগরি ও ট্যাগ", icon: Package },
+  { id: "price", label: "দাম ও স্টক", sub: "বিক্রয়মূল্য, ছাড়, অফার লেখা ও স্টক", icon: Tags },
+  { id: "about", label: "বিবরণ", sub: "বিবরণ, উপকারিতা, উপাদান, নিয়ম ও সতর্কতা", icon: BookOpen },
+  { id: "media", label: "ছবি ও ভ্যারিয়েন্ট", sub: "প্রধান ছবি, গ্যালারি ও প্যাক/সাইজ", icon: ImagePlus },
+  { id: "links", label: "ব্যাজ ও সম্পর্কিত", sub: "সার্টিফিকেট ব্যাজ ও সাথে দেখানো প্রোডাক্ট", icon: BadgeCheck },
+];
+const ABOUT_FIELDS: [string, string, string][] = [
+  ["desc", "পূর্ণ বিবরণ", "Full description"],
+  ["benefits", "উপকারিতা", "Benefits"],
+  ["ingredients", "উপাদান", "Ingredients"],
+  ["usage", "খাওয়ার / ব্যবহারের নিয়ম", "How to use"],
+  ["caution", "সতর্কতা", "Caution"],
+];
+const variantLabel = (kind: Variant["kind"], size: number, count: number) => ({
+  label_bn: `${size.toLocaleString("bn-BD")} ${kind === "gram_pack" ? "গ্রাম" : "ml"} × ${count.toLocaleString("bn-BD")} পিস`,
+  label_en: `${size} ${kind === "gram_pack" ? "g" : "ml"} × ${count} pcs`,
+});
+
 function ProductEditor({ initial, all, onDone }: { initial: Row; all: Row[]; onDone: () => void }) {
   const [v, setV] = useState<Row>(initial);
   const [saving, setSaving] = useState(false);
+  const [tab, setTab] = useState<ProductTab>("info");
+  const [lang, setLang] = useState<"bn" | "en">("bn");
+  const [bad, setBad] = useState<Set<ProductTab>>(new Set());
+  const root = useRef<HTMLDivElement>(null);
   const { data: cats = [] } = useAdminCategories();
   const { data: certs = [] } = useQuery({
     queryKey: ["admin-certs"],
@@ -1338,15 +1365,9 @@ function ProductEditor({ initial, all, onDone }: { initial: Row; all: Row[]; onD
       return r.data;
     },
   });
-  const dirty = JSON.stringify(v) !== JSON.stringify(initial);
-  useDirtyGuard(dirty);
-  useAppBack(
-    () => {
-      if (confirmDiscard(dirty)) onDone();
-    },
-    true,
-    20,
-  );
+  const changed = [...new Set([...Object.keys(v), ...Object.keys(initial)])].filter(
+    (k) => JSON.stringify(v[k] ?? null) !== JSON.stringify(initial[k] ?? null),
+  ).length;
   const set = (k: string, val: unknown) => setV((o) => ({ ...o, [k]: val }));
   const variants = (Array.isArray(v["variants"]) ? v["variants"] : []) as Variant[];
   const gallery = (Array.isArray(v["gallery"]) ? v["gallery"] : []) as string[];
@@ -1355,500 +1376,329 @@ function ProductEditor({ initial, all, onDone }: { initial: Row; all: Row[]; onD
   const setVariants = (a: Variant[]) => set("variants", a);
   const price = Number(v["price"] ?? 0),
     old = v["old_price"] == null ? null : Number(v["old_price"]);
+  const k = (base: string) => `${base}_${lang}`;
+  const missingEn = [["name_bn", "name_en"], ["purpose_bn", "purpose_en"], ["offer_text_bn", "offer_text_en"], ...ABOUT_FIELDS.map(([b]) => [`${b}_bn`, `${b}_en`])].filter(
+    ([a, b]) => str(v[a!]).trim() && !str(v[b!]).trim(),
+  ).length;
 
-  const validate = () => {
-    if (!str(v["name_bn"]).trim()) return "বাংলা নাম দিন";
-    if (!Number.isInteger(price) || price <= 0) return "সঠিক দাম দিন (৳, পূর্ণ সংখ্যা)";
-    if (old != null && old <= price) return "আগের/নিয়মিত দাম বিক্রয়মূল্যের চেয়ে বেশি হতে হবে";
+  const variantError = () => {
     for (const x of variants) {
       if (x.kind === "gram_pack" || x.kind === "ml_pack") {
-        if (
-          !Number.isFinite(x.unit_size) ||
-          !x.unit_size ||
-          x.unit_size <= 0 ||
-          !Number.isInteger(x.pack_count) ||
-          !x.pack_count ||
-          x.pack_count < 1 ||
-          x.pack_count > 20
-        )
+        if (!Number.isFinite(x.unit_size) || !x.unit_size || x.unit_size <= 0 || !Number.isInteger(x.pack_count) || !x.pack_count || x.pack_count < 1 || x.pack_count > 20)
           return "ওজন/পরিমাণ ও পিস সংখ্যা ঠিকভাবে দিন";
-        if (!x.image?.trim())
-          return `"${x.label_bn}" এর সঠিক প্যাকেজিংয়ের PNG composition আপলোড করুন`;
+        if (!x.image?.trim()) return `"${x.label_bn}" এর সঠিক প্যাকেজিংয়ের PNG composition আপলোড করুন`;
       }
       if (!x.label_bn.trim()) return "প্রতিটি ভ্যারিয়েন্টের বাংলা নাম দিন";
       if (!Number.isInteger(x.price) || x.price <= 0) return `"${x.label_bn}" এর দাম ঠিক করুন`;
-      if (x.old_price != null && x.old_price <= x.price)
-        return `"${x.label_bn}" এর নিয়মিত দাম বিক্রয়মূল্যের চেয়ে বেশি হতে হবে`;
+      if (x.old_price != null && x.old_price <= x.price) return `"${x.label_bn}" এর নিয়মিত দাম বিক্রয়মূল্যের চেয়ে বেশি হতে হবে`;
     }
     return null;
   };
   const save = async () => {
-    const err = validate();
-    if (err) return void toast.error(err);
+    const errors = {
+      name_bn: !str(v["name_bn"]).trim() && "প্রোডাক্টের বাংলা নাম লিখুন",
+      price: (!Number.isInteger(price) || price <= 0) && "সঠিক দাম দিন (৳, পূর্ণ সংখ্যা)",
+      old_price: old != null && old <= price && "নিয়মিত দাম বিক্রয়মূল্যের চেয়ে বেশি দিন",
+    };
+    const wrong: ProductTab[] = [];
+    if (errors.name_bn) wrong.push("info");
+    if (errors.price || errors.old_price) wrong.push("price");
+    const vErr = variantError();
+    if (vErr) wrong.push("media");
+    if (wrong.length) {
+      setBad(new Set(wrong));
+      setLang("bn");
+      const target = wrong.includes(tab) ? tab : wrong[0]!;
+      setTab(target);
+      if (target === "media" && vErr) toast.error(vErr);
+      else window.setTimeout(() => flagFields(errors, root.current), 40);
+      return;
+    }
+    setBad(new Set());
     setSaving(true);
     const { id, created_at, ...rest } = v;
     void created_at;
     rest["active"] = rest["status"] !== "archived";
     rest["category_key"] = rest["category"];
     const r = id
-      ? await supabase
-          .from("products")
-          .update(rest as never)
-          .eq("id", id as string)
+      ? await supabase.from("products").update(rest as never).eq("id", id as string)
       : await supabase.from("products").insert(rest as never);
     setSaving(false);
     if (r.error) return void toast.error(r.error.message);
     toast.success("সেভ হয়েছে");
     onDone();
   };
+  const current = PRODUCT_TABS.find((t) => t.id === tab)!;
+  const catName = cats.find((c) => c.key === v["category"])?.name_bn;
 
   return (
-    <AdminEditor
-      title={initial["id"] ? "পণ্য সম্পাদনা" : "নতুন পণ্য"}
-      onBack={() => {
-        if (confirmDiscard(dirty)) onDone();
-      }}
+    <AdminEditorShell<ProductTab>
+      shellRef={root}
+      title={str(v["name_bn"]).trim() || (initial["id"] ? "নাম দেওয়া নেই" : "নতুন প্রোডাক্ট")}
+      subtitle={[catName, price > 0 ? BDT(price) : "", str(v["purpose_bn"])].filter(Boolean).join(" · ") || "ক্যাটাগরি ও দাম দিন"}
+      thumb={str(v["image"]) || <Package size={20} />}
+      thumbFit="contain"
+      headerRight={
+        <EdSeg
+          label="অবস্থা"
+          value={str(v["status"]) || "draft"}
+          options={Object.entries(STATUS_LABEL) as [string, string][]}
+          tones={{ published: "green", hidden: "gray", draft: "amber", archived: "red" }}
+          onChange={(s) => set("status", s)}
+        />
+      }
+      tabs={PRODUCT_TABS.map((t) => ({ id: t.id, label: t.label, icon: t.icon, error: bad.has(t.id) }))}
+      tab={tab}
+      onTab={setTab}
+      lang={tab === "info" || tab === "price" || tab === "about" ? lang : undefined}
+      onLang={tab === "info" || tab === "price" || tab === "about" ? setLang : undefined}
+      missingEn={missingEn}
+      cardTitle={current.label}
+      cardSub={current.sub}
+      dirtyCount={changed}
+      saving={saving}
+      saveLabel={initial["id"] ? "সেভ করুন" : "প্রোডাক্ট যোগ করুন"}
+      onSave={() => void save()}
+      onBack={onDone}
+      aside={
+        <>
+          <p className="eca-ed-aside-title">মোবাইলে যেমন দেখাবে</p>
+          <div className="eca-ed-phone">
+            <div className="eca-ed-phone-img">{str(v["image"]) && <img src={str(v["image"])} alt="" />}</div>
+            <p className="eca-ed-phone-name">{str(v["name_bn"]) || "নাম"}</p>
+            <p className="eca-ed-phone-price">
+              {BDT(price)} {old != null && old > price && <s>{BDT(old)}</s>}
+            </p>
+            {str(v["offer_text_bn"]) && <p className="eca-ed-phone-offer">{str(v["offer_text_bn"])}</p>}
+          </div>
+          {!!v["id"] && v["status"] === "published" && (
+            <a href={`/product/${v["id"]}`} target="_blank" rel="noreferrer" className="eca-ed-live">
+              লাইভ পেজ দেখুন <ExternalLink size={13} />
+            </a>
+          )}
+        </>
+      }
+      extraActions={
+        v["id"] ? (
+          <button type="button" className="eca-doc-btn is-ghost" onClick={() => set("status", v["status"] === "archived" ? "hidden" : "archived")}>
+            {v["status"] === "archived" ? "আর্কাইভ থেকে ফেরান" : "আর্কাইভ"}
+          </button>
+        ) : null
+      }
     >
-      <div className="grid gap-4 lg:grid-cols-[1fr_250px]">
-        <div className="grid gap-3 rounded-2xl bg-card p-4 shadow-pill sm:grid-cols-2">
-          <div className="admin-form-section-label sm:col-span-2">
-            <span>01</span>
-            <div>
-              <h4>পণ্যের মূল তথ্য</h4>
-              <p>নাম, ক্যাটাগরি ও দৃশ্যমানতা</p>
-            </div>
-          </div>
-          <Field label="অবস্থা">
-            <select
-              className={input}
-              value={str(v["status"])}
-              onChange={(e) => set("status", e.target.value)}
-            >
-              {Object.entries(STATUS_LABEL).map(([k, l]) => (
-                <option key={k} value={k}>
-                  {l}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label="ক্যাটাগরি">
-            <select
-              className={input}
-              value={str(v["category"])}
-              onChange={(e) => set("category", e.target.value)}
-            >
-              <option value="">—</option>
-              {cats.map((c) => (
-                <option key={c.key} value={c.key}>
-                  {c.name_bn}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label="নাম (বাংলা) *">
-            <Text translationKey={"name_bn"} v={v["name_bn"]} on={(s) => set("name_bn", s)} />
-          </Field>
-          <Field label="Name (English)">
-            <Text translationKey={"name_en"} v={v["name_en"]} on={(s) => set("name_en", s)} />
-          </Field>
-          <Field label="নামের পাশে ছোট ব্যবহার (বাংলা)">
-            <Text
-              translationKey={"purpose_bn"}
-              v={v["purpose_bn"]}
-              on={(s) => set("purpose_bn", s)}
-              ph="যেমন: হজমের যত্ন"
-            />
-          </Field>
-          <Field label="Short use (English)">
-            <Text
-              translationKey={"purpose_en"}
-              v={v["purpose_en"]}
-              on={(s) => set("purpose_en", s)}
-              ph="e.g. Digestive care"
-            />
-          </Field>
-          <label className="flex items-center gap-2 text-sm sm:col-span-2">
-            <input
-              type="checkbox"
-              checked={v["best_selling"] === true}
-              onChange={(e) => set("best_selling", e.target.checked)}
-            />
-            Best Selling — সর্বাধিক বিক্রিত ট্যাগ
-          </label>
-          <div className="admin-form-section-label sm:col-span-2">
-            <span>02</span>
-            <div>
-              <h4>মূল্য ও স্টক</h4>
-              <p>বিক্রয়মূল্য, ছাড় ও স্টকের তথ্য</p>
-            </div>
-          </div>
-          <Field label="বিক্রয়মূল্য ৳ *">
-            <Text type="number" v={v["price"]} on={(s) => set("price", num(s) ?? 0)} />
-          </Field>
-          <Field label="নিয়মিত দাম ৳ (ছাড় দেখাতে)">
-            <Text type="number" v={v["old_price"]} on={(s) => set("old_price", num(s))} />
-          </Field>
+      {tab === "info" && (
+        <EdGrid>
+          <EdField key={`n-${lang}`} label={lang === "bn" ? "নাম" : "Name"} required={lang === "bn"}>
+            <EdInput check={k("name")} data-admin-translation-field={k("name")} value={v[k("name")]} onChange={(s) => set(k("name"), s)} />
+          </EdField>
+          <EdField label="ক্যাটাগরি" note={lang === "en" ? "সব ভাষায় একই" : undefined}>
+            <EdSelect value={str(v["category"])} options={[["", "—"], ...cats.map((c) => [c.key, c.name_bn] as [string, string])]} onChange={(s) => set("category", s)} />
+          </EdField>
+          <EdField key={`p-${lang}`} label={lang === "bn" ? "নামের পাশে ছোট ব্যবহার" : "Short use"} hint={lang === "bn" ? "যেমন: হজমের যত্ন" : undefined} wide>
+            <EdInput check={k("purpose")} data-admin-translation-field={k("purpose")} value={v[k("purpose")]} onChange={(s) => set(k("purpose"), s)} />
+          </EdField>
+          <EdSwitch title="Best Selling" text="“সর্বাধিক বিক্রিত” ট্যাগ দেখাবে" checked={v["best_selling"] === true} onChange={(c) => set("best_selling", c)} wide={false} />
+          <EdSwitch title="ফিচার্ড" text="হোমে আগে দেখাবে" checked={!!v["featured"]} onChange={(c) => set("featured", c)} wide={false} />
+          <EdSwitch
+            title="ম্যানুয়াল লক"
+            text="ওয়েবসাইট ইমপোর্ট এই প্রোডাক্ট বদলাবে না"
+            checked={v["manual_locked"] !== false}
+            onChange={(c) => set("manual_locked", c)}
+          />
+        </EdGrid>
+      )}
+
+      {tab === "price" && (
+        <EdGrid>
+          <EdField label="বিক্রয়মূল্য ৳" required>
+            <EdInput check="price" type="number" inputMode="numeric" value={v["price"]} onChange={(s) => set("price", num(s) ?? 0)} />
+          </EdField>
+          <EdField label="নিয়মিত দাম ৳" hint="ঐচ্ছিক — দিলে কাটা দাম ও ছাড় দেখাবে">
+            <EdInput check="old_price" type="number" inputMode="numeric" value={v["old_price"]} onChange={(s) => set("old_price", num(s))} />
+          </EdField>
           {old != null && old > price && (
-            <p className="text-xs font-semibold text-primary sm:col-span-2">
-              সাশ্রয়: {BDT(old - price)} ({Math.round(((old - price) / old) * 100)}%)
+            <p className="eca-ed-save-chip">
+              গ্রাহক বাঁচাবেন {BDT(old - price)} ({Math.round(((old - price) / old) * 100).toLocaleString("bn-BD")}%)
             </p>
           )}
-          <Field label="অফার লেখা">
-            <Text
-              translationKey={"offer_text_bn"}
-              v={v["offer_text_bn"]}
-              on={(s) => set("offer_text_bn", s)}
-              ph="যেমন: ৩টি নিলে ফ্রি ডেলিভারি"
-            />
-          </Field>
-          <Field label="Offer text (English)">
-            <Text
-              translationKey={"offer_text_en"}
-              v={v["offer_text_en"]}
-              on={(s) => set("offer_text_en", s)}
-            />
-          </Field>
-          <Field label="SKU">
-            <Text v={v["sku"]} on={(s) => set("sku", s)} />
-          </Field>
-          <label className="flex items-center gap-2 text-sm font-semibold">
-            <input
-              type="checkbox"
-              checked={v["in_stock"] !== false}
-              onChange={(e) => set("in_stock", e.target.checked)}
-            />
-            স্টকে আছে
-          </label>
-          <label className="flex items-center gap-2 text-sm font-semibold">
-            <input
-              type="checkbox"
-              checked={!!v["featured"]}
-              onChange={(e) => set("featured", e.target.checked)}
-            />
-            ফিচার্ড
-          </label>
-          <div className="admin-form-section-label sm:col-span-2">
-            <span>03</span>
-            <div>
-              <h4>বিবরণ ও ব্যবহার</h4>
-              <p>বাংলা ও English তথ্য পাশাপাশি</p>
-            </div>
-          </div>
-          <Field label="সংক্ষিপ্ত বিবরণ (বাংলা)" wide>
-            <Text
-              translationKey={"short_bn"}
-              area
-              v={v["short_bn"]}
-              on={(s) => set("short_bn", s)}
-            />
-          </Field>
-          {(
-            [
-              ["desc", "পূর্ণ বিবরণ"],
-              ["benefits", "উপকারিতা"],
-              ["ingredients", "উপাদান"],
-              ["usage", "খাওয়ার/ব্যবহারের নিয়ম"],
-              ["caution", "সতর্কতা"],
-            ] as const
-          ).flatMap(([k, l]) => [
-            <Field key={`${k}_bn`} label={`${l} (বাংলা)`}>
-              <Text
-                translationKey={typeof `${k}_bn` === "string" ? `${k}_bn` : undefined}
-                area
-                v={v[`${k}_bn`]}
-                on={(s) => set(`${k}_bn`, s)}
-              />
-            </Field>,
-            <Field key={`${k}_en`} label={`${l} (English)`}>
-              <Text
-                translationKey={typeof `${k}_en` === "string" ? `${k}_en` : undefined}
-                area
-                v={v[`${k}_en`]}
-                on={(s) => set(`${k}_en`, s)}
-              />
-            </Field>,
-          ])}
+          <EdField key={`o-${lang}`} label={lang === "bn" ? "অফার লেখা" : "Offer text"} hint={lang === "bn" ? "যেমন: ৩টি নিলে ফ্রি ডেলিভারি" : undefined}>
+            <EdInput data-admin-translation-field={k("offer_text")} value={v[k("offer_text")]} onChange={(s) => set(k("offer_text"), s)} />
+          </EdField>
+          <EdField label="SKU" note={lang === "en" ? "সব ভাষায় একই" : undefined}>
+            <EdInput value={v["sku"]} onChange={(s) => set("sku", s)} />
+          </EdField>
+          <EdSwitch title="স্টকে আছে" text="বন্ধ করলে গ্রাহক অর্ডার দিতে পারবেন না" checked={v["in_stock"] !== false} onChange={(c) => set("in_stock", c)} />
+        </EdGrid>
+      )}
 
-          <div className="admin-form-section-label sm:col-span-2">
-            <span>04</span>
-            <div>
-              <h4>ছবি ও ভ্যারিয়েন্ট</h4>
-              <p>আসল প্যাকেজিং, ফাইল ও সাইজ অনুযায়ী ছবি</p>
-            </div>
-          </div>
-          <div className="space-y-2 sm:col-span-2">
-            <p className="text-sm font-extrabold">প্রধান ছবি</p>
+      {tab === "about" && (
+        <EdGrid>
+          {lang === "bn" && (
+            <EdField label="সংক্ষিপ্ত বিবরণ" wide hint="প্রোডাক্ট পেজের উপরে ছোট করে দেখায়">
+              <EdArea data-admin-translation-field="short_bn" value={v["short_bn"]} onChange={(s) => set("short_bn", s)} />
+            </EdField>
+          )}
+          {ABOUT_FIELDS.map(([base, bn, en]) => (
+            <EdField key={`${base}-${lang}`} label={lang === "bn" ? bn : en} wide>
+              <EdArea data-admin-translation-field={k(base)} value={v[k(base)]} onChange={(s) => set(k(base), s)} />
+            </EdField>
+          ))}
+        </EdGrid>
+      )}
+
+      {tab === "media" && (
+        <EdGrid>
+          <EdBlock title="প্রধান ছবি" text="স্বচ্ছ ব্যাকগ্রাউন্ডের PNG দিন; অ্যাপের ধূসর বক্স আলাদা যোগ হয়">
             <Upload folder="products" value={str(v["image"])} onChange={(u) => set("image", u)} />
-            <p className="text-xs text-muted-foreground">
-              স্বচ্ছ ব্যাকগ্রাউন্ডের PNG দিন। অটো ব্যাকগ্রাউন্ড রিমুভ এখানে নেই — প্রসেস করা PNG
-              আপলোড করুন। অ্যাপের ধূসর বক্স ও কোণা আলাদাভাবে যোগ হয়।
-            </p>
-          </div>
-          <div className="space-y-2 sm:col-span-2">
-            <p className="text-sm font-extrabold">গ্যালারি</p>
-            <SortList
-              items={gallery.map((g, i) => ({ id: `${i}-${g}`, g }))}
-              onReorder={(a) =>
-                set(
-                  "gallery",
-                  a.map((x) => x.g),
-                )
-              }
-              render={(x) => (
-                <div className="flex items-center gap-2">
-                  <img
-                    src={x.g}
-                    alt=""
-                    className="h-12 w-12 rounded-lg bg-[#ECEDE9] object-contain"
-                  />
-                  <span className="min-w-0 flex-1 truncate text-xs">{x.g}</span>
-                  <button className="text-xs underline" onClick={() => set("image", x.g)}>
-                    প্রধান করুন
-                  </button>
-                  <button
-                    aria-label="মুছুন"
-                    className="admin-delete-button"
-                    onClick={() =>
-                      set(
-                        "gallery",
-                        gallery.filter((g) => g !== x.g),
-                      )
-                    }
-                  >
-                    <Trash2 className="h-4 w-4 text-destructive" />
-                  </button>
-                </div>
-              )}
-            />
-            <Upload
-              folder="products"
-              value=""
-              label="গ্যালারি ছবি"
-              onChange={(u) => u && set("gallery", [...gallery, u])}
-            />
-          </div>
-
-          <div className="space-y-2 sm:col-span-2">
-            <div className="flex items-center justify-between">
-              <p className="text-sm font-extrabold">ভ্যারিয়েন্ট (প্যাক / গ্রাম / ml)</p>
+          </EdBlock>
+          <EdBlock title="গ্যালারি" text={gallery.length ? `${gallery.length.toLocaleString("bn-BD")}টা ছবি · টেনে সাজান` : "এখনো কোনো ছবি নেই"}>
+            {gallery.length > 0 && (
+              <SortList
+                items={gallery.map((g, i) => ({ id: `${i}-${g}`, g }))}
+                onReorder={(a) => set("gallery", a.map((x) => x.g))}
+                render={(x) => (
+                  <div className="eca-ed-gallery-row">
+                    <img src={x.g} alt="" />
+                    <span>{x.g.split("/").pop()?.split("?")[0]}</span>
+                    <button type="button" className="eca-ed-chip" onClick={() => set("image", x.g)}>
+                      প্রধান করুন
+                    </button>
+                    <button type="button" aria-label="মুছুন" className="admin-delete-button" onClick={() => set("gallery", gallery.filter((g) => g !== x.g))}>
+                      <Trash2 className="h-4 w-4 text-destructive" />
+                    </button>
+                  </div>
+                )}
+              />
+            )}
+            <Upload folder="products" value="" label="গ্যালারি ছবি" onChange={(u) => u && set("gallery", [...gallery, u])} />
+          </EdBlock>
+          <EdBlock
+            title="ভ্যারিয়েন্ট (প্যাক / গ্রাম / ml)"
+            text="কার্টের পরিমাণ গ্রাহক আলাদা বাছেন। আগের অর্ডারের দাম বদলাবে না।"
+            action={
               <button
-                className={`${btn} bg-muted`}
+                type="button"
+                className="eca-ed-add"
                 onClick={() =>
                   setVariants([
                     ...variants,
-                    {
-                      id: crypto.randomUUID().slice(0, 8),
-                      kind: "pack",
-                      label_bn: "",
-                      label_en: "",
-                      sku: "",
-                      price: 0,
-                      old_price: null,
-                      in_stock: true,
-                      disabled: false,
-                      image: "",
-                    },
+                    { id: crypto.randomUUID().slice(0, 8), kind: "pack", label_bn: "", label_en: "", sku: "", price: 0, old_price: null, in_stock: true, disabled: false, image: "" },
                   ])
                 }
               >
-                + ভ্যারিয়েন্ট
+                <Plus size={14} /> ভ্যারিয়েন্ট
               </button>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              প্যাক সংখ্যা এখানে; কার্টের পরিমাণ গ্রাহক আলাদাভাবে বাছাই করবে। আগের অর্ডারের দাম
-              বদলাবে না।
-            </p>
-            <SortList
-              items={variants}
-              allowDrag={false}
-              onReorder={setVariants}
-              render={(x) => {
-                const up = (patch: Partial<Variant>) =>
-                  setVariants(variants.map((y) => (y.id === x.id ? { ...y, ...patch } : y)));
-                return (
-                  <div className={`grid gap-2 sm:grid-cols-4 ${x.disabled ? "opacity-60" : ""}`}>
-                    <select
-                      className={input}
-                      value={x.kind ?? "pack"}
-                      onChange={(e) => {
-                        const kind = e.target.value as Variant["kind"];
-                        if (kind === "gram_pack" || kind === "ml_pack") {
-                          const size = x.unit_size || 0,
-                            count = x.pack_count || 1;
-                          up({
-                            kind,
-                            unit_size: size,
-                            pack_count: count,
-                            label_bn: `${size.toLocaleString("bn-BD")} ${kind === "gram_pack" ? "গ্রাম" : "ml"} × ${count.toLocaleString("bn-BD")} পিস`,
-                            label_en: `${size} ${kind === "gram_pack" ? "g" : "ml"} × ${count} pcs`,
-                          });
-                        } else up({ kind });
-                      }}
-                    >
-                      <option value="pack">প্যাক/পিস</option>
-                      <option value="gram">গ্রাম</option>
-                      <option value="ml">ml</option>
-                      <option value="gram_pack">গ্রাম × পিস</option>
-                      <option value="ml_pack">ml × পিস</option>
-                      <option value="other">অন্যান্য</option>
-                    </select>
-                    {(x.kind === "gram_pack" || x.kind === "ml_pack") && (
-                      <div className="grid grid-cols-2 gap-2 sm:col-span-4">
-                        <Field
-                          label={
-                            x.kind === "gram_pack"
-                              ? "প্রতি প্যাকের ওজন (গ্রাম)"
-                              : "প্রতি বোতলের পরিমাণ (ml)"
-                          }
-                        >
-                          <input
-                            className={input}
+            }
+          >
+            {!variants.length && <p className="eca-ed-empty">কোনো ভ্যারিয়েন্ট নেই — একটাই দাম দেখাবে।</p>}
+            {variants.map((x, i) => {
+              const up = (patch: Partial<Variant>) => setVariants(variants.map((y) => (y.id === x.id ? { ...y, ...patch } : y)));
+              const pack = x.kind === "gram_pack" || x.kind === "ml_pack";
+              return (
+                <div key={x.id} className={`eca-ed-variant${x.disabled ? " is-off" : ""}`}>
+                  <div className="eca-ed-variant-head">
+                    <span className="eca-ed-variant-no">{(i + 1).toLocaleString("bn-BD")}</span>
+                    <strong>{x.label_bn || "নতুন ভ্যারিয়েন্ট"}</strong>
+                    <span className="eca-ed-variant-tools">
+                      <button type="button" aria-label="উপরে" disabled={i === 0} onClick={() => setVariants(move(variants, i, -1))}>
+                        <ArrowUp size={14} />
+                      </button>
+                      <button type="button" aria-label="নিচে" disabled={i === variants.length - 1} onClick={() => setVariants(move(variants, i, 1))}>
+                        <ArrowDown size={14} />
+                      </button>
+                      <button type="button" aria-label="মুছুন" className="admin-delete-button" onClick={() => setVariants(variants.filter((y) => y.id !== x.id))}>
+                        <Trash2 size={14} />
+                      </button>
+                    </span>
+                  </div>
+                  <div className="eca-ed-variant-grid">
+                    <EdField label="ধরন">
+                      <EdSelect
+                        value={x.kind ?? "pack"}
+                        options={[["pack", "প্যাক/পিস"], ["gram", "গ্রাম"], ["ml", "ml"], ["gram_pack", "গ্রাম × পিস"], ["ml_pack", "ml × পিস"], ["other", "অন্যান্য"]]}
+                        onChange={(s) => {
+                          const kind = s as Variant["kind"];
+                          if (kind === "gram_pack" || kind === "ml_pack") {
+                            const size = x.unit_size || 0,
+                              count = x.pack_count || 1;
+                            up({ kind, unit_size: size, pack_count: count, ...variantLabel(kind, size, count) });
+                          } else up({ kind });
+                        }}
+                      />
+                    </EdField>
+                    {pack && (
+                      <>
+                        <EdField label={x.kind === "gram_pack" ? "প্রতি প্যাক (গ্রাম)" : "প্রতি বোতল (ml)"}>
+                          <EdInput
                             type="number"
                             min="0.01"
                             step="any"
-                            aria-label="প্রতি প্যাকের পরিমাণ"
                             value={x.unit_size || ""}
-                            onChange={(e) => {
-                              const size = Number(e.target.value);
-                              const count = x.pack_count || 1;
-                              const unit = x.kind === "gram_pack" ? "গ্রাম" : "ml";
-                              up({
-                                unit_size: size,
-                                pack_count: count,
-                                label_bn: `${size.toLocaleString("bn-BD")} ${unit} × ${count.toLocaleString("bn-BD")} পিস`,
-                                label_en: `${size} ${x.kind === "gram_pack" ? "g" : "ml"} × ${count} pcs`,
-                              });
-                            }}
+                            onChange={(s) => up({ unit_size: Number(s), pack_count: x.pack_count || 1, ...variantLabel(x.kind, Number(s), x.pack_count || 1) })}
                           />
-                        </Field>
-                        <Field label="প্যাক / পিস সংখ্যা">
-                          <input
-                            className={input}
+                        </EdField>
+                        <EdField label="পিস সংখ্যা">
+                          <EdInput
                             type="number"
                             min="1"
                             max="20"
-                            step="1"
-                            aria-label="প্যাকের পিস সংখ্যা"
                             value={x.pack_count || ""}
-                            onChange={(e) => {
-                              const count = Number(e.target.value);
-                              const size = x.unit_size || 0;
-                              up({
-                                pack_count: count,
-                                label_bn: `${size.toLocaleString("bn-BD")} ${x.kind === "gram_pack" ? "গ্রাম" : "ml"} × ${count.toLocaleString("bn-BD")} পিস`,
-                                label_en: `${size} ${x.kind === "gram_pack" ? "g" : "ml"} × ${count} pcs`,
-                              });
-                            }}
+                            onChange={(s) => up({ pack_count: Number(s), ...variantLabel(x.kind, x.unit_size || 0, Number(s)) })}
                           />
-                        </Field>
-                        <p className="text-xs sm:col-span-2">
-                          এই combination-এর নিজস্ব PNG দিন: যেমন ২৫০ গ্রাম × ২ পিস। ছবিতে একই ওজনের
-                          ঠিক সেই সংখ্যক প্যাক থাকবে। দামটি পুরো combination-এর।
-                        </p>
-                      </div>
+                        </EdField>
+                      </>
                     )}
-                    <input
-                      data-admin-translation-field={"label_bn"}
-                      className={input}
-                      placeholder="নাম (বাংলা)"
-                      value={x.label_bn}
-                      onChange={(e) => up({ label_bn: e.target.value })}
-                    />
-                    <input
-                      data-admin-translation-field={"label_en"}
-                      className={input}
-                      placeholder="Label (EN)"
-                      value={x.label_en}
-                      onChange={(e) => up({ label_en: e.target.value })}
-                    />
-                    <input
-                      className={input}
-                      placeholder="SKU"
-                      value={x.sku ?? ""}
-                      onChange={(e) => up({ sku: e.target.value })}
-                    />
-                    <input
-                      className={input}
-                      type="number"
-                      placeholder="বিক্রয়মূল্য ৳"
-                      value={x.price || ""}
-                      onChange={(e) => up({ price: num(e.target.value) ?? 0 })}
-                    />
-                    <input
-                      className={input}
-                      type="number"
-                      placeholder="নিয়মিত দাম ৳"
-                      value={x.old_price ?? ""}
-                      onChange={(e) => up({ old_price: num(e.target.value) })}
-                    />
-                    <label className="flex items-center gap-1 text-xs">
-                      <input
-                        type="checkbox"
-                        checked={x.in_stock !== false}
-                        onChange={(e) => up({ in_stock: e.target.checked })}
-                      />
-                      স্টকে
-                    </label>
-                    <label className="flex items-center gap-1 text-xs">
-                      <input
-                        type="checkbox"
-                        checked={!!x.disabled}
-                        onChange={(e) => up({ disabled: e.target.checked })}
-                      />
-                      বন্ধ
-                      <button
-                        aria-label="মুছুন"
-                        className="admin-delete-button ml-auto"
-                        onClick={() => setVariants(variants.filter((y) => y.id !== x.id))}
-                      >
-                        <Trash2 className="h-4 w-4 text-destructive" />
-                      </button>
-                    </label>
-                    {x.old_price != null && x.old_price > x.price && (
-                      <p className="text-xs text-primary sm:col-span-4">
-                        সাশ্রয় {BDT(x.old_price - x.price)}
-                      </p>
-                    )}
-                    <div className="sm:col-span-4">
-                      <Upload
-                        folder="variants"
-                        value={x.image ?? ""}
-                        label="ভ্যারিয়েন্ট ছবি"
-                        onChange={(u) => up({ image: u })}
-                      />
-                    </div>
+                    <EdField label="নাম (বাংলা)">
+                      <EdInput data-admin-translation-field="label_bn" value={x.label_bn} onChange={(s) => up({ label_bn: s })} />
+                    </EdField>
+                    <EdField label="Label (English)">
+                      <EdInput data-admin-translation-field="label_en" value={x.label_en} onChange={(s) => up({ label_en: s })} />
+                    </EdField>
+                    <EdField label="বিক্রয়মূল্য ৳">
+                      <EdInput type="number" value={x.price || ""} onChange={(s) => up({ price: num(s) ?? 0 })} />
+                    </EdField>
+                    <EdField label="নিয়মিত দাম ৳">
+                      <EdInput type="number" value={x.old_price ?? ""} onChange={(s) => up({ old_price: num(s) })} />
+                    </EdField>
+                    <EdField label="SKU">
+                      <EdInput value={x.sku ?? ""} onChange={(s) => up({ sku: s })} />
+                    </EdField>
                   </div>
-                );
-              }}
-            />
-          </div>
+                  <div className="eca-ed-variant-foot">
+                    <EdSwitch title="স্টকে আছে" checked={x.in_stock !== false} onChange={(c) => up({ in_stock: c })} wide={false} />
+                    <EdSwitch title="সাময়িক বন্ধ" checked={!!x.disabled} onChange={(c) => up({ disabled: c })} wide={false} />
+                  </div>
+                  {pack && <p className="eca-ed-note">এই combination-এর নিজের PNG দিন (যেমন ২৫০ গ্রাম × ২ পিস)। দামটা পুরো combination-এর।</p>}
+                  <Upload folder="variants" value={x.image ?? ""} label="ভ্যারিয়েন্ট ছবি" onChange={(u) => up({ image: u })} />
+                </div>
+              );
+            })}
+          </EdBlock>
+        </EdGrid>
+      )}
 
-          <div className="space-y-2 sm:col-span-2">
-            <p className="text-sm font-extrabold">ব্যাজ ও সার্টিফিকেট</p>
-            <p className="text-xs text-muted-foreground">প্রমাণ থাকলেই কেবল চালু করুন।</p>
-            <div className="flex flex-wrap gap-3">
-              {[["bsti", "BSTI"], ...certs.map((c) => [`cert:${c.id}`, c.title])].map(
-                ([k, l]: string[]) => (
-                  <label key={k!} className="flex items-center gap-1 text-sm">
-                    <input
-                      type="checkbox"
-                      checked={badges.includes(k!)}
-                      onChange={(e) =>
-                        set(
-                          "badges",
-                          e.target.checked ? [...badges, k!] : badges.filter((b) => b !== k),
-                        )
-                      }
-                    />
-                    {l}
-                  </label>
-                ),
-              )}
+      {tab === "links" && (
+        <EdGrid>
+          <EdBlock title="ব্যাজ ও সার্টিফিকেট" text="প্রমাণ থাকলেই কেবল চালু করুন">
+            <div className="eca-ed-chips">
+              {[["bsti", "BSTI"], ...certs.map((c) => [`cert:${c.id}`, c.title])].map(([key, label]: string[]) => {
+                const on = badges.includes(key!);
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-pressed={on}
+                    className={`eca-ed-chip${on ? " is-on" : ""}`}
+                    onClick={() => set("badges", on ? badges.filter((b) => b !== key) : [...badges, key!])}
+                  >
+                    {on && <Check size={13} />} {label}
+                  </button>
+                );
+              })}
             </div>
-          </div>
-          <div className="space-y-2 sm:col-span-2">
-            <p className="text-sm font-extrabold">সম্পর্কিত প্রোডাক্ট</p>
-            <div className="flex max-h-40 flex-wrap gap-2 overflow-y-auto">
+          </EdBlock>
+          <EdBlock title="সম্পর্কিত প্রোডাক্ট" text={related.length ? `${related.length.toLocaleString("bn-BD")}টা বাছা হয়েছে` : "প্রোডাক্ট পেজের নিচে দেখাবে"}>
+            <div className="eca-ed-chips">
               {all
                 .filter((p) => p["id"] !== v["id"] && p["status"] !== "archived")
                 .map((p) => {
@@ -1857,82 +1707,20 @@ function ProductEditor({ initial, all, onDone }: { initial: Row; all: Row[]; onD
                   return (
                     <button
                       key={id}
-                      onClick={() =>
-                        set("related", on ? related.filter((r) => r !== id) : [...related, id])
-                      }
-                      className={`rounded-full px-3 py-1 text-xs ${on ? "bg-primary text-primary-foreground" : "bg-muted"}`}
+                      type="button"
+                      aria-pressed={on}
+                      className={`eca-ed-chip${on ? " is-on" : ""}`}
+                      onClick={() => set("related", on ? related.filter((r) => r !== id) : [...related, id])}
                     >
-                      {str(p["name_bn"])}
+                      {on && <Check size={13} />} {str(p["name_bn"])}
                     </button>
                   );
                 })}
             </div>
-          </div>
-          <label className="flex items-center gap-2 text-xs sm:col-span-2">
-            <input
-              type="checkbox"
-              checked={v["manual_locked"] !== false}
-              onChange={(e) => set("manual_locked", e.target.checked)}
-            />
-            ওয়েবসাইট ইমপোর্ট যেন এই প্রোডাক্ট না বদলায় (ম্যানুয়াল লক)
-          </label>
-
-          <Actions
-            saving={saving}
-            onSave={save}
-            onCancel={() => confirmDiscard(dirty) && onDone()}
-            extra={
-              v["id"] ? (
-                <button
-                  className={`${btn} bg-muted`}
-                  onClick={() => set("status", v["status"] === "archived" ? "hidden" : "archived")}
-                >
-                  {v["status"] === "archived" ? "আর্কাইভ থেকে ফেরান" : "আর্কাইভ করুন"}
-                </button>
-              ) : null
-            }
-          />
-        </div>
-
-        <aside className="h-fit space-y-2 rounded-2xl bg-card p-4 shadow-pill lg:sticky lg:top-4">
-          <p className="text-xs font-bold text-muted-foreground">মোবাইল প্রিভিউ</p>
-          <div className="mx-auto w-48 rounded-[1.1rem] bg-background p-2">
-            <div className="aspect-square overflow-hidden rounded-[17px] bg-[#ECEDE9]">
-              {str(v["image"]) && (
-                <img src={str(v["image"])} alt="" className="h-full w-full object-contain p-2" />
-              )}
-            </div>
-            <p className="mt-2 line-clamp-2 text-sm font-bold">{str(v["name_bn"]) || "নাম"}</p>
-            <p className="text-sm font-extrabold">
-              {BDT(price)}{" "}
-              {old != null && old > price && (
-                <span className="text-xs font-normal text-muted-foreground line-through">
-                  {BDT(old)}
-                </span>
-              )}
-            </p>
-            {str(v["offer_text_bn"]) && (
-              <p className="text-[11px] text-primary">{str(v["offer_text_bn"])}</p>
-            )}
-          </div>
-          {!!v["id"] && v["status"] === "published" && (
-            <a
-              href={`/product/${v["id"]}`}
-              target="_blank"
-              rel="noreferrer"
-              className="block text-center text-sm underline"
-            >
-              লাইভ পেজ দেখুন
-            </a>
-          )}
-          {dirty && (
-            <p className="text-center text-xs font-semibold text-destructive">
-              সেভ না করা পরিবর্তন আছে
-            </p>
-          )}
-        </aside>
-      </div>
-    </AdminEditor>
+          </EdBlock>
+        </EdGrid>
+      )}
+    </AdminEditorShell>
   );
 }
 
@@ -3070,8 +2858,8 @@ function Crud({ table, onOpenPayments }: { table: CT; onOpenPayments?: () => voi
     refetch();
     inv(PUBLIC_KEY[table]);
   };
-  const save = async () => {
-    const { id, created_at, ...rest } = edit!.v;
+  const save = async (row: Row = edit!.v): Promise<boolean> => {
+    const { id, created_at, ...rest } = row;
     void created_at;
     if (table === "posts") {
       rest["kind"] = postKind;
@@ -3082,27 +2870,27 @@ function Crud({ table, onOpenPayments }: { table: CT; onOpenPayments?: () => voi
       rest["rating"] != null &&
       (Number(rest["rating"]) < 1 || Number(rest["rating"]) > 5)
     )
-      return void toast.error("রেটিং ১-৫");
+      { toast.error("রেটিং ১-৫"); return false; }
     if (table === "reviews" && !str(rest["media_url"]))
-      return void toast.error("ছবি/ভিডিও লিংক দিন");
+      { toast.error("ছবি/ভিডিও লিংক দিন"); return false; }
     if (table === "offers") {
       if (!str(rest["title_bn"]).trim() || !str(rest["image"]).trim())
-        return void toast.error("অফারের বাংলা নাম ও ছবি দিন");
+        { toast.error("অফারের বাংলা নাম ও ছবি দিন"); return false; }
       if (
         rest["price"] != null &&
         (!Number.isInteger(Number(rest["price"])) || Number(rest["price"]) <= 0)
       )
-        return void toast.error("সঠিক অফার মূল্য দিন");
+        { toast.error("সঠিক অফার মূল্য দিন"); return false; }
       if (
         rest["old_price"] != null &&
         (rest["price"] == null || Number(rest["old_price"]) <= Number(rest["price"]))
       )
-        return void toast.error("আগের দাম অফার মূল্যের চেয়ে বেশি দিন");
+        { toast.error("আগের দাম অফার মূল্যের চেয়ে বেশি দিন"); return false; }
     }
     if (table === "doctors") {
       const rawLink = str(rest["consultation_payment_url"]).trim();
       const paymentLink = safeDoctorPaymentLink(rawLink);
-      if (rawLink && !paymentLink) return void toast.error("সঠিক HTTPS পেমেন্ট লিংক দিন");
+      if (rawLink && !paymentLink) { toast.error("সঠিক HTTPS পেমেন্ট লিংক দিন"); return false; }
       rest["consultation_payment_url"] = paymentLink;
       if (
         rest["profile_rating"] != null &&
@@ -3110,25 +2898,25 @@ function Crud({ table, onOpenPayments }: { table: CT; onOpenPayments?: () => voi
           Number(rest["profile_rating"]) < 0 ||
           Number(rest["profile_rating"]) > 5)
       )
-        return void toast.error("রেটিং ০ থেকে ৫-এর মধ্যে দিন");
+        { toast.error("রেটিং ০ থেকে ৫-এর মধ্যে দিন"); return false; }
       if (rest["profile_review_count"] != null && Number(rest["profile_review_count"]) < 0)
-        return void toast.error("রিভিউ সংখ্যা ঋণাত্মক হতে পারে না");
+        { toast.error("রিভিউ সংখ্যা ঋণাত্মক হতে পারে না"); return false; }
       const scheduleIssue = scheduleError(rest["booking_schedule"]);
-      if (scheduleIssue) return void toast.error(scheduleIssue);
+      if (scheduleIssue) { toast.error(scheduleIssue); return false; }
       if (rest["consultation_free"] === true) rest["consultation_fee"] = 0;
       else if (
         rest["consultation_fee"] == null ||
         !Number.isInteger(Number(rest["consultation_fee"])) ||
         Number(rest["consultation_fee"]) < 0
       )
-        return void toast.error("Doctor-এর পরামর্শ ফি দিন অথবা বিনামূল্যে চালু করুন");
+        { toast.error("Doctor-এর পরামর্শ ফি দিন অথবা বিনামূল্যে চালু করুন"); return false; }
       rest["consultation_free"] = Number(rest["consultation_fee"]) === 0;
       if (rest["in_person_free"] === true) rest["in_person_fee"] = 0;
       if (
         rest["in_person_fee"] != null &&
         (!Number.isInteger(Number(rest["in_person_fee"])) || Number(rest["in_person_fee"]) < 0)
       )
-        return void toast.error("সরাসরি দেখানোর সঠিক ফি দিন");
+        { toast.error("সরাসরি দেখানোর সঠিক ফি দিন"); return false; }
       rest["in_person_free"] = rest["in_person_fee"] === 0;
     }
     const r = id
@@ -3137,10 +2925,11 @@ function Crud({ table, onOpenPayments }: { table: CT; onOpenPayments?: () => voi
           .update(rest as never)
           .eq("id", id as string)
       : await supabase.from(table).insert(rest as never);
-    if (r.error) return void toast.error(r.error.message);
+    if (r.error) { toast.error(r.error.message); return false; }
     toast.success("সেভ হয়েছে");
     setEdit(null);
     refresh();
+    return true;
   };
   const del = async (id: string) => {
     if (!confirm("মুছে ফেলবেন?")) return;
@@ -3167,6 +2956,24 @@ function Crud({ table, onOpenPayments }: { table: CT; onOpenPayments?: () => voi
         renderUpload={({ folder, value, onChange }) => (
           <Upload folder={folder} value={value} onChange={onChange} />
         )}
+      />
+    );
+  if (edit && table !== "doctors")
+    return (
+      <AdminContentEditor
+        table={table}
+        initial={edit.init}
+        postKind={postKind}
+        products={products.map((p) => ({ id: String(p["id"]), name_bn: str(p["name_bn"]) }))}
+        onSave={(row) => save(row)}
+        onBack={() => setEdit(null)}
+        renderUpload={({ folder, value, onChange, file }) =>
+          file ? (
+            <Upload folder={folder} accept="application/pdf,image/jpeg,image/png" label="ফাইল" value={value} onChange={onChange} />
+          ) : (
+            <Upload folder={folder} value={value} onChange={onChange} />
+          )
+        }
       />
     );
   if (edit) {
@@ -3395,7 +3202,7 @@ function Crud({ table, onOpenPayments }: { table: CT; onOpenPayments?: () => voi
               onChange={(x) => set("booking_schedule", x)}
             />
           )}
-          <Actions onSave={save} onCancel={() => confirmDiscard(dirty) && setEdit(null)} />
+          <Actions onSave={() => void save()} onCancel={() => confirmDiscard(dirty) && setEdit(null)} />
         </div>
       </AdminEditor>
     );

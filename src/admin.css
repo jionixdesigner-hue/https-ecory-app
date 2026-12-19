@@ -3904,3 +3904,73 @@ body[data-ecory-admin] [role="dialog"] {
 @media (max-width: 900px) {
   .ecory-admin .admin-section-body .eca-page.eca-ob-view .eca-view-side { order: -1; }
 }
+
+/* ===== Shared editor frame (Dec 19) ===== */
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-doc-avatar.is-contain { background: #eceee9; }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-doc-avatar.is-contain img { object-fit: contain; padding: 4px; }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-layout { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 14px; align-items: start; }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-aside { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid var(--ad-line); border-radius: 18px; background: #fff; box-shadow: 0 1px 2px #13241c0a, 0 10px 28px #13241c08; }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-doc-grid.is-flush { padding-top: 4px; }
+.ecory-admin .admin-section-body .eca-page.eca-doc select.eca-ed-select { appearance: auto; padding-right: 10px; cursor: pointer; }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-seg { flex-wrap: wrap; }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-seg button i { width: 8px; height: 8px; border-radius: 99px; background: #b9c5bf; }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-seg button.is-on[data-tone="green"] i { background: #1fa463; box-shadow: 0 0 0 3px #1fa46326; }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-seg button.is-on[data-tone="amber"] i { background: #f0a500; box-shadow: 0 0 0 3px #f0a50026; }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-seg button.is-on[data-tone="red"] i { background: #e5484d; box-shadow: 0 0 0 3px #e5484d22; }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-switch { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 0; padding: 12px 14px; border: 1px solid var(--ad-line); border-radius: 13px; background: #fbfcfb; cursor: pointer; transition: border-color .15s, background .15s; }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-switch.is-wide { grid-column: 1 / -1; }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-switch.is-on { border-color: #bfe0cf; background: #f3f9f6; }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-switch > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-switch strong { font-size: 14.5px; color: var(--ad-ink); font-weight: 650; }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-switch small { font-size: 13px; color: var(--ad-sub); line-height: 1.45; }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-switch > i { flex: none; position: relative; width: 42px; height: 24px; border-radius: 99px; background: #d5dfd9; transition: background .15s; }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-switch > i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 99px; background: #fff; box-shadow: 0 1px 3px #13241c33; transition: transform .18s; }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-switch.is-on > i { background: #0e554d; }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-switch.is-on > i::after { transform: translateX(18px); }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-switch input:focus-visible + i { outline: 2px solid #0e554d; outline-offset: 2px; }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-block { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid var(--ad-line); border-radius: 14px; background: var(--ad-soft); }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-block-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-block-head > span { display: flex; flex-direction: column; gap: 2px; }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-block-head strong { font-size: 14.5px; color: var(--ad-ink); }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-block-head small { font-size: 12.5px; color: var(--ad-faint); }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-block .admin-upload p { font-size: 12px; color: var(--ad-faint); }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-note { grid-column: 1 / -1; margin: 0; padding: 10px 13px; border-radius: 11px; background: #f3f7fb; color: #33506b; font-size: 13.5px; line-height: 1.55; }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-save-chip { grid-column: 1 / -1; margin: -4px 0 0; font-size: 13.5px; font-weight: 650; color: #146c43; }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.ecory-admin .admin-section-body .eca-page.eca-doc button.eca-ed-chip { min-height: 32px; padding: 4px 12px; border: 1px solid var(--ad-line); border-radius: 99px; background: #fff; color: var(--ad-sub); font-size: 13.5px; font-weight: 600; }
+.ecory-admin .admin-section-body .eca-page.eca-doc button.eca-ed-chip.is-on { border-color: #0e554d; background: #0e554d; color: #fff; }
+.ecory-admin .admin-section-body .eca-page.eca-doc button.eca-ed-add { min-height: 34px; padding: 4px 12px; border: 1px solid #c9d6cf; border-radius: 10px; background: #fff; color: var(--ad-brand); font-size: 14px; font-weight: 650; }
+@media (max-width: 1100px) {
+  .ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-layout { grid-template-columns: 1fr; }
+  .ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-aside { position: static; }
+}
+
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-aside-title { margin: 0; font-size: 13px; font-weight: 650; color: var(--ad-faint); }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-phone { padding: 10px; border-radius: 18px; background: #f4f6f3; }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-phone-img { aspect-ratio: 1; border-radius: 14px; background: #eceee9; overflow: hidden; display: grid; place-items: center; }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-phone-img img { width: 100%; height: 100%; object-fit: contain; padding: 10px; }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-phone-name { margin: 8px 2px 0; font-size: 14.5px; font-weight: 700; color: var(--ad-ink); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-phone-price { margin: 4px 2px 0; font-size: 15px; font-weight: 800; color: var(--ad-ink); }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-phone-price s { margin-left: 4px; font-size: 12.5px; font-weight: 500; color: var(--ad-faint); }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-phone-offer { margin: 3px 2px 0; font-size: 12px; font-weight: 600; color: #146c43; }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-live { display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-size: 13.5px; font-weight: 650; color: var(--ad-brand); }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-gallery-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-gallery-row img { width: 44px; height: 44px; flex: none; border-radius: 10px; background: #eceee9; object-fit: contain; }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-gallery-row > span { flex: 1; min-width: 0; font-size: 13px; color: var(--ad-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-empty { margin: 0; font-size: 13.5px; color: var(--ad-faint); }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-variant { display: flex; flex-direction: column; gap: 12px; padding: 14px; border: 1px solid var(--ad-line); border-radius: 14px; background: #fff; }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-variant.is-off { opacity: .6; }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-variant-head { display: flex; align-items: center; gap: 10px; }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-variant-no { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 8px; background: var(--ad-soft); font-size: 12.5px; font-weight: 750; color: var(--ad-faint); }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-variant-head strong { flex: 1; min-width: 0; font-size: 15px; color: var(--ad-ink); }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-variant-tools { display: flex; gap: 4px; }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-variant-tools button { width: 32px; min-height: 32px; padding: 0; border: 1px solid var(--ad-line); border-radius: 9px; background: #fff; color: var(--ad-sub); }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-variant-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 12px; }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-variant-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-variant .eca-ed-switch { padding: 9px 12px; }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-upload { outline: none; border-radius: 12px; }
+.ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-upload.ecory-field-invalid { padding: 6px; }
+@media (max-width: 900px) {
+  .ecory-admin .admin-section-body .eca-page.eca-doc .eca-ed-variant-grid { grid-template-columns: 1fr 1fr; }
+}
