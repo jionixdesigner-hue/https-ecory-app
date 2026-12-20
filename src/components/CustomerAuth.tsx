@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { requirePhonePasswordSetup } from "@/lib/phone-password-auth";
 import { loginIdentity } from "@/lib/customer-identity";
+import { isBdMobile, isRealAddress, isRealEmail, isRealName } from "@/lib/signup-checks";
 import { useSettings, useStore } from "@/lib/store";
 import { BrandImage, useBranding } from "@/lib/branding";
 
@@ -91,12 +92,18 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
       if ((mode === "up" || method === "password") && !f.password) errors.password = bn ? "পাসওয়ার্ড লিখুন" : "Enter your password";
       else if ((mode === "up" || method === "password") && f.password.length < 6) errors.password = bn ? "কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন" : "Use at least 6 characters";
       if (mode === "up") {
+        const signupIdentity = loginIdentity(f.identity);
         if (!f.name.trim()) errors.name = bn ? "আপনার পূর্ণ নাম দিন" : "Enter your full name";
-        if (f.address.trim().length < 5) errors.address = bn ? "আপনার পূর্ণ ঠিকানা দিন" : "Enter your full address";
+        else if (!isRealName(f.name)) errors.name = bn ? "সঠিক নাম লিখুন (অন্তত ২টি অক্ষর, শুধু সংখ্যা বা চিহ্ন নয়)" : "Enter a real name (at least 2 letters)";
+        if (signupIdentity && "email" in signupIdentity && !isRealEmail(f.identity))
+          errors.identity = bn ? "সঠিক ইমেইল ঠিকানা দিন, যেমন name@gmail.com" : "Enter a real email address, e.g. name@gmail.com";
+        if (signupIdentity && "phone" in signupIdentity && !isBdMobile(f.identity))
+          errors.identity = bn ? "সঠিক মোবাইল নম্বর দিন (০১৩–০১৯ দিয়ে শুরু, ১১ সংখ্যা)" : "Enter a valid mobile number (013–019, 11 digits)";
+        if (!isRealAddress(f.address)) errors.address = bn ? "আপনার পূর্ণ ঠিকানা দিন" : "Enter your full address";
         if (!f.confirm) errors.confirm = bn ? "পাসওয়ার্ডটি আবার লিখুন" : "Re-enter your password";
         else if (f.password !== f.confirm) errors.confirm = bn ? "দুটি পাসওয়ার্ড মিলছে না" : "Passwords do not match";
         if (!f.terms) errors.terms = bn ? "এগিয়ে যেতে শর্তাবলিতে সম্মতি দিন" : "Please accept the terms to continue";
-        if (f.phone && !/^01\d{9}$/.test(f.phone)) errors.phone = bn ? "সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন" : "Enter a valid 11-digit mobile number";
+        if (f.phone && !isBdMobile(f.phone)) errors.phone = bn ? "সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন" : "Enter a valid 11-digit mobile number";
       }
     }
     // Only the wrong boxes turn red; no separate banner.
@@ -124,14 +131,14 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
     if (
       !sent &&
       mode === "up" &&
-      (!f.name.trim() || f.address.trim().length < 5 || f.password !== f.confirm || !f.terms)
+      (!isRealName(f.name) || !isRealAddress(f.address) || f.password !== f.confirm || !f.terms)
     )
       return void toast.error(
         bn
           ? "নাম, পূর্ণ ঠিকানা, মিল থাকা পাসওয়ার্ড ও শর্তে সম্মতি দিন"
           : "Enter name, address, matching passwords and accept the terms",
       );
-    if (!sent && mode === "up" && f.phone && !/^01\d{9}$/.test(f.phone))
+    if (!sent && mode === "up" && f.phone && !isBdMobile(f.phone))
       return void toast.error(bn ? "সঠিক মোবাইল নম্বর দিন" : "Enter a valid mobile number");
     setBusy(true);
     try {
@@ -209,6 +216,15 @@ export function CustomerAuth({ onDone }: { onDone: () => void }) {
       const accountMissing = mode === "in" && method === "otp" &&
         (["user_not_found", "signup_disabled"].includes(error.code ?? "") ||
           /signups? not allowed|user not found|account.*not found/i.test(error.message));
+      // The database refuses accounts without a real name and a valid email or mobile.
+      const signupRefused = mode === "up" && /database error saving new user|SIGNUP_(NAME|CONTACT)_REQUIRED/i.test(error.message);
+      if (signupRefused) {
+        flagFields({
+          name: bn ? "সঠিক নাম লিখুন" : "Enter a real name",
+          identity: bn ? "সঠিক ইমেইল বা মোবাইল নম্বর দিন" : "Enter a valid email or mobile number",
+        }, formRef.current);
+        return;
+      }
       toast.error(accountMissing
         ? (bn ? "অ্যাকাউন্ট পাওয়া যায়নি। আগে অ্যাকাউন্ট খুলুন।" : "Account not found. Please create an account first.")
         : error.message);

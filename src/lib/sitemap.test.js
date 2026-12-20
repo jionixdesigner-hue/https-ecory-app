@@ -1,11 +1,11 @@
 import { test, expect } from "bun:test";
 import { collectSitemapPages, sitemapXML } from "./sitemap.ts";
 
-test("public sitemap covers ecory.app and deduplicates entries", () => {
-  const xml = sitemapXML("https://ecory.app", [{ path: "/" }, { path: "/products" }, { path: "/" }]);
+test("public sitemap covers app.ecorybd.com and deduplicates entries", () => {
+  const xml = sitemapXML("https://app.ecorybd.com", [{ path: "/" }, { path: "/products" }, { path: "/" }]);
   expect(xml.match(/<loc>/g)?.length).toBe(2);
-  expect(xml).toContain("<loc>https://ecory.app/</loc>");
-  expect(xml).toContain("<loc>https://ecory.app/products</loc>");
+  expect(xml).toContain("<loc>https://app.ecorybd.com/</loc>");
+  expect(xml).toContain("<loc>https://app.ecorybd.com/products</loc>");
 });
 test("content pagination reads every batch", async () => {
   const calls = [];

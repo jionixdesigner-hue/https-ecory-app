@@ -24,9 +24,9 @@ export function offerProduct(o:Offer, base?:Product):Product {
 // Convert known Ecory web URLs into routes, never launch an external checkout.
 export function appOfferTarget(value:string, offers:Offer[]) {
  if(value.startsWith("//"))return null;
- let u:URL;try{u=new URL(value,"https://ecory.app");}catch{return null;}
+ let u:URL;try{u=new URL(value,"https://app.ecorybd.com");}catch{return null;}
  if(u.protocol!=="https:")return null;
- const allowed=["ecory.app","ecorybd.com","www.ecorybd.com","https-ecory-lovable-app.lovable.app"];
+ const allowed=["app.ecorybd.com","ecory.app","ecorybd.com","www.ecorybd.com","https-ecory-lovable-app.lovable.app"];
  if(!value.startsWith("/")&&!allowed.includes(u.hostname))return null;
  const configured=offers.find(o=>o.link===value&&!!value);if(configured)return {offer:configured.id};
  if(u.pathname==="/offers") {
