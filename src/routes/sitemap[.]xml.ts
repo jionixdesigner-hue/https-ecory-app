@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { getRouterInstance } from "@tanstack/react-start";
 import { sitemapStaticPaths, sitemapXML, type SitemapEntry } from "@/lib/sitemap";
 
-const BASE_URL = "https://ecory.app";
+const BASE_URL = "https://app.ecorybd.com";
 export const Route = createFileRoute("/sitemap.xml")({
   staticData: { sitemap: false },
   server: {

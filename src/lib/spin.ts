@@ -45,10 +45,11 @@ export const EMPTY_SPIN: SpinConfig = {
 };
 export function spinTarget(value: string): string | null {
   try {
-    const u = new URL(value, "https://ecory.app");
+    const u = new URL(value, "https://app.ecorybd.com");
     if (
       u.protocol !== "https:" ||
       ![
+        "app.ecorybd.com",
         "ecory.app",
         "www.ecory.app",
         "https-ecory-app.lovable.app",

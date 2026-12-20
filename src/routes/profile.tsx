@@ -188,7 +188,7 @@ function Profile() {
   };
 
   const shareApp = async () => {
-    const url = settings?.play_store_url?.trim() || "https://ecory.app/";
+    const url = settings?.play_store_url?.trim() || "https://app.ecorybd.com/";
     if (navigator.share) {
       try {
         await navigator.share({ title: bn ? "ইকোরি অ্যাপ" : "Ecory App", url });

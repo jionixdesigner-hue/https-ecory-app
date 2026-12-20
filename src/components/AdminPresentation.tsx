@@ -383,7 +383,7 @@ export function OfferLinkEditor() {
     if (q.data && settings.data && !dirty) {
       let id = "";
       try {
-        id = new URL(q.data.ticker_link || "", "https://ecory.app").searchParams.get("offer") || "";
+        id = new URL(q.data.ticker_link || "", "https://app.ecorybd.com").searchParams.get("offer") || "";
       } catch {}
       setV({
         bn: settings.data.ticker_bn || "",
