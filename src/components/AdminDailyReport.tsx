@@ -99,7 +99,7 @@ export function AdminDailyReport({ go }: { go?: (tab: string) => void }) {
 
   if (list.isLoading) return <div className="eca-page"><EmptyRow text="রিপোর্ট লোড হচ্ছে…" /></div>;
   if (list.isError) return <div className="eca-page"><EmptyRow text="রিপোর্ট লোড হয়নি। একটু পরে আবার চেষ্টা করুন।" /></div>;
-  if (!r) return <div className="eca-page"><EmptyRow text="এখনো কোনো রিপোর্ট আসেনি। প্রতিদিন সকাল ৯টার চেকের পর এখানে দেখাবে।" /></div>;
+  if (!r) return <div className="eca-page"><EmptyRow text="এখনো কোনো রিপোর্ট আসেনি। প্রতিদিন সকাল ১০:১৫-এর চেকের পর এখানে দেখাবে।" /></div>;
 
   const findings = r.findings ?? [];
   const checks = r.checks ?? [];
@@ -141,7 +141,7 @@ export function AdminDailyReport({ go }: { go?: (tab: string) => void }) {
           <p className="eca-report-date">{day(r.report_date, true)} · সকালের চেক</p>
           <h2>{head.bn}</h2>
           <p>{r.summary}</p>
-          {late && <p className="eca-report-late">আজকের রিপোর্ট এখনো আসেনি, শেষ রিপোর্ট দেখাচ্ছে। প্রতিদিন সকাল ৯টায় আসে।</p>}
+          {late && <p className="eca-report-late">আজকের রিপোর্ট এখনো আসেনি, শেষ রিপোর্ট দেখাচ্ছে। প্রতিদিন সকাল ১০:১৫-এর পর আসে।</p>}
         </div>
       </section>
 
