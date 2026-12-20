@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { AlertTriangle, ArrowRight, CheckCircle2, ExternalLink, Info, RefreshCw, ShieldAlert, Wrench } from "lucide-react";
+import { AlertTriangle, ArrowRight, Bell, CalendarClock, CheckCircle2, ExternalLink, Info, Package, RefreshCw, ShieldAlert, ShoppingBag, Stethoscope, UserPlus, Users, Wallet, Wrench } from "lucide-react";
 import { setAdminIntent } from "@/lib/admin-intent";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@/lib/query";
-import { EmptyRow, KpiCard, Panel, Pill, SegTabs, bn, type Tone } from "./AdminDataUi";
+import { EmptyRow, KpiCard, Panel, Pill, SegTabs, bn, taka, type Tone } from "./AdminDataUi";
 
 /** Full dashboard with live charts (Claude artifact), kept as a secondary link. */
 const FULL_REPORT_URL = "https://claude.ai/artifact/JmukqLYHHAS2bGsREJqQFv";
@@ -99,7 +99,7 @@ export function AdminDailyReport({ go }: { go?: (tab: string) => void }) {
 
   if (list.isLoading) return <div className="eca-page"><EmptyRow text="রিপোর্ট লোড হচ্ছে…" /></div>;
   if (list.isError) return <div className="eca-page"><EmptyRow text="রিপোর্ট লোড হয়নি। একটু পরে আবার চেষ্টা করুন।" /></div>;
-  if (!r) return <div className="eca-page"><EmptyRow text="এখনো কোনো রিপোর্ট আসেনি। প্রতিদিন সকাল ১০টার চেকের পর এখানে দেখাবে।" /></div>;
+  if (!r) return <div className="eca-page"><EmptyRow text="এখনো কোনো রিপোর্ট আসেনি। প্রতিদিন সকাল ৯টার চেকের পর এখানে দেখাবে।" /></div>;
 
   const findings = r.findings ?? [];
   const checks = r.checks ?? [];
@@ -141,7 +141,7 @@ export function AdminDailyReport({ go }: { go?: (tab: string) => void }) {
           <p className="eca-report-date">{day(r.report_date, true)} · সকালের চেক</p>
           <h2>{head.bn}</h2>
           <p>{r.summary}</p>
-          {late && <p className="eca-report-late">আজকের রিপোর্ট এখনো আসেনি, শেষ রিপোর্ট দেখাচ্ছে। প্রতিদিন সকাল ১০টার পর আসে।</p>}
+          {late && <p className="eca-report-late">আজকের রিপোর্ট এখনো আসেনি, শেষ রিপোর্ট দেখাচ্ছে। প্রতিদিন সকাল ৯টায় আসে।</p>}
         </div>
       </section>
 
@@ -223,6 +223,7 @@ export function AdminDailyReport({ go }: { go?: (tab: string) => void }) {
         <p className="eca-report-foot">কোনটা ঠিক করতে হবে, Claude-কে সমস্যার নম্বর লিখে জানান। আপনি না বলা পর্যন্ত কিছু বদলানো হয় না।</p>
       </div>
 
+      <LiveBusiness {...(go ? { go } : {})} />
       <div className="eca-view-grid eca-check-grid">
         {(["store", "tech"] as const).map((g) => (
           <Panel key={g} title={g === "store" ? "প্লে স্টোর ও অ্যাপ" : "টেকনিক্যাল অবস্থা"}>
@@ -285,4 +286,157 @@ export function DailyReportStrip({ onOpen }: { onOpen: () => void }) {
       </button>
     </div>
   );
+}
+
+/* ---------------- live business numbers (same as the chart dashboard) ---------------- */
+type Live = {
+  kpi: Record<string, number | boolean | null>;
+  trend: { day: string; orders: number; signups: number; bookings: number }[];
+  pending: { code: string; order_date: string; age_days: number; payment_method: string; total: number; status: string }[];
+  at: string;
+};
+const PAY: Record<string, string> = { cod: "ক্যাশ অন ডেলিভারি", bkash: "বিকাশ", nagad: "নগদ", online: "অনলাইন" };
+const ORDER_STATE: Record<string, { bn: string; tone: Tone }> = {
+  pending: { bn: "অপেক্ষমাণ", tone: "amber" },
+  confirmed: { bn: "নিশ্চিত", tone: "blue" },
+  shipped: { bn: "পাঠানো হয়েছে", tone: "violet" },
+};
+const SERIES = [
+  { key: "orders", label: "অর্ডার", unit: "টা", color: "#10594F" },
+  { key: "signups", label: "নতুন সাইন-আপ", unit: " জন", color: "#86BF3C" },
+  { key: "bookings", label: "ডাক্তার বুকিং", unit: "টা", color: "#B7791F" },
+] as const;
+
+function MiniBars({ data, field, color, unit }: { data: Live["trend"]; field: "orders" | "signups" | "bookings"; color: string; unit: string }) {
+  const [hover, setHover] = useState<number | null>(null);
+  const max = Math.max(1, ...data.map((d) => d[field]));
+  const w = 300, h = 64, gap = 2, bw = (w - gap * (data.length - 1)) / data.length;
+  const pick = hover ?? data.length - 1;
+  const p = data[pick];
+  return (
+    <div className="eca-mini">
+      <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" role="img" aria-label="শেষ ৩০ দিনের হিসাব" onMouseLeave={() => setHover(null)}>
+        {data.map((d, i) => {
+          const bh = d[field] ? Math.max(3, (d[field] / max) * (h - 4)) : 1.5;
+          return (
+            <rect
+              key={d.day}
+              x={i * (bw + gap)}
+              y={h - bh}
+              width={bw}
+              height={bh}
+              rx={1.5}
+              fill={d[field] ? color : "#dfe7e2"}
+              opacity={hover === null || hover === i ? 1 : 0.45}
+              onMouseEnter={() => setHover(i)}
+              onTouchStart={() => setHover(i)}
+            />
+          );
+        })}
+      </svg>
+      {p && <small>{day(p.day)}: <b>{bn(p[field])}{unit}</b></small>}
+    </div>
+  );
+}
+
+function LiveBusiness({ go }: { go?: ((tab: string) => void) | undefined }) {
+  const db = supabase as unknown as SupabaseClient;
+  const q = useQuery({
+    queryKey: ["daily-report-live"],
+    refetchInterval: 60 * 1000,
+    queryFn: async () => {
+      const r = await db.rpc("admin_report_live");
+      if (r.error) throw r.error;
+      return r.data as unknown as Live;
+    },
+  });
+  if (q.isLoading) return <Panel title="আজকের ব্যবসা · লাইভ"><EmptyRow text="লাইভ সংখ্যা লোড হচ্ছে…" /></Panel>;
+  if (q.isError || !q.data) return <Panel title="আজকের ব্যবসা · লাইভ"><EmptyRow text="লাইভ সংখ্যা লোড হয়নি। একটু পরে রিফ্রেশ করুন।" /></Panel>;
+  const { kpi, trend, pending } = q.data;
+  const n = (k: string) => Number(kpi[k] ?? 0);
+  const days = kpi["days_since_last_order"] == null ? null : n("days_since_last_order");
+  const sum = (f: "orders" | "signups" | "bookings") => trend.reduce((a, d) => a + d[f], 0);
+  return (
+    <>
+      <Panel title="আজকের ব্যবসা · লাইভ" action={<span className="eca-live-note">ডাটাবেস থেকে সরাসরি, প্রতি মিনিটে নতুন</span>}>
+        <div className="eca-kpis eca-live-kpis">
+          <KpiCard label="নতুন অর্ডার · ২৪ ঘণ্টা" tone={n("orders_24h") ? "green" : "amber"} icon={<ShoppingBag size={18} />} value={bn(n("orders_24h"))} note={`আগের ২৪ ঘণ্টা: ${bn(n("orders_prev_24h"))}`} />
+          <KpiCard label="অর্ডার · ৭ দিন" tone="blue" icon={<Wallet size={18} />} value={bn(n("orders_7d"))} note={`বিক্রি ${taka(n("revenue_7d"))}`} />
+          <KpiCard label="শেষ অর্ডারের পর" tone={days == null ? "gray" : days > 7 ? "red" : days > 2 ? "amber" : "green"} icon={<CalendarClock size={18} />} value={days == null ? "—" : `${bn(days)} দিন`} note={`মোট ${bn(n("orders_all"))}টা · ${taka(n("revenue_all"))}`} />
+          <KpiCard label="৪৮ ঘণ্টার বেশি pending" tone={n("pending_over_48h") ? "red" : "green"} icon={<AlertTriangle size={18} />} value={bn(n("pending_over_48h"))} note={`বিকাশ যাচাই বাকি: ${bn(n("bkash_unverified"))}`} />
+          <KpiCard label="নতুন সাইন-আপ · ২৪ ঘণ্টা" tone="violet" icon={<UserPlus size={18} />} value={bn(n("signups_24h"))} note={`৭ দিনে ${bn(n("signups_7d"))} জন`} />
+          <KpiCard label="মোট গ্রাহক অ্যাকাউন্ট" tone="gray" icon={<Users size={18} />} value={bn(n("users_all"))} note="অ্যাপ + ওয়েবসাইট" />
+          <KpiCard label="ডাক্তার বুকিং · ২৪ ঘণ্টা" tone={n("bookings_waiting") ? "amber" : "gray"} icon={<Stethoscope size={18} />} value={bn(n("bookings_24h"))} note={`কনফার্ম/পেমেন্ট বাকি: ${bn(n("bookings_waiting"))}`} />
+          <KpiCard label="চালু প্রোডাক্ট" tone={n("products_out_of_stock") ? "amber" : "gray"} icon={<Package size={18} />} value={bn(n("products_active"))} note={`স্টক শেষ ${bn(n("products_out_of_stock"))}`} />
+          <KpiCard label="নোটিফিকেশন চালু ফোন" tone={kpi["daily_notifications_on"] ? "green" : "red"} icon={<Bell size={18} />} value={bn(n("push_devices"))} note={kpi["daily_notifications_on"] ? `সাজানো মেসেজ ${bn(n("notifications_scheduled"))}টা` : "রোজকার নোটিফিকেশন বন্ধ"} />
+        </div>
+      </Panel>
+      <Panel title="শেষ ৩০ দিন" action={<span className="eca-live-note">বারে আঙুল বা মাউস রাখলে সংখ্যা দেখাবে</span>}>
+        <div className="eca-minis">
+          {SERIES.map((x) => (
+            <div key={x.key}>
+              <div className="eca-mini-h">
+                <span><i style={{ background: x.color }} />{x.label}</span>
+                <span>৩০ দিনে <b>{bn(sum(x.key))}</b>{x.unit}</span>
+              </div>
+              <MiniBars data={trend} field={x.key} color={x.color} unit={x.unit} />
+            </div>
+          ))}
+        </div>
+      </Panel>
+      <Panel title="অপেক্ষমাণ অর্ডার" action={<span className="eca-live-note">pending / নিশ্চিত / পাঠানো · গ্রাহকের তথ্য দেখানো হয় না</span>}>
+        {!pending.length ? (
+          <EmptyRow text="এখন কোনো অর্ডার অপেক্ষায় নেই।" />
+        ) : (
+          <div className="eca-table" role="table" aria-label="অপেক্ষমাণ অর্ডার">
+            <div className="eca-tr eca-th eca-pend-grid" role="row">
+              <span role="columnheader">অর্ডার কোড</span>
+              <span role="columnheader">তারিখ</span>
+              <span role="columnheader">কত দিন</span>
+              <span role="columnheader">পেমেন্ট</span>
+              <span role="columnheader">টাকা</span>
+              <span role="columnheader">অবস্থা</span>
+            </div>
+            {pending.map((o) => (
+              <button
+                key={o.code}
+                type="button"
+                role="row"
+                className="eca-tr eca-pend-grid"
+                disabled={!go}
+                onClick={() => {
+                  setAdminIntent({ orderCode: o.code });
+                  go?.("orders");
+                }}
+              >
+                <span role="cell"><strong>{o.code}</strong></span>
+                <span role="cell">{day(o.order_date)}</span>
+                <span role="cell">{bn(o.age_days)} দিন</span>
+                <span role="cell">{PAY[o.payment_method] ?? o.payment_method}</span>
+                <span role="cell">{taka(o.total)}</span>
+                <span role="cell"><Pill tone={ORDER_STATE[o.status]?.tone ?? "gray"}>{ORDER_STATE[o.status]?.bn ?? o.status}</Pill></span>
+              </button>
+            ))}
+          </div>
+        )}
+      </Panel>
+    </>
+  );
+}
+
+/** Colour of the latest report, for the pinned sidebar button. */
+export function DailyReportDot() {
+  const db = supabase as unknown as SupabaseClient;
+  const q = useQuery({
+    queryKey: ["daily-report-latest-status"],
+    refetchInterval: 5 * 60 * 1000,
+    queryFn: async () => {
+      const r = await db.from("app_daily_reports").select("status").order("report_date", { ascending: false }).limit(1);
+      if (r.error) throw r.error;
+      return ((r.data ?? [])[0]?.status ?? null) as Report["status"] | null;
+    },
+  });
+  if (!q.data) return null;
+  const head = HEAD[q.data] ?? HEAD.warn;
+  return <i className={`eca-dot eca-tone-${head.tone} admin-report-dot`} title={head.bn} aria-label={head.bn} />;
 }

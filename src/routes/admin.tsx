@@ -77,7 +77,7 @@ import { AdminBranding } from "@/components/AdminBranding";
 import { BrandImage, useBranding } from "@/lib/branding";
 import { AdminDateHint } from "@/components/AdminDateHint";
 import { AdminOrders } from "@/components/AdminOrders";
-import { AdminDailyReport, DailyReportStrip } from "@/components/AdminDailyReport";
+import { AdminDailyReport, DailyReportDot, DailyReportStrip } from "@/components/AdminDailyReport";
 
 export const Route = createFileRoute("/admin")({
   staticData: { sitemap: "exclude-subtree" },
@@ -390,7 +390,6 @@ const TAB_GROUPS: { bn: string; en: string; keys: Tab[] }[] = [
   { bn: "মার্কেটিং", en: "Marketing", keys: ["promos", "spin_portal", "spin_participants", "notifications", "banners"] },
   { bn: "কনটেন্ট ও ডাক্তার", en: "Content and doctors", keys: ["doctors", "posts", "reviews", "certifications", "outlets"] },
   { bn: "সেটিংস", en: "Settings", keys: ["settings", "navigation", "profile_menu", "branding", "history"] },
-  { bn: "রিপোর্ট", en: "Reports", keys: ["daily_report"] },
 ];
 const TAB_EN: Record<Tab, string> = {
   dash: "Dashboard",
@@ -553,6 +552,24 @@ function Panel({ email }: { email: string }) {
             </div>
             ))}
           </nav>
+          <div className="admin-report-pin">
+            <p className="admin-menu-heading admin-menu-heading-sub">{t("রিপোর্ট", "Reports")}</p>
+            <button
+              type="button"
+              onClick={() => {
+                openFresh("daily_report");
+                setMenuOpen(false);
+              }}
+              aria-current={tab === "daily_report" ? "page" : undefined}
+              className={`admin-menu-item${tab === "daily_report" ? " is-active" : ""}`}
+            >
+              <span className="admin-menu-icon">
+                <Activity size={17} aria-hidden="true" />
+              </span>
+              <span>{t("দৈনিক অ্যাপ রিপোর্ট", TAB_EN.daily_report)}</span>
+              <DailyReportDot />
+            </button>
+          </div>
           <div className="admin-sidebar-footer">
             <span className="admin-user-avatar">{email.charAt(0).toUpperCase() || "E"}</span>
             <div>
