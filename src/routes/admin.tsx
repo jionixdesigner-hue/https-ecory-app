@@ -17,6 +17,7 @@ import { AdminEntryOffer } from "@/components/AdminEntryOffer";
 import { AdminDoctorMedia } from "@/components/AdminDoctorMedia";
 import { AdminAppMenus } from "@/components/AdminAppMenus";
 import { AdminPromoCodes } from "@/components/AdminPromoCodes";
+import { AdminStaff, roleInfo, type StaffRole } from "@/components/AdminStaff";
 import { Tags, ChevronLeft, Check, Phone, Truck, CreditCard, MessageSquare, Share2, Smartphone } from "lucide-react";
 import { safeOfferLink } from "@/lib/presentation";
 import { AdminDoctorBookings } from "@/components/AdminDoctorBookings";
@@ -58,6 +59,7 @@ import {
   MapPin,
   Settings2,
   History as HistoryIcon,
+  UserCog,
   ExternalLink,
   Activity,
   LogOut,
@@ -126,7 +128,8 @@ function Admin() {
       (new URLSearchParams(window.location.search).get("recovery") === "1" ||
         new URLSearchParams(window.location.hash.slice(1)).get("type") === "recovery"),
   );
-  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
+  // Staff role of the signed-in account (admin, order_manager, content_editor, viewer); "" = none.
+  const [staffRole, setStaffRole] = useState<string | null>(null);
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
@@ -139,10 +142,10 @@ function Admin() {
     return () => data.subscription.unsubscribe();
   }, []);
   useEffect(() => {
-    if (!session) return setIsAdmin(null);
-    supabase
-      .rpc("has_role", { _user_id: session.user.id, _role: "admin" })
-      .then(({ data }) => setIsAdmin(!!data));
+    if (!session) return setStaffRole(null);
+    (supabase as unknown as SupabaseClient)
+      .rpc("my_staff_role")
+      .then(({ data }) => setStaffRole(typeof data === "string" ? data : ""));
   }, [session]);
   if (!ready) return null;
   if (recovery)
@@ -156,13 +159,13 @@ function Admin() {
       />
     );
   if (!session) return <Login />;
-  if (isAdmin === null)
+  if (staffRole === null)
     return (
       <div className="p-8 text-center">
         <Loader2 className="mx-auto animate-spin" />
       </div>
     );
-  if (!isAdmin)
+  if (!staffRole)
     return (
       <div className="mx-auto max-w-md p-8 text-center">
         <p className="font-semibold">এই অ্যাকাউন্টের ({session.user.email}) অ্যাডমিন অনুমতি নেই।</p>
@@ -174,7 +177,7 @@ function Admin() {
         </button>
       </div>
     );
-  return <Panel email={session.user.email ?? ""} />;
+  return <Panel email={session.user.email ?? ""} role={staffRole as StaffRole} />;
 }
 
 function Login() {
@@ -357,7 +360,8 @@ type Tab =
   | "branding"
   | "promos"
   | "offers"
-  | "daily_report";
+  | "daily_report"
+  | "users";
 const TABS: [Tab, string][] = [
   ["dash", "ড্যাশবোর্ড"],
   ["order_summary", "অর্ডার সামারি"],
@@ -382,6 +386,7 @@ const TABS: [Tab, string][] = [
   ["profile_menu", "প্রোফাইল মেনু এডিটর"],
   ["branding", "লোগো ও ব্র্যান্ডিং"],
   ["daily_report", "দৈনিক অ্যাপ রিপোর্ট"],
+  ["users", "ইউজার ও অনুমতি"],
 ];
 /** Sidebar groups, so the long menu reads as a few short sections. */
 const TAB_GROUPS: { bn: string; en: string; keys: Tab[] }[] = [
@@ -389,7 +394,7 @@ const TAB_GROUPS: { bn: string; en: string; keys: Tab[] }[] = [
   { bn: "ক্যাটালগ", en: "Catalogue", keys: ["products", "categories", "offers"] },
   { bn: "মার্কেটিং", en: "Marketing", keys: ["promos", "spin_portal", "spin_participants", "notifications", "banners"] },
   { bn: "কনটেন্ট ও ডাক্তার", en: "Content and doctors", keys: ["doctors", "posts", "reviews", "certifications", "outlets"] },
-  { bn: "সেটিংস", en: "Settings", keys: ["settings", "navigation", "profile_menu", "branding", "history"] },
+  { bn: "সেটিংস", en: "Settings", keys: ["users", "settings", "navigation", "profile_menu", "branding", "history"] },
 ];
 const TAB_EN: Record<Tab, string> = {
   dash: "Dashboard",
@@ -415,6 +420,7 @@ const TAB_EN: Record<Tab, string> = {
   profile_menu: "Profile Menu Editor",
   branding: "Logo and branding",
   daily_report: "Daily app report",
+  users: "Users and access",
 };
 const TAB_ICONS: Record<Tab, LucideIcon> = {
   dash: LayoutDashboard,
@@ -440,8 +446,24 @@ const TAB_ICONS: Record<Tab, LucideIcon> = {
   profile_menu: Users,
   branding: ImagePlus,
   daily_report: Activity,
+  users: UserCog,
 };
-function Panel({ email }: { email: string }) {
+/** Sections each staff role sees in the menu. Writes are also enforced by the database (staff_can). */
+const ROLE_TABS: Record<StaffRole, Tab[] | "all"> = {
+  admin: "all",
+  viewer: TABS.map(([key]) => key).filter((key) => key !== "users"),
+  order_manager: ["dash", "orders", "order_summary", "customers", "doctors", "history", "daily_report"],
+  content_editor: [
+    "dash", "products", "categories", "offers", "promos", "spin_portal", "spin_participants",
+    "notifications", "banners", "doctors", "posts", "reviews", "certifications", "outlets",
+    "navigation", "profile_menu", "history", "daily_report",
+  ],
+};
+const tabAllowed = (role: StaffRole, key: Tab) => {
+  const tabs = ROLE_TABS[role] ?? ROLE_TABS.viewer;
+  return tabs === "all" || tabs.includes(key);
+};
+function Panel({ email, role }: { email: string; role: StaffRole }) {
   const { data: branding } = useBranding();
   const [language, setLanguage] = useState<AdminLanguage>("bn");
   useEffect(() => {
@@ -460,11 +482,15 @@ function Panel({ email }: { email: string }) {
   // it only steps back inside the current one (open order → order list, editor → list).
   const [tab, setTabState] = useState<Tab>(() => {
     const saved = readPersisted<string>("tab", readPersisted<string[]>("path", ["dash"]).at(-1) ?? "dash");
-    return TABS.some(([k]) => k === saved) ? (saved as Tab) : "dash";
+    return TABS.some(([k]) => k === saved) && tabAllowed(role, saved as Tab) ? (saved as Tab) : "dash";
   });
   useEffect(() => writePersisted("tab", tab), [tab]);
   /** Opening a section starts it fresh (no old order or editor left open). */
   const openFresh = (next: Tab) => {
+    if (!tabAllowed(role, next)) {
+      toast.error("এই সেকশন আপনার অনুমতির বাইরে।");
+      return;
+    }
     if (next !== tab) forgetSection(next);
     setTabState(next);
   };
@@ -525,7 +551,7 @@ function Panel({ email }: { email: string }) {
             <div key={group.en} className="admin-menu-group">
             <p className={`admin-menu-heading${groupIndex ? " admin-menu-heading-sub" : ""}`}>{t(group.bn, group.en)}</p>
             <div className="admin-menu-grid">
-              {TABS.filter(([key]) => group.keys.includes(key)).map(([key, label]) => {
+              {TABS.filter(([key]) => group.keys.includes(key) && tabAllowed(role, key)).map(([key, label]) => {
                 const Icon = TAB_ICONS[key];
                 return (
                   <button
@@ -573,7 +599,7 @@ function Panel({ email }: { email: string }) {
           <div className="admin-sidebar-footer">
             <span className="admin-user-avatar">{email.charAt(0).toUpperCase() || "E"}</span>
             <div>
-              <span>{t("অ্যাডমিন অ্যাকাউন্ট", "Admin account")}</span>
+              <span>{t(roleInfo(role).bn, roleInfo(role).en)}</span>
               <strong title={email}>{email}</strong>
             </div>
             <button
@@ -631,6 +657,12 @@ function Panel({ email }: { email: string }) {
           <div key={tab} className="admin-workspace-scroll">
             <div className="admin-workspace-notice">
               <DataConnectionNotice admin />
+              {role !== "admin" && (
+                <p className="admin-role-notice" role="note">
+                  <b>{t("আপনার অনুমতি", "Your access")}: {t(roleInfo(role).bn, roleInfo(role).en)}.</b>{" "}
+                  {roleInfo(role).can}
+                </p>
+              )}
             </div>
             <AdminUiNames showControls={tab === "branding"} />
             <main
@@ -669,6 +701,7 @@ function Panel({ email }: { email: string }) {
                 )}
                 {tab === "history" && <History />}
                 {tab === "daily_report" && <AdminDailyReport go={(t) => openFresh(t as Tab)} />}
+                {tab === "users" && role === "admin" && <AdminStaff />}
                 {(
                   ["offers", "posts", "reviews", "certifications", "doctors", "outlets"] as const
                 ).map(

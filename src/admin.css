@@ -4068,3 +4068,14 @@ body[data-ecory-admin] [role="dialog"] {
 .ecory-admin .admin-report-pin { margin: 8px 8px 0; }
 .ecory-admin .admin-report-pin .admin-menu-item { width: 100%; }
 .ecory-admin .admin-report-pin .admin-report-dot { width: 9px; height: 9px; border-radius: 50%; margin-left: auto; flex: none; }
+
+/* Shown to staff who are not admins: what their role can do. */
+.admin-role-notice {
+  margin: 0;
+  border: 1px solid color-mix(in oklab, var(--primary) 30%, transparent);
+  background: color-mix(in oklab, var(--primary) 8%, transparent);
+  border-radius: 14px;
+  padding: 10px 14px;
+  font-size: 13px;
+  line-height: 1.5;
+}

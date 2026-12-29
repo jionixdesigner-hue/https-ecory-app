@@ -70,9 +70,10 @@ Deno.serve(async (request) => {
       if (!bearer) return json({ error: "Unauthorized" }, 401);
       const { data, error } = await db.auth.getUser(bearer);
       if (error || !data.user) return json({ error: "Unauthorized" }, 401);
-      const { data: admin, error: roleError } = await db.rpc("has_role", {
-        _user_id: data.user.id,
-        _role: "admin",
+      const { data: admin, error: roleError } = await db.rpc("staff_can", {
+        _uid: data.user.id,
+        _area: "content",
+        _write: true,
       });
       if (roleError || !admin) return json({ error: "Admin access required" }, 403);
     }
@@ -256,7 +257,7 @@ Deno.serve(async (request) => {
             reason:
               message.schedule_mode === "daily"
                 ? "আজ এই মেসেজের জন্য নতুন eligible device নেই; একই ফোনে দিনে একবার যাবে।"
-                : "এই মেসেজের জন্য নতুন eligible device নেই; একই মেসেজ আবার পাঠানো হয় না।",
+                : "এই মেসেজের জন্য নতুন eligible device নেই; একই মেসেজ আবার পাঠানো হয় না।",
           }
         : {}),
     });
@@ -269,3 +270,5 @@ Deno.serve(async (request) => {
     );
   }
 });
+
+
