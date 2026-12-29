@@ -33,7 +33,8 @@ Deno.serve(async (req) => {
     if (!trusted && bearer) {
       const user = await db.auth.getUser(bearer);
       if (user.data.user) {
-        const role = await db.rpc("has_role", { _user_id: user.data.user.id, _role: "admin" });
+        // Admins and order managers may send order SMS by hand.
+        const role = await db.rpc("staff_can", { _uid: user.data.user.id, _area: "orders", _write: true });
         trusted = role.data === true;
       }
     }

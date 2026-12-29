@@ -32,9 +32,10 @@ Deno.serve(async (request) => {
     });
     const { data: user, error: userError } = await client.auth.getUser(auth.slice(7));
     if (userError || !user.user) return reply(401, "login_required");
-    const { data: admin, error: roleError } = await client.rpc("has_role", {
-      _user_id: user.user.id,
-      _role: "admin",
+    const { data: admin, error: roleError } = await client.rpc("staff_can", {
+      _uid: user.user.id,
+      _area: "content",
+      _write: true,
     });
     if (roleError || admin !== true) return reply(403, "admin_required");
     const body = await request.text();
